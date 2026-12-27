@@ -51,9 +51,9 @@ The newest three sets of each of the two newest versions are kept. Making one is
 
 When main has not moved since its set was made, the job makes no new set.
 
-**The small file of checks and deploys** (S-036) stands on the same release: `<version>-checks-<run>.json.gz`. It holds each pull request's last checks, main's failed checks, and the deploys that have been decided. A phone asks for it when a project's page opens, at most once in 10 minutes for a project and 150 times a day in all. The key's line on the page says when it was read. If GitHub refuses the job one answer, no file is made and phones keep the one before. It never says that something waits on you: that is always read live.
+**The small file of checks and deploys** (S-036) stands on the same release: `<version>-checks-<run>.json.gz`. It holds each pull request's last checks, main's failed checks, and the deploys that have been decided. A phone asks for it when a project's page opens, at most once in 10 minutes for a project and 150 times a day in all. The key's line on the page says when it was read. If GitHub refuses the job one answer, no file is made and phones keep the one before. An answer that takes GitHub too long is asked for again in halves. It never says that something waits on you: that is always read live.
 
-**The portfolio has no list.** Its page reads GitHub straight, only while it is open. The first opening on a device can take 5 minutes, and says so. In `src/config/projects.json` it is the entry whose `model` is `none`, and it counts toward the 5 projects. If its repository's name changes, `src/public/early.js` names it too, and a test holds the two together.
+**The portfolio has no list.** Its page reads GitHub straight, only while it is open: every 5 minutes once it is read, or while a read of it fails. The first opening on a device can take 5 minutes, and says so. In `src/config/projects.json` it is the entry whose `model` is `none`, and it counts toward the 5 projects. If its repository's name changes, `src/public/early.js` names it too, and a test holds the two together.
 
 ## For the Chief of Staff
 
@@ -73,8 +73,19 @@ On the project's Actions page: `desk-ready-list`, then Run workflow, on main. A 
 
 **Never take an entry out of `withdrawn`.** A phone closed for months must still meet it.
 
+### Replace a wrong small file
+A wrong small file tells a wrong word on every phone that holds it, and the job carries its lines for old pull requests into the next one. So a new run alone doesn't mend it.
+1. Save a copy of the wrong file, and note which lines differ.
+2. On the project's `desk-ready-list` release, delete every file named `<version>-checks-….json.gz`. There are two at most. Leave the lists and their records: they are not at fault.
+3. Run the project's job by hand. With no small file before it, it reads everything again. In Service-Desk that is close to the 40 requests a run may make, so a few of the oldest pull requests may be left for the next run, and the page says how many.
+4. Run the weekly check for that project again. Phones take the new file within the hour, or when the project's page is next opened.
+5. **If the new file is wrong too, the fault is in the desk's code.** Put the project under `stopped` (below): its lists go grey and its checks go from every phone, which is better than a wrong word. Give the Builder the lines that differ.
+6. Tell the owner the same day what was wrong.
+
+**Deleting the files alone is not enough.** A phone keeps the one it holds until a newer one lands or the project is stopped.
+
 ### Stop and restart a project's lists
-- **Stop:** put the project's `<owner>/<repo>` under `stopped`. Its job makes nothing, and no list that came from a set loses its grey, except on a page that had already confirmed it since the desk was opened. The page does not give this reason: it goes on saying "checking for anything newer".
+- **Stop:** put the project's `<owner>/<repo>` under `stopped`. Its job makes nothing, phones drop its small file of checks, and no list that came from a set loses its grey, except on a page that had already confirmed it since the desk was opened. The page does not give this reason: it goes on saying "checking for anything newer".
 - **Restart:** take the name out of `stopped`, then run the job by hand.
 - **`"commit": "all"` is for good.** It withdraws every list of that version, and that version can never be used again. To restart, the desk needs a new version number in its code, and each project's job must point at that code: three workflow changes, each with the owner's approval.
 
@@ -117,7 +128,7 @@ Once a week, every set on the three releases is made again as things stood when 
 
 It also opens each set's packed records and holds them against the records beside them. One that differs or won't open is a difference like any other.
 
-**Last, it reads the newest small file of checks again from GitHub** (S-036), every pull request's line of it, and says how many lines differ. A check run again since the file was made is counted as changed, not as a difference. A difference there alone withdraws no set: report it the same day. The job's own workflow file must name any extra workflow it counts as `--also <file>`, since the weekly check takes it from there.
+**Last, it reads the newest small file of checks again from GitHub** (S-036), every pull request's line of it, and says how many lines differ. A check run again since the file was made is counted as changed, not as a difference. A difference there alone withdraws no set, but the file must not stay up: replace it the same day (below). The job's own workflow file must name any extra workflow it counts as `--also <file>`, since the weekly check takes it from there.
 
 It only reads GitHub, and leaves both copies as they were. On 23 December 2026 the sets took 7 to 29 seconds and 10 to 15 calls a project. The small file takes a call or two for each pull request and about three for each deploy, so expect several hundred calls for Service-Desk, of the 5,000 an hour. That part has not been run against GitHub yet.
 

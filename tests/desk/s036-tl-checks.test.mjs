@@ -34,6 +34,9 @@ test('a pull request\'s line goes once its newest commit is another than the one
   const f = file({ pulls: [[5, s12('a'), 'failed', at, at]] });
   const by = (tip) => placeChecks(f, { project: P, rows, tipOf: () => tip }).by.size;
   assert.deepEqual([by(sha('a')), by(sha('b')), by(null)], [1, 0, 1]);
+  // a merged one's newest commit is the list's own: rebased since the file was made, it was written before and recorded after
+  const own = (recorded_at) => placeChecks(f, { project: P, rows: [{ event: ev('pull request', 5, { links: [`https://github.com/${P}/commit/${sha('b')}`] }), rolled: [ev('commit', sha('b'), { recorded_at })] }] }).by.size;
+  assert.deepEqual(['2026-12-10T12:30:00Z', '2026-12-10T11:30:00Z', 'not recorded'].map(own), [0, 1, 1]);
 });
 
 test('an address holds the run\'s own number: with no file held, or the run not in it, the sheet says so and links to it', () => {

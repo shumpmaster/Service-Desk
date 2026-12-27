@@ -23,11 +23,11 @@ export const CHECKS_WORDS = {
   sheetNone: 'The desk hasn’t read this check or deploy.',
 };
 
-/** The commit a pull request's newest one is, by the first characters of its name, and when it was made, as the list has it: { sha, at } or null. */
+/** The commit a pull request's newest one is, by the first characters of its name, and when it was recorded (a rebase keeps the time it was first written), as the list has it: { sha, at } or null. */
 function tipIn(e, commits) {
   const m = /\/commit\/([0-9a-f]{40})$/.exec(list(e.links)[0] || '');
   const c = m && commits.get(m[1].slice(0, SHA_KEPT));
-  return m ? { sha: m[1].slice(0, SHA_KEPT), at: c ? Date.parse(c.occurred_at) : NaN } : null;
+  return m ? { sha: m[1].slice(0, SHA_KEPT), at: c ? Date.parse(Number.isFinite(Date.parse(c.recorded_at)) ? c.recorded_at : c.occurred_at) : NaN } : null;
 }
 
 /**

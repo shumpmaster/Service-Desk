@@ -113,7 +113,7 @@ const read = async (bytes, named = NAMES, size = 1) => {
   const got = [];
   const r = createHeadReader(named, (h) => got.push(h));
   for (let i = 0; i < bytes.length; i += size) { r.piece(bytes.subarray(i, i + size)); if (i % 512 < size) await new Promise((k) => { setImmediate(k); }); }
-  await new Promise((k) => { setTimeout(k, 50); });
+  for (let i = 0; i < 40 && !got.length; i += 1) await new Promise((k) => { setTimeout(k, 10); }); // unpacked on another thread, in the machine's own time
   r.stop();
   return got;
 };

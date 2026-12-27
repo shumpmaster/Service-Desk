@@ -101,7 +101,7 @@ export function judgeSmall(v, { project, version, run = null }) {
   if (typeof v.made_at !== 'string' || Number.isNaN(Date.parse(v.made_at))) return no('its time');
   if (![v.pulls, v.main, v.deploys].every(Array.isArray) || !count(v.left)) return no('its form');
   if (!v.pulls.every((l) => Array.isArray(l) && count(l[0]) && COMMIT.test(l[1]) && Object.hasOwn(CHECK_WORDS, l[2]) && l.slice(3).every(count))) return no('its pull requests');
-  if (!v.main.every((x) => isObj(x) && RUN.test(x.run) && COMMIT.test(x.commit) && typeof x.flow === 'string' && Object.hasOwn(CHECK_WORDS, x.word) && count(x.ended))) return no('its checks of main');
+  if (!v.main.every((x) => isObj(x) && RUN.test(x.run) && COMMIT.test(x.commit) && typeof x.flow === 'string' && Object.hasOwn(CHECK_WORDS, x.word) && CHECK_WORDS[x.word] && count(x.ended))) return no('its checks of main');
   if (!v.deploys.every((x) => isObj(x) && RUN.test(x.run) && COMMIT.test(x.commit) && typeof x.env === 'string' && Object.hasOwn(DEPLOY_WORDS, x.word)
     && count(x.at) && [x.approved, x.ended].every(maybe) && (x.by === null || typeof x.by === 'string'))) return no('its deploys');
   return { ok: true, value: v };

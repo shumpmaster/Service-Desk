@@ -130,3 +130,25 @@ test('S-036 AC7, AC8: the portfolio is polled as a project only while its page i
   await minutes(60);
   assert.equal(own(), left, 'none once it is left');
 });
+
+test('S-036 AC8: a portfolio page whose reads fail is checked every 5 minutes too, not each minute', async () => {
+  const clock = fakeClock(T0);
+  const { call } = makeCall(clock, Infinity);
+  let polls = 0;
+  let down = true;
+  const pf = { ...SD, name: 'portfolio', repo: 'shumpmaster/portfolio', model: 'none' };
+  const desk = createDesk({ config: { ...CONFIG, projects: [pf] }, clock, store: createStore(null), pageStore: memoryPageStore({}), isVisible: () => true, onChange: () => {}, j11: true,
+    call: async (path, body) => { if (path === '/api/poll') polls += 1; return down ? { ok: false, status: 502, reason: 'cloudflare' } : call(path, body); } });
+  const minutes = async (n) => { for (let i = 0; i < n * 2; i++) { await clock.runUntil(clock.now() + 30_000); await settle(); } };
+  desk.start();
+  desk.wantPage('portfolio');
+  await minutes(60);
+  assert.ok(polls <= 13, `${polls} in an hour of a first opening that fails`);
+  down = false;
+  await minutes(12);
+  assert.ok(desk.pageReads('portfolio').done, 'it is read once GitHub answers');
+  down = true;
+  polls = 0;
+  await minutes(60);
+  assert.ok(polls <= 13, `${polls} in an hour of a page read whole that fails`);
+});

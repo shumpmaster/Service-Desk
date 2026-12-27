@@ -163,7 +163,7 @@ const FAILS = 3; // failed so many times running, what is asked for can't be had
  */
 export function createReadySet(o) {
   const { clock } = o;
-  const z = { on: false, over: false, head: null, first: null, second: null, refused: [], fallback: false, newest: false };
+  const z = { on: false, over: false, head: null, first: null, second: null, refused: [], fallback: false, newest: false, failed: false };
   let busy = null;
   let timer = null;
   let next = 0;
@@ -283,7 +283,8 @@ export function createReadySet(o) {
       next = r.retryAfter != null ? now + r.retryAfter * 1000 : fails === 1 && !z.fallback ? now : now + (z.fallback && !z.first ? LATE_MS : AGAIN_MS);
       // a request lost with the connection is made again as soon as it is back
       if (!o.online()) { next = now; fails = 0; }
-      if (fails === FAILS) o.change('failing');
+      if (fails === 2 && !z.first) z.failed = true; // failed twice running: the device's own list, if it holds one, waits no longer (S-036)
+      if (fails === FAILS || fails === 2 && z.failed) o.change('failing');
       turn();
       return;
     }
@@ -323,6 +324,7 @@ export function createReadySet(o) {
     z.second = null;
     z.newest = false;
     z.fallback = false;
+    z.failed = false;
     settle();
   }
   /** The set drawn is refused: its rows go, and the next newest is asked for, under the same rules (AC5). */

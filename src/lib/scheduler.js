@@ -130,6 +130,7 @@ const COMPARE_CACHE_KEY = 'desk-compare-v1';
 // kept on the device under their own key, by kind and sha (read once per device, again only when a sha
 // changes), apart from the projects' cache.
 export const PORTFOLIO_POLL_MS = 300_000;
+export const EVERY_PULL_MS = 24 * 3600_000; // S-036 AC6: the pull requests of a list that holds them all are read again after this long, main moved or not
 // v2 (review round 1, B2 and N3): a card's parse keeps its problems apart from the answer path it never has,
 // and its `Milestone:` line; v1's entries are dropped and read again.
 export const PORTFOLIO_CACHE_KEY = 'desk-portfolio-blobs-v2';
@@ -1039,9 +1040,9 @@ export function createDesk(opts) {
    * connection, or none is to be had; drawn, it stays until the ready-made one takes its place (`st.shortDrawn`). One from a ready-made list counts whatever it gave up on since, so a file
    * GitHub can never give does not have that list read again at every opening.
    */
-  // so does one from a set of another version (S-036)
-  const keptShort = (st) => Boolean(opts.ready && (st.page.set ? st.page.set.version !== READY_VERSION : st.page.short) && st.pageAsOf == null);
-  const mayDraw = (st) => keptWhole(st) && (!keptShort(st) || setAsk(st).fallback || st.shortDrawn || !isOnline());
+  // so does one from a set of another version, or one the desk before S-036 has since kept without what only a set gives (S-036)
+  const keptShort = (st) => Boolean(opts.ready && (st.page.set ? st.page.set.version !== READY_VERSION || st.page.lacking : st.page.short) && st.pageAsOf == null);
+  const mayDraw = (st) => keptWhole(st) && (!keptShort(st) || setAsk(st).fallback || setAsk(st).failed || st.shortDrawn || !isOnline());
   /** Whether the device holds a list of the project it may use (AC4: it asks for no first part). */
   const holdsList = (st) => !keptShort(st) && (st.page.done() || (keptWhole(st) && Boolean(st.page.built)));
 
@@ -2009,7 +2010,7 @@ export function createDesk(opts) {
     if (!opts.j11 || !st.head) return null;
     const j = st.j12;
     const now = clock.now();
-    const all = everyPull(st);
+    const all = readsEvery(st) ? everyPull(st) : null;
     if (!all && st.project.model !== 'v3') return null;
     // S-027: a list from a set stays grey until they are read, so a failed read is tried again at the project's next check;
     // GitHub's own limit is waited out all the same
@@ -2017,7 +2018,7 @@ export function createDesk(opts) {
     if (j.wait && now < j.wait.until && !soon) return null;
     // S-036 AC6: a project's page whose list came with every pull request asks for those changed since, and for no others.
     // While that list's records are still coming, the first page alone: they say how far back to go on (seedPulls)
-    if (all) return all.more ? { after: all.more.after, all: true, head: all.more.head } : all.head === st.head ? null : { after: null, all: true, head: st.head };
+    if (all) return all.more ? { after: all.more.after, all: true, head: all.more.head } : all.head === st.head && everySeen(st) ? null : { after: null, all: true, head: st.head };
     if (st.pageWanted && setAsk(st).first) return st.pullsEarly && st.pullsEarly.head === st.head ? null : { after: null, early: true, head: st.head };
     if (j.cold) return { after: j.cold.after, cold: true, head: st.head };
     if (j.pulls == null || j.day !== dayKey(new Date(now), config.ownerTimeZone)) return { after: null, cold: true, head: st.head };
@@ -2029,16 +2030,25 @@ export function createDesk(opts) {
   /** Whether the kept pull requests are read at the project's head, with no failure since and no cold read under way (AC72). */
   const pullsCurrent = (st) => {
     const all = everyPull(st);
-    if (all) return !st.j12.failure && !all.more && all.head === st.head;
+    if (all) return !st.j12.failure && !all.more && all.head === st.head && st.pullsSeen != null;
     return Boolean(st.j12.pulls) && !st.j12.failure && !st.j12.cold && st.j12.head === st.head;
   };
-  /** S-036 AC6: every pull request, as the list on this project's page holds them, or null: another page reads J12's own newest. */
-  const everyPull = (st) => (opts.j11 && st.pageWanted && st.page && st.page.pulls) || null;
+  /** S-036 AC6: every pull request, as the project's list holds them, its page shown or left; or null, where it holds none such. */
+  const everyPull = (st) => (opts.j11 && st.page && st.page.pulls) || null;
+  /** Whether the pull requests are read for that list: not while the core's own screens are up, which draw J12's newest. */
+  const readsEvery = (st) => Boolean(everyPull(st)) && (st.pageWanted || st.project.model !== 'v3' || !opts.onTimeline || opts.onTimeline());
+  /** Whether that list's pull requests were read in this opening, and in the last day: one closed or renamed moves no head of main's. */
+  const everySeen = (st) => st.pullsSeen != null && clock.now() - st.pullsSeen < EVERY_PULL_MS;
+  /** One page of the pull requests, the last changed first, joins the project's list; from its first page on, as of when it was asked for. */
+  function takeEvery(st, v, head, after) {
+    if (!after) st.pullsSeen = clock.now();
+    st.page.takePulls(v, head);
+  }
   /** A set's records are in: the page of pull requests read while they came joins them. */
   function seedPulls(st) {
     const e = st.pullsEarly;
     st.pullsEarly = null;
-    if (e && everyPull(st)) st.page.takePulls(e.v, e.head);
+    if (e && everyPull(st)) takeEvery(st, e.v, e.head, null);
   }
   /** S-027 AC2: whether the pull requests' part of what is newer than a ready-made list is read in, where this desk reads them. */
   const pullsIn = (st) => !opts.j11 || (st.project.model !== 'v3' && !everyPull(st)) || (pullsCurrent(st) && !pullsDue(st));
@@ -2070,12 +2080,13 @@ export function createDesk(opts) {
     j.fieldError = v.fieldError;
     if (asked.all || asked.early) {
       if (asked.early && !everyPull(st)) st.pullsEarly = { v, head: asked.head };
-      else if (everyPull(st)) st.page.takePulls(v, asked.head);
+      else if (everyPull(st)) takeEvery(st, v, asked.head, asked.after);
       // and J12's own, where this device has read them today: its newest page moves them on, as at any move of main
       if (j.pulls && !asked.after) { j.pulls = mergePulls(j.pulls, v.pulls); if (!j.cold) j.head = asked.head; persistPulls(); }
       return;
     }
     j.pulls = mergePulls(j.pulls || [], v.pulls);
+    if (!asked.after && everyPull(st)) takeEvery(st, v, asked.head, null); // the project's list takes the newest page too
     if (asked.cold) {
       const page = (j.cold ? j.cold.page : 0) + 1;
       // main may move between two pages: the list then stands at the first page's head, and that page is read once more
@@ -3210,9 +3221,9 @@ export function createDesk(opts) {
     if (st.timer != null) clock.clearTimeout(st.timer);
     st.timer = null;
     if (!desk.running || !isVisible() || st.pending || (st.project.model === 'none' && !st.pageWanted)) return; // S-036 AC7: the portfolio is read as a project only while its page is shown
-    // S-036 AC8: the portfolio's page, once read whole, is checked every 5 minutes as its other reads are (J23), so a page left
-    // open all day takes 288 of Cloudflare's 10,000 requests and not 1,440
-    const every = st.project.model === 'none' && st.lastSuccessAt != null && !st.failure && desk.pageReads(st.project.name).done ? PORTFOLIO_POLL_MS : POLL_MS;
+    // S-036 AC8: the portfolio's page, once read whole or where a read of it failed, is checked every 5 minutes as its other reads
+    // are (J23), so a page left open all day takes 288 of the day's requests at Cloudflare and not 1,440
+    const every = st.project.model === 'none' && (st.failure || (st.lastSuccessAt != null && desk.pageReads(st.project.name).done)) ? PORTFOLIO_POLL_MS : POLL_MS;
     const at = Math.max(st.lastPollStart + every, st.retryUntil, clock.now());
     st.dueAt = at;
     st.timer = clock.setTimeout(() => {
@@ -3526,8 +3537,8 @@ export const PAGE_LEDGER = 'docs/LEDGER.md';
 // commits it never saw, so it is deleted and never restored. v4 keeps the same form again, but a v3 store, written only
 // by this item's earlier builds, may hold a removed record file's history, so it is deleted and never restored.
 // S-036: a set's read also holds what the project's job read of the records (`facts`), each open branch's commits
-// (`branchCommits`) and every pull request (`pulls`). One kept before that has no `facts` at all: it is held on to, but a
-// ready-made list is asked for first (`keptShort`).
+// (`branchCommits`) and every pull request (`pulls`). One kept without them, by a desk before that, from before it was
+// deployed or after going back to it, is held on to, but a ready-made list is asked for first (`keptShort`).
 export const PAGE_STORE_VERSION = 4;
 /** The commits after the first that touched a waiting step's file, newest first ({ sha, parent }): one may have brought it back. */
 function touchedOf(path, pages) {
@@ -4446,6 +4457,8 @@ export function createPageReader({ classOf, now }) {
       Object.assign(p, { at: Math.max(p.at, was.newest || 0), head: was.head, more: null });
     },
     get short() { return s.short; },
+    /** Whether a read from a set lacks any of what only a set gives it (`given`). */
+    get lacking() { return !(s.facts && s.branchCommits && s.pulls); },
     get refused() { return s.refused; },
     /** Whether the reads that compare a set with main (its tree, main's newer commits, the branches) are still to come. */
     get opening() { return Boolean(s.compares.length || (s.set && !s.set.tree) || !s.branchesChecked); },

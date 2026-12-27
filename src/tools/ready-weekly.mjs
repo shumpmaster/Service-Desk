@@ -555,7 +555,7 @@ export async function main(argv, { get = ghGet, log = console.log, projects = nu
     const code = wrong ? 1 : endOf(rs);
     const count = (f) => rs.reduce((k, r) => k + f(r), 0);
     log(`${o.project}: ${rs.length} ${rs.length === 1 ? 'set' : 'sets'} compared; ${count((r) => r.faults.length + r.real.length) + wrong} different, ${count((r) => r.hand.length)} to check by hand; ${Math.round((performance.now() - t0) / 1000)} seconds, ${rs.calls} calls to GitHub${rs.left == null ? '' : `, ${rs.left} left this hour`}.`);
-    if (wrong && !endOf(rs)) log('DIFFERENT: the small file of checks, and no set. Every set stands and nothing is withdrawn; report it today.');
+    if (wrong && !endOf(rs)) log('DIFFERENT: the small file of checks, and no set. Every set stands and nothing is withdrawn; replace that file today (docs/handover/P-005/ready-made-lists.md, "Replace a wrong small file").');
     else log(code === 0 ? 'PASSED: every set is the same as made again.' : code === 3 ? 'NOT PASSED YET: check each one above by hand and write down what you found. One you can\'t show right is a difference.' : `DIFFERENT: withdraw every set made since the last clean check, unless you can show which are right (AC9), and report it today. The record of withdrawn sets is ${STOP_REPO}'s.`);
     return code;
   } catch (e) {

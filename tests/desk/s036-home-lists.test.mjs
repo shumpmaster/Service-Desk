@@ -7,10 +7,18 @@ import { gzipSync } from 'node:zlib';
 import { createHomeLists, HOME_DAY_MS } from '../../src/lib/homeask.js';
 import { createReadySet } from '../../src/lib/readyset.js';
 import { createSmallFiles, SMALL_GAP_MS, SMALL_HOUR_MS } from '../../src/lib/smallask.js';
-import { READY_VERSION, READY_TAG } from '../../src/lib/ready.js';
+import { READY_VERSION, READY_TAG, checkReady } from '../../src/lib/ready.js';
 
 const REPO = 'acme/Desk';
-const still = async () => { for (let i = 0; i < 40; i += 1) await new Promise((r) => { setImmediate(r); }); };
+// everything begun is done: a file is checked and unpacked on the machine's other threads, which a number of turns of this one
+// doesn't wait for, so files of the same size are checked after it, by the same code
+const still = async () => {
+  for (let i = 0; i < 3; i += 1) {
+    const f = listFile('2026-12-10T11:00:00Z');
+    await checkReady(f.bytes, f.named);
+    for (let k = 0; k < 15; k += 1) await new Promise((r) => { setImmediate(r); });
+  }
+};
 function world() {
   const timers = [];
   const clock = { t: Date.parse('2026-12-10T12:00:00Z'), now: () => clock.t, setTimeout: (f, ms) => { const x = { f, at: clock.t + ms }; timers.push(x); return x; }, clearTimeout: (x) => { x.off = true; } };

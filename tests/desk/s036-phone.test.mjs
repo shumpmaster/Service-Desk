@@ -9,6 +9,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eventsAt, keptReadOf } from '../../src/lib/ready.js';
+import { pageStoreName } from '../../src/lib/scheduler.js';
 import { makeSet, packSet } from '../../src/tools/ready-list.mjs';
 import { deskRead, fixedPulls, makeRepo } from './ready-records.mjs';
 import { POOM, SD } from './helpers.mjs';
@@ -109,8 +110,79 @@ test('S-036: a list kept from a set of version 1, or by a desk before this one, 
     const none = await deskRead(SD, w.dir, w.given, start, 90, { packed: null, kept });
     assert.ok(none.done);
     assert.deepEqual([...new Set(none.took)], ['list']);
+    // main has moved and GitHub's file store fails, twice running: the phone's own is drawn at once, not after half a minute
+    const moved = world(SD, [...OLD, ...NEW, ...many], pullsNew);
+    await deskRead(SD, moved.dir, moved.given, start, 90, { packed: null, kept, first: async (d) => { for (let s = 0; s <= 40; s += 4) { assert.ok(d.desk.pageReads(d.name).drawable, `no list drawn ${s} seconds after`); await d.pass(4000); } } });
     assert.deepEqual(none.asked.flatMap((c) => c.page || []).filter((x) => x.k === 'history' || x.k === 'list'), [], 'nothing it holds is read again');
   }
   // one of this version is drawn as it is, and no other is asked for
   assert.deepEqual((await deskRead(SD, w.dir, w.given, start, 90, { packed, commit, run: '7', at: MADE, kept: first })).took, []);
+});
+
+// ---------- a page left, and pull requests that change while main stands still ----------
+const rowsOf = (w, repo) => w.pages[repo].events || [];
+const builtKept = async (d) => { d.desk.keepPages(); await d.pass(0); return (await d.pageStore.load(pageStoreName(d.name))).built; };
+for (const project of [SD, OLDER_MODEL]) test(`S-036 AC6: ${project.model}, a page left keeps every pull request its list holds, on home, on the phone and back on the page, and nothing is built again where nothing moved`, async () => {
+  const w = world(project, OLD, pullsOld);
+  const packed = await packSet(w.set(MADE, '7'));
+  const commit = w.git(['rev-parse', 'main']).trim();
+  let seen = null;
+  await deskRead(project, w.dir, w.given, Date.parse(t(120)), 90, { packed, commit, run: '7', at: MADE, then: async (d) => {
+    await d.pass(120_000);
+    const before = rowsOf(d.world(), d.repo);
+    assert.equal(before.filter((e) => /\/pull\/1[1-7]$/.test((e.links || [])[0] || '') || /^Closed 1[1-7]/.test(e.title || '')).length > 0, true, 'its closed pull requests are rows');
+    const kept = await builtKept(d);
+    const asked = d.asked.length;
+    d.desk.leavePage(d.name);
+    for (let m = 0; m < 6; m += 1) { assert.equal(rowsOf(d.world(), d.repo), before, `home, ${m} minutes after`); await d.pass(60_000); }
+    assert.deepEqual((await builtKept(d)).key, kept.key, 'the phone keeps the same list');
+    assert.equal(d.asked.slice(asked).filter((c) => c.pulls).length, 0, 'nor are any read again');
+    d.world().shown(d.repo);
+    assert.equal(rowsOf(d.world(), d.repo), before, 'back on the page, at once');
+    await d.pass(120_000);
+    assert.equal(rowsOf(d.world(), d.repo), before);
+    seen = d.desk.snapshot(d.name).pulls;
+  } });
+  assert.deepEqual([seen.reach, seen.unread, seen.current, seen.all.length > 7], ['whole', false, true, true]);
+});
+
+test('S-036 AC6: a closed pull request renamed while main stands still is read in the next opening before its list is confirmed, and once a day in one left open', async () => {
+  const w = world(OLDER_MODEL, OLD, pullsOld);
+  const packed = await packSet(w.set(MADE, '7'));
+  const commit = w.git(['rev-parse', 'main']).trim();
+  const from = { packed, commit, run: '7', at: MADE };
+  const first = (await deskRead(OLDER_MODEL, w.dir, w.given, Date.parse(t(120)), 90, from)).read;
+  const nodes = w.given.pages.flatMap((p) => JSON.parse(p).data.repository.pullRequests.nodes);
+  const rename = (title, at) => {
+    const l = [...nodes.filter((n) => n.number !== 14), { ...nodes.find((n) => n.number === 14), title, updatedAt: at }].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+    w.given.pages.splice(0, Infinity, ...Array.from({ length: Math.ceil(l.length / 3) }, (_, i) => JSON.stringify({ data: { repository: { pullRequests: { pageInfo: { hasNextPage: i * 3 + 3 < l.length, endCursor: String(i + 1) }, nodes: l.slice(i * 3, i * 3 + 3) } } } })));
+  };
+  const day = 24 * 60;
+  rename('Another name', t(4 * day));
+  let sure = null;
+  await deskRead(OLDER_MODEL, w.dir, w.given, Date.parse(t(4 * day + 120)), 90, { ...from, kept: first, then: async (d) => {
+    const title = () => d.desk.snapshot(d.name).pulls.all.find((x) => x.number === 14).title;
+    await d.pass(60_000);
+    sure = [title(), d.desk.snapshot(d.name).pulls.current];
+    const pages = () => d.asked.filter((c) => c.pulls).length;
+    assert.equal(pages(), 1, 'one read');
+    rename('A third name', t(4 * day + 200));
+    await d.pass(6 * 3_600_000);
+    assert.equal(pages(), 1, 'and none in the hours after');
+    await d.pass(19 * 3_600_000);
+    assert.deepEqual([title(), pages()], ['A third name', 2]);
+  } });
+  assert.deepEqual(sure, ['Another name', true]);
+});
+
+test('S-036: a list a desk before this one kept without its records\' facts, branch commits or pull requests, though its set is of this version, is short: a ready-made one is asked for', async () => {
+  const w = world(SD, OLD, pullsOld);
+  const from = { packed: await packSet(w.set(MADE, '7')), commit: w.git(['rev-parse', 'main']).trim(), run: '7', at: MADE };
+  const start = Date.parse(t(120));
+  const whole = (await deskRead(SD, w.dir, w.given, start, 90, from)).read;
+  for (const gone of [['facts', 'branchCommits', 'pulls'], ['facts'], ['branchCommits'], ['pulls']]) {
+    const kept = Object.fromEntries(Object.entries(whole).filter(([k]) => !gone.includes(k)));
+    const r = await deskRead(SD, w.dir, w.given, start, 90, { ...from, kept });
+    assert.deepEqual([r.took, Object.keys(r.read.branchCommits).length, r.read.pulls.list.length], [['list', 'reads'], Object.keys(whole.branchCommits).length, whole.pulls.list.length], gone.join());
+  }
 });

@@ -3314,3 +3314,17 @@ options_considered: B, the hand-written rule of S-037's trial, now
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Go with your reccomendation")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0235 — Two of S-037's files wait for S-038, not one, and so do the changed words that rest on the early grey
+date: 2026-12-27
+type: correction
+spec: S-037
+scope: P-005
+expires: never
+asked: Does L-0234's list of the lines of S-037 that wait for S-038 agree with S-037's own text?
+decision: Not in one place, and it left two things unsaid. L-0234 says "its sixth file"; two files wait, the new records plain and packed, so the set that goes live with S-036 has four: the list and the records, each plain and packed. In S-037's table of changed words, those that rest on the early grey wait too: specs/S-037.md:88, :89, :90, :92, :93 and :95, and :87 but for its promise at 80 seconds. The sign that stays, at 6.5 MB, counts all the records, as they are one file, so it comes sooner than S-037 reckoned. The owner's answer is untouched.
+licenses_next: S-037's locked checks and build read the set as four files
+options_considered: none
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: definer
+reversibility: reversible

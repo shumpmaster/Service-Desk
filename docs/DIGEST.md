@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-27: 114 active rulings and 0 kills, from 239 ledger entries.
+As of 2026-12-27: 115 active rulings and 0 kills, from 240 ledger entries.
 
 ## Active rulings
 
@@ -86,6 +86,7 @@ As of 2026-12-27: 114 active rulings and 0 kills, from 239 ledger entries.
 | L-0237 | S-030 to S-034 stay frozen as approved; their work is on main, and the owner's words stand in the entries. Still in force: "No AI … | 2026-12-27 | never |
 | L-0238 | "Yes". Line 81's list gains those three lines for d2-j17's copy, and nothing else in the file changes. Any other locked test S-035 does not … | 2026-12-27 | never |
 | L-0240 | "Yes I do", which is A. S-039 (draft 2, its last wording 6a26cb3a) may be frozen and built after S-035, on its code. It changes … | 2026-12-27 | never |
+| L-0241 | "A to all of them", which is A here. The 24 commits are listed by their full names in governance/SURFACES.md; the `milestones:` line of S-036, … | 2026-12-27 | never |
 
 ### project
 | ID | Decision | Since | Expires |

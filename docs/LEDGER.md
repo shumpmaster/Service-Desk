@@ -3401,3 +3401,17 @@ options_considered: B, leaving both faults
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes I do")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0241 — The owner lets 24 mislabelled saves stand as exceptions, and a remark leaves three plan headers
+date: 2026-12-27
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: "Do you approve (1) listing those 24 saves as exceptions in Service-Desk's rules and removing the remark from the headers of the locked plans S-036, S-037 and S-039", the first of four questions. The Chief of Staff's mistakes in record-keeping, which turn a check of #635 red: two saves by the orchestrator changed the status page, which is the Chief of Staff's; 22 saves of plan drafts lack the line naming their plan, four of them of S-038 and not in #635; and three locked plans carry a remark behind their milestone, where only its name may stand. A: list the 24 as exceptions and take the remark out. B: rewrite the history. C: merge with that check red.
+decision: "A to all of them", which is A here. The 24 commits are listed by their full names in governance/SURFACES.md; the `milestones:` line of S-036, S-037 and S-039 reads "M7". No other word of the three plans changes.
+licenses_next: the mend of #635, and its verdict
+options_considered: B, rewriting the history; C, merging with the check red
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A to all of them")
+proposed_by: chief-of-staff
+reversibility: reversible

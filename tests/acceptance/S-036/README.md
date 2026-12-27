@@ -15,6 +15,7 @@ Written by the Check author from specs/S-036.md (frozen 26 December 2026, L-0228
 | s036-list | J2, AC5, AC6: library facts, branch commits, every pull request, an older list brought up to date |
 | s036-job | J2, J4, AC5: the workflow's starts, queue, rights and files, by GitHub's own expressions |
 | s036-home | J3, AC7: home's strips, the calm line, the portfolio's page |
+| s036-leave | AC6, J2, S-027 AC2: a list once whole stays whole: its page left and opened again, a pull request changed while main stands still, the desk of before in between |
 | s036-look | AC5's table on the screen, light and dark: tags, the row, an opened step, the map, the pointer, the grey |
 | s036-weekly | AC8: the weekly comparison names what the desk doesn't know |
 | s036-real | AC8: 0 of the named faults left in Service-Desk's and Model-Lab's real histories |
@@ -44,11 +45,12 @@ On 5cb63e43, each file run alone. "Green today" are guards and proofs of the set
 | list | 6 | no facts, branch commits or older pull requests in the list | 1: a branch rebased, merged or deleted |
 | job | 6 | the workflow as it is | 1: this check's reading of expressions |
 | home | 17 | home asks for no list; the calm line's old words; the portfolio's page has no steps | 1: a project not read is never quiet |
+| leave | 3 | home has no strip; a later opening reads no closed pull request again | 2: the page left open a day; the desk of before in between |
 | look | 4 | nothing of the small file is drawn | 0 |
 | weekly | 1 | the report names none | 0 |
 | real | 7 | the counts of the plan's Facts | 3, all Model-Lab: frozen specs, outcomes, review rounds |
 | standin | 0 | | 2 |
-| **All** | **89** | | **9** |
+| **All** | **92** | | **11** |
 
 One part of a red test is green today and would hide it: main 0, 1 and 50 pushes ahead gives the same steps already, and is red only because a review round has none.
 
@@ -88,9 +90,14 @@ Ten faults of the checks, none of the plan's rules changed. Run on the Builder's
 
 The faults were planted in the list, with the page held at its first draw: the phone works the list out again from the records within seconds, and so mends a list that is wrong alone.
 
+## After the Reviewer's first look at the build
+Three faults it found had no check; s036-leave has them, each red on 9f884460.
+- **Leaving a page** lost its older pull requests at home, on the bell, back on the page and in what the phone kept. The same check is green where the page is never left. Caught too: a strip one mark short.
+- **A pull request renamed or closed while main stands still:** never told. Green where main moves with it.
+- **A list the desk of before had kept:** that desk is the real one, taken from main at 4ac894ea and run on the same phone (s036-then.mjs). Green without it.
+
 ## Not held here
 - AC8's seconds and the day's requests to Cloudflare: the Reviewer's timing and count.
-- A version 2 set met by the old desk: the old desk's code isn't in this tree. S-027's version check holds it.
 - The merges' outcomes taken from pull requests on the real records: the clones hold no pull requests. s036-words holds the rule.
 - "Greyed" for home's strip means only that it is drawn otherwise until its page has checked it; how is the Builder's and the Design reviewer's.
 - A project not read: it is never counted among the quiet. S-020 AC54 lets no calm line stand while one can't be read, so there are no words for "not known" to hold.

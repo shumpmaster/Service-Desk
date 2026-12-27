@@ -100,7 +100,7 @@ function reader(app, settle) {
     within: (re) => { const r = page.row(re); return r ? [r, page.fold(r.attrs['data-event'])].filter(Boolean).flatMap((e) => findAll(e, () => true)) : []; },
     // Every closed part of the list opened, as a tap on its heading does (each is a <details>).
     async unfold() {
-      for (let i = 0; i < 12; i += 1) {
+      for (let i = 0; i < 99; i += 1) {
         const e = all((x) => x.tag === 'button' && /^Earlier: /.test(words(x)))[0]; if (e) { await app.tap(e); await settle(); } const l = by('data-drawn', 'shut').filter((x) => has(x, 'data-fold')); if (!l.length && !e) return;
         for (const h of l) { h.open = true; await app.docEvent('toggle', { target: h }); await settle(); }
       }

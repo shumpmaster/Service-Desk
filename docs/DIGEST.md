@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-26: 114 active rulings and 0 kills, from 232 ledger entries.
+As of 2026-12-27: 115 active rulings and 0 kills, from 234 ledger entries.
 
 ## Active rulings
 
@@ -86,6 +86,7 @@ As of 2026-12-26: 114 active rulings and 0 kills, from 232 ledger entries.
 | L-0227 | "I accept M7 with the gaps listed". M7 is reached on 26 December 2026 (decisions/questions/P-005-m7-accept.md, #633). The next work is design C's plan (L-0219), then … | 2026-12-26 | never |
 | L-0228 | "A for all 3". 1A: the newest two weeks first, older steps grey until checked. 2A: after 24 hours with nothing recorded. 3A: each pull … | 2026-12-26 | never |
 | L-0230 | "Yes to all recommendations". The clearer list is approved as design C, S-035 draft 7, with its six test files. A for reviews with no … | 2026-12-26 | never |
+| L-0234 | "Go with your reccomendation", which was A. The job notes what each step was built from, and the page uses those notes, in S-038. L-0228's … | 2026-12-27 | never |
 
 ### project
 | ID | Decision | Since | Expires |

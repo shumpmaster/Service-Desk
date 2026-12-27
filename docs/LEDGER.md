@@ -3547,7 +3547,7 @@ decided_by: orchestrator (consolidation only, no decision changed; the rulings a
 proposed_by: chief-of-staff
 reversibility: reversible
 
-## L-0251 — S-040 is approved; what is planned next is to follow Now directly; and proposals are wanted for a third button
+## L-0251 — S-040 is approved; what is planned next follows Now directly; proposals for a third button
 date: 2026-12-27
 type: ruling
 supersedes: [L-0249]
@@ -3577,7 +3577,7 @@ decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27
 proposed_by: owner
 reversibility: reversible
 
-## L-0253 — The sandbox opens from a third button and can be a project or repository of its own that agents work in; a fourth area, mechanics, is to be drawn
+## L-0253 — The sandbox opens from a third button, may be its own repository agents work in, and gets a fourth area, mechanics
 date: 2026-12-27
 type: ruling
 supersedes: [L-0252]
@@ -3589,4 +3589,18 @@ licenses_next: a mock-up of the fourth area; a proposal of how the sandbox and a
 options_considered: a button in the desk alone, with everything kept on the phone, falls short of "worked and pulled by agents"
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27; words above)
 proposed_by: owner
+reversibility: reversible
+
+## L-0254 — Two consolidations in one, to make room in the digest
+date: 2026-12-27
+type: ruling
+supersedes: [L-0246, L-0250]
+scope: P-005
+expires: never
+asked: digest/p-005.md passed its 1,600 words with L-0253. Join the two consolidation entries, changing no decision.
+decision: Both entries' work is on main. Still in force: the list's right edge stays 24 px clear of the "Needs you" bar at every width; V9's sample script stays owed (L-0152).
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed)
+proposed_by: chief-of-staff
 reversibility: reversible

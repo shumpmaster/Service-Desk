@@ -141,7 +141,8 @@ export async function deskRead(project, dir, pulls, start, maxMinutes = 90, from
   _resetKeyCache();
   const jwt = await signJwt(key, goodClaims({ exp: Math.floor(start / 1000) + 864000, iat: Math.floor(start / 1000) - 60 }));
   const certs = certsRoute([key]);
-  const github = githubOver(dir, project, pulls);
+  let github = githubOver(dir, project, pulls);
+  const pushed = () => { github = githubOver(dir, project, pulls); }; // `dir` has moved
   const clock = fakeClock(start);
   const config = { ...CONFIG, projects: [project] };
   let open = 0;
@@ -162,10 +163,10 @@ export async function deskRead(project, dir, pulls, start, maxMinutes = 90, from
   if (from && from.kept) await pageStore.save(pageStoreName(project.name), structuredClone(from.kept));
   const ready = async ({ part }) => { took.push(part); return !from.packed ? { failed: true, none: true } : ({ ok: true, bytes: from.packed[part].bytes, named: { project: project.repo, version: READY_VERSION, part, commit: from.commit, run: from.run, made_at: from.at, sha256: from.packed[part].sha256 } }); };
   ready.begun = () => null;
-  const desk = createDesk({ config, call, clock, store: createStore(null), pageStore, isVisible: () => true, onChange: () => {}, j11: true, ...(from ? { ready, builtForm: BUILT_FORM, startedAt: start } : {}) });
+  const desk = createDesk({ config, call, clock, store: createStore(null), pageStore, isVisible: () => true, onChange: () => { if (from && from.drawn) from.drawn(world); }, j11: true, ...(from && from.small ? { small: from.small } : {}), ...(from ? { ready, builtForm: BUILT_FORM, startedAt: start } : {}) });
   const settle = async () => { for (let still = 0, c = calls; still < 3; c = calls) { await new Promise((r) => setTimeout(r, 3)); still = open === 0 && c === calls ? still + 1 : 0; } };
   const pass = async (ms) => { await clock.runUntil(clock.now() + ms); await settle(); };
-  const world = () => deskWorld([{ project, model: desk.model(project.name), snap: desk.snapshot(project.name) }], desk, clock.now());
+  const world = () => ((from && from.deskWorld) || deskWorld)([{ project, model: desk.model(project.name), snap: desk.snapshot(project.name) }], desk, clock.now());
   desk.start();
   if (from) world().shown(project.repo); // opened at the project's page, not on home first
   await clock.runUntil(start + 10);
@@ -175,7 +176,7 @@ export async function deskRead(project, dir, pulls, start, maxMinutes = 90, from
   if (from && from.first) await from.first({ desk, world, name: project.name, repo: project.repo, pass });
   let minutes = 0;
   while (minutes < maxMinutes && !(desk.pageReads(project.name).done && !desk.snapshot(project.name).pulls.unread)) { if (from) world(); await clock.runUntil(clock.now() + 60_000); await settle(); minutes += 1; }
-  if (from && from.then) await from.then({ desk, world, asked, pageStore, name: project.name, repo: project.repo, pass });
+  if (from && from.then) await from.then({ desk, world, asked, pageStore, name: project.name, repo: project.repo, pass, pushed });
   const nowMs = clock.now();
   world();
   desk.keepPages();

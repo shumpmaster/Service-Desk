@@ -18,8 +18,8 @@ test('S-028 AC5, AC6: names, keyboard, comfort settings, and home', { concurrenc
     await s.full(); await s.openPanel(); assert.equal((await s.bar()).expanded, 'true'); await s.tapBar(); await s.shut(); assert.equal((await s.bar()).expanded, 'false'); await s.page.close();
   });
 
-  sub('AC5: it comes next after the tab bar in reading order, on home and on a project\'s page', async () => {
-    for (const h of ['#/t/', P(SD)]) { const s = await ph.open(h); await s.full(); const next = await s.x(() => { const l = [...document.querySelectorAll('a[href],button,summary,input,textarea,[tabindex]:not([tabindex="-1"]),[role="button"]')].filter((e) => window.__x.shown(e) && !e.closest('[inert],[aria-hidden="true"]')); const tabs = l.filter((e) => e.closest('.tl-tabbar')); const i = l.indexOf(tabs[tabs.length - 1]); const n = l[i + 1]; return n ? (n === window.__x.bars()[0] ? 'the bar' : window.__x.name(n)) : 'nothing'; }); assert.equal(next, 'the bar', h); await s.page.close(); }
+  sub('AC5: it comes next after the tab bar in reading order, on a project\'s page', async () => {
+    for (const h of [P(SD)]) { const s = await ph.open(h); await s.full(); const next = await s.x(() => { const l = [...document.querySelectorAll('a[href],button,summary,input,textarea,[tabindex]:not([tabindex="-1"]),[role="button"]')].filter((e) => window.__x.shown(e) && !e.closest('[inert],[aria-hidden="true"]')); const tabs = l.filter((e) => e.closest('.tl-tabbar')); const i = l.indexOf(tabs[tabs.length - 1]); const n = l[i + 1]; return n ? (n === window.__x.bars()[0] ? 'the bar' : window.__x.name(n)) : 'nothing'; }); assert.equal(next, 'the bar', h); await s.page.close(); }
   });
 
   sub('AC5: the panel is a dialog with a heading; focus goes to the heading, stays inside by Tab and Shift+Tab, and returns to the bar on closing', async () => {

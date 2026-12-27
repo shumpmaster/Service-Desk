@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { eventsAt, keptReadOf } from '../../src/lib/ready.js';
+import { READY_VERSION, eventsAt, keptReadOf } from '../../src/lib/ready.js';
+import { SMALL_HOUR_MS } from '../../src/lib/smallask.js';
 import { pageStoreName } from '../../src/lib/scheduler.js';
 import { makeSet, packSet } from '../../src/tools/ready-list.mjs';
 import { deskRead, fixedPulls, makeRepo } from './ready-records.mjs';
@@ -198,4 +199,54 @@ test('S-036: a list a desk before this one kept without its records\' facts, bra
     const r = await deskRead(SD, w.dir, w.given, start, 90, { ...from, kept });
     assert.deepEqual([r.took, Object.keys(r.read.branchCommits).length, r.read.pulls.list.length], [['list', 'reads'], Object.keys(whole.branchCommits).length, whole.pulls.list.length], gone.join());
   }
+});
+
+// ---------- beside S-039: a confirmed list is greyed once for each push, and for nothing that brings it nothing new ----------
+/** The project's page held open on a confirmed list. `drawn` gets every drawing the desk asks for from there on: whether it is greyed, its list and its checks. */
+async function heldOpen(project, w, more, then) {
+  const packed = await packSet(w.set(MADE, '7'));
+  const commit = w.git(['rev-parse', 'main']).trim();
+  const drawn = [];
+  let on = false;
+  const look = (world, repo = project.repo) => { const p = world().pages[repo]; drawn.push({ grey: p.unread.plan || p.unread.records || p.unread.branches || p.asOf != null, events: p.events, checks: p.checks }); };
+  await deskRead(project, w.dir, w.given, Date.parse(t(120)), 90, { packed, commit, run: '7', at: MADE, ...more, drawn: (world) => { if (on) look(world); }, then: async (d) => {
+    await d.pass(120_000);
+    look(d.world);
+    assert.deepEqual([drawn[0].grey, d.desk.pageReads(d.name).sure], [false, true], 'the setting: confirmed');
+    on = true;
+    await then(d, drawn);
+    on = false;
+  } });
+}
+for (const project of [SD, OLDER_MODEL]) test(`S-036 AC6 with S-039 AC1: ${project.model}, the day's read of the pull requests greys no page where nothing moved, nor where GitHub refuses it, nor does leaving the page and coming back`, async () => {
+  const w = world(project, OLD, pullsOld);
+  await heldOpen(project, w, {}, async (d, drawn) => {
+    const reads = () => d.asked.filter((c) => c.pulls).length;
+    const was = reads();
+    for (let h = 0; h < 25; h += 1) await d.pass(3_600_000);
+    assert.equal(reads(), was + 1, 'the setting: read once more in the day');
+    w.given.pages.splice(0, Infinity, '{"data":null}');
+    for (let h = 0; h < 24; h += 1) await d.pass(3_600_000);
+    assert.ok(d.desk.snapshot(d.name).pulls.failure, 'the setting: refused');
+    d.desk.leavePage(d.name);
+    await d.pass(600_000);
+    d.world().shown(d.repo);
+    await d.pass(600_000);
+    assert.ok(drawn.length > 50, `${drawn.length} drawings`);
+    assert.deepEqual([drawn.filter((x) => x.grey).length, drawn.every((x) => x.events === drawn[0].events)], [0, true]);
+  });
+});
+
+test('S-036 AC5 with S-039 AC1: the small file\'s arrival, the first and the later ones, greys no confirmed list and builds none again', async () => {
+  const w = world(SD, OLD, pullsOld);
+  const oid = w.git(['rev-parse', 'main']).trim();
+  let n = 0;
+  const small = async () => { n += 1; return n === 1 ? { failed: true } : { value: { project: SD.repo, version: READY_VERSION, run: String(n), made_at: t(120 + n), part: 'checks', pulls: [], main: n > 2 ? [{ run: '5', commit: oid.slice(0, 12), flow: 'governance', word: 'failed', ended: Date.parse(t(5)) / 1000 }] : [], deploys: [], left: 0 } }; };
+  await heldOpen(SD, w, { small }, async (d, drawn) => {
+    const { version } = d.desk.pageReads(d.name);
+    for (let k = 0; k < 4; k += 1) await d.pass(SMALL_HOUR_MS + 60_000);
+    assert.ok(n >= 4, `the setting: ${n} asked for`);
+    assert.deepEqual([...new Set(drawn.map((x) => (x.checks && x.checks.value ? x.checks.value.main.length : null)))], [null, 0, 1], 'the setting: each is on the page');
+    assert.deepEqual([drawn.filter((x) => x.grey).length, drawn.every((x) => x.events === drawn[0].events), d.desk.pageReads(d.name).version], [0, true, version]);
+  });
 });

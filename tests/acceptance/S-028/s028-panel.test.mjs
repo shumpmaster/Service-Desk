@@ -1,4 +1,4 @@
-// S-028 AC4: the panel, opened by a real tap on the bar, on home and on a project's page: what it holds, how fast it
+// S-028 AC4: the panel, opened by a real tap, on home's line on home (S-040 AC1) and on the bar on a project's page: what it holds, how fast it
 // comes, every way it closes, and the page behind it, which stands exactly where it was. Check author, from the frozen
 // spec, before any work exists. Red today: the desk has no bar and no panel.
 import { test } from 'node:test';
@@ -13,10 +13,10 @@ test('S-028 AC4: the panel', { concurrency: 2 }, async (t) => {
   const { sub, done } = lanes(t);
 
   for (const [n, hash] of [['home', '#/t/'], ['a project\'s page', P(SD)], ['another project\'s page', P(PF)]]) {
-    for (const how of ['full', 'drawn back']) {
-      sub(`the bar tapped ${how} on ${n}: the panel holds every waiting step of every project, in their order, each with its Show on timeline, under its heading and count`, async () => {
+    for (const how of hash === '#/t/' ? ['line'] : ['full', 'drawn back']) {
+      sub(`${how === 'line' ? 'home\'s line tapped' : `the bar tapped ${how}`} on ${n}: the panel holds every waiting step of every project, in their order, each with its Show on timeline, under its heading and count`, async () => {
         const s = await ph.open(hash); await s.full(); const errs = [];
-        if (how === 'drawn back') { await s.page.setViewportSize({ width: 390, height: 560 }); await s.full(); const stop = await s.keepScrolling(1); await s.see('the bar drawn back', (o) => o.bar.back, 10000); await s.tapBar(); await stop(); } else await s.tapBar();
+        if (how === 'drawn back') { await s.page.setViewportSize({ width: 390, height: 560 }); await s.full(); const stop = await s.keepScrolling(1); await s.see('the bar drawn back', (o) => o.bar.back, 10000); await s.tapBar(); await stop(); } else await (how === 'line' ? s.tapLine() : s.tapBar());
         await s.see('the panel open', (o) => o.panel.open); await still(s); const p = await s.panel();
         assert.deepEqual(p.waits.map((c) => c.id), order, 'its steps, in S-020 AC18\'s order');
         for (const c of p.waits) if (!/Show on timeline/.test(c.text) || !/(Decide what's next|Answer)/.test(c.text)) errs.push(`${c.id} lacks a button: ${c.text}`);
@@ -73,7 +73,7 @@ test('S-028 AC4: the panel', { concurrency: 2 }, async (t) => {
       const at = (await s.panel()).waits.find((c) => c.id === id).box; await card.getByText(n === 'Answer' ? /^Answer$/ : /^Decide what.s next$/).first().tap();
       const sheet = await s.until('its sheet', (o) => o.dialog && /Open on GitHub/.test(o.dialog), 5000).catch(() => s.look()); assert.ok(/Open on GitHub/.test(sheet.text) && !(await s.bar()).there, `the step's sheet did not open: ${String(sheet.dialog).slice(0, 80)}`);
       await s.page.locator('[role="dialog"]:visible').filter({ hasText: 'Open on GitHub' }).locator('[aria-label="Close"]:visible').first().tap(); await s.see('the panel again', (o) => o.panel.open); await still(s); await s.page.waitForTimeout(300);
-      const now = (await s.panel()).waits.find((c) => c.id === id).box; assert.ok(Math.abs(now.y - at.y) <= 1, `its card stood at ${at.y}, and now at ${now.y}`); await s.tapBar(); await s.shut(); assert.equal(await s.x(() => location.hash), '#/t/', 'the page under it is another'); assert.ok(Math.abs((await s.x(() => scrollY)) - y) <= 1, 'the page under it moved'); await s.page.close();
+      const now = (await s.panel()).waits.find((c) => c.id === id).box; assert.ok(Math.abs(now.y - at.y) <= 1, `its card stood at ${at.y}, and now at ${now.y}`); await s.tapClose(); await s.shut(); assert.equal(await s.x(() => location.hash), '#/t/', 'the page under it is another'); assert.ok(Math.abs((await s.x(() => scrollY)) - y) <= 1, 'the page under it moved'); await s.page.close();
     });
   }
 
@@ -107,7 +107,7 @@ test('S-028 AC4: a read while it is open', { concurrency: 2 }, async (t) => {
     const w = await world(u, { quiet: true, ml: { ask: 'P-001-ml-question' } }); w.all = 1; const ph = await phone(w); const s = await ph.open('#/t/'); await s.full(); assert.equal((await s.openPanel()).waits.length, 1); answered(w, ML, 'P-001-ml-question'); await s.pace(6); const o = await s.see('"Nothing needs you." in the open panel', (x) => x.panel.open && x.panel.waits.length === 0 && /Nothing needs you\./.test(x.panel.text), 60000); assert.ok(!/\b0\b/.test(o.panel.heading), o.panel.heading);
   });
   sub('a project that cannot be read is named in it, and with the last known step answered it does not say nothing needs you (S-020 AC54); a late desk\'s banner stands above the cards', async (u) => {
-    const w = await world(u, { quiet: true, ml: { ask: 'P-001-ml-question' } }); w.all = 1; w.gh.fail((e) => e.repo === PF, { left: 1e9, status: 502 }); const ph = await phone(w); const s = await ph.open('#/t/', { wait: false, speed: 20 }); await s.see('the bar', (o) => o.bar.there && /^1/.test(o.bar.count || ''), 60000); await s.openPanel(); const one = await s.see('the unread project named in the panel', (o) => o.panel.open && /portfolio/.test(o.panel.text), 8000); assert.equal(one.panel.waits.length, 1);
+    const w = await world(u, { quiet: true, ml: { ask: 'P-001-ml-question' } }); w.all = 1; w.gh.fail((e) => e.repo === PF, { left: 1e9, status: 502 }); const ph = await phone(w); const s = await ph.open('#/t/', { wait: false, speed: 20 }); assert.match((await s.line(60000)).text, /^1 thing needs you/); await s.openPanel(); const one = await s.see('the unread project named in the panel', (o) => o.panel.open && /portfolio/.test(o.panel.text), 8000); assert.equal(one.panel.waits.length, 1);
     answered(w, ML, 'P-001-ml-question'); const none = await s.see('the step gone', (o) => o.panel.open && o.panel.waits.length === 0, 60000); assert.ok(!/Nothing needs you/.test(none.panel.text), `it says nothing needs the owner while a project is unread: ${none.panel.text}`);
     const v = await world(u); const s2 = await (await phone(v)).open('#/t/', { speed: 20 }); await s2.full(); v.gh.fail(() => true, { left: 1e9, status: 502 }); await s2.openPanel(); const late = await s2.see('the late desk\'s banner in the panel', (o) => o.panel.open && /Late: /.test(o.panel.text), 40000); const at = late.panel.text.indexOf('Late: '); assert.ok(at < late.panel.text.indexOf('Sample Build gate'), 'the banner is not above the cards');
   });

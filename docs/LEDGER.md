@@ -3662,3 +3662,17 @@ options_considered: none
 decided_by: orchestrator (a record put right; the ruling is L-0251's)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0259 — #636 is merged: a push greys an open page once, and home has no side bar
+date: 2026-12-27
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: "Will you give your verdict on #636 and merge it into main?" Told with it: both reviews passed; what falls short; two older tests are red on main too (s033d-steady, 263 s here and 276 s on main against 240; s027-set, which comes and goes on a busy machine); preview only, never production.
+decision: "Verdict applied and merged". Verdict PASS on 2e010e84, merged as 8a94ebbd at 17:34 UTC. S-039 and S-040 are on main. The deploy of the preview waits for the owner's own approval.
+licenses_next: the preview deploy, by the owner; then the gaps plan, S-036 with S-037
+options_considered: none
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27; words above)
+proposed_by: chief-of-staff
+reversibility: reversible

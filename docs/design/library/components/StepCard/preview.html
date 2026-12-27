@@ -1,0 +1,22 @@
+<!-- @dsCard group="Desk" height=330 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>StepCard</title>
+<style>
+.sc{background:var(--surface);border-radius:16px;box-shadow:0 1px 3px #1c1d2114;padding:0 12px;margin:12px 0}
+.sc.wait{background:var(--status-wait-tag-bg);border:1.5px solid var(--status-wait-arc)}
+.sc .h{display:flex;gap:8px;padding:8px 24px 6px 0;border-bottom:1px solid var(--separator);font:600 15px/20px var(--font-sans)}
+.sc .h b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.sc .h span{font-weight:400;color:var(--text-2)}
+.sc .r{padding:9px 0}.sc .r+.r{border-top:1px solid var(--separator)}
+.sc .l1{display:flex;gap:6px;padding-right:24px;align-items:center;font:400 13px/18px var(--font-sans);color:var(--text-2)}.sc .l1 .q{margin-left:auto;font:600 12px/18px var(--font-sans);color:var(--text-1)}.sc .l1 .tm{font-size:12px}.sc .l1 .tm:first-of-type{margin-left:auto}.sc .l1 .q+.tm{margin-left:0}
+.sc .t{font:400 15px/20px var(--font-sans);color:var(--text-1)}.sc .t.m{font:600 17px/22px var(--font-sans)}.sc .t.s{font-weight:600}
+</style></head>
+<body>
+<div class="dk-stage col" style="max-width:393px">
+<div class="sc"><div class="h"><b>Only a review of a plan is called a spec review</b><span>#632</span></div>
+<div class="r"><div class="l1">Review <em class="dk-tag" style="font-style:normal">Passed</em><span class="tm">9:31 am</span></div><div class="t">Review of #632 by the reviewer</div></div>
+<div class="r"><div class="l1">Merge <em class="dk-tag" style="font-style:normal">Merged</em><span class="tm">9:35 am</span></div><div class="t m">Only a review of a plan is called a spec review</div></div></div>
+<div class="sc wait"><div class="r"><div class="l1">Pull request <em class="dk-tag wait" style="font-style:normal">Waiting</em><span class="q">#634</span><span class="tm">11:33 am</span></div><div class="t s">The session at work gets its line</div></div></div>
+</div>
+</body>
+</html>

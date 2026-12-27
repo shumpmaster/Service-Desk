@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Timeline list: clearer sections</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--f:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;--g:light-dark(#f7f8fb,#000);--s:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1d21,#f2f2f7);--t2:light-dark(#5a5c60,#a5a5ac);--t3:light-dark(#a4a5a9,#636366);--sep:light-dark(#e3e3e8,#38383c);--fill:light-dark(#eeeef2,#2c2c2e);--acc:light-dark(#0759bd,#6cb0ff);--ok:light-dark(#1a6e3e,#6fd097);--okb:light-dark(#e3f1e8,#17301f);--wt:light-dark(#855808,#e8b95c);--wtb:light-dark(#f6eddb,#352a14);--wta:light-dark(#ddb773,#80642f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--g);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header,.foot{max-width:1760px;margin:auto;padding:24px 16px 12px}
+h1{font-size:32px;line-height:1.08;margin:0 0 8px;letter-spacing:-.02em}
+header p,.foot p{margin:0 0 8px;max-width:66ch;color:var(--t2)}
+nav{position:sticky;top:0;z-index:5;background:var(--g);padding:8px 16px;border-bottom:1px solid var(--sep);display:flex;gap:4px}
+nav button{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);font:600 15px/1.1 var(--f);padding:4px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--g)}
+nav button:focus-visible,.show:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:1760px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding:12px 16px 24px}
+.o h2{font-size:20px;margin:8px 0 2px}.o>p{margin:0 0 12px;color:var(--t2);font-size:15px}
+@media(max-width:1199px){main{display:block;max-width:480px}.o{display:none}.o.on{display:block}.o h2{margin-top:4px}}
+@media(min-width:1200px){nav{display:none}.o>p{min-height:88px}}
+svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h3,h4,.r p{margin:0}.r{display:flex;gap:10px}.x{flex:1;overflow-wrap:anywhere}
+.i{width:26px;height:26px;flex:none;display:grid;place-items:center;color:var(--t2);position:relative}
+.m{font-size:13px;line-height:18px;color:var(--t2)}.tg{display:inline-block;font:600 12px/20px var(--f);padding:0 8px;border-radius:6px;background:var(--fill);color:var(--t2);margin:2px 4px 2px 0}
+.t{font-size:15px;line-height:20px;font-weight:400}.d{font-size:14px;line-height:19px;color:var(--t2)}
+.show{min-height:44px;border:0;border-radius:10px;background:var(--fill);color:var(--t2);font:14px/18px var(--f);padding:6px 12px;text-align:left;margin-top:6px;max-width:100%}.show b{color:var(--ink)}
+.k{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{font:600 12px/20px var(--f);border-radius:6px;padding:0 7px;background:var(--fill);color:var(--t2)}.chip.ok{background:var(--okb);color:var(--ok)}.chip.cw{background:var(--wtb);color:var(--wt)}
+.tm{margin-left:auto;font-size:13px;color:var(--t2);white-space:nowrap}
+/* today */
+.now h3{font-size:19px;padding:8px 4px}.now h4{display:none}.now .r{padding:7px 4px}.now .big .t{font-weight:600}
+.now .wait{background:var(--wtb);border-block:1px solid var(--wta);margin:4px -16px;padding-inline:20px}
+/* A: groups */
+.a h3,.c h3{font-size:22px;line-height:26px;padding:12px 4px 8px;letter-spacing:-.01em}
+.p{background:var(--s);border-radius:16px;margin:0 0 14px;padding:2px 12px 6px;box-shadow:0 1px 3px #1c1d2114}
+.p h4{display:flex;gap:8px;font-size:15px;line-height:20px;padding:12px 0 10px;border-bottom:1px solid var(--sep)}.p h4 span{color:var(--t2);font-weight:400;margin-left:auto;white-space:nowrap}
+.a .r{padding:10px 0}.a .r+.r{border-top:1px solid var(--sep)}.a .big .t{font-weight:600}
+/* B: weight */
+.b h3{font-size:19px;padding:8px 4px}.b h4{display:none}.b .r{padding:9px 4px}
+.b .big .t{font-size:17px;line-height:22px;font-weight:650}.b .big{padding-top:16px}.b .big .i{width:34px;height:34px;margin-inline:-4px;border-radius:50%;background:var(--ink);color:var(--g)}
+.b .who,.c .who{font-size:12.5px;color:var(--t2);margin-top:4px}
+.b .d,.c .d{border-left:2px solid var(--sep);padding-left:10px;margin-top:6px}
+.b .small{padding-block:3px}.b .small .t,.c .small .t{font-size:14px;color:var(--t2)}
+/* C: both */
+.c .r{padding:11px 0}.c .r+.r{border-top:1px solid var(--sep)}
+.c .big .t{font-size:17px;line-height:22px;font-weight:650}.c .big .i{border-radius:50%;background:var(--ink);color:var(--g)}
+.c .p.w{box-shadow:0 0 0 1.5px var(--wta)}.c .wait .t,.a .wait .t,.b .wait .t{font-weight:600}
+.b .wait{background:var(--wtb);border-radius:14px;padding:12px 10px}.b .wait .chip{background:var(--s)}
+.c .show,.a .show{width:100%}
+</style></head><body>
+<header><h1>Timeline list: clearer sections</h1><p>The same rows and the same words in every version. Only spacing, size and grouping change, plus a short heading on each card in A and C. The map and the glass buttons stay as they are, so they aren't drawn here.</p></header>
+<nav id="nav" aria-label="Version"></nav><main id="main"></main>
+<div class="foot"><p>The rows are real, from Service-Desk on 25 December, apart from one: the amber "Waiting on you" row is a sample, so you can see how it stands out.</p></div>
+<script>{
+const ic={pr:'<circle cx="4" cy="3.5" r="1.6"/><circle cx="4" cy="12.5" r="1.6"/><circle cx="12" cy="12.5" r="1.6"/><path d="M4 5v6M12 11V6.5a2 2 0 0 0-2-2H7.5M9 3 7.5 4.5 9 6"/>',mg:'<circle cx="4" cy="3.5" r="1.6"/><circle cx="4" cy="12.5" r="1.6"/><circle cx="12.5" cy="8.5" r="1.6"/><path d="M4 5v6M4 5c.5 2.500 3 3.500 7 3.500"/>',ey:'<path d="M1 8s2.500-4.500 7-4.500S15 8 15 8s-2.500 4.500-7 4.500S1 8 1 8z"/><circle cx="8" cy="8" r="2"/>',sp:'<path d="M4 1.500h5.500L12.500 4.500v10h-8.500zM6.500 7.500h4M6.500 10.500h4"/>'};
+const svg=k=>`<svg viewBox="0 0 16 16" aria-hidden="true">${ic[k]}</svg>`;
+const G=[
+{name:'Frozen plans and registered experiments',ref:'#630',rows:[
+ {i:'pr',k:'Pull request',s:'Merged',c:'ok',h:'2:51 pm',w:'the scheduler',n:'3.3.1618',t:'Frozen plans and registered experiments say so, not Unknown',d:'Three things fall short. 21 steps still say "Unknown": for 12 the file gives no word, and for 9 drafted plans the desk doesn\'t read the older version that says "draft".'},
+ {i:'ey',k:'Spec review',s:'Passed',c:'ok',h:'3:43 pm',w:'the scheduler',n:'3.3.1620',tag:'recorded at',t:'not recorded',nr:1,d:'All four must-fixes are met, and I found nothing new that would harm the owner or the build. The 68 red tests are exactly the 68 on L-0126\'s list. Three small wording points can be settled at the freeze.'},
+ {i:'mg',big:1,k:'Merge',s:'Merged',c:'ok',h:'7:13 pm',w:'GitHub',n:'3.3.1624',t:'Frozen plans and registered experiments say so, not Unknown',d:'What it changed: not recorded',r:'16 changes'},
+ {i:'sp',small:1,k:'A spec is drafted',s:'frozen',h:'7:13 pm',w:'GitHub',n:'3.3.1625',t:'Spec S-034 — Release pull requests show as waiting on the owner',d:'What it changed: not recorded'}]},
+{name:'Releases ready for you',ref:'#631',w:1,rows:[
+ {i:'pr',k:'Pull request',s:'open',h:'7:21 pm',w:'GitHub',n:'3.3.1626',tag:'reconstructed',t:'Releases ready for you show as waiting on you',d:'Four things fall short. Phone notices start as soon as you merge.'},
+ {i:'pr',wait:1,k:'Pull request',s:'Waiting on you',c:"cw",h:'8:05 pm',w:'sample row',n:'3.3.1627',t:'Releases ready for you show as waiting on you',d:'waiting 12 min'}]}];
+const row=(r,v)=>{const cls=`r${r.big?' big':''}${r.small?' small':''}${r.wait?' wait':''}`,tag=r.tag?`<span class="tg">${r.tag}</span>`:'',roll=r.r?`<button class="show" aria-expanded="false">${r.r} · <b>Show</b></button>`:'';
+ const old=v==='now'||v==='a';
+ const top=old?`<div class="m">${r.k} · ${r.s} · ${r.h} · ${r.w} · ${r.n}</div>${tag}`:`<div class="k"><span class="m">${r.k}</span><span class="chip ${r.c||''}">${r.s}</span><span class="tm">${r.h}</span></div>`;
+ return `<div class="${cls}"><span class="i">${svg(r.i)}</span><div class="x">${top}<p class="t">${r.t}</p><p class="d">${r.d}</p>${old?'':`<div class="who">${r.w} · ${r.n} ${tag}</div>`}${roll}</div></div>`};
+const V=[['now','Today','Today','Everything has nearly the same weight, and only the spacing tells one row from the next.'],
+['a','A','A. Group by piece of work','Each pull request and its steps share one white card with a heading. The rows inside look as they do today.'],
+['b','B','B. Give each row an order','No cards. State becomes a coloured tag, time moves to the right, details sit behind a thin line, and merges stand out.'],
+['c','C','C. Both together (recommended)','A card for each piece of work, and inside it every row reads the same way: what, state, time, title, details, action.']];
+const main=document.getElementById('main'),nav=document.getElementById('nav');
+main.innerHTML=V.map(([v,,h,p])=>`<section class="o ${v}" id="${v}"><h2>${h}</h2><p>${p}</p><h3>Sprint 3.3, M7</h3>${G.map(g=>{const inn=`<h4>${g.name}<span>${g.ref}</span></h4>${g.rows.map(r=>row(r,v)).join('')}`;return v==='a'||v==='c'?`<div class="p${g.w?' w':''}">${inn}</div>`:inn}).join('')}</section>`).join('');
+nav.innerHTML=V.map(([v,s])=>`<button data-v="${v}">${s}</button>`).join('');
+const pick=v=>{for(const o of main.children)o.classList.toggle('on',o.id===v);for(const b of nav.children)b.setAttribute('aria-pressed',b.dataset.v===v)};
+nav.onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.v)};
+const ch='<br>Code review of #630 filed<br>Freeze S-034 again, after its plan review was filed<br>A frozen spec and a registered experiment show their own word, not "Unknown"<br>and 13 more';
+main.onclick=e=>{const b=e.target.closest('.show');if(!b)return;const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);b.innerHTML=o?'16 changes · <b>Show</b>':`16 changes · <b>Hide</b>${ch}`};
+pick('c');
+}</script></body></html>

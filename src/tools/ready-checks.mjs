@@ -326,7 +326,8 @@ export async function smallOf(gh, project, { now, run, before = null, also = nul
   const listed = await part(() => reads.pullsOf(gh, at, { spare: 6 }), []);
   for (const p of listed) {
     const l = line.get(p.number);
-    if (l && p.closed && l[1] === short(p.head) && !(l[4] > t - WEEK)) pulls.push([p.number, l[1], l[2], l[3] || was]);
+    // settled: closed, and its checks ended over a week ago. "None" while it was open isn't: they may only have begun after
+    if (l && p.closed && l[1] === short(p.head) && !(l[4] > t - WEEK) && !(l[2] === 'none' && l[5])) pulls.push([p.number, l[1], l[2], l[3] || was]);
     else asks.push(p);
   }
   const got = await part(() => reads.checksOn(gh, at, [...new Set(asks.map((p) => p.head))], { spare: 3 }), new Map());

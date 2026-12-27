@@ -3299,3 +3299,18 @@ options_considered: none
 decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
 proposed_by: check-author
 reversibility: reversible
+
+## L-0234 — Steps lose their grey early by the job's own record (S-038), after the gaps plan
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-037
+scope: P-005
+expires: never
+asked: "Should steps lose their grey early by A, the job's own record in a new short plan after the gaps plan, or B, the hand-written rule now?" Told with it: A needs a round of its own, four more merges and one more preview deploy; until it is live all the grey goes at once, about 45 seconds on a weak signal, passing 60 around the end of January, and the owner is told before that; nobody has tried A, and if its trials fail B or all at once can still be chosen; the finished plan comes for approval before anything is built.
+decision: "Go with your reccomendation", which was A. The job notes what each step was built from, and the page uses those notes, in S-038. L-0228's 1A stands, but goes live with S-038 and no longer with S-036. S-037 stays frozen as it is; these of its lines wait for S-038: AC2, AC3, AC4 and J2 whole; AC1's 15 and 30 seconds and its 9 in 10; AC5's names and count of steps put right; AC6's one more request; J1's cut in two and its sixth file. The rest of S-037 goes live with S-036: the packed list, its head, all confirmed within 20 and 60 seconds, the sign and the weekly comparison. S-036's one timing leaves out the limits for the newest steps until S-038.
+licenses_next: S-038's plan review and its question to the owner; S-037's locked checks cut to what stays
+options_considered: B, the hand-written rule of S-037's trial, now
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Go with your reccomendation")
+proposed_by: chief-of-staff
+reversibility: reversible

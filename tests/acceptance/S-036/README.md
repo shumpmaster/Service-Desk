@@ -20,7 +20,7 @@ Written by the Check author from specs/S-036.md (frozen 26 December 2026, L-0228
 | s036-real | AC8: 0 of the named faults left in Service-Desk's and Model-Lab's real histories |
 | s036-standin | The stand-in for GitHub answers as GitHub does (the forms were read there on 26 December 2026) |
 
-Rows are found by `data-event` alone, never by their neighbours or parent, so S-035's cards change nothing here.
+Rows are found by `data-event` alone, never by their neighbours or parent, so S-035's cards change nothing here. The steps of an opened fold stand beside their row, in the part named for it (`data-k` "tl-rolls <event>"); they are read there and never counted as rows.
 
 ## What the Builder provides
 The plan leaves these open; the checks fix them.
@@ -29,7 +29,7 @@ The plan leaves these open; the checks fix them.
 - **The server:** `/api/ready?project=&version=&part=checks[&run=<the run held>]`. 200 with the bytes and `x-ready-run`, `-size`, `-sha256`, `-uploader`, `-made`, `no-store`; for the same run a status from 200 to 399 with an empty body, after 1 request to GitHub; else at most 3.
 - **On the release:** the label is `<run id> <RFC 3339>`, as the sets' is; the uploader is the job's account.
 - **In the workflow:** the second job knows a small file is handed on by an output of the first whose name holds "check" or "small".
-- **On the page, as today:** `data-roll` for a fold's button, `data-k` `tl-project-<project>`, `tl-calm` and `tl-branch-map`, and a strip that ends in "now".
+- **On the page, as today:** `data-roll` for a fold's button, `data-k` `tl-rolls <event>` for its opened steps, `data-k` `tl-project-<project>`, `tl-calm` and `tl-branch-map`, and a strip that ends in "now".
 
 ## Red today, green after
 On 5cb63e43, each file run alone. "Green today" are guards and proofs of the setting; they stay green.
@@ -72,6 +72,15 @@ The owner's yes covers the ones the plan names (specs/S-036.md, "Locked tests th
 - **s036-look:** a stand-in drew the plan's folds on today's page. The right one passes; red tags drawn grey, a failed step without its band, a coloured row, a pushed-down page, a mark added to the map and words drawn while the list is grey are each caught.
 - **s036-job:** a workflow written by the plan passes all 7, and S-027's changed job check. Caught: one queue for every start, a fork's run let in, and old small files kept. `S036_WORKFLOW` names another file to read.
 - **s036-real** counts what the plan counted: Model-Lab has no frozen spec without its step, as the plan says.
+
+## Mended when the data side was built
+Four faults of the checks, none of the plan's rules changed. Run on the Builder's data side, s036-list, s036-words and s036-real are green.
+- **An opened fold was read in the row alone,** but its steps stand beside it (s036-desk, s036-look, s036-file, s036-checks). Caught with it: a fact, a commit or a round left out or not folded, and a round with the wrong state.
+- **The sample's merges held none of their branch's files,** which Git never makes, so S-012 came to main only with a later rewording (s036-repo). Caught: S-012 frozen on the branch's day, on the rewording's, or never.
+- **A folded round was looked for by its outcome's words.** The plan asks for a step; the reader's check holds the outcome (s036-words).
+- **A step's source may be `path:line@commit`,** where one file holds several rounds (s036-real). Caught: either of those two files without its steps.
+
+The faults were planted in the list, with the page held at its first draw: the phone works the list out again from the records within seconds, and so mends a list that is wrong alone.
 
 ## Not held here
 - AC8's seconds and the day's requests to Cloudflare: the Reviewer's timing and count.

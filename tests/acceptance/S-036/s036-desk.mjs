@@ -87,9 +87,16 @@ function reader(app, settle) {
   const page = {
     all, by, text: () => words(app.view),
     // A row of the list, found by its event's own address alone (S-035 may draw it in a card).
-    rows: () => by('data-event').filter((e) => has(e, 'data-row') || !by('data-event', e.attrs['data-event']).some((o) => o !== e && has(o, 'data-row'))),
+    // The steps of an opened fold stand beside its row, in a part named for it (`data-k` "tl-rolls <event>"); they are no
+    // rows of their own (specs/S-036.md AC5, "Where they stand"), so they aren't among these.
+    fold: (id) => by('data-k', `tl-rolls ${id}`)[0] || null,
+    rows: () => { const inner = new Set(by('data-k', /^tl-rolls /).flatMap((f) => findAll(f, (e) => has(e, 'data-event')))); return page.steps().filter((e) => !inner.has(e)); },
+    steps: () => by('data-event').filter((e) => has(e, 'data-row') || !by('data-event', e.attrs['data-event']).some((o) => o !== e && has(o, 'data-row'))),
     row: (re) => { const of = (f) => page.rows().filter((e) => f(e.attrs['data-event'])); const whole = typeof re === 'string' ? of((i) => i.endsWith(`/${re}`)) : []; const l = whole.length ? whole : of((i) => (typeof re === 'string' ? i.includes(re) && !/^[0-9a-z]/i.test(i.slice(i.indexOf(re) + re.length)) : re.test(i))); if (l.length > 1) throw new Error(`the setting: ${l.length} rows match ${re}`); return l[0] || null; },
     say: (re) => { const r = page.row(re); return r ? words(r) : null; },
+    // The row and, where its fold is open, the steps in it.
+    whole: (re) => { const r = page.row(re); const f = r && page.fold(r.attrs['data-event']); return r ? words(r) + (f ? ` ${words(f)}` : '') : null; },
+    within: (re) => { const r = page.row(re); return r ? [r, page.fold(r.attrs['data-event'])].filter(Boolean).flatMap((e) => findAll(e, () => true)) : []; },
     // Every closed part of the list opened, as a tap on its heading does (each is a <details>).
     async unfold() {
       for (let i = 0; i < 12; i += 1) {
@@ -98,7 +105,7 @@ function reader(app, settle) {
       }
     },
     // The fold on a row: its closed line, and what it holds once opened.
-    async show(re) { const r = page.row(re); const b = r && findAll(r, (x) => has(x, 'data-roll'))[0]; if (!b) return null; const closed = words(b); if (b.attrs['aria-expanded'] !== 'true') { await app.tap(b); await settle(); } return { closed, open: words(page.row(re)), row: page.row(re) }; },
+    async show(re) { const r = page.row(re); const b = r && findAll(r, (x) => has(x, 'data-roll'))[0]; if (!b) return null; const closed = words(b); if (b.attrs['aria-expanded'] !== 'true') { await app.tap(b); await settle(); } return { closed, open: page.whole(re), row: page.row(re) }; },
     // The row of one step, brought up by its own address, its fold opened: { closed, open, row }; `closed` is '' with none.
     async see(repo, id) { await page.go(EVENT(repo, `${OWNER}/${repo}/${id}`)); await page.unfold(); const row = page.row(id); if (!row) return null; return (await page.show(id)) || { closed: '', open: words(row), row }; },
     async card(repo, id) { await page.go(`${PROJECT(repo)}/s/event/${encodeURIComponent(`${OWNER}/${repo}/${id}`)}`); return page.sheet(); },

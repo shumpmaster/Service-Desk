@@ -17,12 +17,15 @@ export function write(dir, steps) {
   const tipOf = (b) => { try { return git(dir, ['rev-parse', '--verify', '-q', `refs/heads/${b}`]).trim(); } catch { return null; } };
   const marks = path.join(dir, `m-${Math.random().toString(36).slice(2)}`); const ids = new Map(); const seen = new Set(); let s = '';
   const name = (x) => (ids.has(x) ? `:${ids.get(x)}` : x);
+  // A merge holds what its branch changed, as Git's own does: what the branch's steps wrote, unless the merge says otherwise.
+  const own = {}; for (const c of steps) if (c.branch && c.branch !== 'main') own[c.branch] = { ...own[c.branch], ...c.files };
+  const brought = (m) => { const k = steps.find((x) => x.id === m); if (k) return own[k.branch] || {}; const base = git(dir, ['merge-base', 'main', m]).trim(); return Object.fromEntries(git(dir, ['diff', '--name-only', '--no-renames', '--diff-filter=AM', base, m]).trim().split('\n').filter(Boolean).map((f) => [f, git(dir, ['show', `${m}:${f}`])])); };
   steps.forEach((c, i) => {
     const b = c.branch || 'main'; const t = Math.floor(c.at / 1000); const by = address(c.who || 'builder'); const m = Buffer.from(c.message);
     s += `commit refs/heads/${b}\nmark :${i + 1}\nauthor ${by} ${t} +0000\ncommitter ${c.committer ? address(c.committer) : by} ${t} +0000\ndata ${m.length}\n${c.message}\n`;
     if (!seen.has(b)) { const tip = c.from ? name(c.from) : tipOf(b); if (tip) s += `from ${tip}\n`; seen.add(b); }
     if (c.merge) s += `merge ${name(c.merge)}\n`;
-    for (const [p, text] of Object.entries(c.files || {})) s += text === null ? `D ${p}\n` : `M 100644 inline ${p}\ndata ${Buffer.byteLength(text)}\n${text}\n`;
+    for (const [p, text] of Object.entries({ ...(c.merge ? brought(c.merge) : {}), ...c.files })) s += text === null ? `D ${p}\n` : `M 100644 inline ${p}\ndata ${Buffer.byteLength(text)}\n${text}\n`;
     s += '\n'; if (c.id) ids.set(c.id, i + 1);
   });
   git(dir, ['fast-import', '--quiet', '--force', `--export-marks=${marks}`], s);

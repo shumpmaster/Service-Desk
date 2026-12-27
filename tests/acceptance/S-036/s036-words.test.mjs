@@ -4,7 +4,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { records, SID, T, BODY } from './s036-records.mjs';
 import { readOf } from './s036-read.mjs';
-import { openDesk, close, clockOf, listOf, PROJECT, SD } from './s036-desk.mjs';
+import { openDesk, close, clockOf, listOf, words, PROJECT, SD } from './s036-desk.mjs';
 
 after(close);
 const NR = 'not recorded'; const r = records(); const id = (e) => e.id.split('/').slice(2).join('/'); const same = (v) => String(v).toLowerCase().replace(/[-_]/g, ' ').replace(/^the /, '');
@@ -56,6 +56,7 @@ test('AC2 on the phone: an experiment shows what its file held when it was regis
   const d = await phone(); const t = (n) => (d.rows().map((e) => [e.attrs['data-event'], d.say(e.attrs['data-event'])]).find(([k]) => k.includes(`experiments/EXP-${n}`)) || [0, 'no row'])[1]; assert.match(t('101-filled'), /\bfrozen\b/i); assert.match(t('104-later'), /Unknown/, 'its `frozen:` line was filled in only later');
 });
 test('AC4 on the phone: the rounds are in the fold of their folder\'s final verdict, and the one with none has a row of its own', async () => {
-  const d = await phone(); assert.ok(d.say('review/reviews/S-040-pieces/_critic-round1.md'), 'the round with no final verdict has no row'); const f = await d.show('review/reviews/48/reviewer.md'); assert.ok(f, 'nothing is folded into the final verdict'); for (const w of ['The first round found three faults', 'The second round found the page right', 'A new form is read too']) assert.ok(f.open.includes(w), `${w}: ${f.open}`);
-  assert.equal(d.row('reviews/48/_reviewer-r1-verbatim.md')?.attrs['data-row'] ?? null, null, 'a folded round is no row of its own');
+  const d = await phone(); assert.ok(d.say('review/reviews/S-040-pieces/_critic-round1.md'), 'the round with no final verdict has no row'); const FINAL = 'review/reviews/48/reviewer.md'; const ROUNDS = [['reviews/48/_reviewer-r1-verbatim.md', /\bFailed\b/], ['reviews/48/_design-page-round2.md', /\bPassed\b/], ['reviews/48/a-form-not-yet-invented.txt.md', /\bPassed\b/]];
+  const lone = () => ROUNDS.filter(([p]) => d.row(p)).map(([p]) => p); assert.deepEqual(lone(), [], 'a folded round has a row of its own'); const f = await d.show(FINAL); assert.ok(f, 'nothing is folded into the final verdict'); const steps = d.within(FINAL).filter((e) => /review\//.test((e.attrs || {})['data-event'] || ''));
+  for (const [p, word] of ROUNDS) { const l = steps.filter((e) => e.attrs['data-event'].endsWith(`/${p}`)); assert.equal(l.length, 1, `${p}: ${l.length} steps in the fold: ${f.open}`); assert.match(words(l[0]), word, p); } assert.deepEqual(lone(), [], 'opened, a folded round is a row of its own');
 });

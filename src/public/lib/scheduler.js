@@ -1138,7 +1138,7 @@ export function createDesk(opts) {
   // S-036 AC7: the first file of each project's ready-made list, for home
   const homeLists = opts.ready ? createHomeLists({ ask: opts.ready, clock, store, pageStore, online: isOnline, visible: isVisible, usable, changed: () => { readStop(); desk.redraw(); },
     projects: config.projects.filter((p) => p.model !== 'none').map((p) => ({ name: p.name, repo: p.repo })),
-    held: (name) => { const st = states.get(name); if (!st || !st.pageLoaded) return undefined; return holdsList(st) ? st.pageAsOf ?? st.page.keptAt ?? clock.now() : st.keptFirst ? Date.parse(st.keptFirst.at) : null; },
+    held: (name) => { const st = states.get(name); if (!st || !st.pageLoaded || (st.ask && st.ask.listOnWay)) return undefined; const first = setAsk(st).first; return first ? Date.parse(first.at) : holdsList(st) ? st.pageAsOf ?? st.page.keptAt ?? clock.now() : st.keptFirst ? Date.parse(st.keptFirst.at) : null; },
     withdrawn: (name, id) => withdrawn(states.get(name), id) }) : null;
   /** Home is drawn with what waits on the owner in, or it is left; asked after the drawing under way. */
   desk.homeShown = (is) => { if (homeLists) clock.setTimeout(() => homeLists.show(is), 0); };

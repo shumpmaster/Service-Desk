@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { createHomeLists, HOME_DAY_MS } from '../../src/lib/homeask.js';
+import { createReadySet } from '../../src/lib/readyset.js';
 import { createSmallFiles, SMALL_GAP_MS, SMALL_HOUR_MS } from '../../src/lib/smallask.js';
 import { READY_VERSION, READY_TAG } from '../../src/lib/ready.js';
 
@@ -179,4 +180,29 @@ test('AC5: a stopped project loses its file, on the device too, and none is aske
   a.s.turn();
   await still();
   assert.equal(a.asked.length, 2);
+});
+
+test('AC7, J3: a list on its way to a page just left is no list to ask for again; once it has landed there is none to ask for either', async () => {
+  const w = world();
+  let land;
+  let shown = true;
+  const asks = [];
+  const set = createReadySet({ repo: REPO, clock: w.clock, shown: () => shown, online: () => true, usable: () => true, withdrawn: () => false, noSets: () => false, headAllowed: () => false, change() {},
+    ask: (q) => { asks.push(q.part); return q.part === 'list' ? new Promise((k) => { land = k; }) : new Promise(() => {}); } });
+  set.begin(null);
+  assert.deepEqual([asks, set.listOnWay], [['list'], true]);
+  shown = false;
+  set.turn();
+  const { h, asked } = lists(w, { held: () => (set.listOnWay ? undefined : set.z.first ? Date.parse(set.z.first.at) : null) }); // as the desk's `held`
+  h.turn();
+  h.show(true);
+  await w.pass(5000);
+  assert.deepEqual([asked.length, h.of('Desk').checking], [0, true]);
+  const f = listFile('2026-12-10T11:00:00Z');
+  land({ ok: true, ...f });
+  await w.pass(5000);
+  assert.equal(set.listOnWay, false);
+  h.turn();
+  await w.pass(5000);
+  assert.deepEqual([asked.length, h.of('Desk').checking], [0, false]);
 });

@@ -365,6 +365,8 @@ export function createReadySet(o) {
     /** Nothing more is asked for: a list is held, or today's reading is done first. */
     end() { noHead(); Object.assign(z, { over: true, first: null, second: null, fallback: false, newest: false }); drop(); settle(); free(); if (timer != null) clock.clearTimeout(timer); timer = null; },
     /** AC4: whether the desk's other reads still wait for the first part. */
+    /** The list itself is on its way to this device now, for a page that is shown or was just left. */
+    get listOnWay() { return Boolean(busy) && !z.first; },
     get holds() { return z.on && !z.over && !released; },
   };
 }

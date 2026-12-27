@@ -9,9 +9,9 @@ Written by the Check author from specs/S-035.md (frozen 26 December 2026, with t
 | --- | --- |
 | s035-cards.test.mjs | AC1 and J1 (`join-test: S-035/J1`): fifteen lists of awkward records and the cards wanted of each; the three projects' real lists, whole and their newest 300 steps alone; the same rows, order, numbers, words and links as before the build |
 | s035-length.test.mjs | AC2: the newest 100 rows at 440 px, at most 20% longer than before the build. At 390 and 320 px it gives the figure and holds only that nothing scrolls sideways |
-| s035-look.test.mjs | AC3, and AC5's sizes: the order of a step's parts, the time and a lone card's number, 30 px in from the row's box, the weights, the tags, the details' line, the buttons' touch, the cards' panels, more contrast and forced colours, every width in light and dark, large text, the keyboard's stops |
+| s035-look.test.mjs | AC3, and AC5's sizes: the order of a step's parts, the time, 30 px in from the row's box, the weights, the tags, the details' line, the buttons' touch, the cards' panels, more contrast and forced colours, every width in light and dark, large text, the keyboard's stops |
 | s035-band.test.mjs | AC4: the band's colour from edge to edge, the amber line, no word moved by the band, the pointer's ring and wash |
-| s035-use.test.mjs | AC1, AC5 and J1 on the desk's own page: older steps above, filters, Show, a step that joins the card being read, grey and confirmed; "Show all of it"; nothing under the "Needs you" bar's touch area (L-0236); the sizes of the sections' names |
+| s035-use.test.mjs | AC1, AC5 and J1 on the desk's own page: older steps above, filters, Show, a step that joins the card being read, grey and confirmed; "Show all of it"; each step's time and a lone card's number, in the plan's three ways; nothing under the "Needs you" bar's touch area (L-0236); the sizes of the sections' names |
 | s035-mends.test.mjs | AC6: stray `**`, reviews' names, the Words sheet's entry, the close cross under the bar |
 | s035-bytes.test.mjs | AC1: a ready-made list byte for byte the same, at version 1 |
 
@@ -22,10 +22,17 @@ Not tests: s035-lib.mjs (the rule, drawing, reading a page), s035-samples.mjs (t
 - **A card's heading** has the role of a heading and the accessible name "Pull request 630, <its whole title>", or "Pull request 630" where no title is held. It stands outside every row, just before its first.
 - **A lone card's number** is a piece of text of its own that says "#630" and nothing else.
 - **A band** is still carried by `c-wait` or `c-bad` on the row, and the row at the pointer by `is-centre`: AC4 takes them off and puts them on.
-- **Drawing:** tests/desk/S-018/adapter.mjs goes on drawing a `view` case from the records it is handed. s035-levels.mjs hands view.mjs the levels and sessions as well, in the place of its `{ events: c.events, sessions: [], levels: [] }`; if that text changes, the checks stop and say "the setting".
+- **Drawing:** tests/desk/S-018/adapter.mjs goes on drawing a `view` case from the records it is handed. s035-levels.mjs hands view.mjs the levels, the sessions and the merges into other branches (`offMain`) as well, in the place of its `{ events: c.events, sessions: [], levels: [] }` and at the start of its `pageModel({ … })`; if either text changes, the checks stop and say "the setting".
 
 ## How the rule is read (the coordinator's answer, 26 December 2026)
 The four points under "What makes a card" are taken to the letter. A merge that is only some pull request's last commit has no card, unless its own record links to that pull request. `supported_by` is not a link. A review is filed under a number whether its source is the bare path or GitHub's page of the file. The plan's table of counts is a little higher, and no check rests on it.
+
+## Where the time and a lone card's number stand
+`placeErrs` in s035-lib.mjs is the plan's sentence, used in s035-look and s035-use. The time stands last beside what and state. Where it can't fit there, it stands at the right of the next line. A lone card's number stands just before the time; where both don't fit, under the kind; where the time doesn't fit either, both on the next line. The plan names no gap, so within 16 px of fitting either way is right.
+
+A lone card's number and time are placed by the page's own step once the page is on a screen. s035-look draws pages without their scripts, so there it asks only that the number is shown; s035-use holds the place on the live page, where all three ways come up.
+
+A text's box is what is seen of it: words cut away with "…", or by the three lines of the details, lie over nothing. A kind, state or time that is cut is a fault of its own.
 
 ## "Before the build"
 Today's words, colours, icons, lengths and list come from the code at 9b5bab13, taken out of git while the checks run and drawn beside this tree's.
@@ -52,7 +59,7 @@ Each file run alone, one browser at a time. Counts are node's own, which count a
 | s035-length | 4 | 0 | nothing is longer yet. It can only turn red on a build |
 | s035-look | 5 | 7 | another order; the time not last nor at its place; a merge like a decision; states that are no tags; no card; no line in more contrast |
 | s035-band | 6 | 2 | no card to have an amber line. The band, the ring and the wash are today's, and must stay so |
-| s035-use | 0 | 10 | no headings or numbers; the sections' sizes; "Show all of it" in another place; times under the bar |
+| s035-use | 0 | 11 | no headings or numbers; the time not last; the sections' sizes; "Show all of it" in another place; times under the bar |
 | s035-mends | 1 | 3 | reviews' names, stray `**`, the Words sheet's entry |
 | s035-bytes | 1 | 0 | the list's bytes must not change |
 

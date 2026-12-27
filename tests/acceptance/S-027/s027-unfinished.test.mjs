@@ -49,8 +49,8 @@ describe('S-027 AC4, L-0157: an unfinished read is no list to use', { concurrenc
   });
 
   test('home opened first, then the project tapped: the same', async (t) => {
-    const { w, p } = await owners(t, { speed: 10 }); await w.putSet(SD); const s = await p.open('#/t/'); await s.until('the project on home', (o) => /Service-Desk/.test(o.text) && o.badge); await s.wait(30000); assert.equal(lists(w).length, 0, 'home asked for the file (AC6)');
-    await s.go(P(SD)); await s.listed(20000).catch(() => {}); assert.ok(lists(w).length, `the ready-made list was never asked for: ${whole(await full(s)).join('; ')}`); await s.until('it whole', () => full(s).then((x) => !whole(x).length), 15000).catch(() => {}); await s.settled(); assert.deepEqual(whole(await full(s)), []); assert.deepEqual((await painted(s)).filter((x) => x.undated.length).slice(0, 1).map((x) => x.undated), [], 'rows with no date were drawn'); same(await full(s), await newPhone(w), 'the owner\'s phone');
+    const { w, p } = await owners(t, { speed: 10 }); await w.putSet(SD); const s = await p.open('#/t/'); await s.until('the project on home', (o) => /Service-Desk/.test(o.text) && o.badge); await s.wait(30000); assert.equal(lists(w).length, 1, 'home, with no list to use here, asks for the first part once (S-036 AC7)');
+    await s.go(P(SD)); await s.listed(20000).catch(() => {}); assert.ok(lists(w).length, `the ready-made list was never asked for: ${whole(await full(s)).join('; ')}`); await s.until('it whole', () => full(s).then((x) => !whole(x).length), 15000).catch(() => {}); await s.settled(); assert.deepEqual(whole(await full(s)), []); assert.deepEqual((await painted(s)).filter((x) => x.undated.length).slice(0, 1).map((x) => x.undated), [], 'rows with no date were drawn'); assert.equal(lists(w).length, 1, 'the page asked again for the first part home had'); same(await full(s), await newPhone(w), 'the owner\'s phone');
   });
 
   test('a read this desk itself left unfinished, no set being there then: once there is one, the next opening asks for it', async (t) => {

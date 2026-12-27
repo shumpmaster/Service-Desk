@@ -1,0 +1,19 @@
+--- ../s38t/account/cases3.mjs
++++ cases3.mjs
+@@ -1,6 +1,6 @@
+ // S-038 J2's own awkward cases, beside the hundred of cases.mjs and cases2.mjs. Each has a list of its own: `base` makes the
+ // commit the list is made at, `next` what is newer than it. What each is for stands in CASES-38.md.
+-import { sessionLine as line } from './cases.mjs';
++import { said, sessionLine as line } from './cases.mjs';
+ const DAY = 864e5;
+ const L = 'session_01TRIALLATER';
+ const T = (sid = L, s = '') => `\n\nAgent-Session: ${sid}${s ? `\n${s}` : ''}`;
+@@ -63,7 +63,7 @@
+     next: (k) => ({ head: k.commit({ files: { 'specs/S-979.md': SPEC('S-979', 'P-997', 'M8') }, msg: `The spec${T()}` }) }),
+   },
+   '7b: a pull request names a session with no commit, and its first is on a branch older than the list': {
+-    base: (k) => { const body = 'Milestone: M7\nhttps://claude.ai/code/session_01TRIALZED'; return { head: k.commit({ files: { 'src/z1.js': '1' }, msg: `Work${T()}` }), pulls: [k.pr(k.maxPr + 1, { state: 'CLOSED', closedAt: k.w0.t, head: 'claude/trial-nobody', words: k.bodyWords(body), body })] }; },
++    base: (k) => { const body = 'Milestone: M7\nhttps://claude.ai/code/session_01TRIALZED'; return { head: k.commit({ files: { 'src/z1.js': '1' }, msg: `Work${T()}` }), pulls: [k.pr(k.maxPr + 1, { state: 'CLOSED', closedAt: k.w0.t + 50_000, head: 'claude/trial-nobody', ...said(body) })] }; },
+     next: (k) => { const c = k.commit({ at: k.w0.t - 5 * 60_000, files: { 'src/z2.js': '2' }, msg: `Its first${T('session_01TRIALZED')}`, who: 'definer' }); return { head: k.commit({ files: { 'src/z3.js': '3' }, msg: `Work${T()}` }), branches: [['aa/trial-zed', c], ...k.branchesOf()] }; },
+   },
+   '8: a session at work passes 24 hours between the list and the opening': {

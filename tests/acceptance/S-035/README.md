@@ -42,3 +42,19 @@ S-018's d2-j3-screens, S-020's s020-d2-j17-not-recorded, S-028's s028-rows, S-03
 - **An iPhone and what VoiceOver says aloud.** The checks hold names, roles and stops in Chromium; the rest needs a phone.
 - **How fast the list opens.** S-032's measuring script times it.
 - **Jumps, "Go to now" and the map's taps.** S-027's, S-030's, S-031's and S-032's checks hold them on the same page.
+
+## On the code before the build (27 December 2026)
+Each file run alone, one browser at a time. Counts are node's own, which count a file's parent test too.
+
+| File | Pass | Red | Why red |
+| --- | --- | --- | --- |
+| s035-cards | 0 | 21 | no headings, no numbers on lone cards; in the real lists also reviews titled "not recorded" |
+| s035-length | 4 | 0 | nothing is longer yet. It can only turn red on a build |
+| s035-look | 5 | 7 | another order; the time not last nor at its place; a merge like a decision; states that are no tags; no card; no line in more contrast |
+| s035-band | 6 | 2 | no card to have an amber line. The band, the ring and the wash are today's, and must stay so |
+| s035-use | 0 | 10 | no headings or numbers; the sections' sizes; "Show all of it" in another place; times under the bar |
+| s035-mends | 1 | 3 | reviews' names, stray `**`, the Words sheet's entry |
+| s035-bytes | 1 | 0 | the list's bytes must not change |
+
+**Can't be red before the build:** the length, the bytes, the band's colour, "no word moves", the ring, a session's look, the buttons' 44 px, nothing cut or sideways. They hold what the build must not lose. "The same with the bar and with none" is only told apart from its neighbours once the time stands at its place.
+

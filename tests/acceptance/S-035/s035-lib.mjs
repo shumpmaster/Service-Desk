@@ -36,11 +36,11 @@ export const bare = (t) => t.replace(/(^|[\s(“"'‘—–-])\*\*(?=\S)([^*]*[^
 // ---------- drawing ----------
 let pinned = null; // the code before the build, out of git, kept for one run
 export function before() { if (!pinned) { pinned = fs.mkdtempSync(path.join(scratch(), 's035-pin-')); const f = path.join(pinned, 'x.tar'); execFileSync('git', ['-C', ROOT, 'archive', '-o', f, PIN, 'src', 'tests/desk', 'docs/design/library/tokens.json']); execFileSync('tar', ['-xf', f, '-C', pinned]); fs.rmSync(f); } return pinned; }
-export function drawn(events, { repo = REPO, root = ROOT, loads = 8, now = '2026-12-23T12:00:00Z', address = null, acts = [] } = {}) {
+export function drawn(events, { repo = REPO, root = ROOT, loads = 8, now = '2026-12-23T12:00:00Z', address = null, acts = [], levels = [], sessions = [], plans = null } = {}) {
   const dir = fs.mkdtempSync(path.join(scratch(), 's035-')); const f = path.join(dir, 'case.json'); const out = path.join(dir, 'out.json');
   try {
-    fs.writeFileSync(f, JSON.stringify({ case: 'S035', kind: 'view', now, projects: [], events, address: address || `#/t/p/${encodeURIComponent(repo)}`, do: ['open folds', ...Array(loads).fill('load earlier'), ...acts], device: { last_look: null } }));
-    const p = spawnSync(process.execPath, [path.join(root, 'tests/desk/S-018/adapter.mjs'), f, out], { encoding: 'utf8', cwd: root }); if (!fs.existsSync(out)) throw new Error(`the adapter wrote nothing: ${p.stderr.slice(-400)}`);
+    fs.writeFileSync(f, JSON.stringify({ case: 'S035', kind: 'view', now, projects: plans ? [{ project: repo, files: plans }] : [], events, levels, sessions, address: address || `#/t/p/${encodeURIComponent(repo)}`, do: ['open folds', ...Array(loads).fill('load earlier'), ...acts], device: { last_look: null } }));
+    const p = spawnSync(process.execPath, ['--import', new URL('./s035-levels.mjs', import.meta.url).href, path.join(root, 'tests/desk/S-018/adapter.mjs'), f, out], { encoding: 'utf8', cwd: root }); if (!fs.existsSync(out)) throw new Error(`the adapter wrote nothing: ${p.stderr.slice(-400)}`);
     const o = JSON.parse(fs.readFileSync(out, 'utf8')); if (!(o.result && o.result.html)) throw new Error(`the adapter drew nothing: ${o.error}`); return o.result;
   } finally { fs.rmSync(dir, { recursive: true }); }
 }
@@ -121,7 +121,9 @@ export const few = (errs, n = 12) => (errs.length > n ? [...errs.slice(0, n), `a
 
 // ---------- real lists ----------
 // A project's list made by the desk's own maker from its real records, as at 22 December 2026, out of the frozen copies.
+// `under(v)`: what `drawn` needs to draw it under its own phases, milestones and sprints.
 export const AT = '2026-12-22T15:30:00Z';
+export const under = (v) => ({ levels: v.levels, sessions: v.sessions, plans: v.plans });
 export async function realList(name) {
   if (!process.env.S018_CLONES) throw new Error('set S018_CLONES to the folder that holds the clones of the three projects: without them this goes unseen (README.md)');
   const s = frozen(process.env.S018_CLONES, name); const gh = paged(makeGitHub({ [name]: s }, { now: () => Date.parse(AT) })); put(gh, name, ofMain(s.dir)); const m = await makeSet(s, { pulls: forMaker(gh, name, s.dir, s.head), at: AT }); return read(m.list);

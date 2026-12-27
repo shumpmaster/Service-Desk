@@ -5,7 +5,8 @@
 // Check author, from specs/S-035.md, before any work exists. Red today: there is no card.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { studio, drawn, rec, inOrder, pullLink, cardErrs, wanted, few, realList, before, titleOf, REPO, OWNER, SD, ML, PO } from './s035-lib.mjs';
+import { planDoc } from '../S-027/s027-projects.mjs';
+import { studio, drawn, rec, inOrder, pullLink, cardErrs, wanted, few, realList, under, before, titleOf, REPO, OWNER, SD, ML, PO } from './s035-lib.mjs';
 
 const sha = (n) => String(n).repeat(40).slice(0, 40); const commit = (n) => `https://github.com/${REPO}/commit/${sha(n)}`;
 const pull = (n, x = {}) => rec('pull request', { pull: n, state_word: 'Merged', title: `Sample work ${n}`, ...x }); const merge = (n, c, x = {}) => rec('merge', { source: commit(c), id: `${REPO}/merge/${sha(c)}`, links: n ? [pullLink(n)] : [], state_word: 'Merged', title: `Merge ${n ? `#${n}` : 'a branch'}`, ...x });
@@ -37,23 +38,24 @@ test('S-035 AC1, J1: which rows share a card', async (t) => {
     assert.deepEqual(wanted(items, l).map((c) => (c.n ? [c.n, c.rows.length] : null)), want, 'the check\'s own reading of the rule'); assert.deepEqual(cardErrs(items, l), []);
   });
   await t.test('a heading of a phase, a milestone or a sprint ends a card', async () => {
-    const l = inOrder([pull(920, { milestones: ['M4'] }), merge(920, 'd', { milestones: ['M4'] }), review('reviews/920/reviewer.md'), review('reviews/920/owner.md')]); const s = await show(drawn(l)); const items = await s.x(() => window.__c.items()); await s.page.close(); const cards = wanted(items, l); assert.ok(items.some((x) => x.is === 'section'), 'the setting: there is no section'); assert.deepEqual(cards.map((c) => c.rows.length), [2, 2], 'the setting: the reviews, of no milestone, stand under another heading'); assert.deepEqual(cardErrs(items, l), []);
+    const at = (n, ms) => ({ number: n, milestones: ms ? [ms] : 'not recorded' }); const l = inOrder([pull(920, at('3.1.1', 'M1')), merge(920, 'd', at('3.1.2', 'M1')), review('reviews/920/reviewer.md', at('3.2.1', 'M2')), review('reviews/920/owner.md', at('3.2.2', 'M2')), review('reviews/920/critic.md', at('1'))]);
+    const level = (item, number, code) => ({ project: REPO, item, number, phase: 'Build', code }); const s = await show(drawn(l, { levels: [level('phase', '3', null), level('milestone', '3.1', 'M1'), level('milestone', '3.2', 'M2')], plans: { 'docs/projects/P-001.md': planDoc('P-001', 'the sample', [['The first sample milestone', 'M1', 'Build'], ['The second sample milestone', 'M2', 'Build']]) } })); const items = await s.x(() => window.__c.items()); await s.page.close(); const cards = wanted(items, l); assert.ok(items.some((x) => x.is === 'section'), 'the setting: there is no section'); assert.deepEqual(cards.map((c) => c.rows.length), [2, 2, 1], `the setting: one run of rows is under two milestones and none: ${items.map((x) => x.no || x.name).join(' | ')}`); assert.deepEqual(cardErrs(items, l), []);
   });
 });
 
 test('S-035 AC1, J1: the three real lists, whole and their newest 300 steps', { concurrency: 1 }, async (t) => {
   const { show } = await studio(t); const old = before();
   for (const name of [ML, PO, SD]) await t.test(name === PO ? 'the third project' : name, async (u) => {
-    const repo = `${OWNER}/${name}`; const events = (await realList(name)).built.value.events; const loads = Math.ceil(events.length / 15); const errs = [];
-    const now = drawn(events, { repo, loads }); const was = drawn(events, { repo, loads, root: old });
+    const repo = `${OWNER}/${name}`; const v = (await realList(name)).built.value; const events = v.events; const loads = Math.ceil(events.length / 15); const errs = [];
+    const now = drawn(events, { repo, loads, ...under(v) }); const was = drawn(events, { repo, loads, root: old, ...under(v) });
     // the same rows, in every field; a title only by AC6's two rules
     const by = new Map(events.map((e) => [e.id, e])); const plain = (x) => String(x).replace(/\*\*/g, ''); const f = (r) => JSON.stringify([r.item, r.event, r.number, r.kind, r.state_word, r.writer, r.time, r.marks, r.rolled_up, r.code]);
     if (now.rows.length !== was.rows.length) errs.push(`${now.rows.length} rows, ${was.rows.length} before`);
     for (const [i, r] of was.rows.entries()) { const q = now.rows[i]; if (!q) break; if (f(q) !== f(r)) errs.push(`row ${i}: ${f(q)}, before it was ${f(r)}`); if (!r.event) { if (q.title !== r.title) errs.push(`row ${i}: "${q.title}", before "${r.title}"`); continue; } const e = by.get(r.event); if (plain(q.title).toLowerCase() !== plain(e ? titleOf(e) : r.title).toLowerCase()) errs.push(`row ${i}, ${r.event}: titled "${q.title}"`); }
     const links = (h) => [...h.matchAll(/data-event="([^"]*)"|<a [^>]*href="(#\/t\/p\/[^"]*)"/g)].map((m) => m[1] || m[2]).join('\n'); if (links(now.html) !== links(was.html)) errs.push('the links in the list are not the same, or stand in another order');
     const s = await show(now); const items = await s.x(() => window.__c.items()); await s.page.close(); const cards = wanted(items, events).filter((c) => c.n);
-    u.diagnostic(`${items.filter((x) => x.is === 'row' && !x.inside).length} rows, ${cards.length} cards of ${cards.reduce((a, c) => a + c.rows.length, 0)} rows, ${cards.filter((c) => c.rows.length > 1).length} with a heading`); assert.ok(cards.length > 100, 'the setting: hardly a card'); errs.push(...cardErrs(items, events));
-    const first = events.slice().sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at)).slice(0, 300); const ids = new Set(first.map((e) => e.id)); const part = events.filter((e) => ids.has(e.id)); const p = await show(drawn(part, { repo, loads: 30 })); const some = await p.x(() => window.__c.items()); await p.page.close(); errs.push(...cardErrs(some, part).map((x) => `of the newest 300 alone: ${x}`));
+    u.diagnostic(`${items.filter((x) => x.is === 'row' && !x.inside).length} rows, ${cards.length} cards (${items.filter((x) => x.is === 'section').length} sections) of ${cards.reduce((a, c) => a + c.rows.length, 0)} rows, ${cards.filter((c) => c.rows.length > 1).length} with a heading`); assert.ok(cards.length > 100 && items.some((x) => x.is === 'section'), 'the setting: hardly a card, or no section'); errs.push(...cardErrs(items, events));
+    const first = events.slice().sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at)).slice(0, 300); const ids = new Set(first.map((e) => e.id)); const part = events.filter((e) => ids.has(e.id)); const p = await show(drawn(part, { repo, loads: 30, ...under(v) })); const some = await p.x(() => window.__c.items()); await p.page.close(); errs.push(...cardErrs(some, part).map((x) => `of the newest 300 alone: ${x}`));
     assert.equal(errs.length, 0, `${errs.length} faults:\n${few(errs).join('\n')}`);
   });
 });

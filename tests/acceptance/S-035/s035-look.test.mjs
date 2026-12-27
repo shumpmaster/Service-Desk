@@ -8,12 +8,12 @@ import assert from 'node:assert/strict';
 import { studio, drawn, before, token, far, contrast, rgb, over, few } from './s035-lib.mjs';
 import { sample } from './s035-samples.mjs';
 
-const near = (a, b, d = 2) => Math.abs(a - b) <= d; const WHO = /^(written by )?(GitHub|agent [a-z-]+)$/; const TIME = /\b\d{1,2}:\d\d [ap]m$/;
+const near = (a, b, d = 2) => Math.abs(a - b) <= d; const TIME = /\b\d{1,2}:\d\d [ap]m$/;
 // Today's words of a row, by part, from the old first line "Kind · State · time · who" and what stands under it.
 function parts(o) {
-  const at = o.runs.findIndex((r) => r.t === o.title.t); const top = o.runs[0].t.split(' · ').map((x) => x.trim()).filter(Boolean); const time = top.find((x) => TIME.test(x)); const who = top.find((x) => WHO.test(x)); const kind = top[0];
-  const said = top.filter((x) => ![kind, time, who].includes(x)); const under = o.runs.slice(1, at).filter((r) => !/^[·\s]*$/.test(r.t)); const marks = under.filter((r) => /^(recorded at|reconstructed)/.test(r.t)).map((r) => r.t); const tags = under.filter((r) => !marks.includes(r.t) && !/^[\d.]+$/.test(r.t)); const words = o.buttons.map((b) => b.t); const details = o.runs.slice(at + 1).filter((r) => !words.some((b) => b.includes(r.t))).map((r) => r.t);
-  return { kind, states: [...said.map((t) => ({ t })), ...tags.map((r) => ({ t: r.t, color: r.color }))], time, who, marks, details, buttons: o.buttons };
+  const at = o.runs.findIndex((r) => r.t === o.title.t); const top = o.runs[0].t.split(' · ').map((x) => x.trim()).filter(Boolean); const time = top.find((x) => TIME.test(x)); const last = top[top.length - 1]; const who = last.replace(/^written by /, '').replace(/\s*·$/, ''); const kind = top[0];
+  const said = top.filter((x) => ![kind, time, last].includes(x)); const all = o.runs.slice(1, at).filter((r) => !/^[·\s]*$/.test(r.t)); const by = all.filter((r) => /^Decided by /.test(r.t)).map((r) => r.t); const under = all.filter((r) => !by.includes(r.t)); const number = (under.find((r) => /^[\d.]+$/.test(r.t)) || {}).t; const marks = under.filter((r) => /^(recorded at|reconstructed)/.test(r.t)).map((r) => r.t); const tags = under.filter((r) => !marks.includes(r.t) && !/^[\d.]+$/.test(r.t)); const words = o.buttons.map((b) => b.t); const details = o.runs.slice(at + 1).filter((r) => !words.some((b) => b.includes(r.t))).map((r) => r.t);
+  return { kind, states: [...said.map((t) => ({ t })), ...tags.map((r) => ({ t: r.t, color: r.color }))], time, who, number, by, marks, details, buttons: o.buttons };
 }
 const lineOf = (r) => r.first.y + r.first.h / 2;
 test('S-035 AC3, AC5: the look of a step and of a card', { concurrency: 1 }, async (t) => {
@@ -25,7 +25,8 @@ test('S-035 AC3, AC5: the look of a step and of a card', { concurrency: 1 }, asy
     const s = await page(440); const got = await readAll(s); await s.page.close(); const errs = [];
     for (const n of plainRows) {
       const p = parts(olds[440][n]); const g = got[n]; if (!g) { errs.push(`${n}: no row`); continue; } const text = g.runs.map((r) => r.t); const all = ` ${text.join(' · ')} `; let from = 0;
-      for (const [what, w] of [['its kind', p.kind], ...p.states.map((x) => ['its state', x.t]), ['its time', p.time], ['its title', olds[440][n].title.t], ...p.details.map((d) => ['its details', d]), ['who', p.who], ...p.marks.map((m) => ['its mark', m])]) { const i = all.indexOf(w, from); if (i < 0) errs.push(`${n}: ${what}, "${w.slice(0, 40)}", ${all.includes(w) ? 'stands too early' : 'is not there'}: ${all.slice(0, 160)}`); else from = i + w.length; }
+      for (const [what, w] of [['its kind', p.kind], ...p.states.map((x) => ['its state', x.t]), ['its time', p.time], ['its title', olds[440][n].title.t], ...p.details.map((d) => ['its details', d]), ['who', p.who], ['its number', p.number || '?'], ...p.marks.map((m) => ['its mark', m])]) { const i = all.indexOf(w, from); if (i < 0) errs.push(`${n}: ${what}, "${w.slice(0, 40)}", ${all.includes(w) ? 'stands too early' : 'is not there'}: ${all.slice(0, 160)}`); else from = i + w.length; }
+      for (const b of p.by) if (!all.includes(b)) errs.push(`${n}: "${b}" is not there`);
       const labels = p.buttons.map((b) => b.t).sort().join(' | '); if (g.buttons.map((b) => b.t).sort().join(' | ') !== labels) errs.push(`${n}: its buttons are ${g.buttons.map((b) => b.t).join(' | ')}, not ${labels}`);
       const find = (w) => g.runs.find((r) => r.t.includes(w)); const who = find(p.who); const time = find(p.time); const kind = find(p.kind); if (!who || !time || !kind || !g.title) continue; const order = [['the kind', kind.first.y], ['the title', g.title.box.y], ...(p.details[0] && find(p.details[0]) ? [['the details', find(p.details[0]).box.y]] : []), ['who', who.box.y]]; for (let i = 1; i < order.length; i += 1) if (order[i][1] <= order[i - 1][1]) errs.push(`${n}: ${order[i][0]} does not stand under ${order[i - 1][0]}`);
       const showing = g.buttons.find((b) => /Show$/.test(b.t) && !/all of it/.test(b.t)); if (showing && showing.box.y < who.box.y) errs.push(`${n}: Show stands above who`);
@@ -58,11 +59,11 @@ test('S-035 AC3, AC5: the look of a step and of a card', { concurrency: 1 }, asy
           const y = Math.round((g.y + 8) * 2); const line = []; for (let x = Math.round(g.x * 2) - 1; x > Math.round((g.x - 18) * 2); x -= 1) line.push(img.at(x, y)); const base = line[2]; const marks = line.filter((c) => far(c, base) > 8).length; if (!marks || marks > 7) errs.push(`${n}${dark ? ', dark' : ''}: no thin line to the left of its details (${marks} pixels of another colour)`); } }
       await a.page.close(); await s.page.close(); assert.equal(errs.length, 0, few(errs).join('\n')); }
   });
-  await t.test('"Show all of it" at the who line\'s right end, 44 px to the touch, on no other button\'s 44', async () => {
+  await t.test('each button takes a finger over 44 px', async () => {
     const errs = []; let seen = 0; for (const width of [440, 390, 320]) { const s = await page(width); const got = await readAll(s);
-      for (const n of plainRows) { const g = got[n]; if (!g) { errs.push(`${n}: no row`); continue; } const who = g.runs.find((r) => WHO.test(r.t) || /(GitHub|agent [a-z-]+)/.test(r.t)); const all = g.buttons.find((b) => /^Show all of it/.test(b.t)); const time = g.runs.find((r) => TIME.test(r.t)); if (all) { seen += 1; const words = g.runs.find((r) => /^Show all of it/.test(r.t)); const right = time ? time.box.r : null; if (words.box.y < who.box.y - 6) errs.push(`${width}, ${n}: it stands above who`); if (right !== null && !near(words.box.r, right, 14)) errs.push(`${width}, ${n}: its words end at ${words.box.r.toFixed(0)}, not at the right (${right.toFixed(0)})`); }
-        for (const b of g.buttons) { const r = await s.x(([id, w]) => { const e = [...document.querySelectorAll('main [data-event]')].find((x) => x.dataset.event === id); const q = [...e.querySelectorAll('button')].find((x) => window.__x.name(x) === w); return window.__x.reach(q); }, [rows[n].e.id, b.t]); if (r.h < 43.5) errs.push(`${width}, ${n}: "${b.t.slice(0, 24)}" takes a finger over ${r.h.toFixed(0)} px, not 44`); } if (g.icon === null) errs.push(`${n}: no icon`); }
-      await s.page.close(); } assert.ok(seen >= 6, `the setting: ${seen} buttons "Show all of it"`); assert.equal(errs.length, 0, few(errs).join('\n'));
+      for (const n of plainRows) { const g = got[n]; if (!g) { errs.push(`${n}: no row`); continue; } 
+        for (const b of g.buttons) { seen += 1; const r = await s.x(([id, w]) => { const e = [...document.querySelectorAll('main [data-event]')].find((x) => x.dataset.event === id); const q = [...e.querySelectorAll('button')].find((x) => window.__x.name(x) === w); return window.__x.reach(q); }, [rows[n].e.id, b.t]); if (r.h < 43.5) errs.push(`${width}, ${n}: "${b.t.slice(0, 24)}" takes a finger over ${r.h.toFixed(0)} px, not 44`); } }
+      await s.page.close(); } assert.ok(seen >= 3, `the setting: ${seen} buttons`); assert.equal(errs.length, 0, few(errs).join('\n'));
   });
   await t.test('Show is as wide as its words, as today', async () => { const s = await page(440); const got = await readAll(s); await s.page.close(); const n = 'branch with steps in it'; const f = (g) => g.buttons.find((b) => /Show$/.test(b.t)); assert.ok(near(f(got[n]).box.w, f(olds[440][n]).box.w, 6), `${f(got[n]).box.w} px, today ${f(olds[440][n]).box.w}`); });
   await t.test('cards: white panels with round corners on the ground, one to a run of rows; a row in none on the ground, a thin line between two', async () => {

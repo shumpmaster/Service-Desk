@@ -16,6 +16,7 @@ export { SD, ML, PO, PF, OWNER, P, E, NOW, HOUR, sleep, git, history, commitTo, 
 export * from './s028-values.mjs';
 
 const FAST = 20;
+const HOME = /^(#\/t\/?)?$/; // home's own address: no bar stands there (S-040 AC1)
 const standin = process.env.S028_DESK ? (await import('./s028-standin.mjs')).standin(process.env.S028_DESK) : null;
 export const repo = (r) => `${OWNER}/${r}`;
 
@@ -74,6 +75,8 @@ const reader = () => {
     return { there: true, many: l.length, name: name(e), expanded: e.getAttribute('aria-expanded'), face: r, right: r ? cw - r.r : null, touch: box(e.getBoundingClientRect()), count: digits, disc: inside ? inside.bg : null, svg: all('svg', e).some(shown), glass: boxes(e).some((b) => b.blur !== 'none'), news: news(e),
       full: !!r && Math.abs(r.w - 28) <= 1 && Math.abs(r.h - 104) <= 1, back: !!r && Math.abs(r.w - 5) <= 1 && Math.abs(r.h - 64) <= 1, bg: f ? f.bg : null };
   };
+  // Home's line, "6 things need you, in 2 projects.": the one thing in home's page that reads so and can be tapped.
+  X.line = () => all('main a,main button').find((e) => shown(e) && !e.closest('[role="dialog"],nav') && /^\d+\+? things? needs? you\b/.test(words(e))) || null;
   X.said = () => all('[aria-live]:not([aria-live="off"]),[role="status"],[role="alert"]').map((e) => (e.textContent || '').replace(/[’]/g, '\'').replace(/\s+/g, ' ').trim()).filter(Boolean);
   X.panelNow = () => { const d = panel(); if (!d) return { open: false, dialog: dialogs().length > 0 }; const r = d.getBoundingClientRect(); const cards = all('[data-wait]', d).filter((c) => c.getClientRects().length); return { open: r.right <= innerWidth + 0.5 && r.left < innerWidth, dialog: true, box: box(r), heading: words(heading(d)), text: words(d), waits: cards.map((c) => ({ id: c.dataset.wait, text: words(c), box: box(c.getBoundingClientRect()) })) }; };
   // A finger's touch area: how far from a control's middle a tap still reaches it.
@@ -90,7 +93,7 @@ const warm = new Map(); // one device's kept lists, for a page that need not rea
 export async function phone(w, { size = { width: 390, height: 844 }, kept = true, touch = true } = {}) {
   const key = `${w.key}|${size.width}x${size.height}`; if (kept && warm.has(key)) return warm.get(key);
   const real0 = Date.now(); const context = await (await browser()).newContext({ viewport: size, deviceScaleFactor: 2, isMobile: touch, hasTouch: true, locale: 'en-US', timezoneId: 'America/Chicago', serviceWorkers: 'block' });
-  await context.addInitScript(clock, { start: w.now(), speed: w.speed, real0 }); await context.addInitScript(lookScript, steps.counts); await context.addInitScript(reader); if (standin) await context.addInitScript(standin);
+  await context.addInitScript(clock, { start: w.now(), speed: w.speed, real0 }); await context.addInitScript(lookScript, steps.counts); await context.addInitScript(reader); if (standin) await context.addInitScript(standin); if (process.env.S040_DESK) await (await import('../S-040/s040-standin.mjs')).over(context, process.env.S040_DESK); // S-040's proof
   const ph = { context, errors: [], async open(hash = '#/t/', { dark = false, media = {}, transparency = null, speed = 1, wait = true, css = null, events = null, noblur = false } = {}) {
     const page = await context.newPage(); page.on('pageerror', (e) => ph.errors.push(e.message)); await page.emulateMedia({ colorScheme: dark ? 'dark' : 'light', ...media });
     if (transparency) { const c = await context.newCDPSession(page); await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }, { name: 'prefers-reduced-transparency', value: transparency }] }); }
@@ -124,12 +127,18 @@ function more(s, w) {
     bar: () => page.evaluate(() => window.__x.bar()),
     panel: () => page.evaluate(() => window.__x.panelNow()),
     async see(what, f, ms = 4000) { const end = Date.now() + ms; let o; for (;;) { o = { bar: await s.bar(), panel: await s.panel() }; if (f(o)) return o; if (Date.now() > end) throw new Error(`never saw ${what}: the bar ${short(o.bar)}; the panel ${o.panel.open ? `open, "${o.panel.heading}", ${o.panel.waits.length} cards` : 'not open'}; at ${await page.evaluate(() => location.hash)}`); await page.waitForTimeout(25); } },
-    // The bar, full and still.
-    async full(ms = 4000) { await s.see('the bar at its full 28 by 104 px', (o) => o.bar.there && o.bar.full, ms); await still(s); return s.bar(); },
+    // The bar, full and still; on home, home still, and no bar on it (S-040 AC1).
+    home: () => page.evaluate((h) => new RegExp(h).test(location.hash), HOME.source),
+    async full(ms = 4000) { if (await s.home()) { await s.see('home with no bar on it', (o) => !o.bar.there, ms); await still(s); return s.bar(); } await s.see('the bar at its full 28 by 104 px', (o) => o.bar.there && o.bar.full, ms); await still(s); return s.bar(); },
     // Nothing of the page moving any more: every project read, the scroll at rest, and the bar full.
-    async rested(ms = 12000) { const end = Date.now() + ms; let k = ''; let since = Date.now(); for (;;) { const n = JSON.stringify([await s.stand(), (await s.bar()).full, /Checking [\w-]+…/.test(await s.text())]); if (n !== k || !/true,false\]$/.test(n)) { k = n; since = Date.now(); } else if (Date.now() - since > 800) return; if (Date.now() > end) return; await page.waitForTimeout(80); } },
+    async rested(ms = 12000) { const end = Date.now() + ms; let k = ''; let since = Date.now(); for (;;) { const n = JSON.stringify([await s.stand(), (await s.home()) ? !(await s.bar()).there : (await s.bar()).full, /Checking [\w-]+…/.test(await s.text())]); if (n !== k || !/true,false\]$/.test(n)) { k = n; since = Date.now(); } else if (Date.now() - since > 800) return; if (Date.now() > end) return; await page.waitForTimeout(80); } },
     async tapBar() { const r = await page.evaluate(() => { const e = window.__x.bars()[0]; return e ? window.__x.box(e.getBoundingClientRect()) : null; }); if (!r) throw new Error('there is no bar to tap: no button named as the badge is ("Needs you, 10 waiting") outside the tab bar (AC2, AC5)'); await page.touchscreen.tap(r.x + r.w / 2, r.y + r.h / 2); },
-    async openPanel() { await s.tapBar(); await s.see('the panel open', (o) => o.panel.open, 5000); await still(s); return s.panel(); },
+    // Home's line tapped, once it is there: by its words, with its number.
+    async line(ms = 8000) { const end = Date.now() + ms; for (;;) { const o = await page.evaluate(() => { const e = window.__x.line(); return e ? { text: window.__x.words(e), box: window.__x.box(e.getBoundingClientRect()) } : null; }); if (o) return o; if (Date.now() > end) throw new Error('home has no line that says what needs the owner, to tap'); await page.waitForTimeout(40); } },
+    async tapLine() { await s.line(); await page.evaluate(() => { const r = window.__x.line().getBoundingClientRect(); if (r.y < 90 || r.bottom > innerHeight - 110) scrollTo({ top: 0, behavior: 'instant' }); }); let k = ''; let n = 0; let r; for (const end = Date.now() + 8000; Date.now() < end && n < 4;) { r = (await s.line()).box; const v = JSON.stringify(r); n = v === k ? n + 1 : 0; k = v; await page.waitForTimeout(80); } /* home still filling moves it */ await page.touchscreen.tap(r.x + r.w / 2, r.y + r.h / 2); },
+    async tapClose() { const c = await page.evaluate(() => { const p = window.__x.panel(); const b = p && [...p.querySelectorAll('button')].find((e) => /close/i.test(window.__x.name(e))); return b ? window.__x.box(b.getBoundingClientRect()) : null; }); if (!c) throw new Error('there is no close button in the panel'); await page.touchscreen.tap(c.x + c.w / 2, c.y + c.h / 2); },
+    // The panel, opened as the owner does there: on home by home's line, elsewhere by the bar.
+    async openPanel() { await ((await s.home()) ? s.tapLine() : s.tapBar()); await s.see('the panel open', (o) => o.panel.open, 5000); await still(s); return s.panel(); },
     async shut(ms = 5000) { await s.see('the panel closed', (o) => !o.panel.open && !o.panel.dialog, ms); await still(s); },
     // The page scrolled by the page's own scroll, a step at a time, as a finger's drag moves it.
     async drag(dy, step = 6) { await page.evaluate(([d, k]) => new Promise((done) => { window.__x.finger(d); let left = Math.abs(d); const one = () => { const n = Math.min(k, left); window.__x.wheel(Math.sign(d) * n); window.scrollBy(0, Math.sign(d) * n); left -= n; if (left > 0) requestAnimationFrame(one); else requestAnimationFrame(() => requestAnimationFrame(done)); }; requestAnimationFrame(one); }), [dy, step]); },

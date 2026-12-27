@@ -107,6 +107,24 @@ export function domOf(node, inSvg = false) {
   return el;
 }
 
+/**
+ * S-039 AC2: a project's page newly drawn takes the pointer's mark from the row that has it on the screen, so the wash never
+ * goes out between the drawing and the next scroll. It replaces the mark the drawing gives the step its address names, which
+ * the owner may have scrolled away from; only while the page `lands` on that step does the drawing's own mark stand.
+ */
+function carryMark(node, lands) {
+  const PAGE = '[data-k="tl-page"]';
+  const [here, next] = [document, node].map((x) => (x.querySelector ? x.querySelector(PAGE) : null));
+  if (!here || !next || here.getAttribute('data-project') !== next.getAttribute('data-project')) return;
+  const own = next.querySelectorAll('.tl-list .is-centre');
+  if (lands && own.length) return;
+  const was = here.querySelector('.tl-list .is-centre');
+  const by = was && ['data-ahk', 'data-event', 'data-row'].find((k) => was.hasAttribute(k));
+  const row = by ? next.querySelector(`.tl-list [${by}="${CSS.escape(was.getAttribute(by))}"]`) : null;
+  for (const el of own) if (el !== row) el.classList.remove('is-centre');
+  if (row) row.classList.add('is-centre');
+}
+
 // The line saying what could not be found stays on the place it opened until the owner moves on (AC48), across a reload
 // too (AC10): it is kept on the device with the address it was said on, and goes once the owner opens any other place,
 // a core screen among them.
@@ -506,9 +524,12 @@ function valueAt(hit, nowMs) {
   return hit.turned.value;
 }
 
+/** A list's key (readPage) without its two parts of the session files: what main, its branches and its pull requests give it. */
+const mainKey = (key) => String(key).split('|').filter((x, i) => i !== 4 && i !== 5).join('|');
+
 /**
  * The page's list as read: { value: { events, sessions, levels, offMain, plans } or null, building (a newer read is being built,
- * the value drawn meanwhile is the earlier one) }.
+ * the value drawn meanwhile is the earlier one), sessionsOnly (S-039 AC1: and all it is built for is a session file) }.
  */
 function readPage(desk, repo, pr, snap, nowMs) {
   if (!pr || !pr.drawable) return null;
@@ -529,7 +550,8 @@ function readPage(desk, repo, pr, snap, nowMs) {
     // a pull request that left the open list is told by the reads still to come (settleLeft)
     ...(pullsOf(snap).some((x) => x.left) ? [`left ${leftUnread(pr, snap)} ${leftKey(snap.pulls.left || [])}`] : [])].join('|');
   if (hit && (hit.key === key || !pr.done)) return { value: valueAt(hit, nowMs), building: false, behind: hit.key !== key };
-  if (hit && hit.pending === key) return { value: valueAt(hit, nowMs), building: true };
+  const sessionsOnly = Boolean(hit && hit.key) && mainKey(hit.key) === mainKey(key);
+  if (hit && hit.pending === key) return { value: valueAt(hit, nowMs), building: true, sessionsOnly };
   // L-0157: nor is a first list ever built from a read whose records are only part in
   if (!hit && pr.whole === false) return null;
   // a first open, the pull requests not read yet: the list is built once they are
@@ -557,7 +579,7 @@ function readPage(desk, repo, pr, snap, nowMs) {
       keep({ events: d.events, levels: d.levels, offMain: d.offMain, ...sessionsOf(sessionsRead, d.sessions), plans });
       if (desk && typeof desk.redraw === 'function') desk.redraw();
     });
-    return { value: hit ? valueAt(hit, nowMs) : null, building: true };
+    return { value: hit ? valueAt(hit, nowMs) : null, building: true, sessionsOnly };
   }
   const levels = [];
   const offMain = [];
@@ -758,7 +780,10 @@ export function deskWorld(built, desk, nowMs) {
       pages[repo].sure = sure;
       // a ready-made list's merges move to their lanes in the one draw that ends its grey, never before it (S-030 AC2)
       if (v && !pages[repo].asOf) pages[repo].carriers = () => carriers(v.events, pr, repo);
-      Object.assign(unread, { plan: !whole && !sure, records: !whole && !sure, branches: !whole && !sure });
+      // S-039 AC1: but main, its branches and its pull requests not read to the newest, or the list built again for them, are
+      // unread all the same; a session file, and the list built again for it alone, are not
+      const current = whole || (sure && pr.done && Boolean(v) && !pullsUnread(snap) && (!r.building || r.sessionsOnly));
+      Object.assign(unread, { plan: !current, records: !current, branches: !current });
       // S-027 AC2: the records the list was last read whole with in this opening, and what waited on the owner then: Ahead
       // keeps their plan, greyed, while what is newer is read. A list taken away or replaced (`gen`) takes them with it
       const last = lastWhole(desk);
@@ -2128,7 +2153,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       }
       if (page) dropGone(tree);
       heldRowNow = page && reader ? { address: r.address, ...reader } : null;
-      return { ...r, notFound, home, page, node: domOf(tree) };
+      const node = domOf(tree);
+      carryMark(node, Boolean(next));
+      return { ...r, notFound, home, page, node };
     },
     /** Keep where the owner was on this place (its scroll, `y`), on this device only (AC10). */
     keepPlace(address, y) {

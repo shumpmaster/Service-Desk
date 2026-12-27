@@ -65,7 +65,8 @@ jobs:
       at: ${{ steps.at.outputs.at }}
       made: ${{ steps.make.outputs.made }}
       small: ${{ steps.small.outputs.made }}
-      withdrawn: ${{ steps.stop.outputs.withdrawn }}
+      # true: clear the withdrawn sets too; false: only the old ones; none: the list failed, so clear nothing
+      withdrawn: ${{ steps.failed.outputs.withdrawn || steps.stop.outputs.withdrawn }}
     steps:
       - name: Note the time, before anything is read
         id: at
@@ -122,14 +123,20 @@ jobs:
           # the newest small file, whose settled lines needn't be read again; without it, or with a bad one, all are
           small=$(jq -r --arg v "$version" '[.assets[]? | select(.state == "uploaded" and .uploader.login == "github-actions[bot]" and (.name | test("^" + $v + "-checks-[1-9][0-9]{0,19}[.]json[.]gz$")))] | sort_by(.created_at, .id) | last | .id // empty' <<< "$here")
           if [ -n "$small" ] && ! gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$small" > before.json.gz; then rm -f before.json.gz; fi
+      # When this step or the next fails or hangs, the small file is still made and put up; the job's last step then fails it
       - name: Read the pull requests
+        id: pulls
+        continue-on-error: true
+        timeout-minutes: 2
         if: steps.stop.outputs.go == 'true' && steps.there.outputs.there != 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node desk/src/tools/ready-list.mjs pulls --project "$GITHUB_REPOSITORY" --out pulls.json
       - name: Make the files and check them
         id: make
-        if: steps.stop.outputs.go == 'true' && steps.there.outputs.there != 'true'
+        continue-on-error: true
+        timeout-minutes: 5
+        if: steps.stop.outputs.go == 'true' && steps.there.outputs.there != 'true' && steps.pulls.outcome == 'success'
         env:
           AT: ${{ steps.at.outputs.at }}
           COMMIT: ${{ steps.stop.outputs.commit }}
@@ -162,17 +169,33 @@ jobs:
           mv small/*-checks-"$GITHUB_RUN_ID".json.gz set/
           echo "Checks and deploys: $(cat small.json)" >> "$GITHUB_STEP_SUMMARY"
           echo "made=true" >> "$GITHUB_OUTPUT"
+      - name: After a failed list, keep nothing of its set
+        id: failed
+        if: steps.pulls.outcome == 'failure' || steps.make.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          rm -f set/*-list.json.* set/*-reads.json.*
+          echo "withdrawn=none" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: steps.make.outputs.made == 'true' || steps.small.outputs.made == 'true' || steps.stop.outputs.withdrawn == 'true'
+        if: steps.make.outputs.made == 'true' || steps.small.outputs.made == 'true' || (steps.stop.outputs.withdrawn == 'true' && steps.failed.outcome == 'skipped')
         with:
           name: set
           path: set/
           if-no-files-found: error
           retention-days: 1
+      - name: Fail the job where the list failed
+        if: steps.failed.outputs.withdrawn == 'none'
+        run: |
+          echo "The list could not be made, so none goes up and nothing is cleared. The steps above say why." >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=The list was not made::Reading the pull requests, or making the files, failed. No list goes up and nothing is cleared."
+          exit 1
 
   publish:
     needs: make
-    if: needs.make.outputs.made == 'true' || needs.make.outputs.small == 'true' || needs.make.outputs.withdrawn == 'true'
+    # Also after a first job that failed: where only the list failed, the small file it made still goes up
+    if: >-
+      !cancelled() && (needs.make.outputs.made == 'true' || needs.make.outputs.small == 'true' ||
+      needs.make.outputs.withdrawn == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -261,8 +284,9 @@ jobs:
             echo "The small file could not be put up, so the phones keep the one before." >> "$GITHUB_STEP_SUMMARY"
           fi
       # Kept, of each of the two newest versions: the newest three sets, counted by their plain lists, and the newest two small
-      # files. By hand, the withdrawn sets go too. A file with any other name is left alone.
+      # files. By hand, the withdrawn sets go too. A file with any other name is left alone. After a failed list nothing goes.
       - name: Clear old files
+        if: needs.make.outputs.withdrawn != 'none'
         env:
           WITHDRAWN: ${{ needs.make.outputs.withdrawn }}
         run: |

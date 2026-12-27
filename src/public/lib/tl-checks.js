@@ -58,7 +58,7 @@ export function placeChecks(value, { project, rows, tipOf = () => null }) {
     // open list since may have had one: only a merge says which was its newest. One closed by then can't have (but opened again)
     const now = tipOf(number);
     const own = now ? null : tipIn(e, commits);
-    if (now ? now.slice(0, SHA_KEPT) !== sha : open ? !(e.word === 'Merged' && own && own.sha === sha) : own && own.sha !== sha && own.at > made) continue;
+    if (now ? now.slice(0, SHA_KEPT) !== sha : open ? !(e.state_word === 'Merged' && own && own.sha === sha) : own && own.sha !== sha && own.at > made) continue;
     const [state, words] = CHECK_WORDS[word];
     put(e.id, { kind: 'check', id: `${project}/pull request/${number}`, number, state, word: words, at: read ? read * 1000 : made });
   }

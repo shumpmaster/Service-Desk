@@ -3518,3 +3518,31 @@ options_considered: 1: a grey at the branch read and another at main's; 2: a gre
 decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
 proposed_by: reviewer
 reversibility: reversible
+
+## L-0249 — The "Needs you" side bar leaves the home page, and home only
+date: 2026-12-27
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner asked whether the side bar and the Needs you tab do the same, with a screenshot of home in which the bar covers the arrow on Model-Lab's card. Told: both show the same list of what waits; the bar opens it as a panel over the page, the tab as a page; the tab's own lists (sent, kicked back, answered) come with M8; home also has its line, "6 things need you, in 2 projects.", which opens the same panel. "Do you want the side bar removed from the home page only (A)?" A: from home only; the line and the tab stay there, the bar stays elsewhere. B: leave all as it is until M8. C: remove the tab until M8.
+decision: "Yes, remove the side bar from home only". This changes S-028 AC2 and AC3 for home alone. It gets a short plan with its own checks, for $0, and goes live with the two fixes of S-039 if the timing allows.
+licenses_next: a short plan (S-040), its locked checks and its build
+options_considered: B, leaving all until M8; C, removing the tab until M8
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes, remove the side bar from home only")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0250 — Two finished approvals of the clearer list in one, to make room in the digest
+date: 2026-12-27
+type: ruling
+supersedes: [L-0236, L-0238]
+scope: P-005
+expires: never
+asked: digest/p-005.md passed its 1,600 words with L-0249. Consolidate finished entries, changing no decision.
+decision: S-035 is on main (#635), and the owner's words stand in both entries. Still in force: the list's right edge stays 24 px clear of the "Needs you" bar at every width.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the two entries)
+proposed_by: chief-of-staff
+reversibility: reversible

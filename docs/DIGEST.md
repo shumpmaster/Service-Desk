@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-27: 116 active rulings and 0 kills, from 247 ledger entries.
+As of 2026-12-27: 116 active rulings and 0 kills, from 249 ledger entries.
 
 ## Active rulings
 
@@ -79,15 +79,15 @@ As of 2026-12-27: 116 active rulings and 0 kills, from 247 ledger entries.
 | L-0228 | "A for all 3". 1A: the newest two weeks first, older steps grey until checked. 2A: after 24 hours with nothing recorded. 3A: each pull … | 2026-12-26 | never |
 | L-0230 | "Yes to all recommendations". The clearer list is approved as design C, S-035 draft 7, with its six test files. A for reviews with no … | 2026-12-26 | never |
 | L-0234 | "Go with your reccomendation", which was A. The job notes what each step was built from, and the page uses those notes, in S-038. L-0228's … | 2026-12-27 | never |
-| L-0236 | "A". The time, the pull request's number and "Show all of it" stand 24 px in from the row's right edge at every width, whether … | 2026-12-27 | never |
 | L-0237 | S-030 to S-034 stay frozen as approved; their work is on main, and the owner's words stand in the entries. Still in force: "No AI … | 2026-12-27 | never |
-| L-0238 | "Yes". Line 81's list gains those three lines for d2-j17's copy, and nothing else in the file changes. Any other locked test S-035 does not … | 2026-12-27 | never |
 | L-0240 | "Yes I do", which is A. S-039 (draft 2, its last wording 6a26cb3a) may be frozen and built after S-035, on its code. It changes … | 2026-12-27 | never |
 | L-0241 | "A to all of them", which is A here. The 24 commits are listed by their full names in governance/SURFACES.md; the `milestones:` line of S-036, … | 2026-12-27 | never |
 | L-0242 | "A to all of them", which is A here. S-038 (draft 6, its last wording fba64546) may be frozen and built after S-036 and S-037, … | 2026-12-27 | never |
 | L-0244 | "A to all of them", which is A here. For S-036: S-030/s030-lanes, S-032/s032-file, s032-samples and s032-ninety. For S-037: S-033/s033d-maker, s033d-weekly, s033d-page and s033d-zlib.mjs. The further … | 2026-12-27 | never |
 | L-0246 | The three entries' work is on main, and the words in them stand. V9's sample script stays owed (L-0152). | 2026-12-27 | never |
 | L-0247 | "A for both". #635 may be merged while `spec_check frozen` is red for S-036, S-037 and S-039 and nothing else is. No later pull request … | 2026-12-27 | 2027-01-31 |
+| L-0249 | "Yes, remove the side bar from home only". This changes S-028 AC2 and AC3 for home alone. It gets a short plan with its own … | 2026-12-27 | never |
+| L-0250 | S-035 is on main (#635), and the owner's words stand in both entries. Still in force: the list's right edge stays 24 px clear of … | 2026-12-27 | never |
 
 ### project
 | ID | Decision | Since | Expires |

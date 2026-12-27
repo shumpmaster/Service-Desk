@@ -118,6 +118,11 @@ export const RECORD_LIKELY = [
 ];
 export const LIKELY_CLASS = (p) => (RECORD_LIKELY[0].test(p) ? 0 : RECORD_LIKELY[1].test(p) ? 1 : RECORD_LIKELY.slice(2, 6).some((r) => r.test(p)) ? 2 : RECORD_LIKELY.slice(6).some((r) => r.test(p)) ? 3 : null);
 export const isLikelyRecord = (p) => LIKELY_CLASS(p) != null;
+// The record files since S-036 AC5, which has the event reader make a step from each library fact and pattern: the same, and
+// every library/**/*.md but a README or a file whose name begins with `_`. At 131984fa that is 210 more, and the reader makes
+// a step from each of them. The push figures of s025-reads count over these (S-025's Words: a file the reader makes an event
+// from); RECORD_LIKELY stays what the Facts counted.
+export const isRecordNow = (p) => isLikelyRecord(p) || (/^library\/(?:[^/]+\/)*(?!_)[^/]+\.md$/.test(p) && !/(^|\/)README\.md$/i.test(p));
 
 // A range's files by `git diff --name-status` (rename detection as git's default), split as AC7's push figure counts
 // them: k added or renamed, m changed (the ledger apart), removed; over RECORD_SUPERSET.

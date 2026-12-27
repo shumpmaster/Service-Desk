@@ -3503,3 +3503,18 @@ options_considered: B for either
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A for both")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0248 — How "once for each push" reads in two narrow cases of S-039
+date: 2026-12-27
+type: reading
+supersedes: []
+spec: S-039
+scope: P-005
+expires: never
+asked: The Check author and the Reviewer found two cases in which S-039 AC1's points pull apart. 1: the read of the branches, every 5 minutes, finds main moved before the minute's check of main does. 2: a branch already merged is deleted, and nothing the list is built from changes.
+decision: 1: "the grey comes once and goes once" holds. The page greys once for that push, at the check of main at the latest, about a minute later; never twice and never not at all. Any push stays unseen for up to a minute, so nothing gets worse. 2: "nothing new, no grey" holds: the page may build its list again but doesn't grey when nothing in it changed. No criterion changes.
+licenses_next: S-039's last mend and its joining with S-036
+options_considered: 1: a grey at the branch read and another at main's; 2: a grey for every change of a branch
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: reviewer
+reversibility: reversible

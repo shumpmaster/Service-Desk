@@ -7,13 +7,14 @@ import path from 'node:path';
 import { ROOT } from '../S-027/s027-desk.mjs';
 
 const WHICH = process.env.S039_DESK || '';
-export const FAULTS = ['naive', 'onlymain', 'onlygrey', 'blink', 'asof', 'greylate', 'endlate', 'nomark', 'marklate', 'marktwo'];
+export const FAULTS = ['naive', 'onlymain', 'onlygrey', 'blink', 'asof', 'greylate', 'endlate', 'early', 'round', 'deaf', 'nomark', 'marklate', 'marktwo'];
 const UNREAD = 'Object.assign(unread, { plan: !whole && !sure, records: !whole && !sure, branches: !whole && !sure });';
+const ROUND = "const key = (x) => JSON.stringify(x.map((y) => [y.name, y.commit && y.commit.sha]));";
 const DRAWN = 'node: domOf(tree) }';
 export function patched(text, which = WHICH) {
   for (const x of [UNREAD, DRAWN]) if (text.split(x).length !== 2) throw new Error(`S-039's stand-in no longer fits src/public/timeline.js: "${x.slice(0, 40)}…" is there ${text.split(x).length - 1} times`);
   const F = (...n) => n.includes(which); const parts = F('onlymain') ? '[k[0]]' : '[k[0], k[1], k[2], k[3], k.slice(6).join("|")]';
-  const rest = F('naive') ? 'false' : `(() => { const h = (pageReadCache.get(desk) || new Map()).get(repo); const cut = (x) => { const k = String(x).split('|'); return JSON.stringify(${parts}); }; return Boolean(${F('onlymain') ? '' : 'pr && pr.done && r && r.building && !pullsUnread(snap) && '}h && h.key && (!h.pending || cut(h.key) === cut(h.pending))${F('onlymain') ? ' && pr.head === h.key.split("|")[0]' : ''}); })()`;
+  const rest = F('naive') ? 'false' : F('early') ? '(pr && pr.done && v && !pullsUnread(snap))' : `(() => { const h = (pageReadCache.get(desk) || new Map()).get(repo); const cut = (x) => { const k = String(x).split('|'); return JSON.stringify(${parts}); }; return Boolean(${F('onlymain') ? '' : 'pr && pr.done && r && r.building && !pullsUnread(snap) && '}h && h.key && (!h.pending || cut(h.key) === cut(h.pending))${F('onlymain') ? ' && pr.head === h.key.split("|")[0]' : ''}); })()`;
   const blink = F('blink') ? ' || Math.floor(nowMs / 60000) % 4 === 0' : '';
   // greyed only from the second drawing's time on; or kept greyed two seconds more
   const late = F('greylate') ? ' const z039 = globalThis.__late039 ||= {}; if (!s039 || !sure) z039[repo] = 0; else { z039[repo] ||= nowMs; if (nowMs - z039[repo] < 900) s039 = false; }' : F('endlate') ? ' const z039 = globalThis.__late039 ||= {}; if (s039 && sure) z039[repo] = -1; else if (z039[repo] === -1) { z039[repo] = nowMs; setTimeout(() => desk.redraw(), 2050); } if (z039[repo] > 0 && nowMs - z039[repo] < 2000) s039 = true;' : '';
@@ -29,8 +30,15 @@ function s039Mark(node) {
 }
 `;
 }
+// The branches' own round (src/lib/scheduler.js): main's tip there is no news once the page has read that commit. `round`: it counts
+// as news all the same; `deaf`: main's tip is never news there, read or not.
+export function heard(text, which = WHICH) {
+  if (text.split(ROUND).length !== 2) throw new Error('S-039\'s stand-in no longer fits src/lib/scheduler.js'); if (which === 'round') return text;
+  return text.replace(ROUND, () => `const key = (x) => JSON.stringify(x.filter((y) => !(y.name === 'main' && ${which === 'deaf' ? 'true' : 'y.commit && s.commits.has(y.commit.sha)'})).map((y) => [y.name, y.commit && y.commit.sha]));`);
+}
 export async function install(context) {
   if (!WHICH) return; if (WHICH !== 'right' && !FAULTS.includes(WHICH)) throw new Error(`S039_DESK=${WHICH} is none of right, ${FAULTS.join(', ')}`);
   const body = patched(fs.readFileSync(path.join(ROOT, 'src/public/timeline.js'), 'utf8'));
+  const js = heard(fs.readFileSync(path.join(ROOT, 'src/lib/scheduler.js'), 'utf8')); await context.route((u) => u.pathname === '/lib/scheduler.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: js }));
   await context.route((u) => u.pathname === '/timeline.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body }));
 }

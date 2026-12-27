@@ -15,6 +15,15 @@ Written by the Check author from specs/S-039.md (frozen 2026-12-27), before any 
 
 `join-test: S-039/J1` stands in the six files that hold a case of it, and in run.cjs.
 
+Added after the build's design review, which found a second grey these checks had let through:
+
+| File | Holds | On the first build, b5b1cedb |
+| --- | --- | --- |
+| s039-after.test.mjs | AC1's "once for each push" and "nothing new, no grey", after a push: the next two reads of the branches, whose list shows main at the commit already read and drawn; and the push's own grey, which stays until the list is built again | **the two reads are red:** the first greys the page for some 40 ms. The push's own grey is green |
+| s039-after-moves.test.mjs | what that read must still grey for: another branch moved, and main moved again, found there first | green |
+
+**Why the first is a fault, by the plan's words:** "a check that finds main, its branches and its pull requests unmoved greys nothing, not for one picture". That read finds main where the page has it, and nothing else moved. The page without a ready-made list greys there too, but "Once for each push" is said of the page itself.
+
 ## What can't be red today
 
 The ten idle minutes and the session file ask that no grey comes. Today none ever does after the first, so they pass. They are there for the mend: the simplest one, to grey whenever the read is not whole, turns the session file's case red. Each proves its setting, so it can't pass by trying nothing: the idle page asked for main once a minute, and the session file did land and did make the page build its list again. A push after the ten minutes must grey, so a page that never greys doesn't pass the idle file as a whole.
@@ -44,6 +53,10 @@ A page isn't drawn when it is told of a push. It is drawn when its own reading e
 
 After each drawing exactly one row carries `.is-centre`, and it is the row that carried it before; no background fade begins on any row; and the wash or the ring reads the same in every picture. A mark put back a moment later, in the next picture's step, fails. A mark put back within the drawing itself passes, however it is done.
 
+## Left open: main found first by the read of the branches
+
+If main moves in the second between the check of main and the read of the branches, that read tells the page of it, and the check reads it a minute later. The page greys twice for that one push, for some 40 ms each, and between the two it stands whole though it was told that main has moved. The plan says "once", so by its words this is a fault as well. s039-after-moves asks only that it greys when told and again until it is read, and prints how often it greyed. Whether it must be once is not judged here.
+
 ## The setting comes first
 
 Each check proves that what it tries did happen, or fails as "the setting": the page was told of the push, its words changed, its checks went out, the fold counted one step more, the row was there to be marked. Nothing is judged twice and no failed judgement is tried again. The test browser now and then opens a page zoomed in (tests/acceptance/S-035/README.md). Such a page is thrown away with its phone before anything is judged, five at most, and every picture notes the zoom: one that isn't 1 fails as "the setting".
@@ -56,22 +69,26 @@ The hooks of S-027, S-028, S-030 and S-031, as their READMEs list them: `[data-k
 
 - **How many seconds the first grey takes:** S-027's checks hold it. Here only its order: it goes while the session file is still out.
 - **"Without a ready-made list" is the measure and is not judged.** Where it doesn't do what the plan takes for granted, a check says "the setting".
+- **Pull requests not read yet, on a page already confirmed.** The desk says so only until its first read of them on that device, and the page is confirmed only after that read. So no page the owner can open gets there. S-027's checks hold it for the first grey; the Builder's desk test holds the rule itself.
 - **A person's look at an iPhone.** Chromium stands in for Safari.
 - **Other reads than a session file** that come after the first grey, one by one: the idle file holds them all together, from the first drawing that is not greyed.
 
 ## The proof
 
-`S039_DESK=right` lays a mend of both faults into src/public/timeline.js as it is served (s039-standin.mjs), and the checks should pass. `S039_DESK=<fault>` breaks one thing, and its check should fail:
+`S039_DESK=right` lays a mend of both faults into src/public/timeline.js, and one of the second grey into src/lib/scheduler.js, as they are served (s039-standin.mjs), and the checks should pass. `S039_DESK=<fault>` breaks one thing, and its check should fail:
 
 | Fault | What it does | Should turn red |
 | --- | --- | --- |
 | `onlygrey` | only AC2 mended | grey, lost, offline, join-pushes, join-moves |
 | `naive` | greys whenever the read is not whole | join-session |
-| `onlymain` | greys for main alone | join-moves |
+| `onlymain` | greys for main alone | join-moves, after-moves |
 | `blink` | greys now and then with nothing new | idle |
 | `asof` | says "As of", not "Checking Service-Desk…" | grey |
 | `greylate` | greys only from 0.9 s after it could first | grey, lost |
 | `endlate` | keeps the grey 2 s longer | grey |
+| `early` | drops the grey while the list is still being built | after |
+| `round` | counts main's tip in the list of branches as news, though the page has read it | after |
+| `deaf` | takes nothing of main from the list of branches | after-moves |
 | `nomark` | only AC1 mended | wash |
 | `marklate` | puts the mark back in the next picture | wash |
 | `marktwo` | joins the mark to the address's own | wash, its last page |
@@ -88,5 +105,7 @@ Run on 27 December 2026 on S-035's finished code, one file at a time.
 | s039-join-pushes | red, all four cases | green | 60, 89 |
 | s039-join-moves | red, both cases | green | 34, 72 |
 | s039-wash | red, all ten cases | green | 64, 68 |
+
+The two files added later take about 65 seconds each. With `right` both were green three times. On the first build, b5b1cedb, all ten files are green but for the two reads in s039-after.
 
 Each fault turned its own check red. With `right`, at the middle of five, the page greyed 0.01 s after the other one and its grey went 0.21 to 0.22 s after the other's. Held, it said "Can't read since" 30 seconds after it.

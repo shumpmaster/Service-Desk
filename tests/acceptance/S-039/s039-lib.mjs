@@ -4,6 +4,7 @@
 // (frozen 2026-12-27), before any work exists. Not a test file. README.md says how the times are counted.
 import { world as world31, phone as phone31, SD, ML, PO, PF, OWNER, P, EV, REPO, NOW, HOUR, sleep, mid } from '../S-031/s031-lib.mjs';
 import { fileRead } from '../S-028/s028-lib.mjs';
+import { append } from '../S-027/s027-projects.mjs';
 import { install } from './s039-standin.mjs';
 export { SD, ML, PO, PF, OWNER, P, EV, REPO, NOW, HOUR, sleep, mid, fileRead };
 
@@ -20,7 +21,7 @@ export async function world(t, { more = null, ...o } = {}) {
 
 // ---------- on the page ----------
 const recorder = () => {
-  const R = window.__s039 = { draws: [], pics: [], calls: [], fades: [], told: {}, needles: [], words: 0, seen: 0, on: false, rule: null, late: 0, builds: [], echo: null, echoes: {} };
+  const R = window.__s039 = { draws: [], pics: [], calls: [], fades: [], told: {}, needles: [], words: 0, seen: 0, on: false, rule: null, late: 0, builds: [], echo: null, echoes: {}, hold: 0, built: [] };
   const C = () => window.__s027; const all = (q, r = document) => [...r.querySelectorAll(q)]; const LIST = '[data-k="tl-list"]';
   R.key = (e) => e.dataset.event || (e.dataset.ahk ? `ahead ${e.dataset.ahk}` : e.dataset.row ? `row ${e.dataset.row}` : String(e.className));
   R.el = (k) => all(`${LIST} [data-event],${LIST} [data-ahk],${LIST} [data-row]`).find((e) => R.key(e) === k) || null;
@@ -61,21 +62,21 @@ const recorder = () => {
       const needle = R.echo; const from = C().now(); return send.apply(this, arguments).then(async (r) => { while (R.echo === needle && C().now() - from < 25000 && !(R.told[needle] && C().now() - R.told[needle].t >= 200)) await new Promise((k) => { window.setTimeout(k, 20); }); if (R.told[needle] && !R.echoes[needle]) R.echoes[needle] = R.now(); return r; });
     }
     if (!b || !/Service-Desk$/.test(String(b.project))) return send.apply(this, arguments);
-    const e = { kind, real: C().real(), t: C().now(), back: null, gone: null, status: null, lost: false }; R.calls.push(e); if (R.rule) C().pace(R.rule.slow);
+    const e = { kind, real: C().real(), t: C().now(), back: null, gone: null, status: null, lost: false, branches: Array.isArray(b.page) && b.page.some((x) => x && x.k === 'branches'), knows: [] }; R.calls.push(e); if (R.rule) C().pace(R.rule.slow);
     const lost = (x) => { if (!e.lost) { e.lost = true; e.gone = C().real(); if (R.rule && !open()) C().pace(R.rule.fast); } throw x; };
     return send.apply(this, arguments).then(async (r) => {
       const x = await r.clone().text(); const wait = kind === 'blobs' ? e.t + R.late - C().now() : 0; if (wait > 0) await new Promise((k) => { window.setTimeout(k, wait); });
-      e.back = C().real(); e.status = r.status; tell(x); return r;
+      e.back = C().real(); e.status = r.status; e.knows = R.needles.filter((k) => x.includes(k)); tell(x); return r;
     }).catch(lost);
   };
-  // Every list the page has its worker build of this project.
-  const post = Worker.prototype.postMessage; Worker.prototype.postMessage = function (m, ...a) { try { if (m.input.projects.some((x) => Object.values(x).some((v) => typeof v === 'string' && /Service-Desk$/.test(v)))) R.builds.push(R.now()); } catch { /* no build */ } return post.call(this, m, ...a); };
+  // Every list the page has its worker build of this project, when it was asked for and when it was there; `hold`: ms a build waits first.
+  const post = Worker.prototype.postMessage; Worker.prototype.postMessage = function (m, ...a) { let ours = false; try { ours = m.input.projects.some((x) => Object.values(x).some((v) => typeof v === 'string' && /Service-Desk$/.test(v))); } catch { /* no build */ } if (!ours) return post.call(this, m, ...a); R.builds.push(R.now()); this.addEventListener('message', (e) => { if (e.data && e.data.id === m.id) R.built.push(R.now()); }); if (!R.hold) return post.call(this, m, ...a); window.setTimeout(() => post.call(this, m, ...a), R.hold); return undefined; };
   // The page's clock at `fast` until it is told of `needle`, but at `slow` while any question of its is out, and at `slow`
   // from the question that tells it on: so no answer is given up for the clock's sake, and what follows is timed.
   // `echo`: with the drawing another project's check brings, a fifth of a second after.
   R.run = (fast, slow, needle, echo) => { R.echo = echo ? needle : null; R.needles.push(needle); R.rule = { fast, slow, needle }; C().pace(open() ? slow : fast); };
-  R.brief = () => ({ told: R.told, draws: R.draws.filter((d) => d.rows > 0).map(({ grey, real, t }) => ({ grey, real, t })), builds: R.builds.length, out: open() });
-  R.all = () => ({ draws: R.draws, pics: R.pics, calls: R.calls, fades: R.fades, told: R.told, echoes: R.echoes, words: R.words, seen: R.seen, builds: R.builds });
+  R.brief = () => ({ told: R.told, draws: R.draws.filter((d) => d.rows > 0).map(({ grey, real, t }) => ({ grey, real, t })), builds: R.builds.length, built: R.built.length, out: open(), rounds: R.calls.filter((e) => e.branches && e.back !== null).map((e) => ({ real: e.back, t: e.t, knows: e.knows })) });
+  R.all = () => ({ draws: R.draws, pics: R.pics, calls: R.calls, fades: R.fades, told: R.told, echoes: R.echoes, words: R.words, seen: R.seen, builds: R.builds, built: R.built });
 };
 export async function phone(w, o = {}) {
   const p = await phone31(w, { kept: false, ...o }); await p.context.addInitScript(recorder); await install(p.context);
@@ -84,7 +85,7 @@ export async function phone(w, o = {}) {
 function more(s) {
   return Object.assign(s, {
     all: () => s.x(() => window.__s039.all()), brief: () => s.x(() => window.__s039.brief()), clockNow: () => s.x(() => window.__s039.now()),
-    run: (fast, slow, needle, echo = false) => s.x(([a, b, c, d]) => window.__s039.run(a, b, c, d), [fast, slow, needle, echo]), late: (ms) => s.x((n) => { window.__s039.late = n; }, ms), hear: (needle) => s.x((n) => window.__s039.needles.push(n), needle),
+    run: (fast, slow, needle, echo = false) => s.x(([a, b, c, d]) => window.__s039.run(a, b, c, d), [fast, slow, needle, echo]), slowBuild: (ms) => s.x((n) => { window.__s039.hold = n; }, ms), late: (ms) => s.x((n) => { window.__s039.late = n; }, ms), hear: (needle) => s.x((n) => window.__s039.needles.push(n), needle),
     marks: () => s.x(() => [...document.querySelectorAll('[data-k="tl-list"] .is-centre')].map(window.__s039.key)),
     // Watches from here, with the row at the pointer as it stands; gives that row and the moment.
     async begin() { const k = (await s.marks())[0] || null; const at = await s.x((x) => { window.__s039.begin(x); return window.__s039.now(); }, k); await s.page.waitForTimeout(150); return { keep: k, ...at }; },
@@ -104,6 +105,8 @@ function more(s) {
 export async function fresh(w, hash = P(SD)) {
   for (let k = 1; ; k += 1) { const s = await (await phone(w)).at(hash); await s.page.screenshot({ clip: { x: 0, y: 0, width: 8, height: 8 } }); const zoom = await s.x(() => window.visualViewport.scale); if (Math.abs(zoom - 1) < 0.001) return s; await s.ph.context.close(); if (k === 5 || zoom < 1) throw new Error(`the setting: the page came up zoomed ${zoom.toFixed(2)} times`); }
 }
+// S-027 AC1's normal signal, and its times at GitHub.
+export async function normal(w, ...pages) { for (const s of pages) { const c = await s.ph.context.newCDPSession(s.page); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: 170, downloadThroughput: 9e6 / 8, uploadThroughput: 9e6 / 8 }); } w.gh.slow = true; }
 // Two pages of Service-Desk on one desk: `a` read by itself, `b` opened from a ready-made list, both confirmed.
 export async function pair(w, { hash = null } = {}) {
   const a = await fresh(w); const n = w.desk.calls.length; w.ready(); const b = await fresh(w);
@@ -112,6 +115,8 @@ export async function pair(w, { hash = null } = {}) {
   return { a, b, both: (f) => Promise.all([f(a), f(b)]) };
 }
 // One push of one record. `named`: its commit names the milestone too, so its step stands in that milestone's fold, not above them all.
+// One more commit on a branch that is there already; main stands still.
+export const moveBranch = (w, branch) => { const [sha] = append(w.samples[SD].dir, [{ branch, at: w.now() - 60000, message: 'Go on with a later branch', files: { 'src/later-still.txt': 'later still\n' } }]); w.gh.move(SD); return sha; };
 export const memo = (w, words, ms = 'M2', named = false) => w.commit(SD, { [`research/s039-${words.replace(/\W+/g, '-').toLowerCase()}.md`]: `# ${words}\n\nMilestone: ${ms}\n\nA later sample.\n` }, `Add ${words}${named ? `\n\nMilestone: ${ms}` : ''}`);
 
 // ---------- what was drawn ----------

@@ -4,12 +4,11 @@
 // work exists. Red today: from a ready-made list the page never greys.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, pair, memo, through, greys, against, still, lines, mid, secs, EV } from './s039-lib.mjs';
+import { world, normal, pair, memo, through, greys, against, still, lines, mid, secs, EV } from './s039-lib.mjs';
 
 test('S-039 AC1: five pushes on a normal signal, beside the page without a ready-made list: greyed within half a second of it, the same words, once each, gone at most 1 second later at the middle of five; and nothing moves', async (t) => {
   const w = await world(t); const p = await pair(w, { hash: EV('/pull request/717') }); const errs = []; const times = [];
-  for (const s of [p.a, p.b]) { const c = await s.ph.context.newCDPSession(s.page); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: 170, downloadThroughput: 9e6 / 8, uploadThroughput: 9e6 / 8 }); }
-  w.gh.slow = true;
+  await normal(w, p.a, p.b);
   for (let i = 1; i <= 5; i += 1) {
     const where = `push ${i}`; const [a, b] = await p.both((s) => s.begin()); const from = { a, b }; const sha = memo(w, `Later memo ${i}`); await p.both((s) => s.run(20, 1, sha, true)); const ok = await through(p, sha, from);
     const [ra, rb] = await p.both((s) => s.all()); if (!ok.a) errs.push(`the setting, ${where}: the page without a ready-made list did not grey and end it`); times.push(...against(ra, rb, from, [sha], errs, where, { judge: false }));

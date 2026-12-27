@@ -5,7 +5,7 @@
 // Below the marker line is S-018's file with only those tests kept, each address written out moved under `#/t/`
 // (and `#\/` in a pattern under `#\/t\/`), and its imports of S-018's standing helpers naming S-018's files;
 // nothing else differs (s020-ledger.test.mjs holds that). Its import of ./d2-lib.mjs or ./d3-lib.mjs is S-020's copy.
-// The tests of the S-018 file not copied here stand and run from tests/acceptance/S-018/ (run.cjs).
+import { reviewName } from '../S-035/s035-names.mjs'; const titled = (e, t) => (t.plain_title !== NR ? t.plain_title : reviewName(e) || e.title); // S-035 AC6 (L-0230): a review with no title has a name made from its own record; the three titles below ask this. The tests of the S-018 file not copied here stand and run from tests/acceptance/S-018/ (run.cjs).
 // ---- copied from tests/acceptance/S-018/d2-j17-not-recorded.test.mjs ----
 // join-test: S-018/J17
 // J17 — the operating model's new records -> the desk's places (specs/S-018.md line 434), with AC55
@@ -132,7 +132,7 @@ test('J17, AC55 (T11): each event\'s plain title and outcome are T11\'s record a
       const row = page.rows.find((x) => x.event === e.id);
       if (!row) continue; // rolled up: its row is its step's
       const t = w.get(e.id);
-      const title = t.plain_title !== NR ? t.plain_title : e.title;
+      const title = titled(e, t);
       if (flat(row.title) !== flat(title)) errs.push(`row of ${e.id}: title ${JSON.stringify(row.title)}, not ${JSON.stringify(title)}`);
       checkOutcome(page, `row outcome ${e.id}`, t.outcome, errs, `row of ${e.id}`);
     }
@@ -144,7 +144,7 @@ test('J17, AC55 (T11): each event\'s plain title and outcome are T11\'s record a
     const w = outcomes(data);
     for (const e of list) {
       const t = w.get(e.id);
-      const title = t.plain_title !== NR ? t.plain_title : e.title;
+      const title = titled(e, t);
       const c = view(data, { address: eventAddress(e) });
       check(c, 'short card title', title, errs, `${e.id} at the pointer`);
       checkOutcome(c, 'short card outcome', t.outcome, errs, `${e.id} at the pointer`);
@@ -163,7 +163,7 @@ test('J17, AC55 (T11): each event\'s plain title and outcome are T11\'s record a
   if (!fresh.length) errs.push('no event after the last look');
   for (const e of fresh) {
     const t = want.get(e.id);
-    check(bell, `bell title ${e.id}`, t.plain_title !== NR ? t.plain_title : e.title, errs, '#/t/bell');
+    check(bell, `bell title ${e.id}`, titled(e, t), errs, '#/t/bell');
     checkOutcome(bell, `bell outcome ${e.id}`, t.outcome, errs, '#/t/bell');
   }
   assert.deepEqual(errs, [], errs.slice(0, 40).join('\n'));

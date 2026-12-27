@@ -111,3 +111,14 @@ test('checklist 16: the owner\'s words in a row stay whole where the fade and it
       [[false, true, true], [false, true, true], [true, false, false]]);
   }, files);
 });
+
+test('S-035, L-0236: a step\'s first and who lines and a card\'s heading keep clear of the Needs you bar, whether it is there or not', () => {
+  const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  const px = (re) => { const m = re.exec(css); assert.ok(m, String(re)); return Number(m[1]); };
+  const bar = px(/\n\.tl \.tl-nbar \{[^}]*[ ;]width: (\d+)px/);
+  const line = px(/\n\.tl-ev :is\(\.num, \.who\) \{ padding-right: (\d+)px; \}/);
+  const heading = px(/\n\.tl-chd \{[^}]*padding: \d+px (\d+)px/);
+  const row = px(/\n\.tl-ev \{[^}]*padding: \d+px (\d+)px/);
+  assert.equal(heading, line + row, 'the heading\'s number ends where the rows\' times do');
+  assert.ok(16 + row + line >= bar, `${16 + row + line} px from the screen's edge, for a bar of ${bar}`);
+});

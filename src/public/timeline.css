@@ -469,6 +469,8 @@ html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min
    those above where the rolled-up line's button comes next */
 html.tl-page .tl .tl-ev .who .tl-more { position: relative; z-index: 1; flex: none; align-self: center; margin: -14px 0 -14px auto; padding: 0 0 0 8px; }
 html.tl-page .tl .tl-ev .who:has(+ .tl-roll) .tl-more { align-self: flex-end; margin: -28px 0 0 auto; padding-top: 26px; }
+/* room for the Needs you bar, which stands at the pointer's height: 44 from the screen's edge */
+.tl-ev :is(.num, .who) { padding-right: 24px; }
 .tl-ev .meta { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 html.tl-page .tl .tl-ev a.t { font: 400 15px/20px var(--font-sans); color: var(--text-1); }
 html.tl-page .tl .tl-ev.turn a.t { font-weight: 600; }
@@ -569,7 +571,7 @@ html.tl-page .tl a.tl-work { color: var(--text-1); }
 .tl-list .cd:not(.c-wait, .c-bad)::before { z-index: -2; background: var(--surface); box-shadow: var(--shadow-card); clip-path: inset(calc(-4px * var(--cd-first)) -4px calc(-4px * var(--cd-last))); }
 .tl-ev.cd:not(.c-wait, .c-bad) .tl-ki .mk, .tl-rolls.cd .tl-ev:not(.c-wait, .c-bad) .tl-ki .mk { box-shadow: 0 0 0 1.5px var(--surface); }
 /* its heading: the pull request's title on one line, and its number */
-.tl-chd { display: flex; gap: 8px; margin-bottom: 0; padding: 8px 6px 6px; font: 600 15px/20px var(--font-sans); color: var(--text-1); }
+.tl-chd { display: flex; gap: 8px; margin-bottom: 0; padding: 8px 30px 6px 6px; font: 600 15px/20px var(--font-sans); color: var(--text-1); }
 .tl-chd b { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tl-chd span { flex: none; font-weight: 400; color: var(--text-2); }
 .tl-chd::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; border-top: 1px solid var(--separator); }

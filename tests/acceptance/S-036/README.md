@@ -74,11 +74,13 @@ The owner's yes covers the ones the plan names (specs/S-036.md, "Locked tests th
 - **s036-real** counts what the plan counted: Model-Lab has no frozen spec without its step, as the plan says.
 
 ## Mended when the data side was built
-Four faults of the checks, none of the plan's rules changed. Run on the Builder's data side, s036-list, s036-words and s036-real are green.
+Six faults of the checks, none of the plan's rules changed. Run on the Builder's data side, s036-list, s036-words and s036-real are green.
 - **An opened fold was read in the row alone,** but its steps stand beside it (s036-desk, s036-look, s036-file, s036-checks). Caught with it: a fact, a commit or a round left out or not folded, and a round with the wrong state.
 - **The sample's merges held none of their branch's files,** which Git never makes, so S-012 came to main only with a later rewording (s036-repo). Caught: S-012 frozen on the branch's day, on the rewording's, or never.
 - **A folded round was looked for by its outcome's words.** The plan asks for a step; the reader's check holds the outcome (s036-words).
 - **A step's source may be `path:line@commit`,** where one file holds several rounds (s036-real). Caught: either of those two files without its steps.
+- **The page's clock was called as a function** where it is a number (s036-file, "about 10 minutes after main has moved").
+- **A merge whose commit isn't in the sample** got no outcome, though its pull request, which names it, is there (S-018/d2-t11).
 
 The faults were planted in the list, with the page held at its first draw: the phone works the list out again from the records within seconds, and so mends a list that is wrong alone.
 

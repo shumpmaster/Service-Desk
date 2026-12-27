@@ -3257,3 +3257,119 @@ options_considered: B; leaving the six tests, which would send parts of S-036 ba
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "Yes to all recommendations")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0231 — S-035's cards follow the plan's four points as worded; its table counted a few rows too many
+date: 2026-12-26
+type: reading
+spec: S-035
+scope: P-005
+expires: never
+asked: The Check author's count of the rows in cards differs from the table in S-035. Which holds?
+decision: The four points as worded. Over the same lists they put 1,653 rows in cards in Service-Desk, 353 in Model-Lab and 369 in the operating model; the table says 1,681, 360 and 388. The extra ones look like merges that are only a pull request's last commit, and reviews that name a merge as evidence, not as a link. What the owner was told, that more than half of all steps have no card, stays true. The frozen text is not changed.
+licenses_next: J1's checks and the build by the same reading
+options_considered: the table's wider count, which would put rows in cards whose own record names no pull request
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: check-author
+reversibility: reversible
+
+## L-0232 — The operating model has 384 rows in cards, not the 369 in L-0231
+date: 2026-12-26
+type: correction
+spec: S-035
+scope: P-005
+expires: never
+asked: The Builder counts 384 rows in cards in the operating model by the same words. Which figure is right?
+decision: 384. The Chief of Staff counted the kept lists again: 15 "drafted" and "frozen" steps link by their own record to a pull request's merge, so the plan's fourth point puts them in cards. L-0231's other two figures (1,653 and 353) and its rule stand. The figure 369 and its guess about reviews were taken from one helper's count without checking it.
+licenses_next: J1's checks counted by the same words
+options_considered: none
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: builder
+reversibility: reversible
+
+## L-0233 — The 15 rows L-0232 speaks of are reviews, not "drafted" and "frozen" steps
+date: 2026-12-26
+type: correction
+spec: S-035
+scope: P-005
+expires: never
+asked: Which 15 rows did the first count of the operating model leave out?
+decision: Reviews filed under a pull request's number whose source is GitHub's page of the file, not the bare path. They belong in cards by the plan's second point. The figure 384 stands, and so does the rule; L-0232 gave the wrong rows and the wrong point for them.
+licenses_next: J1's checks read both forms as filed under that number
+options_considered: none
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: check-author
+reversibility: reversible
+
+## L-0234 — Steps lose their grey early by the job's own record (S-038), after the gaps plan
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-037
+scope: P-005
+expires: never
+asked: "Should steps lose their grey early by A, the job's own record in a new short plan after the gaps plan, or B, the hand-written rule now?" Told with it: A needs a round of its own, four more merges and one more preview deploy; until it is live all the grey goes at once, about 45 seconds on a weak signal, passing 60 around the end of January, and the owner is told before that; nobody has tried A, and if its trials fail B or all at once can still be chosen; the finished plan comes for approval before anything is built.
+decision: "Go with your reccomendation", which was A. The job notes what each step was built from, and the page uses those notes, in S-038. L-0228's 1A stands, but goes live with S-038 and no longer with S-036. S-037 stays frozen as it is; these of its lines wait for S-038: AC2, AC3, AC4 and J2 whole; AC1's 15 and 30 seconds and its 9 in 10; AC5's names and count of steps put right; AC6's one more request; J1's cut in two and its sixth file. The rest of S-037 goes live with S-036: the packed list, its head, all confirmed within 20 and 60 seconds, the sign and the weekly comparison. S-036's one timing leaves out the limits for the newest steps until S-038.
+licenses_next: S-038's plan review and its question to the owner; S-037's locked checks cut to what stays
+options_considered: B, the hand-written rule of S-037's trial, now
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Go with your reccomendation")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0235 — Two of S-037's files wait for S-038, not one, and so do the changed words that rest on the early grey
+date: 2026-12-27
+type: correction
+spec: S-037
+scope: P-005
+expires: never
+asked: Does L-0234's list of the lines of S-037 that wait for S-038 agree with S-037's own text?
+decision: Not in one place, and it left two things unsaid. L-0234 says "its sixth file"; two files wait, the new records plain and packed, so the set that goes live with S-036 has four: the list and the records, each plain and packed. In S-037's table of changed words, those that rest on the early grey wait too: specs/S-037.md:88, :89, :90, :92, :93 and :95, and :87 but for its promise at 80 seconds. The sign that stays, at 6.5 MB, counts all the records, as they are one file, so it comes sooner than S-037 reckoned. The owner's answer is untouched.
+licenses_next: S-037's locked checks and build read the set as four files
+options_considered: none
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: definer
+reversibility: reversible
+
+## L-0236 — The clearer list keeps its right edge clear of the "Needs you" bar
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-035
+scope: P-005
+expires: never
+extends_scope: docs/design/requests/2026-12-27-needs-you-bar-room.png
+asked: "Is it A (make room for the bar) or B (leave it as planned), and may the older test file tests/acceptance/S-020/s020-ledger.test.mjs gain its three lines?" Shown with a picture of both (docs/design/requests/2026-12-27-needs-you-bar-room.png). Told with it: the bar covers the end of the time and of "Show all of it" on the row being read, and the approved mockup didn't show the bar; Service-Desk's list is 11.2% longer than today's at the owner's width instead of 11.1%, 2.3% at 390 instead of 0.9%, 12.2% at 320 instead of 4.3%, and at most 15% in the other two projects; the room is always there, bar or no bar.
+decision: "A". The time, the pull request's number and "Show all of it" stand 24 px in from the row's right edge at every width, whether or not anything waits. This adds to S-035 AC1 and AC3, which put them at the right edge; the 20% limit stands. The answer names no choice for the test file, so that stays open and is asked again.
+licenses_next: the room is committed to S-035's build, with a check of its own
+options_considered: B, as planned, with the bar over the ends of those lines
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A")
+proposed_by: design-reviewer
+reversibility: reversible
+
+## L-0237 — Five finished approvals in one, to make room in the digest
+date: 2026-12-27
+type: ruling
+supersedes: [L-0168, L-0172, L-0180, L-0183, L-0211]
+scope: P-005
+expires: never
+asked: digest/p-005.md is at 1,576 of its 1,600 words. Consolidate finished entries, changing no decision.
+decision: S-030 to S-034 stay frozen as approved; their work is on main, and the owner's words stand in the entries. Still in force: "No AI session at work" with the last one named under it, S-028 AC8's Lighter glass, and S-027's 60 seconds as the limit until the owner changes it.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the five entries)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0238 — One more older test file changes with the clearer list (S-035): S-020's list of lines that may differ
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-035
+scope: P-005
+expires: never
+asked: "May the older test file tests/acceptance/S-020/s020-ledger.test.mjs gain its three lines?" It compares copies of older tests line by line and lists the lines allowed to differ. S-035 already changes s020-d2-j17-not-recorded, one of those copies, so lines 126, 138 and 157 join that list. Without them the check fails.
+decision: "Yes". Line 81's list gains those three lines for d2-j17's copy, and nothing else in the file changes. Any other locked test S-035 does not name still comes to the owner.
+licenses_next: that change with S-035's locked tests
+options_considered: no, which would leave the check red
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes")
+proposed_by: check-author
+reversibility: reversible

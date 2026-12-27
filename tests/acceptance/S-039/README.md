@@ -20,7 +20,7 @@ Added after the build's design review, which found a second grey these checks ha
 | File | Holds | On the first build, b5b1cedb |
 | --- | --- | --- |
 | s039-after.test.mjs | AC1's "once for each push" and "nothing new, no grey", after a push: the next two reads of the branches, whose list shows main at the commit already read and drawn; and the push's own grey, which stays until the list is built again | **the two reads are red:** the first greys the page for some 40 ms. The push's own grey is green |
-| s039-after-moves.test.mjs | what that read must still grey for: another branch moved, and main moved again, found there first | green |
+| s039-after-moves.test.mjs | what that read must still grey for: another branch moved; and main moved again, found there first: one grey for that push, from then until main is read or at the check of main, not two and never none | the branch is green, **main found first is red:** it greyed twice |
 
 **Why the first is a fault, by the plan's words:** "a check that finds main, its branches and its pull requests unmoved greys nothing, not for one picture". That read finds main where the page has it, and nothing else moved. The page without a ready-made list greys there too, but "Once for each push" is said of the page itself.
 
@@ -53,10 +53,6 @@ A page isn't drawn when it is told of a push. It is drawn when its own reading e
 
 After each drawing exactly one row carries `.is-centre`, and it is the row that carried it before; no background fade begins on any row; and the wash or the ring reads the same in every picture. A mark put back a moment later, in the next picture's step, fails. A mark put back within the drawing itself passes, however it is done.
 
-## Left open: main found first by the read of the branches
-
-If main moves in the second between the check of main and the read of the branches, that read tells the page of it, and the check reads it a minute later. The page greys twice for that one push, for some 40 ms each, and between the two it stands whole though it was told that main has moved. The plan says "once", so by its words this is a fault as well. s039-after-moves asks only that it greys when told and again until it is read, and prints how often it greyed. Whether it must be once is not judged here.
-
 ## The setting comes first
 
 Each check proves that what it tries did happen, or fails as "the setting": the page was told of the push, its words changed, its checks went out, the fold counted one step more, the row was there to be marked. Nothing is judged twice and no failed judgement is tried again. The test browser now and then opens a page zoomed in (tests/acceptance/S-035/README.md). Such a page is thrown away with its phone before anything is judged, five at most, and every picture notes the zoom: one that isn't 1 fails as "the setting".
@@ -88,7 +84,8 @@ The hooks of S-027, S-028, S-030 and S-031, as their READMEs list them: `[data-k
 | `endlate` | keeps the grey 2 s longer | grey |
 | `early` | drops the grey while the list is still being built | after |
 | `round` | counts main's tip in the list of branches as news, though the page has read it | after |
-| `deaf` | takes nothing of main from the list of branches | after-moves |
+| `twice` | greys when the read of the branches finds main moved, and again when main is read | after-moves |
+| `mute` | greys nothing for a push the read of the branches found first | after-moves |
 | `nomark` | only AC1 mended | wash |
 | `marklate` | puts the mark back in the next picture | wash |
 | `marktwo` | joins the mark to the address's own | wash, its last page |
@@ -106,6 +103,6 @@ Run on 27 December 2026 on S-035's finished code, one file at a time.
 | s039-join-moves | red, both cases | green | 34, 72 |
 | s039-wash | red, all ten cases | green | 64, 68 |
 
-The two files added later take about 65 seconds each. With `right` both were green three times. On the first build, b5b1cedb, all ten files are green but for the two reads in s039-after.
+The two files added later take about 60 and 70 seconds. With `right` each was green each time. On the mended build, a1f43700, both were green three times and the eight others once; a push the branches find first greys it once there, at the check of main.
 
 Each fault turned its own check red. With `right`, at the middle of five, the page greyed 0.01 s after the other one and its grey went 0.21 to 0.22 s after the other's. Held, it said "Can't read since" 30 seconds after it.

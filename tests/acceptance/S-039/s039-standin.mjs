@@ -7,7 +7,7 @@ import path from 'node:path';
 import { ROOT } from '../S-027/s027-desk.mjs';
 
 const WHICH = process.env.S039_DESK || '';
-export const FAULTS = ['naive', 'onlymain', 'onlygrey', 'blink', 'asof', 'greylate', 'endlate', 'early', 'round', 'deaf', 'nomark', 'marklate', 'marktwo'];
+export const FAULTS = ['naive', 'onlymain', 'onlygrey', 'blink', 'asof', 'greylate', 'endlate', 'early', 'round', 'twice', 'mute', 'nomark', 'marklate', 'marktwo'];
 const UNREAD = 'Object.assign(unread, { plan: !whole && !sure, records: !whole && !sure, branches: !whole && !sure });';
 const ROUND = "const key = (x) => JSON.stringify(x.map((y) => [y.name, y.commit && y.commit.sha]));";
 const DRAWN = 'node: domOf(tree) }';
@@ -18,7 +18,8 @@ export function patched(text, which = WHICH) {
   const blink = F('blink') ? ' || Math.floor(nowMs / 60000) % 4 === 0' : '';
   // greyed only from the second drawing's time on; or kept greyed two seconds more
   const late = F('greylate') ? ' const z039 = globalThis.__late039 ||= {}; if (!s039 || !sure) z039[repo] = 0; else { z039[repo] ||= nowMs; if (nowMs - z039[repo] < 900) s039 = false; }' : F('endlate') ? ' const z039 = globalThis.__late039 ||= {}; if (s039 && sure) z039[repo] = -1; else if (z039[repo] === -1) { z039[repo] = nowMs; setTimeout(() => desk.redraw(), 2050); } if (z039[repo] > 0 && nowMs - z039[repo] < 2000) s039 = true;' : '';
-  const grey = F('onlygrey') ? UNREAD : `let s039 = (!whole && !(sure && ${rest}))${blink};${late} Object.assign(unread, { plan: s039, records: s039, branches: s039 });${F('asof') ? ' if (s039 && sure && !pages[repo].asOf) pages[repo].asOf = { at: isoOf(nowMs), cant: false };' : ''}`;
+  const mute = F('mute') ? ' if (sure && globalThis.__heard039) { s039 = false; if (whole && pr.head === globalThis.__heard039) globalThis.__heard039 = null; }' : '';
+  const grey = F('onlygrey') ? UNREAD : `let s039 = (!whole && !(sure && ${rest}))${blink};${late}${mute} Object.assign(unread, { plan: s039, records: s039, branches: s039 });${F('asof') ? ' if (s039 && sure && !pages[repo].asOf) pages[repo].asOf = { at: isoOf(nowMs), cant: false };' : ''}`;
   const mark = F('nomark') ? DRAWN : 'node: s039Mark(domOf(tree)) }';
   return `${text.replace(UNREAD, () => grey).replace(DRAWN, () => mark)}
 function s039Mark(node) {
@@ -30,11 +31,11 @@ function s039Mark(node) {
 }
 `;
 }
-// The branches' own round (src/lib/scheduler.js): main's tip there is no news once the page has read that commit. `round`: it counts
-// as news all the same; `deaf`: main's tip is never news there, read or not.
+// The branches' own round (src/lib/scheduler.js): main's tip there is no news, for the check of main reads it. `round`: it is
+// news all the same; `twice`: it is until the page has read that commit; `mute`: a push found there first greys nothing at all.
 export function heard(text, which = WHICH) {
   if (text.split(ROUND).length !== 2) throw new Error('S-039\'s stand-in no longer fits src/lib/scheduler.js'); if (which === 'round') return text;
-  return text.replace(ROUND, () => `const key = (x) => JSON.stringify(x.filter((y) => !(y.name === 'main' && ${which === 'deaf' ? 'true' : 'y.commit && s.commits.has(y.commit.sha)'})).map((y) => [y.name, y.commit && y.commit.sha]));`);
+  return text.replace(ROUND, () => `const key = (x) => JSON.stringify(x.filter((y) => !(y.name === 'main' && ${which === 'twice' ? 'y.commit && s.commits.has(y.commit.sha)' : 'true'})).map((y) => [y.name, y.commit && y.commit.sha]));${which === 'mute' ? " { const m = list.find((y) => y.name === 'main'); if (s.branches.list && m && m.commit && !s.commits.has(m.commit.sha)) globalThis.__heard039 = m.commit.sha; }" : ''}`);
 }
 export async function install(context) {
   if (!WHICH) return; if (WHICH !== 'right' && !FAULTS.includes(WHICH)) throw new Error(`S039_DESK=${WHICH} is none of right, ${FAULTS.join(', ')}`);

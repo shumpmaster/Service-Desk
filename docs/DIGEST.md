@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-27: 115 active rulings and 0 kills, from 255 ledger entries.
+As of 2026-12-27: 116 active rulings and 0 kills, from 256 ledger entries.
 
 ## Active rulings
 
@@ -87,6 +87,7 @@ As of 2026-12-27: 115 active rulings and 0 kills, from 255 ledger entries.
 | L-0253 | "My red arrows are just simple markup on screenshots, nothing integrated which is what I would love. So I LOVE the design. I want you … | 2026-12-27 | never |
 | L-0255 | "Yes to all, start with Mechanics". S-041 may be frozen as version 2 once its plan review passes. The proposal is written, and nothing of … | 2026-12-27 | never |
 | L-0256 | Still in force: a greyed list tries a failed read of pull requests again after one minute, there only; desk_config_check.py refuses any link under src/; … | 2026-12-27 | never |
+| L-0257 | "Yes to all three, create the private Sandbox repo". No key that can write, no change to the desk's read key and no build is … | 2026-12-27 | never |
 
 ### project
 | ID | Decision | Since | Expires |

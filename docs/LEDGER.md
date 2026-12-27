@@ -3634,3 +3634,17 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the three entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0257 — The sandbox is a project of its own in a private repository; its questions and brief start in a separate session
+date: 2026-12-27
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: "Do you approve (1) looking into the sandbox on the proposal's terms, (2) creating a new private repository named "Sandbox" for it, and (3) starting its questions and brief now in a separate session?" The proposal is portfolio ideas/PROPOSAL-sandbox.md, 544c80b. Told with it: a yes doesn't approve building; the owner answers a few questions, then rules on a brief, on the plan and on going live, and may stop at each; the build waits until the gaps plan is live.
+decision: "Yes to all three, create the private Sandbox repo". No key that can write, no change to the desk's read key and no build is approved. The third button on the desk comes with a small desk plan of its own, after S-036 is live.
+licenses_next: the private repository; its kick-off, then its Discovery in a session of its own
+options_considered: a folder in the portfolio
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27; words above)
+proposed_by: chief-of-staff
+reversibility: reversible

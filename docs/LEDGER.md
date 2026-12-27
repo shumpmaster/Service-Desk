@@ -3401,3 +3401,236 @@ options_considered: B, leaving both faults
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes I do")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0241 — The owner lets 24 mislabelled saves stand as exceptions, and a remark leaves three plan headers
+date: 2026-12-27
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: "Do you approve (1) listing those 24 saves as exceptions in Service-Desk's rules and removing the remark from the headers of the locked plans S-036, S-037 and S-039", the first of four questions. The Chief of Staff's mistakes in record-keeping, which turn a check of #635 red: two saves by the orchestrator changed the status page, which is the Chief of Staff's; 22 saves of plan drafts lack the line naming their plan, four of them of S-038 and not in #635; and three locked plans carry a remark behind their milestone, where only its name may stand. A: list the 24 as exceptions and take the remark out. B: rewrite the history. C: merge with that check red.
+decision: "A to all of them", which is A here. The 24 commits are listed by their full names in governance/SURFACES.md; the `milestones:` line of S-036, S-037 and S-039 reads "M7". No other word of the three plans changes.
+licenses_next: the mend of #635, and its verdict
+options_considered: B, rewriting the history; C, merging with the check red
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A to all of them")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0242 — The owner approves the steps losing their grey early by the job's own record (S-038), with its two changed limits
+date: 2026-12-27
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: "Do you approve ... (2) the second round's plan, S-038, with its two changed limits", the second of four questions. A: approve it with the two changed limits. B: approve it but keep the limit of 3 in 30, which needs a new trial. C: drop it.
+decision: "A to all of them", which is A here. S-038 (draft 6, its last wording fba64546) may be frozen and built after S-036 and S-037, on their code, once its first steps are done.
+licenses_next: S-038's freeze, its first steps, its locked checks and its build
+options_considered: B, keeping 3 in 30 with a new trial; C, dropping it
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A to all of them")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0243 — The owner lets one read-only counting job run once in Service-Desk, from the working branch
+date: 2026-12-27
+type: ruling
+supersedes: []
+scope: P-005
+expires: 2027-01-31
+asked: "Do you approve ... (3) running the one-time, read-only counting job in Service-Desk from my working branch", the third of four questions. It reads the project's checks, deploys and pull requests, prints counts and error codes only, can't change anything, costs $0 and is taken away after. A: run it. B: wait until the gaps plan goes live.
+decision: "A to all of them", which is A here: one run, in Service-Desk alone. It ran on 27 December 2026 (run 52108041128) and stopped after 9 of its 40 requests: GitHub answered 502 twice to one large question, for the jobs of fifty runs at once. The rest was not read. A second run needs the owner's word.
+licenses_next: that one run
+options_considered: B, finding out when the gaps plan goes live
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A to all of them")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0244 — The owner lets eight older test files change for the gaps plan and the shorter grey
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-036
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-018/d2-j15-at-work.test.mjs, tests/acceptance/S-018/d2-j17-not-recorded.test.mjs, tests/acceptance/S-018/d2-t11.mjs, tests/acceptance/S-018/s018-ac1-8-event-record.test.mjs, tests/acceptance/S-027/s027-count.test.mjs, tests/acceptance/S-027/s027-job.test.mjs, tests/acceptance/S-027/s027-jumps.test.mjs, tests/acceptance/S-027/s027-pulls.test.mjs, tests/acceptance/S-030/s030-lanes.test.mjs, tests/acceptance/S-031/s031-screens.test.mjs, tests/acceptance/S-032/s032-file.mjs, tests/acceptance/S-032/s032-ninety.test.mjs, tests/acceptance/S-032/s032-samples.mjs, tests/acceptance/S-032/s032-wrong.test.mjs, tests/acceptance/S-034/README.md, tests/acceptance/S-034/s034-ready.test.mjs
+asked: "Do you approve ... (4) changing those eight older test files as described", the fourth of four questions. Told with it: they expect four list files, with the size warning at 6.5 MB; allow for the list being packed too; count a step without a number as its own row; compare step numbers on a phone that has the ready-made list; and wait until the page's change is noted before reading the 90 seconds, whose limit stays. B: leave them.
+decision: "A to all of them", which is A here. For S-036: S-030/s030-lanes, S-032/s032-file, s032-samples and s032-ninety. For S-037: S-033/s033d-maker, s033d-weekly, s033d-page and s033d-zlib.mjs. The further mend of S-018/d2-t11 stands under L-0230, which names that file.
+licenses_next: the locked checks of S-036 and S-037 whole
+options_considered: B, leaving them
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A to all of them")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0245 — S-037's older test files join its areas
+date: 2026-12-27
+type: reading
+supersedes: []
+spec: S-037
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-027/s027-job.test.mjs, tests/acceptance/S-032/s032-head.test.mjs, tests/acceptance/S-032/s032-samples.mjs, tests/acceptance/S-033/s033d-job.test.mjs, tests/acceptance/S-033/s033d-maker.test.mjs, tests/acceptance/S-033/s033d-page.test.mjs, tests/acceptance/S-033/s033d-weekly.test.mjs, tests/acceptance/S-033/s033d-zlib.mjs
+asked: S-037's "Areas touched" names only its own test folder, though the plan and the owner's words let older test files change with it.
+decision: The files named above join S-037's areas. Each is named in S-037's frozen text (L-0228) or in L-0244. L-0244's own list does the same for S-036, with the files L-0228, L-0230 and L-0244 name. No criterion changes.
+licenses_next: the locked checks of S-037
+options_considered: none that keep the scope check true
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0246 — Consolidation: three widened areas whose work is on main
+date: 2026-12-27
+type: ruling
+supersedes: [L-0150, L-0177, L-0178]
+scope: P-005
+expires: never
+asked: The rulings page of P-005 passed its 1,600 words. Which entries are finished business?
+decision: The three entries' work is on main, and the words in them stand. V9's sample script stays owed (L-0152).
+licenses_next: room for the next rulings
+options_considered: a longer page
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0247 — #635 is merged with the locked-plan check red this once, and the counting job may run three more times
+date: 2026-12-27
+type: ruling
+supersedes: [L-0243]
+scope: P-005
+expires: 2027-01-31
+asked: "Do you approve (1) merging #635 with the locked-plan check red this once, and (2) up to three more runs of the read-only counting job in Service-Desk from my working branch?" 1: taking the remark out of three locked plans' headers (L-0241) turns `spec_check frozen` red, which lets no word of a locked plan change; the Chief of Staff's trial run had left that check out, so the first question was incomplete. A: merge with that one check red. B: rewrite the unmerged history. 2: GitHub answered 502 to one large question (L-0243). A: up to three more runs, Service-Desk alone, read-only, counts and error codes, $0, taken away after. B: none.
+decision: "A for both". #635 may be merged while `spec_check frozen` is red for S-036, S-037 and S-039 and nothing else is. No later pull request may. The job may run up to three more times, on the terms of L-0243.
+licenses_next: #635's verdict and merge; the counting runs
+options_considered: B for either
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A for both")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0248 — How "once for each push" reads in two narrow cases of S-039
+date: 2026-12-27
+type: reading
+supersedes: []
+spec: S-039
+scope: P-005
+expires: never
+asked: The Check author and the Reviewer found two cases in which S-039 AC1's points pull apart. 1: the read of the branches, every 5 minutes, finds main moved before the minute's check of main does. 2: a branch already merged is deleted, and nothing the list is built from changes.
+decision: 1: "the grey comes once and goes once" holds. The page greys once for that push, at the check of main at the latest, about a minute later; never twice and never not at all. Any push stays unseen for up to a minute, so nothing gets worse. 2: "nothing new, no grey" holds: the page may build its list again but doesn't grey when nothing in it changed. No criterion changes.
+licenses_next: S-039's last mend and its joining with S-036
+options_considered: 1: a grey at the branch read and another at main's; 2: a grey for every change of a branch
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0249 — The "Needs you" side bar leaves the home page, and home only
+date: 2026-12-27
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner asked whether the side bar and the Needs you tab do the same, with a screenshot of home in which the bar covers the arrow on Model-Lab's card. Told: both show the same list of what waits; the bar opens it as a panel over the page, the tab as a page; the tab's own lists (sent, kicked back, answered) come with M8; home also has its line, "6 things need you, in 2 projects.", which opens the same panel. "Do you want the side bar removed from the home page only (A)?" A: from home only; the line and the tab stay there, the bar stays elsewhere. B: leave all as it is until M8. C: remove the tab until M8.
+decision: "Yes, remove the side bar from home only". This changes S-028 AC2 and AC3 for home alone. It gets a short plan with its own checks, for $0, and goes live with the two fixes of S-039 if the timing allows.
+licenses_next: a short plan (S-040), its locked checks and its build
+options_considered: B, leaving all until M8; C, removing the tab until M8
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes, remove the side bar from home only")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0250 — Two finished approvals of the clearer list in one, to make room in the digest
+date: 2026-12-27
+type: ruling
+supersedes: [L-0236, L-0238]
+scope: P-005
+expires: never
+asked: digest/p-005.md passed its 1,600 words with L-0249. Consolidate finished entries, changing no decision.
+decision: S-035 is on main (#635), and the owner's words stand in both entries. Still in force: the list's right edge stays 24 px clear of the "Needs you" bar at every width.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the two entries)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0251 — S-040 is approved; what is planned next follows Now directly; proposals for a third button
+date: 2026-12-27
+type: ruling
+supersedes: [L-0249]
+spec: S-040
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-028/s028-lib.mjs, tests/acceptance/S-028/s028-bar.test.mjs, tests/acceptance/S-028/s028-panel.test.mjs, tests/acceptance/S-028/s028-count.test.mjs, tests/acceptance/S-028/s028-glass.test.mjs, tests/acceptance/S-028/s028-home.test.mjs, tests/acceptance/S-028/s028-cards.test.mjs, tests/acceptance/S-034/s034-phone.test.mjs
+asked: "Do you approve (1) the plan to remove the side bar from home, with only the number changing when something new needs you, and with eight older test files changed to match, and (2) a short plan that moves the icons to the end of a project's page, so what's planned next follows "Now" directly?" Told with 1: the list is then not always one tap away on home, and a new step is easier to miss. Told with 2: a picture of Service-Desk as it opens, where the plan starts only behind the bottom buttons; an icon's name takes more scrolling to find; a picture comes before anything is built.
+decision: "Yes, I would also like proposals for a 3rd button to be added. In my head it would be some sort of visual workspace. I'm not quite sure. I'm imagining maybe a visual brainstorming sandbox?" So yes to both. S-040 (draft 2, 58db0ffc) may be frozen and built; L-0249's words stand in it: the side bar leaves home, and home only. A short plan, with a picture, moves the icons and their names. The third button is an idea to bring proposals for; nothing of it is approved.
+licenses_next: S-040's freeze, checks and build; the short plan for the icons; proposals with pictures for a third button
+options_considered: 1: the bar back on home for 3 seconds; 2: leaving the icons under Now
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes, I would also like proposals for a 3rd button to be added.")
+proposed_by: chief-of-staff; the third button by the owner
+reversibility: reversible
+
+## L-0252 — The third button's sandbox may become a project of its own; the options stay open
+date: 2026-12-27
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: After the Chief of Staff named three directions to be drawn for the third button (A: mark up the desk; B: an idea board; C: a plan table; L-0251), the owner added a thought.
+decision: "I almost see the sandbox as being a project or sub project in and of itself? I'm not sure let's just keep options open." So nothing is chosen: neither what the third button is, nor whether it is part of the desk, a sub-project or a project of its own. The proposals show those ways beside the three directions, and nothing is planned or built until the owner chooses.
+licenses_next: the proposals with pictures, and no more
+options_considered: none closed
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27; words above)
+proposed_by: owner
+reversibility: reversible
+
+## L-0253 — The sandbox opens from a third button, may be its own repository agents work in, and gets a fourth area, mechanics
+date: 2026-12-27
+type: ruling
+supersedes: [L-0252]
+scope: P-005
+expires: never
+asked: The page of drawings with three areas (A Markup, B Ideas, C Arrange) and three places the sandbox could live, and the question "Would you like me to have a short plan written for that plain trial board page, for you to approve before anything is built?"
+decision: "My red arrows are just simple markup on screenshots, nothing integrated which is what I would love. So I LOVE the design. I want you to mock up a 4th area - something like mechanics? A visual markup of how things work. Inputs outputs, expectations, etc...I understand this will overlap with some other spaces but it's a key aspect of how I work. And the clarification is that the "sandbox" should be accessed as a 3rd button but it can exist as its own project or repo. So things can be interactively worked and pulled by agents". So: the drawn design is liked; markup is wanted built in, not as loose screenshots; a fourth area is drawn next; the sandbox is reached by a third button and may be a project or repository of its own, whose content the owner and agents both work on. The question about the trial page was not answered, so no plan for it is written on this entry. Nothing is approved to build, and no repository, key or spend either: how the owner's work gets written there is a separate choice for the owner, since the desk only reads (L-0251's proposals).
+licenses_next: a mock-up of the fourth area; a proposal of how the sandbox and agents share the work
+options_considered: a button in the desk alone, with everything kept on the phone, falls short of "worked and pulled by agents"
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27; words above)
+proposed_by: owner
+reversibility: reversible
+
+## L-0254 — Two consolidations in one, to make room in the digest
+date: 2026-12-27
+type: ruling
+supersedes: [L-0246, L-0250]
+scope: P-005
+expires: never
+asked: digest/p-005.md passed its 1,600 words with L-0253. Join the two consolidation entries, changing no decision.
+decision: Both entries' work is on main. Still in force: the list's right edge stays 24 px clear of the "Needs you" bar at every width; V9's sample script stays owed (L-0152).
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0255 — A project's page opens as version 2; a sandbox proposal, Mechanics first; three older test files change
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-036
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-027/s027-unfinished.test.mjs, tests/acceptance/S-032/s032-world.mjs, tests/acceptance/S-032/s032-older.test.mjs
+asked: "Do you approve (1) version 2 for how a project's page opens, (2) having me write the sandbox proposal, and (3) changing those three older test files to match the gaps plan?" Shown with 1: pictures of Service-Desk as it opens today, with the icons moved, and with the plan's opening also cut to "What's planned from here, in your order.", the sentence about estimates moving below the plan. Told with 2: a project of its own, opened from the third button, starting with Mechanics, covering the first small piece, how the owner and agents share boards, and the saving choice; no repository, key or code until the owner approves it. Told with 3, one sentence each: home may now ask for a project's list once; the test looks only at the project it tests; the older kind of list stands beside the new one.
+decision: "Yes to all, start with Mechanics". S-041 may be frozen as version 2 once its plan review passes. The proposal is written, and nothing of the sandbox is created or built on this yes. The three files change as in fc12c754, d3c4a3fd and 0bc14035.
+licenses_next: S-041's review, freeze, checks and build; the sandbox proposal; S-036's three older test files
+options_considered: the icons moved with the plan's opening left whole (version 1)
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes to all, start with Mechanics")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0256 — Three finished entries in one, to make room in the digest
+date: 2026-12-27
+type: ruling
+supersedes: [L-0148, L-0153, L-0254]
+scope: P-005
+expires: never
+asked: digest/p-005.md passed its 1,600 words with L-0255. Join three entries whose work is on main, changing no decision.
+decision: Still in force: a greyed list tries a failed read of pull requests again after one minute, there only; desk_config_check.py refuses any link under src/; the list's right edge stays 24 px clear of the "Needs you" bar at every width; V9's sample script stays owed (L-0152).
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the three entries)
+proposed_by: chief-of-staff
+reversibility: reversible

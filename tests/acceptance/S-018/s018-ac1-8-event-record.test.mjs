@@ -89,13 +89,13 @@ function t11Of(e, c) {
     const m = /^## What this means for you[ \t]*\n+([\s\S]*?)(?:\n[ \t]*\n|$)/m.exec(body);
     return { plain_title: pr.title, outcome: { oneOf: m ? sentences(m[1]) : [] } };
   }
-  const sp = sourcePath(e.source);
+  const sp = sourcePath(e.source); if (e.kind === 'merge') return t11OfMerge(e, c); // S-036 AC3: at the end of this file
   if (e.kind === 'review' && sp) {
     const proj = c.projects.find((p) => sameProject(p, e) && typeof p.files[sp] === 'string');
     if (!proj) return null;
     const L = proj.files[sp].replace(/^\uFEFF/, '').split('\n');
     const i = L.findIndex((l) => /^[\s\u200B-\u200F\uFEFF]*Verdict:/.test(l));
-    const o = i >= 0 && /^Outcome:[ \t]*(.+?)\s*$/.exec(L[i + 1] || '');
+    const o = i >= 0 && /^Outcome:[ \t]*(.+?)\s*$/.exec(L.slice(i + 1).find((l) => l.trim()) || ''); // S-036 AC3: after blank lines too
     if (!o) return null;
     // Made when its adding commit was made (the earliest commit of the case that adds the file).
     const adds = (proj.commits || []).filter((k) => (k.files || []).some((f) => f.filename === sp && f.status === 'added'))
@@ -277,4 +277,14 @@ for (const { file, data } of loadCases('ac8')) {
     const errs = expectErrors(data, eventsOf(data));
     assert.deepEqual(errs, [], `${file}:\n  ${errs.join('\n  ')}`);
   });
+}
+
+// S-036 AC3: a merge's outcome is its own `Outcome:` line, wherever it stands in its message; else what its pull request's
+// own step takes; else none. `plain_title` stays as it was.
+function t11OfMerge(e, c) {
+  const k = commitOfEvent(e, c); const msg = k ? k.commit.message.replace(/\r\n?/g, '\n') : '';
+  const own = /^Outcome:[ \t]*(.+?)\s*$/m.exec(msg); if (own && madeAfter(c, e.project, k.commit.committer && k.commit.committer.date)) return { plain_title: NR, outcome: own[1] };
+  const n = (/^Merge pull request #(\d+)\b/.exec(msg) || / \(#(\d+)\)$/.exec(msg.split('\n')[0]) || [])[1]; if (!n) return null;
+  const t = t11Of({ kind: 'pull request', project: e.project, source: `https://github.com/${e.project}/pull/${n}`, id: '' }, c);
+  return t && { plain_title: NR, outcome: t.outcome };
 }

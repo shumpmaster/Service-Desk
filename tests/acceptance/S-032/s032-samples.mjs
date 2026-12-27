@@ -54,5 +54,5 @@ export function fiveTimes(list, waits = 10) {
     for (const e of mine) v.events.push({ ...e, id: id(e.id, k), number: num(e.number, k), occurred_at: old(e.occurred_at, k), recorded_at: old(e.recorded_at, k), rolls_into: id(e.rolls_into, k), waits_on_owner: k ? false : e.waits_on_owner, milestones: Array.isArray(e.milestones) ? e.milestones.map((m) => code(m, k)) : e.milestones });
     for (const l of levels) if (!k || l.item !== 'phase') v.levels.push({ ...l, number: num(l.number, k), code: code(l.code, k) }); for (const s of sessions) v.sessions.push({ ...s, session: id(s.session, k), started_at: old(s.started_at, k), ended_at: old(s.ended_at, k) }); for (const [p, x] of Object.entries(plans)) v.plans[k ? p.replace(/(P-\d+)/, `$1${k}`) : p] = x;
   }
-  const { rows } = rowsOf(v.events); for (let i = 1; i <= waits; i += 1) Object.assign(rows[Math.floor((rows.length / (waits + 1)) * i)], { waits_on_owner: true, state: 'waiting on you' }); return o;
+  const rows = rowsOf(v.events).rows.filter((e) => /^\d/.test(String(e.number))); /* a session waits on nobody */ for (let i = 1; i <= waits; i += 1) Object.assign(rows[Math.floor((rows.length / (waits + 1)) * i)], { waits_on_owner: true, state: 'waiting on you' }); return o;
 }

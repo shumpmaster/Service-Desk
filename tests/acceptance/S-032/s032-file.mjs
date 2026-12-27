@@ -28,9 +28,10 @@ export function bytesToHead(bytes) {
 export function stepsOf(head) { const out = []; const walk = (x) => { if (!x || typeof x !== 'object') return; if (!Array.isArray(x) && typeof x.id === 'string' && 'number' in x && 'title' in x && 'state' in x) { out.push(x); return; } for (const y of Object.values(x)) walk(y); }; walk(head); return out; }
 export const time = (e) => Date.parse(e.occurred_at) || Date.parse(e.recorded_at);
 // The rows of a list, newest first: its steps but those folded into another, by a merge that brought them or by a number
-// under another step's own ("3.1.328.1" under "3.1.328"). `under`: each row's folded steps.
+// under another step's own ("3.1.328.1" under "3.1.328"). `under`: each row's folded steps. A step with no number (a session,
+// a handover) is folded only by a merge or a record that names it, never under another without one.
 export function rowsOf(events) {
-  const byId = new Map(events.map((e) => [e.id, e])); const byNo = new Map(events.map((e) => [String(e.number), e])); const up = (e) => byId.get(e.rolls_into) || byNo.get(String(e.number).replace(/\.\d+$/, '')) || null; const under = new Map(); const rows = [];
+  const byId = new Map(events.map((e) => [e.id, e])); const byNo = new Map(events.map((e) => [String(e.number), e])); const above = (n) => (/^\d.*\.\d+$/.test(n) ? byNo.get(n.replace(/\.\d+$/, '')) : null); const up = (e) => byId.get(e.rolls_into) || above(String(e.number)) || null; const under = new Map(); const rows = [];
   for (const e of events) { const u = up(e); if (u && u !== e) { if (!under.has(u.id)) under.set(u.id, []); under.get(u.id).push(e); } else rows.push(e); } return { rows: rows.sort((a, b) => time(b) - time(a)), under };
 }
 // The rows round one row, by time, `n` on each side. Rows of one second may stand either way round, so one that

@@ -352,8 +352,14 @@ function readProject(p, sofar) {
 export const ROUNDS_SINCE = '2026-12-06T00:00:00-06:00'; // the day in the owner's time zone
 const EXACT = /^Verdict: (PASS|FAIL)$/;
 const pathOfSource = (s) => String(s).replace(/@[^@]*$/, '').replace(/#.*$/, '').replace(/:\d+$/, '');
-/** A review file's words, its white space aside: two files with the same are one verdict told twice. */
-const wordsOf = (L) => L.join(' ').replace(/\s+/g, ' ').trim();
+/**
+ * What tells a verdict from another, white space aside: its words from the verdict line on, whatever stands above them, and
+ * the whole file where none follow that line, since a bare verdict is every review's.
+ */
+const wordsOf = (L, at) => {
+  const said = (l) => l.join(' ').replace(/\s+/g, ' ').trim();
+  return said(L.slice(at + 1)) ? said(L.slice(at)) : said(L);
+};
 /** The role a review file's name, else its folder, gives: `null` where neither names one. */
 export function roleNamed(path, repo) {
   const of = (s) => {
@@ -391,7 +397,7 @@ function roundsSince(p, files, paths, idx, sofar, add) {
     const at = L.findIndex((l) => EXACT.test(l));
     if (at < 0) continue;
     const mine = byPath.get(path);
-    if (mine) told.add(wordsOf(L));
+    if (mine) told.add(wordsOf(L, at));
     // when main got it: its placing commit on main's own line; who wrote it, and when, is its adding commit's
     const c = idx.placedFile(path);
     if (c && ms(commitInfo(c).committerDate) >= since) found.push({ path, L, at, c: idx.addedBy(path), mine });
@@ -408,7 +414,7 @@ function roundsSince(p, files, paths, idx, sofar, add) {
       for (const e of mine) if (e.rolls_into === null && roll && e.id !== roll) e.rolls_into = roll;
       continue;
     }
-    const words = wordsOf(L);
+    const words = wordsOf(L, at);
     if (told.has(words)) continue;
     told.add(words);
     const w = writtenBy(c);

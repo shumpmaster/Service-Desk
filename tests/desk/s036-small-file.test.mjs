@@ -328,6 +328,8 @@ test('S-036 J4: a file of another project, version or run, or of another form, i
   const good = { project: SD.repo, version: 2, run: '9', made_at: NOW, part: 'checks', pulls: [[1, 'a'.repeat(12), 'passed', 0, 5]], main: [], deploys: [], left: 0 };
   const ok = (v) => judgeSmall(v, { project: SD.repo, version: 2, run: '9' }).ok;
   assert.equal(ok(good), true);
+  // a line's later parts may be there or not: one made before its sixth, whether it was open, is taken as it is
+  for (const more of [[], [7], [0, 5], [0, 5, 1], [0, 0, 1]]) assert.equal(ok({ ...good, pulls: [[1, 'a'.repeat(12), 'passed', ...more]] }), true, String(more));
   for (const bad of [{ project: 'x/y' }, { version: 3 }, { run: '8' }, { run: 9 }, { part: 'list' }, { made_at: 'now' }, { pulls: null }, { left: undefined }, { pulls: [[1, 'a', 'passed']] }, { pulls: [[1, 'a'.repeat(12), 'constructor']] }, { main: [{}] }, { main: [{ run: '1', commit: 'a'.repeat(12), flow: 'x', word: 'none', ended: 5 }] }, { deploys: [{ run: '1' }] }]) assert.equal(ok({ ...good, ...bad }), false, JSON.stringify(bad));
   assert.equal(ok(null), false);
 });

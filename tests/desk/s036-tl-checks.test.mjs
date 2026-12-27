@@ -39,6 +39,17 @@ test('a pull request\'s line goes once its newest commit is another than the one
   assert.deepEqual(['2026-12-10T12:30:00Z', '2026-12-10T11:30:00Z', 'not recorded'].map(own), [0, 1, 1]);
 });
 
+test('a pull request open when the file was made and off the open list since: its line shows only where the merge says its newest commit is the one checked', () => {
+  const say = (line, over, tip = null) => placeChecks(file({ pulls: [line] }), { project: P, tipOf: () => tip, rows: [{ event: ev('pull request', 5, over), rolled: [ev('commit', sha('a')), ev('commit', sha('b'), { recorded_at: '2026-12-10T11:30:00Z' })] }] }).by.size;
+  const open = [5, s12('a'), 'passed', 0, at, 1];
+  const link = (c) => ({ links: [`https://github.com/${P}/commit/${sha(c)}`] });
+  assert.deepEqual([say(open, {}, sha('a')), say(open, {}, sha('b'))], [1, 0], 'open still: the newest commit as just read');
+  assert.deepEqual([say(open, { word: 'CLOSED' }), say(open, { word: 'CLOSED', ...link('a') })], [0, 0], 'closed without a merge: which was its newest is on no record');
+  assert.deepEqual([say(open, { word: 'Merged', ...link('a') }), say(open, { word: 'Merged', ...link('b') }), say(open, { word: 'Merged' })], [1, 0, 0], 'merged: made before the file and pushed after it, too');
+  // closed when the file was made: what was checked is its newest
+  for (const line of [[5, s12('a'), 'passed'], [5, s12('a'), 'passed', at], [5, s12('a'), 'passed', 0, at]]) assert.deepEqual([say(line, { word: 'CLOSED' }), say(line, { word: 'Merged', ...link('a') })], [1, 1]);
+});
+
 test('an address holds the run\'s own number: with no file held, or the run not in it, the sheet says so and links to it', () => {
   assert.ok(isRunId(`${P}/check/123`) && isRunId(`${P}/deploy/123`) && !isRunId(`${P}/merge/${sha('a')}`));
   for (const checks of [null, placeChecks(file(), { project: P, rows: [] })]) {

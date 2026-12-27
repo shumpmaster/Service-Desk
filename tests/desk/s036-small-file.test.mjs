@@ -168,6 +168,7 @@ test('S-036 J4: made again from the one before, a closed pull request whose chec
   const oids = gh.said.queries.flatMap((q) => [...q.matchAll(/oid: "(\w+)"/g)].map((m) => short(m[1])));
   assert.deepEqual(oids, ['5', '3', '22'], 'the open one, the one that ended lately, and the one with another commit');
   assert.deepEqual(v.pulls.map((l) => [l[0], l[2], l[3] || 0]), [[5, 'passed', 0], [4, 'passed', secs(1)], [3, 'passed', 0], [2, 'passed', 0]]);
+  assert.deepEqual(v.pulls.map((l) => l[5] || 0), [1, 0, 0, 0], 'the open one says so');
   assert.deepEqual([v.main, v.deploys], [first.main, first.deploys]);
   assert.ok(!gh.said.queries.some((q) => /nodes\(ids|deployments\(/.test(q)), 'a run or deploy was read again');
   assert.ok(asked < 12, String(asked));

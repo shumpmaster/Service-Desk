@@ -51,13 +51,14 @@ export function placeChecks(value, { project, rows, tipOf = () => null }) {
   let left = 0;
   const put = (id, line) => { if (!by.has(id)) by.set(id, []); by.get(id).push(line); };
   const made = Date.parse(value.made_at);
-  for (const [number, sha, word, read] of value.pulls) {
+  for (const [number, sha, word, read, , open] of value.pulls) {
     const e = pulls.get(number);
     if (!e || !CHECK_WORDS[word]) continue;
-    // a newer commit than the one the line is about: its line goes
+    // a newer commit than the one the line is about: its line goes. One that was open when the file was made and has left the
+    // open list since may have had one: only a merge says which was its newest. One closed by then can't have (but opened again)
     const now = tipOf(number);
     const own = now ? null : tipIn(e, commits);
-    if (now ? now.slice(0, SHA_KEPT) !== sha : own && own.sha !== sha && own.at > made) continue;
+    if (now ? now.slice(0, SHA_KEPT) !== sha : open ? !(e.word === 'Merged' && own && own.sha === sha) : own && own.sha !== sha && own.at > made) continue;
     const [state, words] = CHECK_WORDS[word];
     put(e.id, { kind: 'check', id: `${project}/pull request/${number}`, number, state, word: words, at: read ? read * 1000 : made });
   }

@@ -9,13 +9,15 @@ const long = ({ m, x }) => { const c = m.work('work/nu', 54.2, 9, { say: 'Nu' })
 // Why a shortened name of the upper two rows of lanes has no right to be so, or null (S-031 AC4, L-0197). `names` are those
 // two rows' names in sight, { q, top }. A gap is kept between two names, and a letter is up to 10 px wide, so up to 24 px is
 // no room. A lower title may give way to its own row and to the view's edge; to the top lane only for that lane's number,
-// so the top name must then have no letter of its title. The top lane's may give way to its own lane's end too.
+// so the top name must then have no letter of its title. Each may give way to its own lane's end too, as drawn (just before
+// its merge), or, where the lane is shorter than its whole name, to that name's width from the lane's start: the page has
+// kept a name to its own lane's room since before S-035, whose taller list only brings such a lane into view.
 const NEAR = 24;
-const wrongCut = (m, names, { q, top }, need) => {
-  const enough = Math.min(need + 12, NEAR); const beside = (b) => b.x > q.box.r - 1 && b.y < q.box.b && b.b > q.box.y; const free = (l) => Math.min(...l) - q.box.r; const arrow = m.arrow.filter(beside).map((a) => a.x);
+const wrongCut = (m, names, { q, top, lane }, need) => {
+  const enough = Math.min(need + 12, NEAR); const beside = (b) => b.x > q.box.r - 1 && b.y < q.box.b && b.b > q.box.y; const free = (l) => Math.min(...l) - q.box.r; const room = Math.max(lane.b, lane.a + q.box.w + need); const arrow = m.arrow.filter(beside).map((a) => a.x);
   const ends = m.lines.map(flatRun).filter((f) => f && f.b - f.a > 20 && q.box.b - f.y > 16 && q.box.b - f.y <= 22.2 && f.a <= q.box.x + 4 && f.b >= q.box.r - 4).map((f) => f.b);
-  if (top) { const f = free([m.view.b, ...ends, ...arrow, ...names.filter((n) => beside(n.q.box)).map((n) => n.q.box.x)]); return f > enough ? `with ${f.toFixed(0)} px free beside it` : null; }
-  const own = free([m.view.b, ...arrow, ...names.filter((n) => !n.top && beside(n.q.box)).map((n) => n.q.box.x)]); if (own <= enough) return null;
+  if (top) { const f = free([m.view.b, room, ...ends, ...arrow, ...names.filter((n) => beside(n.q.box)).map((n) => n.q.box.x)]); return f > enough ? `with ${f.toFixed(0)} px free beside it` : null; }
+  const own = free([m.view.b, room, ...arrow, ...names.filter((n) => !n.top && beside(n.q.box)).map((n) => n.q.box.x)]); if (own <= enough) return null;
   const over = names.filter((n) => n.top && beside(n.q.box)).sort((a, b) => a.q.box.x - b.q.box.x)[0]; const f = Math.min(own, over ? over.q.box.x - q.box.r : Infinity); if (f > enough) return `with ${f.toFixed(0)} px free beside it`;
   return /^\s*(PR )?#\d/.test(over.q.t) ? null : `for the top lane's title, not only its number: "${over.q.t}"`;
 };
@@ -32,7 +34,7 @@ test('S-030 AC3: the lanes\' names and look', { concurrency: 2 }, async (t) => {
       // The upper two rows of lanes, whose names share a strip under the buttons (S-031 AC4, L-0197): a lane that crosses
       // 60 px of the view has its number there, whatever its neighbour's title wants; and a title is whole, or cut to 22
       // letters, unless its name has no room for more.
-      const two = rowsOf(m).slice(-2); const names = []; for (const [pr, es] of lanesOf(w.truth, BUILD)) { const ks = es.filter((e) => !e.merge).map((e) => m.marks.find((q) => q.n === e.n)).filter(Boolean); if (!ks.length || !two.some((y) => Math.abs(y - ks[0].y) < 2)) continue; const a = Math.max(Math.min(...ks.map((q) => q.x)), m.view.a); const b = Math.min(Math.max(...ks.map((q) => q.x)), m.view.b); const own = label(m, pr).filter((q) => q.seen && q.box.r > m.view.a && q.box.x < m.view.b); if (b - a >= 60) { upper += 1; if (!own.some((q) => q.t.includes(`#${pr}`))) errs.push(`at #${n}: #${pr}'s lane crosses ${(b - a).toFixed(0)} px of the view with no number`); } names.push(...own.map((q) => ({ q, pr, top: Math.abs(ks[0].y - two[1]) < 2 }))); }
+      const two = rowsOf(m).slice(-2); const names = []; for (const [pr, es] of lanesOf(w.truth, BUILD)) { const ks = es.filter((e) => !e.merge).map((e) => m.marks.find((q) => q.n === e.n)).filter(Boolean); if (!ks.length || !two.some((y) => Math.abs(y - ks[0].y) < 2)) continue; const a = Math.max(Math.min(...ks.map((q) => q.x)), m.view.a); const b = Math.min(Math.max(...ks.map((q) => q.x)), m.view.b); const own = label(m, pr).filter((q) => q.seen && q.box.r > m.view.a && q.box.x < m.view.b); if (b - a >= 60) { upper += 1; if (!own.some((q) => q.t.includes(`#${pr}`))) errs.push(`at #${n}: #${pr}'s lane crosses ${(b - a).toFixed(0)} px of the view with no number`); } const [x0, x1] = [Math.min(...ks.map((q) => q.x)), Math.max(...ks.map((q) => q.x))]; const runs = m.lines.map(flatRun).filter((f) => f && Math.abs(f.y - ks[0].y) < 2 && f.b > x0 - 2 && f.a < x1 + 2); const lane = { a: Math.min(x0, ...runs.map((f) => f.a)), b: Math.max(x1, ...runs.map((f) => f.b)) }; names.push(...own.map((q) => ({ q, pr, top: Math.abs(ks[0].y - two[1]) < 2, lane }))); }
       for (const x of names) { const words = x.q.t.split(/\s*(?:PR )?#\d/)[0]; const whole = (w.x.pulls[x.pr] || { title: TITLE[x.pr] }).title; if (words && (!/…$/.test(words) || words.length >= Math.min(whole.length, 19))) continue; given += 1; const need = await s.x(([t2, a, b]) => window.__m.wide(t2, b) - window.__m.wide(t2, a), [x.q.t, words, whole.length <= 22 ? whole : `${whole.slice(0, 21).trimEnd()}…`]); const why = wrongCut(m, names, x, need); if (why) errs.push(`at #${n}: "${x.q.t}" is shortened ${why}`); }
     }
     assert.ok(upper >= 6 && given >= 1, `the setting: ${upper} upper lanes in view, ${given} titles that gave way`); assert.deepEqual(errs, []); await s.page.close();

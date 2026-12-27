@@ -8,7 +8,7 @@
 // verdict file and its commit; two copies with their times taken away, marked "altered").
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadD2, part1Cases, readOf, view, projectAddress, when, NR, deskProject } from './d2-lib.mjs';
+import { loadD2, part1Cases, readOf, view, projectAddress, when, NR, deskProject } from './d2-lib.mjs'; import { reviewName, sameTitle, titleOf } from '../S-035/s035-names.mjs';
 
 const history = loadD2('S018-D2-history');
 
@@ -18,8 +18,7 @@ function rowErrors(row, e) {
   if (row.kind !== e.kind) v.push(`icon by kind: row ${JSON.stringify(row.kind)}, event ${JSON.stringify(e.kind)}`);
   if (row.state_word !== e.state_word) v.push(`word by state: row ${JSON.stringify(row.state_word)}, event ${JSON.stringify(e.state_word)}`);
   if (row.writer !== e.writer) v.push(`writer: row ${JSON.stringify(row.writer)}, event ${JSON.stringify(e.writer)}`);
-  const title = e.plain_title !== NR ? e.plain_title : e.title;
-  if (row.title !== title) v.push(`title by plain_title or else title: row ${JSON.stringify(row.title)}, want ${JSON.stringify(title)}`);
+  if (!sameTitle(row.title, e)) v.push(`title by plain_title or else title${reviewName(e) ? ', or for a review with neither the name S-035 AC6 gives it' : ''}: row ${JSON.stringify(row.title)}, want ${JSON.stringify(titleOf(e))}`);
   if (row.number !== e.number) v.push(`number: row ${JSON.stringify(row.number)}, event ${JSON.stringify(e.number)}`);
   if (row.marks.includes('reconstructed') !== e.reconstructed) v.push(`"reconstructed" mark ${row.marks.includes('reconstructed')}, event reconstructed ${e.reconstructed}`);
   if (row.marks.includes('no longer kept') !== (e.kept === 'no longer kept')) v.push(`"no longer kept" mark against kept ${JSON.stringify(e.kept)}`);

@@ -46,11 +46,12 @@ export function countedChecks(checks) {
   return [...by.values()];
 }
 
-/** Whether the steps of a check have to be read before its word is known: only its governance step may have failed. */
-export const needsSteps = (checks) => {
+/** The check whose steps have to be read before the word is known, as only its governance step may have failed; or null. */
+export const hangsOn = (checks) => {
   const broke = countedChecks(checks).filter((c) => BROKE.has(c.conclusion));
-  return broke.length === 1 && broke[0].name === GOVERNANCE_JOB && broke[0].conclusion === 'failure';
+  return broke.length === 1 && broke[0].name === GOVERNANCE_JOB && broke[0].conclusion === 'failure' ? broke[0] : null;
 };
+export const needsSteps = (checks) => hangsOn(checks) !== null;
 
 /**
  * The word for a commit's checks by AC5's table, the first row that fits; null while one of them is still running. `verdict`

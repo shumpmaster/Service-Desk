@@ -8,7 +8,7 @@
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { READY_UPLOADER, READY_VERSION, readyLabelOf } from '../lib/ready.js';
-import { SHA_KEPT, SMALL_FILE_RE, judgeSmall } from '../lib/smallfile.js';
+import { SHA_KEPT, SMALL_FILE_RE, hangsOn, judgeSmall } from '../lib/smallfile.js';
 import { jobOf, runIn, seconds, smallOf } from './ready-checks.mjs';
 
 const SPARE = 200; // calls left over for the rest of the hour's work
@@ -48,12 +48,13 @@ function byRest(read, project, when) {
         for (const p of paged(`${at}/pulls?state=all&base=${encodeURIComponent(base)}&sort=created&direction=desc&per_page=100`, 'its pull requests')) pulls.push({ number: p.number, head: p.head.sha, closed: p.state !== 'open', created: seconds(p.created_at) });
         return pulls;
       },
-      checksOn: async (_, __, shas, { steps = false } = {}) => new Map(shas.map((sha) => {
-        const checks = paged(`${at}/commits/${sha}/check-runs?per_page=100`, 'a commit\'s checks', (v) => v.check_runs).filter((c) => c.app?.slug === 'github-actions').map(jobOf);
+      checksOn: async (_, __, shas) => new Map(shas.map((sha) => {
+        const checks = paged(`${at}/commits/${sha}/check-runs?per_page=100`, 'a commit\'s checks', (v) => v.check_runs).filter((c) => c.app?.slug === 'github-actions').map((c) => ({ ...jobOf(c), steps: null }));
         for (const c of checks) later(sha, c.ended ?? c.started);
         // a check's number is its job's
-        return [sha, steps ? { checks: checks.map((c) => (c.conclusion === 'failure' ? { ...c, steps: inside(c.id).steps } : c)), verdict: verdictOn(sha) } : { checks, verdict: null }];
+        return [sha, { checks, get verdict() { return verdictOn(sha); } }]; // asked for only where the word needs it
       })),
+      stepsOf: async (_, __, lists) => { for (const c of lists.map(hangsOn)) c.steps ||= inside(c.id).steps; return []; },
       verdictsOn: async (_, __, shas) => new Map(shas.map((sha) => [sha, verdictOn(sha)])),
       insideOf: async (_, __, runs, { jobs = false, reviews = false }) => new Map(runs.map((r) => [String(r.id), {
         jobs: jobs ? paged(`${at}/actions/runs/${r.id}/jobs?per_page=100`, 'the jobs of a run', (v) => v.jobs).map(jobOf) : [],

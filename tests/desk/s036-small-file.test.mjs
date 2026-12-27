@@ -15,7 +15,7 @@ import CONFIG from '../../src/lib/config.js';
 import { READY_VERSION } from '../../src/lib/ready.js';
 import { pickReady, readyAsked } from '../../src/lib/readyserve.js';
 import { countedChecks, judgeSmall, needsSteps, smallFile, wordOfChecks, wordOfDeploy } from '../../src/lib/smallfile.js';
-import { reading, smallOf } from '../../src/tools/ready-checks.mjs';
+import { MAX_REQUESTS, SIZES, reading, smallOf } from '../../src/tools/ready-checks.mjs';
 import { SD } from './helpers.mjs';
 
 // ---------- the words ----------
@@ -74,12 +74,13 @@ const NOW = '2026-12-20T18:00:00Z';
 const T = Date.parse(NOW);
 const t = (hours) => new Date(T - hours * 3_600_000).toISOString().replace('.000Z', 'Z');
 const secs = (hours) => (T - hours * 3_600_000) / 1000;
-const node = (name, conclusion, at, more = {}) => ({ databaseId: n += 1, name, status: conclusion ? 'COMPLETED' : 'IN_PROGRESS', conclusion: conclusion && conclusion.toUpperCase(), startedAt: t(at), completedAt: conclusion ? t(at - 0.1) : null, checkSuite: { app: { slug: 'github-actions' } }, steps: { nodes: (more.steps || []).map((s) => ({ name: s.name, conclusion: s.conclusion.toUpperCase() })) }, ...more.over });
+const node = (name, conclusion, at, more = {}) => ({ databaseId: n += 1, id: `CR_${n}`, name, status: conclusion ? 'COMPLETED' : 'IN_PROGRESS', conclusion: conclusion && conclusion.toUpperCase(), startedAt: t(at), completedAt: conclusion ? t(at - 0.1) : null, checkSuite: { app: { slug: 'github-actions' } }, steps: { nodes: (more.steps || []).map((s) => ({ name: s.name, conclusion: s.conclusion.toUpperCase() })) }, ...more.over });
 const run = (id, head, over = {}) => ({ id, head_branch: 'main', head_sha: sha(head), head_repository: { full_name: SD.repo }, event: 'push', status: 'completed', conclusion: 'failure', updated_at: t(5), check_suite_node_id: `CS_${id}`, ...over });
 
 /** GitHub for one project: `pulls` [{ number, state, head }], `on` { head: { nodes, verdict } }, `failed` { flow: runs }, `deploys` [{ run, env, states, reviews }], `jobs` { run: nodes }. `suites`: whether it answers for a run's suite by its own name. */
-function github({ pulls = [], on = {}, failed = {}, deploys = [], jobs = {}, suites = true, flows = ['governance.yml', 'desk-build.yml', 'desk-deploy.yml'], per = 100 } = {}) {
-  const said = { queries: [], paths: [] };
+function github({ slow = () => false, pulls = [], on = {}, failed = {}, deploys = [], jobs = {}, suites = true, flows = ['governance.yml', 'desk-build.yml', 'desk-deploy.yml'], per = 100 } = {}) {
+  const said = { queries: [], paths: [], sizes: [] };
+  const most = per;
   const lower = (x) => ({ id: x.databaseId, name: x.name, status: x.status.toLowerCase(), conclusion: x.conclusion.toLowerCase(), started_at: x.startedAt, completed_at: x.completedAt, steps: x.steps.nodes.map((s) => ({ name: s.name, conclusion: s.conclusion.toLowerCase() })) });
   const answer = (path, body) => {
     if (!body) {
@@ -97,6 +98,11 @@ function github({ pulls = [], on = {}, failed = {}, deploys = [], jobs = {}, sui
     }
     const { query, variables } = JSON.parse(body);
     said.queries.push(query);
+    const size = variables.first ?? variables.ids?.length ?? query.split('object(oid').length - 1;
+    const about = /pullRequests\(/.test(query) ? 'pulls' : /deployments\(/.test(query) ? 'deployments' : /steps\(/.test(query) ? 'steps' : /checkRuns\(/.test(query) ? 'runs' : /deploymentReviews/.test(query) ? 'reviews' : /statusCheckRollup/.test(query) ? 'commits' : 'verdicts';
+    said.sizes.push([about, size]);
+    if (slow(about, size)) return 502;
+    per = Math.min(most, variables.first ?? most);
     const paged = (l, after) => { const from = after ? Number(after) : 0; return { pageInfo: { hasNextPage: from + per < l.length, endCursor: String(from + per) }, nodes: l.slice(from, from + per) }; };
     const data = { rateLimit: { cost: 1 } };
     if (/pullRequests\(/.test(query)) data.repository = { pullRequests: paged(pulls.map((p) => ({ number: p.number, state: p.state || 'MERGED', headRefOid: sha(p.head ?? p.number) })), variables.after) };
@@ -104,7 +110,7 @@ function github({ pulls = [], on = {}, failed = {}, deploys = [], jobs = {}, sui
       assert.deepEqual(variables.envs, ['preview', 'production'], 'the thousands made for alerts are not asked for');
       data.repository = { deployments: paged(deploys.filter((d) => d.env).map((d) => ({ environment: d.env, createdAt: d.states[0][1], statuses: { nodes: [...d.states].reverse().map(([state, at]) => ({ state: state.toUpperCase(), createdAt: at, logUrl: `https://github.com/${SD.repo}/actions/runs/${d.run.id}/job/1` })) } })), variables.after) };
     } else if (/nodes\(ids/.test(query)) {
-      data.nodes = variables.ids.map((id) => { const r = id.slice(3); const d = deploys.find((x) => String(x.run.id) === r);
+      data.nodes = variables.ids.map((id) => { const c = /^CR_/.test(id) && [...Object.values(on).flatMap((x) => x.nodes), ...Object.values(jobs).flat()].find((x) => x.id === id); if (c) return { steps: c.steps }; const r = id.slice(3); const d = deploys.find((x) => String(x.run.id) === r);
         return { checkRuns: { nodes: jobs[r] || [] }, workflowRun: { databaseId: Number(r), deploymentReviews: { nodes: (d ? d.reviews : []).map((s) => ({ state: s.toUpperCase(), user: { login: 'someone' } })) } } }; });
     } else {
       data.repository = {};
@@ -115,10 +121,10 @@ function github({ pulls = [], on = {}, failed = {}, deploys = [], jobs = {}, sui
     }
     return { data };
   };
-  const fetch = async (url, init) => { const { pathname, search } = new URL(url); return new Response(JSON.stringify(answer(`${pathname}${search}`, init.body))); };
+  const fetch = async (url, init) => { const { pathname, search } = new URL(url); const a = answer(`${pathname}${search}`, init.body); return a === 502 ? new Response('', { status: 502 }) : new Response(JSON.stringify(a)); };
   return { fetch, said };
 }
-const read = async (gh, o = {}) => { const r = reading({ token: 'x', fetch: gh.fetch, ...(o.limit ? { limit: o.limit } : {}) }); const v = await smallOf(r, project, { now: NOW, run: '9', ...o }); assert.deepEqual(judgeSmall(JSON.parse(JSON.stringify(v)), { project: SD.repo, version: READY_VERSION, run: '9' }).ok, true); return { v, asked: r.log.length }; };
+const read = async (gh, o = {}) => { const r = reading({ token: 'x', fetch: gh.fetch, ...(o.limit ? { limit: o.limit } : {}) }); const v = await smallOf(r, project, { now: NOW, run: '9', ...o }); assert.deepEqual(judgeSmall(JSON.parse(JSON.stringify(v)), { project: SD.repo, version: READY_VERSION, run: '9' }).ok, true); return { v, asked: r.log.length, log: r.log }; };
 const deploy = (id, head, env, states, reviews, over = {}) => ({ run: run(id, head, { conclusion: 'success', ...over }), env, states, reviews });
 
 for (const suites of [true, false]) test(`S-036 J4: main's failed checks and the deploys, each on its commit, ${suites ? 'a hundred runs in one request' : 'run by run where GitHub gives no name for a run\'s suite'}`, async () => {
@@ -194,10 +200,62 @@ test('S-036 J4: what GitHub refuses, in whole or in part, ends it: no file says 
   assert.equal((await read(shaky)).v.pulls.length, 1, 'asked once more after a fault of its own');
 });
 
+test('S-036 J4: an answer GitHub gives up on is asked for in halves, and in no more than that size from there on; one that can\'t be halved is asked for once more, then refused', async () => {
+  const world = (slow) => { const pulls = Array.from({ length: 130 }, (_, i) => ({ number: 130 - i })); return github({ slow, pulls, flows: ['governance.yml'],
+    on: Object.fromEntries(pulls.map((p) => [p.number, { nodes: [node('governance', p.number % 5 ? 'success' : 'failure', 5, { steps: p.number % 5 ? [] : steps('failure', 'skipped') })] }])),
+    failed: { 'governance.yml': Array.from({ length: 9 }, (_, i) => run(500 + i, 1)) }, jobs: Object.fromEntries(Array.from({ length: 9 }, (_, i) => [500 + i, [node('governance', 'failure', 6, { steps: steps('failure', 'skipped') })]])) }); };
+  const plain = await read(world());
+  for (const [what, most] of [['runs', 2], ['steps', 5], ['commits', 20], ['pulls', 40]]) {
+    const gh = world((k, size) => k === what && size > most);
+    const { v, log, asked } = await read(gh);
+    assert.deepEqual(v, plain.v, `${what}: nothing is lost or doubled`);
+    assert.ok(asked <= MAX_REQUESTS && log.some((l) => l.halved && l.code === 502), what);
+    const sizes = gh.said.sizes.filter(([k]) => k === what).map(([, size]) => size);
+    for (let i = 1; i < sizes.length; i += 1) assert.ok(sizes[i] <= sizes[i - 1] || what === 'steps' && sizes[i - 1] <= most, `${what}: ${sizes}`);
+    assert.ok(sizes[0] <= SIZES[what]);
+  }
+  const never = world((k) => k === 'runs');
+  await assert.rejects(read(never), /GitHub answered 502 for the jobs of runs/);
+  assert.deepEqual(never.said.sizes.filter(([k]) => k === 'runs').map(([, s]) => s), [9, 4, 2, 1, 1]);
+});
+
+test('S-036 J4: a project of Service-Desk\'s size fits a run\'s 40 requests the first time, and half of them after', async () => {
+  // specs/S-036.md, Facts: 51 failed checks of main, 45 of them governance's; 88 deploys; 576 pull requests, a tenth of them with a failed governance check
+  const pulls = Array.from({ length: 576 }, (_, i) => ({ number: 576 - i, state: i < 5 ? 'OPEN' : 'MERGED' }));
+  const red = () => [node('governance', 'failure', 400, { steps: steps('success', 'failure') })];
+  const gov = Array.from({ length: 45 }, (_, i) => run(5000 + i, i + 1));
+  const other = Array.from({ length: 6 }, (_, i) => run(6000 + i, i + 1));
+  const world = { pulls, on: Object.fromEntries(pulls.map((p, i) => [p.number, { nodes: p.number % 10 ? [node('governance', 'success', i < 100 ? 20 : 400)] : red() }])),
+    failed: { 'governance.yml': gov, 'scrub-proof.yml': other }, jobs: { ...Object.fromEntries(gov.map((r) => [r.id, red()])), ...Object.fromEntries(other.map((r) => [r.id, [node('proof', 'failure', 400)]])) },
+    deploys: Array.from({ length: 88 }, (_, i) => deploy(7000 + i, i + 1, 'preview', [['waiting', t(9)], ['success', t(7)]], ['approved'])), flows: ['governance.yml', 'desk-build.yml', 'scrub-proof.yml', 'desk-deploy.yml'] };
+  const one = await read(github(world));
+  assert.deepEqual([one.v.left, one.v.pulls.length, one.v.main.length, one.v.deploys.length], [0, 576, 51, 88]);
+  assert.ok(one.asked <= MAX_REQUESTS, `${one.asked} the first time`);
+  const two = await read(github(world), { before: { ...one.v, made_at: t(1) } });
+  assert.ok(two.asked <= MAX_REQUESTS / 2, `${two.asked} after`);
+  console.log(`# requests a run at Service-Desk's size: ${one.asked} the first time, ${two.asked} after`);
+});
+
+test('S-036 J4: the count goes on past a part GitHub refuses, and says for each kind its codes, points, seconds, sizes and halves', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 's036-count-'));
+  try {
+    const gh = github({ slow: (k, size) => k === 'runs' || (k === 'commits' && size > 1), pulls: [{ number: 41 }, { number: 42 }], on: { 41: { nodes: [node('governance', 'success', 500)] }, 42: { nodes: [node('odd', 'failure', 500)] } }, failed: { 'governance.yml': [run(8811, 77)] }, jobs: { 8811: [] }, deploys: [deploy(8821, 1, 'preview', [['waiting', t(9)], ['success', t(7)]], ['approved'])] });
+    const c = await command(['count', '--project', SD.repo, '--now', NOW], gh, dir);
+    assert.equal(c.code, 1);
+    const said = JSON.parse(c.out);
+    assert.deepEqual(said.refused, ['GitHub answered 502 for the jobs of runs']);
+    assert.deepEqual([said.counts.pulls, said.counts.main, said.counts.deploys], [{ passed: 1, failed: 1 }, { null: 1 }, { passed: 1 }]);
+    const { seconds, longest, ...checks } = said.kinds.checks;
+    assert.ok(Number.isFinite(seconds) && Number.isFinite(longest));
+    assert.deepEqual(checks, { requests: 3, codes: { 200: 2, 502: 1 }, points: 2, sizes: [2, 1, 1], halved: 1 });
+    assert.doesNotMatch(c.out + c.err, /odd|governance|aaaa|bbbb|shumpmaster|someone|8811|8821|4[12]\b/, 'a name, a number or a commit');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 // ---------- the command ----------
 const TOOL = fileURLToPath(new URL('../../src/tools/ready-checks.mjs', import.meta.url));
 async function command(args, gh, dir) {
-  const server = createServer(async (req, res) => { let body = ''; for await (const c of req) body += c; try { const r = await gh.fetch(`http://x${req.url}`, { body: body || undefined }); res.end(await r.text()); } catch { res.statusCode = 404; res.end('{}'); } });
+  const server = createServer(async (req, res) => { let body = ''; for await (const c of req) body += c; try { const r = await gh.fetch(`http://x${req.url}`, { body: body || undefined }); res.statusCode = r.status; res.end(await r.text()); } catch { res.statusCode = 404; res.end('{}'); } });
   await new Promise((k) => server.listen(0, '127.0.0.1', k));
   const url = `http://127.0.0.1:${server.address().port}`;
   try {
@@ -226,11 +284,12 @@ test('S-036 J4: the command makes one file, none for a stopped project, sets asi
     assert.equal(c.code, 0, c.err);
     const said = JSON.parse(c.out);
     assert.deepEqual(said.counts, { pulls: { passed: 1 }, main: { failed: 1, unsaid: 1 }, deploys: {}, left: 0 });
-    assert.ok(said.requests <= 40 && said.kinds['checks: 200'] === 1);
+    assert.ok(said.requests <= 40 && JSON.stringify([said.kinds.checks.codes, said.kinds.checks.sizes, said.refused]) === '[{"200":1},[1],[]]');
     assert.doesNotMatch(c.out, /odd|governance|aaaa|bbbb|shumpmaster/, 'a name or a commit');
     const no = await command(['count', '--project', SD.repo, '--now', NOW], { fetch: async () => { throw new Error('refused'); } }, dir);
     assert.equal(no.code, 1);
-    assert.deepEqual(JSON.parse(no.out).kinds, { 'workflows: 404': 1 });
+    const none = JSON.parse(no.out);
+    assert.deepEqual([none.kinds.workflows.codes, none.kinds['pull requests'].codes, none.refused[0]], [{ 404: 1 }, { 404: 1 }, 'GitHub answered 404 for workflows'], 'the other parts are asked for all the same');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

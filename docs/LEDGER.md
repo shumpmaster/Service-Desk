@@ -3562,3 +3562,17 @@ options_considered: 1: the bar back on home for 3 seconds; 2: leaving the icons 
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes, I would also like proposals for a 3rd button to be added.")
 proposed_by: chief-of-staff; the third button by the owner
 reversibility: reversible
+
+## L-0252 — The third button's sandbox may become a project of its own; the options stay open
+date: 2026-12-27
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: After the Chief of Staff named three directions to be drawn for the third button (A: mark up the desk; B: an idea board; C: a plan table; L-0251), the owner added a thought.
+decision: "I almost see the sandbox as being a project or sub project in and of itself? I'm not sure let's just keep options open." So nothing is chosen: neither what the third button is, nor whether it is part of the desk, a sub-project or a project of its own. The proposals show those ways beside the three directions, and nothing is planned or built until the owner chooses.
+licenses_next: the proposals with pictures, and no more
+options_considered: none closed
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27; words above)
+proposed_by: owner
+reversibility: reversible

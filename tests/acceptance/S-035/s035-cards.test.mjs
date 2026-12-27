@@ -22,7 +22,7 @@ const CASES = {
   'a pull request not in the list: "Pull request" and its number': [[rec('branch', { links: [pullLink(950)] }), review('reviews/950/reviewer.md')], [[950, 2]]],
   'a pull request with no title of its own': [[pull(908, { title: 'not recorded' }), merge(908, 8)], [[908, 2]]],
   'a review filed under a spec: in no card': [[pull(909), review('reviews/S-024/plan.md'), rec('commit')], [[909, 1], null, null]],
-  'a review whose source is GitHub\'s page of its file': [[pull(910), review('x', { source: `https://github.com/${REPO}/blob/${sha('c')}/reviews/910/reviewer.md#L12` })], [[910, 2]]],
+  'a review whose source is GitHub\'s page of its file': [[pull(910), review('x', { id: `${REPO}/review/reviews/910/reviewer.md#summary-1`, source: `https://github.com/${REPO}/blob/${sha('c')}/reviews/910/reviewer.md#L12` })], [[910, 2]]],
   'a branch whose link is to a later pull request: that one': [[rec('branch', { links: [pullLink(912)] }), pull(911), pull(912)], [[912, 1], [911, 1], [912, 1]]],
   'a session never belongs': [[pull(913), rec('session start', { links: [pullLink(913)], reconstructed: true }), merge(913, 3), rec('handover', { links: [pullLink(913)], reconstructed: true }), review('reviews/913/owner.md')], [[913, 1], null, [913, 1], null, [913, 1]]],
   'a merge into another branch, though it is a pull request\'s last commit: in no card': [[pull(914, { links: [commit(6)] }), merge(null, 6)], [[914, 1], null]],

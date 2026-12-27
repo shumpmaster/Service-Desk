@@ -67,12 +67,12 @@ test('J1: a flagged card names its own event, by its first line where its text i
   assert.deepEqual(of(deploy), [null]);
 });
 
-test('J1: no step of the portfolio names an event, as its page keeps no list; nor does a step no record of the list stands for', () => {
+test('J1, S-036 AC7: a step of the portfolio names its event as the other projects\' do: a card its own, a question or any other file in queue/ the commit that filed it', () => {
   const pf = config.portfolio.repo;
-  const files = { 'queue/P-009-stop-1.md': 'x', 'questions/P-009-a.md': '# Q\n' };
+  const files = { 'queue/P-009-stop-1.md': 'x', 'queue/some-idea.md': 'x', 'questions/P-009-a.md': '# Q\n' };
   const history = new Map(Object.keys(files).map((p) => [p, { oldest: NOW, newest: NOW, oldestSha: sha(7), oldestMain: true }]));
   const rows = [...portfolioEntries(pf, Object.keys(files), { files, history }), ...questionEntries(pf, Object.keys(files), { files, history })];
-  assert.deepEqual(rows.map((e) => [e.id, e.event]), [['P-009-stop-1', null], ['question:P-009-a', null]]);
+  assert.deepEqual(rows.map((e) => [e.id, e.event]), [['P-009-stop-1', `${pf}/stop/queue/P-009-stop-1.md`], ['some-idea', `${pf}/commit/${sha(7)}`], ['question:P-009-a', `${pf}/commit/${sha(7)}`]]);
 });
 
 test('J1: the link is the event\'s own address, percent-encoded, or the project\'s page where there is none', () => {

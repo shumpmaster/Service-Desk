@@ -267,8 +267,8 @@ export function kindWord(e) {
   if (k === 'review' && isSpecReview(e)) return 'Spec review';
   return KIND_WORDS[k] || (k ? k[0].toUpperCase() + k.slice(1) : 'Record');
 }
-/** Words of a record without the `**` round some of them, its own mark for bold (S-035 AC6); one in a path (`src/lib/**`) stays. */
-export const plainMarks = (v) => (typeof v === 'string' ? v.replace(/(^|[\s(\[“"‘'])\*\*(?=[^\s*])([^*]*[^\s*])\*\*(?=$|[\s.,;:!?)\]”"’'—-])/g, '$1$2') : v);
+/** Words of a record without the `**` round some of them, its own mark for bold (S-035 AC6); one in a path (`src/lib/**`, or before a slash) stays. */
+export const plainMarks = (v) => (typeof v === 'string' ? v.replace(/(^|[\s(\[“"‘'])\*\*(?=[^\s*/])([^*]*[^\s*/])\*\*(?=$|[\s.,;:!?)\]”"’'—-])/g, '$1$2') : v);
 /** The title a step's own record gives it, "not recorded" where it gives none. */
 const ownTitle = (e) => plainMarks(str(e.plain_title) && e.plain_title !== NR ? e.plain_title : e.title);
 /**

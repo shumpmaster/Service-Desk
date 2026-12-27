@@ -1299,8 +1299,8 @@ function gapsDrawn(rows, gaps, m) {
  */
 function cardNodes({ pull, items }, m) {
   const pr = pullEvent(pull, m.events);
-  const title = pr && titleOf(pr) !== NR ? titleOf(pr) : 'Pull request';
-  const parts = [items.length > 1 ? n('p', { class: 'tl-chd', 'data-k': `tl-chd ${items[0].event.id}`, role: 'heading', 'aria-level': '4', 'aria-label': `Pull request ${pull}, ${title}` }, n('b', {}, title), n('span', {}, `#${pull}`)) : null,
+  const title = pr && titleOf(pr) !== NR ? titleOf(pr) : null;
+  const parts = [items.length > 1 ? n('p', { class: 'tl-chd', 'data-k': `tl-chd ${items[0].event.id}`, role: 'heading', 'aria-level': '4', 'aria-label': `Pull request ${pull}${title ? `, ${title}` : ''}` }, n('b', {}, title || 'Pull request'), n('span', {}, `#${pull}`)) : null,
     items.map((x) => eventNode(x.row, m, items.length > 1 ? null : pull))].flat(3).filter(Boolean);
   const waits = parts.some((x) => [x, ...x.children].some((y) => y.attrs && / c-wait/.test(y.attrs.class)));
   parts.forEach((x, i) => { x.attrs.class += ` cd${i ? '' : ' cd1'}${i < parts.length - 1 ? '' : ' cdn'}${waits ? ' cdw' : ''}`; });
@@ -1875,7 +1875,7 @@ export function stepOf(sheetKind, id, ctx) {
     const num = /^(?:pr|deploy):(\d+)/.exec(id)[1];
     const e = eventAt(new RegExp(kind === 'deploy' ? `/actions/runs/${num}(?:/|$)` : `/pull/${num}$`));
     if (!e) return ctx.events == null ? UNREAD : null;
-    return { kind, id, name: kindWord({ kind }), title: e.plain_title && e.plain_title !== NR ? e.plain_title : e.title, answer: null, own: null, event: e, records: recordsOf(e) };
+    return { kind, id, name: kindWord({ kind }), title: titleOf(e), answer: null, own: null, event: e, records: recordsOf(e) };
   }
   const answer = answerPathOf(kind, id, ctx.paths);
   const ownPath = recordPathOf({ kind, id });

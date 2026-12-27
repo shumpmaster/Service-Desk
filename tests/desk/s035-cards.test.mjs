@@ -2,7 +2,7 @@
 // Builder's own tests, on made-up records; the locked checks (tests/acceptance/S-035/) hold the rule on the three real lists.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pageModel, pageNode, pullOf, cardsOf } from '../../src/lib/tl-page.js';
+import { pageModel, pageNode, pullOf, cardsOf, stepOf } from '../../src/lib/tl-page.js';
 import { toHtml } from '../../src/lib/tl-shell.js';
 import { eventSheet, plainMarks, titleOf, GLOSSARY } from '../../src/lib/tl-sheets.js';
 
@@ -63,6 +63,7 @@ test('S-035 AC1: a card of two or more has a heading, of one its number on the r
   assert.deepEqual([...h.matchAll(/class="prn">([^<]*)<\/span><span class="tm">/g)].map((x) => x[1]), ['#2'], 'just before the time');
   assert.match(h, /class="tl-chd cd cd1"[^>]*role="heading" aria-level="4" aria-label="Pull request 1, Pull 1"/);
   assert.doesNotMatch(h.match(/<p class="tl-chd[^>]*>/)[0], /data-row|data-event/);
+  assert.match(h, /aria-label="Pull request 9"/, 'with no title held, the number is all there is to say');
 });
 
 test('S-035 AC1: a filter that hides the row between two of one pull request leaves one card; steps brought back stand in their row\'s', () => {
@@ -108,9 +109,11 @@ test('S-035 AC6: a review with no title is named from its own record, on its row
 
 test('S-035 AC6: `**` round words goes, in a path it stays', () => {
   for (const [a, b] of [['**Three things fall short.** Phone', 'Three things fall short. Phone'], ['and your PASS accepts **both.** First', 'and your PASS accepts both. First'], ['(**both**)', '(both)'], ['**a** and **b**', 'a and b'],
-    ['tests/acceptance/**', null], ['checks (tests/acceptance/** and checks/**)', null], ['**/*.js and **/*.css', null], ['src/public/**, by **one** word', 'src/public/**, by one word'], ['2 ** 3 ** 4', null], [NR, null]]) assert.equal(plainMarks(a), b ?? a);
+    ['tests/acceptance/**', null], ['checks (tests/acceptance/** and checks/**)', null], ['**/*.js and **/*.css', null], ['**/node_modules and dist/**', null], ['see **/x.js or tests/**, both', null], ['src/public/**, by **one** word', 'src/public/**, by one word'], ['2 ** 3 ** 4', null], [NR, null]]) assert.equal(plainMarks(a), b ?? a);
   const h = html([pr(1, { outcome: '**Nothing** fell short in docs/**' })]);
   assert.ok(h.includes('Nothing fell short in docs/**<') && !h.includes('**Nothing'));
+  const step = stepOf('wait', 'pr:4', { project: REPO, paths: new Set(), files: {}, events: [pr(4, { title: '**Four** words' })] });
+  assert.equal(step.title, 'Four words', 'and on a pull request\'s own waiting sheet');
 });
 
 test('S-035 AC6: the Words sheet says what the small dots on the map are', () => {

@@ -1492,13 +1492,16 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const markLong = () => {
     if (typeof document === 'undefined' || !document.querySelectorAll) return;
     // S-035: a lone row's pull request number takes the line under the kind where it doesn't fit before the time; where the
-    // time doesn't fit on the first line either, the two stand together on the second, the time last
+    // time doesn't fit on the first line either, the two stand together under the kind (`both`), the time last
     const firsts = [...document.querySelectorAll('.tl-ev .prn')].map((x) => x.parentNode);
     const low = ({ children: c }) => c[c.length - 1].offsetTop > c[0].offsetTop + 12;
-    for (const x of firsts) x.classList.remove('two');
+    for (const x of firsts) x.classList.remove('two', 'both');
     const lows = firsts.filter(low);
     for (const x of lows) x.classList.add('two');
-    for (const x of lows.filter(low)) x.classList.remove('two');
+    const lone = lows.filter(low);
+    for (const x of lone) x.classList.remove('two');
+    const apart = ({ children: c }) => c[c.length - 1].offsetTop > c[c.length - 2].offsetTop + 12;
+    for (const x of lone.filter(apart)) x.classList.add('both');
     const words = [];
     for (const b of document.querySelectorAll('[data-long]')) {
       if (b.classList.contains('on')) continue;
@@ -1525,8 +1528,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     }
   };
   /**
-   * The smallest of `els` the line at `y` crosses, or null; where that is a level and the line is under its heading, on a
-   * card's heading or a gap between its rows, the nearest row (S-035).
+   * The smallest of `els` the line at `y` crosses. On a card's heading or a gap between rows, in a level or in none, the
+   * nearest row (S-035); null above the first or below the last.
    */
   const crossed = (els, y) => {
     let best = null;
@@ -1534,14 +1537,20 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const r = el.getBoundingClientRect();
       if (r.height && r.top <= y && r.bottom >= y && (!best || r.height < best.h)) best = { el, h: r.height };
     }
-    if (!best || !best.el.classList.contains('tl-lv') || boxOf(best.el).bottom >= y) return best;
+    if (best && (!best.el.classList.contains('tl-lv') || boxOf(best.el).bottom >= y)) return best;
     let near = null;
+    let over = !!best;
+    let under = !!best;
     for (const el of els) {
       const r = boxOf(el);
       const off = Math.max(r.top - y, y - r.bottom);
-      if (r.height && (!near || off < near.off)) near = { el, off, h: r.height };
+      if (!r.height) continue;
+      if (!near || off < near.off) near = { el, off, h: r.height };
+      const head = el.previousElementSibling;
+      over ||= r.bottom < y || (r.top > y && !!head && head.classList.contains('tl-chd') && head.getBoundingClientRect().top <= y);
+      under ||= r.top > y;
     }
-    return near;
+    return over && under ? near : null;
   };
   /** FixedCentre: the smallest row the centre line crosses takes the light wash; in Ahead, its own rows do (v53), the nearest between two. */
   const markCentre = () => {

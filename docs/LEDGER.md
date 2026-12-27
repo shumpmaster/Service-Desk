@@ -3344,3 +3344,17 @@ options_considered: B, as planned, with the bar over the ends of those lines
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A")
 proposed_by: design-reviewer
 reversibility: reversible
+
+## L-0237 — Five finished approvals in one, to make room in the digest
+date: 2026-12-27
+type: ruling
+supersedes: [L-0168, L-0172, L-0180, L-0183, L-0211]
+scope: P-005
+expires: never
+asked: digest/p-005.md is at 1,576 of its 1,600 words. Consolidate finished entries, changing no decision.
+decision: S-030 to S-034 stay frozen as approved; their work is on main, and the owner's words stand in the entries. Still in force: "No AI session at work" with the last one named under it, S-028 AC8's Lighter glass, and S-027's 60 seconds as the limit until the owner changes it.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the five entries)
+proposed_by: chief-of-staff
+reversibility: reversible

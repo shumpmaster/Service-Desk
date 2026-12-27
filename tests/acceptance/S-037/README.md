@@ -29,7 +29,24 @@ The checks that moved are kept whole on the local branch build/check-author/S-03
 | s037-page.test.mjs | J1 and AC6 on the phone; `join-test: S-037/J1` | the page asks for no packed list |
 | s037-weekly.test.mjs | AC5, the weekly check's own script over a release | the job makes no packed list |
 
-**Not run since the cut.** The reasons above come from reading. No count of red and green stands here until the files have been run again.
+**Run on the desk's code before the build, 27 December 2026** (src/ tree 7c985494), each file alone. Counts are node's own:
+
+| File | Pass | Red |
+| --- | --- | --- |
+| s037-server | 1 | 6 |
+| s037-weekly | 0 | 4 |
+| s037-maker | 0 | 13 |
+| s037-page | 1 | 5 |
+| S-027/s027-job | 8 | 1 |
+| S-032/s032-head | 18 | 1 |
+| S-033/s033d-job | 1 | 6 |
+| S-033/s033d-maker | 2 | 7 |
+| S-033/s033d-weekly | 4 | 1 |
+| S-033/s033d-page | 17 | 1 |
+
+Each red is for want of the packed list, or of what comes with it: its head from 200 KB, its place in the order, its sign. Green, and unchanged by the longer sample lists: S-032's other seven files, S-033's s033d-steady and s033d-size, S-027's s027-refuse, S-034's s034-ready.
+
+**One older test can be red by chance:** S-032/s032-ninety, "with no connection the 90 seconds go on", with "Cannot read properties of undefined (reading 't')". It reads the list of frames in the instant after the rows go and before the page's recorder has noted it. It came up with the samples as they were before S-037 too.
 
 **Expected green today, and to stay so:** a phone that can't open a packed file asks for the plain list and the plain records (page).
 
@@ -58,7 +75,7 @@ The spec leaves these names open, so the checks fix them:
 
 ## The proof
 
-s037-standin-maker.mjs is today's maker with the packed files put behind it. `S037_MAKER=<that file> node --test tests/acceptance/S-037/s037-maker.test.mjs` should pass, and `S037_FAULT=` each of `cut`, `no-block`, `each-two-minutes` and `quiet` should be caught. Also not run since the cut.
+s037-standin-maker.mjs is today's maker with the packed files put behind it. `S037_MAKER=<that file> node --test tests/acceptance/S-037/s037-maker.test.mjs` should pass, and `S037_FAULT=` each of `cut`, `no-block`, `each-two-minutes` and `quiet` should be caught. Run on 27 December 2026: 13 of 13 without a fault, and each of the four caught.
 
 ## Not held here
 

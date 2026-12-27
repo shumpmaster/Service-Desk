@@ -3708,3 +3708,19 @@ options_considered: 2: reading every branch too, which makes that opening slower
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes to all")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0262 — Three more older tests change: the request count, the keyboard's order and the jump's wait
+date: 2026-12-27
+type: ruling
+supersedes: [L-0251]
+spec: S-036
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-025/s025-git.mjs, tests/acceptance/S-025/s025-reads.test.mjs, tests/acceptance/S-027/s027-jumps-lib.mjs
+asked: "do you approve changing the three older tests: (1) requests, (2) keyboard and (3) jump?" Told with 1: the timeline now shows each library fact as a step, and the test counts those files too; the limit for each file stays the same, one request too many still fails, and Service-Desk's first opening without a list asks for 5,080 requests instead of 4,622. Told with 2: the "What the words mean" link comes last, because the icons move to the page's end; all other stops stay. Told with 3: the test waits for the list, up to 60 seconds instead of 20, before it judges where a tap landed; the wrong row, or none, still fails.
+decision: "Yes". 1 changes as in b8a41aed and 3 as in acb5578c, with the gaps plan. 2 changes as in 419d51b3 (tests/acceptance/S-035/s035-look.test.mjs), with S-041. S-040 is done and on main (#636), so L-0251 is closed here; its words stand in it, S-041's approval in L-0255 and the third button's in L-0253.
+licenses_next: the gaps plan's pull request; S-041's after it
+options_considered: 1: leaving the library facts out on a phone without a ready-made list
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes")
+proposed_by: chief-of-staff
+reversibility: reversible

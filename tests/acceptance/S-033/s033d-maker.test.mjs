@@ -14,8 +14,8 @@ import { serviceDesk, smallProject, commitTo, stopRecord, OWNER, SD, ML, NOW } f
 const sample = () => serviceDesk({ rows: 12 }); const packs = (m) => m.levels.filter(([q]) => q >= 9);
 const three = (m) => { assert.equal(m.code, 0, m.said.slice(-600)); assert.deepEqual(m.files.map((f) => f.replace(/^\d+-[0-9a-f]{40}-/, '')).sort(), ['list.json.br', 'list.json.gz', 'reads.json.br', 'reads.json.gz'], 'the files made'); assert.equal(new Set(m.files.map((f) => f.match(/^\d+-[0-9a-f]{40}/)[0])).size, 1, 'one version and commit in their names'); };
 const two = (m, why) => { assert.equal(m.code, 0, `${why}: the job ended with ${m.code}: ${m.said.slice(-600)}`); assert.deepEqual(m.files.map((f) => f.replace(/^\d+-[0-9a-f]{40}-/, '')).sort(), ['list.json.gz', 'reads.json.gz'], why); };
-// S-037 (J1, AC6): the list has a packed form too, and the sign is "Time to leave old steps out", past 6.5 MB of old
-// records. The long memos here come in one day, so more than 1.5 MB is new and nothing is cut: one file holds them all.
+// S-037 (J1, AC6): the list has a packed form too, and the sign is "Time to leave old steps out", past 6.5 MB of
+// records, all of them in one file.
 const SIGN = /Time to leave old steps out/;
 describe('S-033, the maker', { concurrency: 3 }, () => {
   // join-test: S-033/J1

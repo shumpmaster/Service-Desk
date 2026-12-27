@@ -3,7 +3,7 @@
 // author, from specs/S-033.md (frozen 2026-12-24), before any work exists. Red today because the job puts up and clears
 // two files. **The workflow is outside the Builder's lane:** each project's change is put to the owner on its own, so this
 // file is red until Service-Desk's is in. S033D_WORKFLOW=<file> runs it on another project's. Changed as specs/S-037.md
-// names it (J1): a set is up to six files, its list packed too and its records cut in two, and goes up in S-037's order.
+// names it (J1): a set is up to four files, as its list is packed too, and goes up in S-037's order.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -43,28 +43,25 @@ function job() {
   };
   return { go };
 }
-const C = (n) => n.toString(16).padStart(40, '0'); const set = (n, v = 1, packed = true, cut = true) => ['list', 'reads', ...(cut ? ['new'] : [])].flatMap((x) => [`${v}-${C(n)}-${x}.json.gz`, ...(packed ? [`${v}-${C(n)}-${x}.json.br`] : [])]); const sorted = (a) => [...a].sort();
-// A list may never stand without its set's records, in every form it has them. (Without its own packed form it may: the
+const C = (n) => n.toString(16).padStart(40, '0'); const set = (n, v = 1, packed = true) => ['list', 'reads'].flatMap((x) => [`${v}-${C(n)}-${x}.json.gz`, ...(packed ? [`${v}-${C(n)}-${x}.json.br`] : [])]); const sorted = (a) => [...a].sort();
+// A list may never stand without its records, in every form its set has them. (Without its own packed form it may: the
 // phone then gets the plain one.)
 const whole = (r) => { for (const s of r.states) for (const l of s.filter((x) => /-list\.json\.gz$/.test(x))) for (const f of r.packed.get(l).filter((x) => !/-list\.json\.br$/.test(x))) assert.ok(s.includes(f), `a list stood while its ${f.slice(-15)} was not there: ${s.map((x) => `${x.slice(0, 2)}…${x.slice(-15)}`)}`); };
 
 describe('S-033, the job', () => {
   // join-test: S-033/J1
   // join-test: S-037/J1
-  test('S-037 J1: the old records go up first, then the new ones, then the list, each packed form beside its plain one and the plain list last of all; each with the run and the time as its label', () => {
-    const r = job().go(set(1)); assert.deepEqual(r.names.map((x) => x.split('-').at(-1).split('.')[0]), ['reads', 'reads', 'new', 'new', 'list', 'list'], 'the order'); assert.equal(r.names.at(-1), set(1)[0]); whole(r); for (const a of r.assets) assert.equal(a.label, `${r.run} ${r.made}`, a.name); assert.deepEqual(sorted(r.names), sorted(set(1)));
+  test('S-037 J1: the records go up first, then the list, each packed form beside its plain one and the plain list last of all; each with the run and the time as its label', () => {
+    const r = job().go(set(1)); assert.deepEqual(r.names.map((x) => x.split('-').at(-1).split('.')[0]), ['reads', 'reads', 'list', 'list'], 'the order'); assert.equal(r.names.at(-1), set(1)[0], 'the plain list isn\'t the last to go up'); whole(r); for (const a of r.assets) assert.equal(a.label, `${r.run} ${r.made}`, a.name); assert.deepEqual(sorted(r.names), sorted(set(1)));
   });
-  test('J1: a set not cut: both forms of the records go up first and today\'s list last, each with the run and the time as its label', () => {
-    const mine = set(1, 1, true, false); const r = job().go(mine); assert.deepEqual(sorted(r.names), sorted(mine)); assert.equal(r.names.at(-1), mine[0], 'the list isn\'t the last to go up'); whole(r); for (const a of r.assets) assert.equal(a.label, `${r.run} ${r.made}`, a.name);
-  });
-  test('a set the maker made no packed file for goes up as today, two files', () => { const two = set(1, 1, false, false); const r = job().go(two); assert.deepEqual(r.names, [two[1], two[0]]); });
-  test('S-037 AC5: a set one of whose packed files was left out goes up whole without it', () => { for (const x of ['reads', 'new', 'list']) { const l = set(1).filter((f) => !f.endsWith(`-${x}.json.br`)); const r = job().go(l); assert.deepEqual(sorted(r.names), sorted(l), x); whole(r); } });
+  test('a set the maker made no packed file for goes up as today, two files', () => { const two = set(1, 1, false); const r = job().go(two); assert.deepEqual(r.names, [two[1], two[0]]); });
+  test('S-037 AC5: a set one of whose packed files was left out goes up whole without it', () => { for (const x of ['reads', 'list']) { const l = set(1).filter((f) => !f.endsWith(`-${x}.json.br`)); const r = job().go(l); assert.deepEqual(sorted(r.names), sorted(l), x); whole(r); } });
   test('a run lost after any of its uploads but the last: no list stands without its records, and the next run puts the whole set up, each file once', () => {
-    for (const dies of [1, 2, 3, 4, 5]) { const j = job(); const a = j.go(set(1), { dies }); assert.ok(!a.names.includes(set(1)[0]), `the list was up after ${dies}`); const b = j.go(set(1)); assert.deepEqual(sorted(b.names), sorted(set(1)), `after ${dies}`); whole(b); assert.deepEqual([...new Set(b.assets.map((x) => x.label.split(' ')[0]))], [b.run], 'a file of the lost run is left'); }
+    for (const dies of [1, 2, 3]) { const j = job(); const a = j.go(set(1), { dies }); assert.ok(!a.names.includes(set(1)[0]), `the list was up after ${dies}`); const b = j.go(set(1)); assert.deepEqual(sorted(b.names), sorted(set(1)), `after ${dies}`); whole(b); assert.deepEqual([...new Set(b.assets.map((x) => x.label.split(' ')[0]))], [b.run], 'a file of the lost run is left'); }
   });
   test('the same set put up again: at no moment does the list stand without its records', () => { const j = job(); j.go(set(1)); const r = j.go(set(1)); assert.deepEqual(sorted(r.names), sorted(set(1))); whole(r); });
-  test('clearing: the newest three sets of each of the two newest versions stay, every file of each, six, three or two; of every older one nothing is left, its list gone first', () => {
-    const j = job(); for (const [n, v] of [[1, 1], [2, 2], [3, 2], [4, 2], [5, 2], [6, 3]]) whole(j.go(set(n, v, true, n !== 4))); const r = j.go(set(7, 3, false, false)); assert.deepEqual(sorted(r.names), sorted([...set(3, 2), ...set(4, 2, true, false), ...set(5, 2), ...set(6, 3), ...set(7, 3, false, false)])); whole(r);
+  test('clearing: the newest three sets of each of the two newest versions stay, every file of each, four, three as S-033 made them, or two; of every older one nothing is left, its list gone first', () => {
+    const three = (n, v) => set(n, v).filter((f) => !f.endsWith('-list.json.br')); const j = job(); for (const [n, v] of [[1, 1], [2, 2], [3, 2], [4, 2], [5, 2], [6, 3]]) whole(j.go(n === 4 ? three(n, v) : set(n, v))); const r = j.go(set(7, 3, false)); assert.deepEqual(sorted(r.names), sorted([...set(3, 2), ...three(4, 2), ...set(5, 2), ...set(6, 3), ...set(7, 3, false)])); whole(r);
   });
   test('a withdrawn set, by hand: all its files go; for "all" of a version, every set\'s; the list goes first', () => {
     const j = job(); for (const n of [1, 2, 3]) j.go(set(n)); let r = j.go([], { withdrawn: [{ version: 1, commit: C(2) }] }); assert.deepEqual(sorted(r.names), sorted([...set(1), ...set(3)])); whole(r); r = j.go([], { withdrawn: [{ version: 1, commit: 'all' }] }); assert.deepEqual(r.names, []); whole(r);

@@ -54,11 +54,12 @@ async function openPage(c, project, more, move, end) {
   c.after(() => { for (const k of ['window', 'document', 'Worker']) delete globalThis[k]; });
   const { deskWorld } = await import(`../../src/public/timeline.js?grey=${Math.random()}`);
   const greys = [];
+  const held = []; // whether it was greyed at each of those
   let on = false;
   let seen; // the page as it is drawn, by a tap or a scroll, while a later page of pull requests is on its way
   const look = (world) => { const p = world().pages[project.repo]; greys.push(Boolean(p.asOf || p.unread.plan)); return p; };
   const built = async () => { do await new Promise((r) => { setTimeout(r, 5); }); while (building); };
-  await deskRead(project, dir, given, Date.parse(t(120)), 90, { packed, commit, run: '7', at: t(0), deskWorld, takes: (body) => { if (!body.pulls || !body.pulls.after || !on) return 0; setTimeout(() => look(seen), 5); return 25; }, drawn: (world) => { if (on) look(world); }, then: async (d) => {
+  await deskRead(project, dir, given, Date.parse(t(120)), 90, { packed, commit, run: '7', at: t(0), deskWorld, takes: (body) => { if (!body.pulls || !body.pulls.after || !on) return 0; setTimeout(() => { look(seen); held.push(greys.at(-1)); }, 5); return 25; }, drawn: (world) => { if (on) look(world); }, then: async (d) => {
     for (let k = 0; k < 6; k += 1) { d.world(); await built(); await d.pass(60_000); }
     look(d.world);
     await built();
@@ -76,7 +77,7 @@ async function openPage(c, project, more, move, end) {
     on = false;
     end(o, p);
   } });
-  return [greys.filter((g, k) => g && !greys[k - 1]).length, greys.at(-1)];
+  return [greys.filter((g, k) => g && !greys[k - 1]).length, greys.at(-1), held];
 }
 
 for (const project of [SD, OLDER_MODEL]) for (const merged of [true, false]) test(`S-036 with S-039 AC1: ${project.model}, a push ${merged ? 'that merges a pull request' : 'of one commit'} greys the page's confirmed list once`, async (c) => {
@@ -92,7 +93,7 @@ for (const project of [SD, OLDER_MODEL]) for (const merged of [true, false]) tes
     assert.ok(p.events.some((e) => e.id.endsWith(oid)), 'the setting: the push is on the page');
     if (merged) assert.equal(d.desk.snapshot(d.name).pulls.all.find((x) => x.number === 3).state, 'MERGED', 'the setting: and its pull request read');
   });
-  assert.deepEqual(greys, [1, false]);
+  assert.deepEqual(greys, [1, false, []]);
 });
 
 test('S-036 AC6 with S-039 AC1: several pages of pull requests changed in a day while main stood still grey the page once for the lot, though the page is drawn between two of them', async (c) => {
@@ -104,5 +105,5 @@ test('S-036 AC6 with S-039 AC1: several pages of pull requests changed in a day 
   }, ({ d }) => {
     assert.deepEqual(d.desk.snapshot(d.name).pulls.all.filter((x) => /^Renamed/.test(x.title)).length, 10, 'the setting: every page was read');
   });
-  assert.deepEqual(greys, [1, false]);
+  assert.deepEqual([greys[0], greys[1], greys[2].length > 1, greys[2].every(Boolean)], [1, false, true, true], 'once, and from the first page on: main still, a page still out says there is something newer');
 });

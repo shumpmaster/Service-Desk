@@ -352,8 +352,8 @@ function readProject(p, sofar) {
 export const ROUNDS_SINCE = '2026-12-06T00:00:00-06:00'; // the day in the owner's time zone
 const EXACT = /^Verdict: (PASS|FAIL)$/;
 const pathOfSource = (s) => String(s).replace(/@[^@]*$/, '').replace(/#.*$/, '').replace(/:\d+$/, '');
-/** A verdict's own words, from its verdict line on, its white space aside: two files with the same are one verdict. */
-const wordsFrom = (L, at) => L.slice(at).join(' ').replace(/\s+/g, ' ').trim();
+/** A review file's words, its white space aside: two files with the same are one verdict told twice. */
+const wordsOf = (L) => L.join(' ').replace(/\s+/g, ' ').trim();
 /** The role a review file's name, else its folder, gives: `null` where neither names one. */
 export function roleNamed(path, repo) {
   const of = (s) => {
@@ -391,7 +391,7 @@ function roundsSince(p, files, paths, idx, sofar, add) {
     const at = L.findIndex((l) => EXACT.test(l));
     if (at < 0) continue;
     const mine = byPath.get(path);
-    if (mine) told.add(wordsFrom(L, at));
+    if (mine) told.add(wordsOf(L));
     // when main got it: its placing commit on main's own line; who wrote it, and when, is its adding commit's
     const c = idx.placedFile(path);
     if (c && ms(commitInfo(c).committerDate) >= since) found.push({ path, L, at, c: idx.addedBy(path), mine });
@@ -408,7 +408,7 @@ function roundsSince(p, files, paths, idx, sofar, add) {
       for (const e of mine) if (e.rolls_into === null && roll && e.id !== roll) e.rolls_into = roll;
       continue;
     }
-    const words = wordsFrom(L, at);
+    const words = wordsOf(L);
     if (told.has(words)) continue;
     told.add(words);
     const w = writtenBy(c);

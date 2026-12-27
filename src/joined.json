@@ -74,7 +74,7 @@
         "timeline.js",
         "tl-float.js"
       ],
-      "sha256": "9fcf669f11b2af3b6d928cf9f4dbe43269c053597331f434475d9459fd92afa4"
+      "sha256": "6f7cda21e68a6b32fde0d040de5b9a14d19cc8b7fc86776af7dfda6c76be0f71"
     },
     "early.js": {
       "from": [
@@ -100,7 +100,7 @@
         "lib/summaryrounds.js",
         "tl-build.js"
       ],
-      "sha256": "e69c1d0534d913c378a5a664a09113546f0f8f0c62fcaec826115927225a6e44"
+      "sha256": "4eba29db4e50655d57b12121c8b8130e3c2588e99c99c61b2a7c3c66f430c949"
     }
   }
 }

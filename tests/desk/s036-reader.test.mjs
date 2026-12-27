@@ -124,6 +124,13 @@ test('S-036 AC4: a file under reviews/ that main got since 6 December with a lin
   assert.deepEqual(steps, [['48/_reviewer-r1-verbatim.md', 'failed', 'reviewer', '48/reviewer.md'], ['48/a-form-not-yet-invented.txt.md', 'passed', steps[1][2], '48/reviewer.md'], ['48/reviewer.md', 'passed', 'reviewer', null], ['S-040-pieces/_critic-round1.md', 'failed', 'critic', null]]);
 });
 
+test('S-036 AC4: two reviews that end in the same bare verdict line are two steps; the same file again, its white space aside, is none', () => {
+  const files = { 'reviews/49/reviewer.md': '# A round\n\nThe pages are right.\n\nVerdict: PASS\n', 'reviews/49/_look-a.md': '# A look\n\nThe steps hold.\n\nVerdict: PASS\n', 'reviews/49/_look-b.md': '# A second look\n\nThe last gap is closed.\n\nVerdict: PASS\n',
+    'reviews/49/_look-c.md': '# A look\n\nThe steps  hold.\n\nVerdict: PASS\n\n' };
+  const r = read([{ at: 50, by: 'reviewer', adds: Object.keys(files) }], files);
+  assert.deepEqual(r.events.filter((e) => e.kind === 'review').map((e) => e.source.replace(/@.*/, '').slice(11)).sort(), ['_look-a.md', '_look-b.md', 'reviewer.md']);
+});
+
 test('S-036 AC4: who, by the file\'s name, else its folder\'s, else not recorded', () => {
   assert.deepEqual(['reviews/48/_design-page-round2.md', 'reviews/48/_critic-r1.md', 'reviews/48/x.md'].map((p) => roleNamed(p, R)), ['design-reviewer', 'critic', 'not recorded']);
 });

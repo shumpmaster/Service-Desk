@@ -55,7 +55,7 @@ Each red is for want of the packed list, or of what comes with it: its head from
 
 ## Measured, not tested
 
-AC1's times: `S018_CLONES=<folder> S037_SMALL=<folder> node tests/acceptance/S-037/s037-measure.mjs`, on a machine doing nothing else, once for both plans' finished code. It runs S-027's own measurement with sets of four files, S-036's small files and an opener lent to the phone. It ends with 1 when a median misses a limit, or S-036 AC8's room. It gives no time for the newest steps: S-036's one timing leaves that out until S-038 (L-0234).
+AC1's times: `S018_CLONES=<folder> S037_SMALL=<folder> node tests/acceptance/S-037/s037-measure.mjs`, on a machine doing nothing else, once for both plans' finished code. It runs S-027's own measurement with sets of four files, S-036's small files and an opener lent to the phone. It ends with 1 when a median misses a limit, or S-036 AC8's room. It also gives the opener's own time (S-033 AC2), as a record only, with nothing taken off: for each opening how many trips between page and Node, each one's time, how long in all and how much before the first rows, the whole list and the grey's end, and what opening the whole files took; for each row, the medians of the trips. Trips at the same time count once. A trip under way is not always a wait: the page may have had other work meanwhile. It gives no time for the newest steps: S-036's one timing leaves that out until S-038 (L-0234).
 
 ## What the Builder provides
 
@@ -78,11 +78,11 @@ The spec leaves these names open, so the checks fix them:
 
 s037-standin-maker.mjs is today's maker with the packed files put behind it. `S037_MAKER=<that file> node --test tests/acceptance/S-037/s037-maker.test.mjs` should pass, and `S037_FAULT=` each of `cut`, `no-block`, `each-two-minutes` and `quiet` should be caught. Run on 27 December 2026: 13 of 13 without a fault, and each of the four caught.
 
-The lent opener looked at its limit of 128 KB once for each chunk, so a finished file handed over in one chunk went to Node wholly in trips of 8 KB, and AC1's times came out too long. Mended on 27 December 2026; s037-opener.test.mjs is red (3 of 4) with the opener as it was.
+The lent opener looked at its limit of 128 KB once for each chunk, so a finished file handed over in one chunk went to Node wholly in trips of 8 KB, and AC1's times came out too long. Mended on 27 December 2026; With the opener as it was, one of the four tests then in s037-opener.test.mjs fails, the long file's, and three pass.
 
 ## Not held here
 
 - "Nothing is merged or deployed in any project until all three pass": a rule for the work, not for the code.
 - The promise at 80 seconds and 12: the sign stands for it.
 - The owner's iPhone itself.
-- The unpacking on a slowed phone: the lent opener unpacks in Node at the machine's own speed, as S-033's does. Its trips, and the text after 128 KB waiting for the end, count the other way.
+- The unpacking on a slowed phone: the lent opener unpacks in Node at the machine's own speed, as S-033's does. By the Reviewer's sums that flatters the desk by at most about 0.5 s on Service-Desk's grey, 0.15 s on its whole list and 0.05 s on first rows. Its trips, and the text after 128 KB waiting for the end, count the other way.

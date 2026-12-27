@@ -6,7 +6,7 @@ import path from 'node:path';
 import * as github from '../S-027/s027-github.mjs';
 import * as phone from '../S-027/s027-phone.mjs';
 import * as sets from './s037-set.mjs';
-import { lend } from './s037-opener.mjs';
+import { lend, under } from './s037-opener.mjs';
 
 export * from '../S-027/s027-github.mjs'; export * from '../S-027/s027-pulls.mjs'; export { standin } from '../S-027/s027-standin.mjs';
 export { closeBrowser, lookScript } from '../S-027/s027-phone.mjs'; export const MAKER = sets.MAKER; export const makerThere = () => fs.existsSync(MAKER);
@@ -39,7 +39,10 @@ export async function browser() {
   const b = await phone.browser(); return { newContext: async (o) => {
     const c = await b.newContext(o); await lend(c); await c.addInitScript(watch); const n = c.newPage.bind(c); let t0 = null; let repo = null; let weak = false; const asks = []; c.on('response', (r) => { const m = r.url().match(/\/api\/ready\?.*\bpart=(\w+)/); if (m) asks.push(`${m[1]} ${r.headers()['x-ready-packed'] === '1' ? 'packed' : r.status() === 200 ? 'not packed' : r.status()}`); });
     c.newPage = async () => { const p = await n(); const go = p.goto.bind(p); p.goto = (u, x) => { repo = u.split('/p/')[1]; t0 = Date.now(); return go(u, x); }; return p; }; const cdp = c.newCDPSession.bind(c); c.newCDPSession = async (p) => { const s = await cdp(p); const send = s.send.bind(s); s.send = (m, x) => { if (m === 'Network.emulateNetworkConditions') weak = x.latency >= 300; return send(m, x); }; return s; };
-    const close = c.close.bind(c); c.close = async () => { const t = c.pages()[0].__times || {}; const sec = (x) => (x ? (x - t0) / 1000 : Infinity); const r = { signal: weak ? 'weak' : 'normal', repo, rows: sec(t.first), whole: sec(t.whole), all: sec(t.all), head: !!t.head }; got.push(r); console.log(`  ${r.signal} ${repo}: rows ${r.rows.toFixed(1)} s${r.head ? ', from a head' : ''}; whole list ${r.whole.toFixed(1)}; all confirmed ${r.all.toFixed(1)}. Asked for: ${asks.join(', ')}`); return close(); }; return c;
+    const close = c.close.bind(c); c.close = async () => { const t = c.pages()[0].__times || {}; const sec = (x) => (x ? (x - t0) / 1000 : Infinity); const r = { signal: weak ? 'weak' : 'normal', repo, rows: sec(t.first), whole: sec(t.whole), all: sec(t.all), head: !!t.head };
+      // The opener's own time (S-033 AC2), read once the times are taken: it is in them, and nothing is taken off.
+      const [trips, opened] = await c.pages()[0].evaluate(() => [window.__s037Trips || [], window.__s033dOpened || []]).catch(() => [null, []]); r.trips = trips && { n: trips.length, all: under(trips), rows: under(trips, t.first), whole: under(trips, t.whole), grey: under(trips, t.all) }; got.push(r); console.log(`  ${r.signal} ${repo}: rows ${r.rows.toFixed(1)} s${r.head ? ', from a head' : ''}; whole list ${r.whole.toFixed(1)}; all confirmed ${r.all.toFixed(1)}. Asked for: ${asks.join(', ')}`);
+      console.log(trips ? `    the opener's trips, in those times: ${trips.length}, ${r.trips.all.toFixed(2)} s in all; ${r.trips.rows.toFixed(2)} before the first rows, ${r.trips.whole.toFixed(2)} before the whole list, ${r.trips.grey.toFixed(2)} before all was confirmed. Each, ms: ${trips.map(([a, z]) => z - a).join(' ') || 'none'}. Whole files: ${opened.map((x) => (x.failed ? 'failed' : `${kb(x.bytes)} KB ${(x.ms / 1000).toFixed(2)} s`)).join(', ') || 'none'}` : '    the opener\'s trips could not be read'); return close(); }; return c;
   } };
 }
 // AC1's table but for the newest two weeks, which wait for S-038 (L-0234), and S-036 AC8's room in Service-Desk, which must be there before anything is put to the owner.
@@ -49,5 +52,7 @@ export function verdict() {
   let bad = got.length ? 0 : 1; const out = []; for (const k of new Set(got.map((g) => `${g.signal} ${g.repo}`))) {
     const l = got.filter((g) => `${g.signal} ${g.repo}` === k); const [{ signal, repo }] = l; const row = { opening: k, runs: l.length }; for (const [what, most] of Object.entries((LIMITS[repo] || LIMITS.other)[signal])) { const v = l.map((g) => g[what]).sort((x, y) => x - y); const mid = v[Math.floor(v.length / 2)]; const room = repo === SD ? ROOM[signal][what] : null; const miss = !(mid <= most); const tight = !miss && room && mid > room; if (miss || tight) bad = 1; row[what] = `${mid.toFixed(1)} of ${most}${miss ? ' MISSED' : tight ? ` NO ROOM (${room})` : ''}`; } if (l.length < 5) row.note = 'fewer than five'; out.push(row);
   }
-  console.log('S-037 AC1, with S-036 AC8\'s room: medians, in seconds, of each limit'); console.table(out); return bad;
+  console.log('S-037 AC1, with S-036 AC8\'s room: medians, in seconds, of each limit'); console.table(out);
+  console.log('The opener\'s trips between page and Node, which no phone makes: medians, in seconds, a record only. They are in the times above'); const mid = (l) => l.sort((x, y) => x - y)[Math.floor(l.length / 2)];
+  console.table(out.map(({ opening }) => { const l = got.filter((g) => g.trips && `${g.signal} ${g.repo}` === opening); const of = (k) => (l.length ? mid(l.map((g) => g.trips[k])).toFixed(2) : 'not read'); return { opening, trips: l.length ? mid(l.map((g) => g.trips.n)) : 'not read', 'in all': of('all'), 'before first rows': of('rows'), 'before whole list': of('whole'), 'before grey gone': of('grey') }; })); return bad;
 }

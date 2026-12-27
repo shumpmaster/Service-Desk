@@ -3676,3 +3676,19 @@ options_considered: none
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27; words above)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0260 — The gaps plan's pull request also changes the list job's file and the desk's operating notes
+date: 2026-12-27
+type: reading
+supersedes: []
+spec: S-036
+scope: P-005
+expires: never
+extends_scope: .github/workflows/desk-ready-list.yml, docs/handover/desk-operations.md
+asked: The scope check refuses two files that S-036's areas don't list as the Builder's: the job that makes the ready-made list, and the operating notes. Do they belong to the plan?
+decision: Yes. S-036 names the job's file as "outside the Builder's lane" and as one to put to the owner (specs/S-036.md:179), and what it asks of the job can't be done without it. The notes say how the new small file is made, read and cleared. Nothing of the job runs before the owner's verdict on that pull request.
+licenses_next: the gaps plan's pull request
+options_considered: none
+decided_by: orchestrator (the plan's own words; the owner decides on the job's file with the verdict)
+proposed_by: chief-of-staff
+reversibility: reversible

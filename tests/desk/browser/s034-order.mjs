@@ -46,10 +46,17 @@ async function until(what, f, ms = 60000) {
   const end = Date.now() + ms;
   for (;;) { const x = await f(); if (x) return x; if (Date.now() > end) throw new Error(`never saw ${what}`); await sleep(40); }
 }
+/** The Needs you tab's number has come to `n`. */
+const counted = (s, n) => until('the tab with its number', async () => (await s.look()).badge === String(n));
+/** The panel opened as home opens it, by its line (S-040). */
+async function openPanel(s) {
+  await s.page.locator('[data-needs-open]').tap();
+  await s.see('the panel open', (o) => o.panel.open);
+}
 /** The place opened on a phone that holds nothing, its ten cards there with no time. The browser keeps nothing in place itself, as Safari before 27. */
 async function open(h, panel) {
   const s = await h.ph.open(panel ? '#/t/' : '#/t/needs', { wait: false, css: '* { overflow-anchor: none !important; }' });
-  if (panel) { await until('the bar with its count', async () => { const b = await s.bar(); return b.there && b.count === '20'; }); await s.openPanel(); }
+  if (panel) { await counted(s, 20); await openPanel(s); }
   const l = await until('the ten with no time', async () => { const c = await cards(s, panel); return c.length === 20 && pulls(c).length === 10 && c; });
   assert.ok(pulls(l).every((c) => !c.timed));
   await s.pace(1);
@@ -189,7 +196,7 @@ test('the panel: closed and opened again, it has the new order', async (t) => {
   await s.pace(1);
   await s.page.keyboard.press('Escape');
   await s.shut();
-  await s.openPanel();
+  await openPanel(s);
   assert.deepEqual(orderOf(pulls(await cards(s, true))), [...NUMBERS].reverse().map(id));
 });
 
@@ -241,7 +248,7 @@ const groups = '() => [...document.querySelectorAll(".tl-wgroup")].map((e) => { 
 /** Home on a phone that holds nothing, `n` things waiting, and a finger put on `[data-k]` of what `on` names. */
 async function openHome(h, n) {
   const s = await h.ph.open('#/t/', { wait: false, css: '* { overflow-anchor: none !important; }' });
-  await until('the bar with its count', async () => { const b = await s.bar(); return b.there && b.count === String(n); });
+  await counted(s, n);
   await s.pace(1);
   await sleep(300);
   const c = await h.ph.context.newCDPSession(s.page);

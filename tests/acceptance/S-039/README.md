@@ -49,6 +49,8 @@ A page isn't drawn when it is told of a push. It is drawn when its own reading e
 - **The page's timers follow the clock.** S-028's phone replaces the page's `Date`, `performance.now`, `setTimeout` and `setInterval`, and S-031's lets a wait already begun follow a change of pace. The idle file proves it by what the page did: its checks 45 to 90 of its own seconds apart, at least eight in ten minutes, a round of branches read again and no question given up. An interval begun at the fast loading pace keeps that pace; it can only make the page draw more often.
 - **Every drawing is read, not only every picture.** A mutation observer reads the grey and the marked rows as soon as a drawing is done, and a second reading follows each picture. So a grey or a lost mark that no picture shows is still found.
 
+- **Whether the grey outlasts the build is judged by what is on the page, not by a time** (s039-after, changed on 27 December 2026). In every drawing without grey after the push's grey, the page has every list it asked for, and the push's own step is on it. Before, the grey's end was held against a mark stamped once the page was done with the message, which is after the drawing it led to, with 5 ms of room: a busy machine stretched that to 10 and the check went red on a right page. There is no room now: a grey gone one drawing too soon is red.
+
 ## What "the mark comes with the drawing" is held to
 
 After each drawing exactly one row carries `.is-centre`, and it is the row that carried it before; no background fade begins on any row; and the wash or the ring reads the same in every picture. A mark put back a moment later, in the next picture's step, fails. A mark put back within the drawing itself passes, however it is done.
@@ -83,6 +85,7 @@ The hooks of S-027, S-028, S-030 and S-031, as their READMEs list them: `[data-k
 | `greylate` | greys only from 0.9 s after it could first | grey, lost |
 | `endlate` | keeps the grey 2 s longer | grey |
 | `early` | drops the grey while the list is still being built | after |
+| `soon` | drops the grey in a drawing of its own, just before the new list is put in | after |
 | `round` | counts main's tip in the list of branches as news, though the page has read it | after |
 | `twice` | greys when the read of the branches finds main moved, and again when main is read | after-moves |
 | `mute` | greys nothing for a push the read of the branches found first | after-moves |
@@ -104,5 +107,7 @@ Run on 27 December 2026 on S-035's finished code, one file at a time.
 | s039-wash | red, all ten cases | green | 64, 68 |
 
 The two files added later take about 60 and 70 seconds. With `right` each was green each time. On the mended build, a1f43700, both were green three times and the eight others once; a push the branches find first greys it once there, at the check of main.
+
+`early` and `soon` can be laid over the finished build too, c1febc63, and turn s039-after red there; the other names fit only the code before it.
 
 Each fault turned its own check red. With `right`, at the middle of five, the page greyed 0.01 s after the other one and its grey went 0.21 to 0.22 s after the other's. Held, it said "Can't read since" 30 seconds after it.

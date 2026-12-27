@@ -3576,3 +3576,17 @@ options_considered: none closed
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27; words above)
 proposed_by: owner
 reversibility: reversible
+
+## L-0253 — The sandbox opens from a third button and can be a project or repository of its own that agents work in; a fourth area, mechanics, is to be drawn
+date: 2026-12-27
+type: ruling
+supersedes: [L-0252]
+scope: P-005
+expires: never
+asked: The page of drawings with three areas (A Markup, B Ideas, C Arrange) and three places the sandbox could live, and the question "Would you like me to have a short plan written for that plain trial board page, for you to approve before anything is built?"
+decision: "My red arrows are just simple markup on screenshots, nothing integrated which is what I would love. So I LOVE the design. I want you to mock up a 4th area - something like mechanics? A visual markup of how things work. Inputs outputs, expectations, etc...I understand this will overlap with some other spaces but it's a key aspect of how I work. And the clarification is that the "sandbox" should be accessed as a 3rd button but it can exist as its own project or repo. So things can be interactively worked and pulled by agents". So: the drawn design is liked; markup is wanted built in, not as loose screenshots; a fourth area is drawn next; the sandbox is reached by a third button and may be a project or repository of its own, whose content the owner and agents both work on. The question about the trial page was not answered, so no plan for it is written on this entry. Nothing is approved to build, and no repository, key or spend either: how the owner's work gets written there is a separate choice for the owner, since the desk only reads (L-0251's proposals).
+licenses_next: a mock-up of the fourth area; a proposal of how the sandbox and agents share the work
+options_considered: a button in the desk alone, with everything kept on the phone, falls short of "worked and pulled by agents"
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27; words above)
+proposed_by: owner
+reversibility: reversible

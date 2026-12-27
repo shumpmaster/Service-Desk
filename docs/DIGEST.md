@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-27: 116 active rulings and 0 kills, from 251 ledger entries.
+As of 2026-12-27: 117 active rulings and 0 kills, from 252 ledger entries.
 
 ## Active rulings
 
@@ -88,6 +88,7 @@ As of 2026-12-27: 116 active rulings and 0 kills, from 251 ledger entries.
 | L-0247 | "A for both". #635 may be merged while `spec_check frozen` is red for S-036, S-037 and S-039 and nothing else is. No later pull request … | 2026-12-27 | 2027-01-31 |
 | L-0250 | S-035 is on main (#635), and the owner's words stand in both entries. Still in force: the list's right edge stays 24 px clear of … | 2026-12-27 | never |
 | L-0251 | "Yes, I would also like proposals for a 3rd button to be added. In my head it would be some sort of visual workspace. I'm … | 2026-12-27 | never |
+| L-0253 | "My red arrows are just simple markup on screenshots, nothing integrated which is what I would love. So I LOVE the design. I want you … | 2026-12-27 | never |
 
 ### project
 | ID | Decision | Since | Expires |

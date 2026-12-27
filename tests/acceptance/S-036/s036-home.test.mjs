@@ -16,7 +16,9 @@ const LISTS = [SD, ML, PO]; const nameOf = (r) => `${OWNER}/${r}`;
 // commits up to two days ago; the portfolio's last is of 1 December and it has no list.
 let made = null;
 const projects = async () => { if (!made) { const r = checked(); const s = { [SD]: r, [ML]: smallProject(ML, { rows: 36 }), [PO]: smallProject(PO, { rows: 36 }), [PF]: portfolio() }; made = { s, puts: await Promise.all(LISTS.map((n) => listOf(n, s[n], n === SD ? r.plain : []))) }; } return made; };
-const home = async (o = {}) => { const { s, puts } = await projects(); return openDesk({ samples: s, ...o, before: async (gh) => { puts.forEach((p) => p(gh)); if (o.before) await o.before(gh); } }); };
+// Its ten open pull requests are drafts here, which wait on nobody.
+const drafts = (gh) => { for (const x of gh.p[SD].pulls) if (x.state === 'open') x.draft = true; };
+const home = async (o = {}) => { const { s, puts } = await projects(); return openDesk({ samples: s, ...o, before: async (gh) => { puts.forEach((p) => p(gh)); drafts(gh); if (o.before) await o.before(gh); } }); };
 const phone = () => ({ store: storage(), base: database() });
 // A project's own block of home, and its strip: the drawing from two weeks ago to now, its marks but the one for now.
 const block = (d, r) => d.by('data-k', `tl-project-${nameOf(r)}`)[0] || null;
@@ -42,15 +44,19 @@ test('AC7: until its list lands a strip says "Checking…", while home already s
 });
 test('AC7: a strip from the list is greyed until that project\'s page has checked it; another project\'s stays grey', async () => {
   const d = await home(); await d.pass(60000); assert.ok(strip(d, SD) && strip(d, ML), 'no strip once the lists are in'); const was = [skin(d, SD), skin(d, ML)]; const marks = strip(d, SD).marks;
-  await d.go(PROJECT(SD)); await d.pass(150000); assert.match(d.text(), /as of/, 'the setting'); await d.go('#/t/'); await d.pass(3000); assert.ok(strip(d, SD).marks >= marks);
+  await d.go(PROJECT(SD)); await d.pass(150000); assert.match(d.text(), /\bNow · .{0,60}\bRead (just now|\d+ min ago)/, 'the setting: its page has read it'); assert.ok(!/As of [^.]*, checking/i.test(d.text()), 'the setting: its page is no longer greyed'); await d.go('#/t/'); await d.pass(3000); assert.ok(strip(d, SD).marks >= marks);
   assert.notEqual(skin(d, SD), was[0], 'Service-Desk\'s is drawn the same before and after its page checked the list, so it was never greyed'); assert.equal(skin(d, ML), was[1], 'Model-Lab\'s, whose page nobody opened, changed');
+});
+test('AC7: a strip stays greyed while that project\'s page, opened, has not yet checked its list', async () => {
+  let open; const held = new Promise((k) => { open = k; }); let late = false; const d = await home({ onCall: async (c, p) => { if (late && c.path !== '/api/ready') await p.hold(held); return null; } }); await d.pass(60000); assert.ok(strip(d, SD), 'no strip once the list is in'); const was = skin(d, SD);
+  late = true; await d.go(PROJECT(SD)); await d.pass(5000); assert.match(d.text(), /As of [^.]*, checking/i, 'the setting: its page is greyed'); await d.go('#/t/'); await d.pass(1000); const now = strip(d, SD) && skin(d, SD); late = false; open(); assert.equal(now, was, 'it is no longer greyed, and nothing has checked it');
 });
 test('AC7: a device that holds a list asks for none; one over a day old is asked for once more, and never more than once a day for a project, however often home is opened', async () => {
   const own = phone(); const counts = []; for (const h of [0, 1, 23, 24.5, 26, 47]) { const d = await home({ ...own, at: NOW + h * HOUR }); await d.pass(40000); counts.push([h, lists(d).length]); assert.ok(LISTS.every((r) => strip(d, r)), `no strip after ${h} hours`); }
   assert.deepEqual(counts, [[0, 3], [1, 0], [23, 0], [24.5, 3], [26, 0], [47, 0]]);
 });
 test('AC7: a project whose page was opened here holds its list, so home asks only for the others', async () => {
-  const own = phone(); let d = await openDesk({ samples: (await projects()).s, hash: PROJECT(SD), ...own, before: (gh) => made.puts.forEach((p) => p(gh)) }); await d.pass(60000); assert.ok(lists(d).includes(`${SD} list`), 'the setting');
+  const own = phone(); let d = await openDesk({ samples: (await projects()).s, hash: PROJECT(SD), ...own, before: (gh) => { made.puts.forEach((p) => p(gh)); drafts(gh); } }); await d.pass(60000); assert.ok(lists(d).includes(`${SD} list`), 'the setting');
   d = await home({ ...own, at: NOW + HOUR }); await d.pass(40000); assert.deepEqual(lists(d), EACH.filter((x) => !x.startsWith(SD))); assert.ok(strip(d, SD).marks >= 5);
 });
 test('J3: opening a project while its list is on the way for home makes one request, not two, and its page shows the list', async () => {
@@ -94,7 +100,7 @@ test('AC7: work in an open pull request counts, though main is still; a branch w
 test('AC7: each session at work by its name, or by what it set out to do where it has none, and the automatic work running on GitHub; then no "Last work recorded"', async () => {
   const id = `session_01${'NONAME'.padEnd(22, 'x')}`; const r = people(); commitTo(r, { [sessionFile(id)]: lines(id, ['start', NOW - 2 * HOUR]) }, NOW - 1.9 * HOUR, 'P-001: its lines\n\nAgent-Session: session_00Filer');
   const c = calm(await at(r, { before: (gh) => { gh.p[SD].runs.push(run(SD, { id: 9001, at: iso(NOW - 3 * MIN), head_sha: head(r), status: 'in_progress', conclusion: null })); } })); const errs = [];
-  for (const n of ['Almost a day', 'Works on', 'Named and open', 'Back at work', 'Set out for NONAME', 'governance']) if (!c.includes(n)) errs.push(`"${n}" is not in it`); for (const n of ['Went silent', 'Handed over', 'Opened again', 'Over and done', 'Sat down again', 'Last work recorded']) if (c.includes(n)) errs.push(`"${n}" is in it`);
+  for (const n of ['Almost a day', 'Works on', 'Named and open', 'Back at work', `Set out for ${id.slice(8, 14)}`, 'governance']) if (!c.includes(n)) errs.push(`"${n}" is not in it`); for (const n of ['Went silent', 'Handed over', 'Opened again', 'Over and done', 'Sat down again', 'Last work recorded']) if (c.includes(n)) errs.push(`"${n}" is in it`);
   if ((c.match(QUIET) || [])[1] !== '3') errs.push('it doesn\'t count 3 quiet projects'); assert.deepEqual(errs, [], c);
 });
 test('J1, AC7: a session with no file on main is not named, but its work counts', async () => {

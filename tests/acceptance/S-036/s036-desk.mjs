@@ -56,7 +56,8 @@ export async function openDesk({ samples, hash = '#/t/', at = NOW, store = stora
     const u = new URL(typeof path === 'string' ? path : path.url, 'https://desk.example.invalid'); const method = init.method || 'GET';
     const rec = { at: Date.now(), path: u.pathname, query: Object.fromEntries(u.searchParams), body: init.body ? JSON.parse(init.body) : null, status: null }; calls.push(rec); busy += 1;
     try {
-      const kept = onCall && await onCall(rec, { text: () => words(app.view), hold: async (p) => { busy -= 1; try { await p; } finally { busy += 1; } } }); // `hold`: this answer is out, and the page is still if (kept) { rec.status = kept.status; return kept; }
+      const kept = onCall && await onCall(rec, { text: () => words(app.view), hold: async (p) => { busy -= 1; try { await p; } finally { busy += 1; } } }); // `hold`: this answer is out, and the page is still
+      if (kept) { rec.status = kept.status; return kept; }
       const headers = { origin: 'https://desk.example.invalid', 'sec-fetch-site': 'same-origin', 'Cf-Access-Jwt-Assertion': token, ...(init.body ? { 'content-type': 'application/json' } : {}) };
       const r = await callFunction(new Request(u, { method, headers, ...(init.body ? { body: init.body } : {}) }), { fetch: gh.fetch, env: ENV, call: n += 1 }) || new Response('Not found', { status: 404 });
       rec.status = r.status; rec.headers = Object.fromEntries(r.headers);

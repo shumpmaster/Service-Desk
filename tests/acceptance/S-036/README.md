@@ -43,12 +43,12 @@ On 5cb63e43, each file run alone. "Green today" are guards and proofs of the set
 | bell | 4 | nothing rings for a check | 1: an ordinary commit rings |
 | list | 6 | no facts, branch commits or older pull requests in the list | 1: a branch rebased, merged or deleted |
 | job | 6 | the workflow as it is | 1: this check's reading of expressions |
-| home | 16 | home asks for no list; the calm line's old words; the portfolio's page has no steps | 1: a project not read is never quiet |
+| home | 17 | home asks for no list; the calm line's old words; the portfolio's page has no steps | 1: a project not read is never quiet |
 | look | 4 | nothing of the small file is drawn | 0 |
 | weekly | 1 | the report names none | 0 |
 | real | 7 | the counts of the plan's Facts | 3, all Model-Lab: frozen specs, outcomes, review rounds |
 | standin | 0 | | 2 |
-| **All** | **88** | | **9** |
+| **All** | **89** | | **9** |
 
 One part of a red test is green today and would hide it: main 0, 1 and 50 pushes ahead gives the same steps already, and is red only because a review round has none.
 
@@ -73,14 +73,18 @@ The owner's yes covers the ones the plan names (specs/S-036.md, "Locked tests th
 - **s036-job:** a workflow written by the plan passes all 7, and S-027's changed job check. Caught: one queue for every start, a fork's run let in, and old small files kept. `S036_WORKFLOW` names another file to read.
 - **s036-real** counts what the plan counted: Model-Lab has no frozen spec without its step, as the plan says.
 
-## Mended when the data side was built
-Six faults of the checks, none of the plan's rules changed. Run on the Builder's data side, s036-list, s036-words and s036-real are green.
+## Mended when the data side and the page were built
+Ten faults of the checks, none of the plan's rules changed. Run on the Builder's data side, s036-list, s036-words and s036-real are green.
 - **An opened fold was read in the row alone,** but its steps stand beside it (s036-desk, s036-look, s036-file, s036-checks). Caught with it: a fact, a commit or a round left out or not folded, and a round with the wrong state.
 - **The sample's merges held none of their branch's files,** which Git never makes, so S-012 came to main only with a later rewording (s036-repo). Caught: S-012 frozen on the branch's day, on the rewording's, or never.
 - **A folded round was looked for by its outcome's words.** The plan asks for a step; the reader's check holds the outcome (s036-words).
 - **A step's source may be `path:line@commit`,** where one file holds several rounds (s036-real). Caught: either of those two files without its steps.
 - **The page's clock was called as a function** where it is a number (s036-file, "about 10 minutes after main has moved").
 - **A merge whose commit isn't in the sample** got no outcome, though its pull request, which names it, is there (S-018/d2-t11).
+- **The answers a check gave in the server's place never applied:** a comment had swallowed their line (s036-desk). So home's three failed lists were in fact served. Caught: a failed list whose strip is drawn, or says "Checking…" for ever.
+- **Home's sample held ten open pull requests,** which wait on the owner, where the checks take the project as waiting on nothing. They are drafts there now (s036-home).
+- **A session without a name** was looked for by other words than its own start line holds (s036-home). Caught: that session left out.
+- **A checked page was known by the words "as of",** which a page still greyed says. It is known now by "Now", when it was read, and no "As of …, checking". A check is added: the strip stays grey while its opened page hasn't checked the list (s036-home). Caught: a strip no longer greyed.
 
 The faults were planted in the list, with the page held at its first draw: the phone works the list out again from the records within seconds, and so mends a list that is wrong alone.
 

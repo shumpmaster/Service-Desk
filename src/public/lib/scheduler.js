@@ -2042,7 +2042,7 @@ export function createDesk(opts) {
   /** One page of the pull requests, the last changed first, joins the project's list; from its first page on, as of when it was asked for. */
   function takeEvery(st, v, head, after) {
     if (!after) st.pullsSeen = clock.now();
-    st.page.takePulls(v, head);
+    st.page.takePulls(v, head, after);
   }
   /** A set's records are in: the page of pull requests read while they came joins them. */
   function seedPulls(st) {
@@ -4444,17 +4444,19 @@ export function createPageReader({ classOf, now }) {
      * One page of the pull requests, the last changed first, asked at main's head `head`: those on it take their new form.
      * The read goes on while a page's oldest changed after the time the list is known to; then all are as GitHub has them.
      */
-    takePulls(v, head) {
+    takePulls(v, head, after = null) {
       const p = s.pulls;
+      const was = (after && p.more) || { newest: v.newest, head, n: 0, read: [] };
+      const read = [...was.read, ...v.pulls.map(timelinePull)];
+      // the pages of one read join the list together, once the last is in: each by itself would grey the page and build its list again (S-039 AC1)
+      if (v.hasNext && v.cursor && v.oldest != null && v.oldest >= p.at && was.n < PULLS_FAR) { p.more = { ...was, after: v.cursor, n: was.n + 1, read }; return; }
       const by = new Map(p.list.map((x) => [x.number, x]));
-      let more = false;
-      for (const x of v.pulls.map(timelinePull)) {
-        if (JSON.stringify(by.get(x.number)) !== JSON.stringify(x)) more = true;
+      let moved = false;
+      for (const x of read) {
+        if (JSON.stringify(by.get(x.number)) !== JSON.stringify(x)) moved = true;
         by.set(x.number, x);
       }
-      if (more) { p.list = [...by.values()].sort((a, b) => b.number - a.number); bump(); }
-      const was = p.more || { newest: v.newest, head, n: 0 };
-      if (v.hasNext && v.cursor && v.oldest != null && v.oldest >= p.at && was.n < PULLS_FAR) { p.more = { ...was, after: v.cursor, n: was.n + 1 }; return; }
+      if (moved) { p.list = [...by.values()].sort((a, b) => b.number - a.number); bump(); }
       Object.assign(p, { at: Math.max(p.at, was.newest || 0), head: was.head, more: null });
     },
     get short() { return s.short; },

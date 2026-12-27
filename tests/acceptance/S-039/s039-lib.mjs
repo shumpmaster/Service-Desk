@@ -21,7 +21,7 @@ export async function world(t, { more = null, ...o } = {}) {
 
 // ---------- on the page ----------
 const recorder = () => {
-  const R = window.__s039 = { draws: [], pics: [], calls: [], fades: [], told: {}, needles: [], words: 0, seen: 0, on: false, rule: null, late: 0, builds: [], echo: null, echoes: {}, hold: 0, built: [] };
+  const R = window.__s039 = { draws: [], pics: [], calls: [], fades: [], told: {}, needles: [], words: 0, seen: 0, on: false, rule: null, late: 0, builds: [], echo: null, echoes: {}, hold: 0, built: [], want: new Set(), came: new Set() };
   const C = () => window.__s027; const all = (q, r = document) => [...r.querySelectorAll(q)]; const LIST = '[data-k="tl-list"]';
   R.key = (e) => e.dataset.event || (e.dataset.ahk ? `ahead ${e.dataset.ahk}` : e.dataset.row ? `row ${e.dataset.row}` : String(e.className));
   R.el = (k) => all(`${LIST} [data-event],${LIST} [data-ahk],${LIST} [data-row]`).find((e) => R.key(e) === k) || null;
@@ -34,7 +34,7 @@ const recorder = () => {
     const p = document.querySelector('[data-k="tl-page"]'); if (!p) return; const list = p.querySelector(LIST);
     if (l.some((m) => p.contains(m.target) && (m.type === 'characterData' || [...m.addedNodes].some((x) => x.nodeType === 3)))) R.words += 1; // words changed in place
     const o = { project: p.dataset.project, grey: p.classList.contains('reading'), said: said(), rows: all(`${LIST} [data-event]`).length, marks: marked().map(R.key), kept: R.keep ? !!R.el(R.keep) : null };
-    const k = JSON.stringify(o); if (k === last) return; last = k; R.draws.push({ ...o, real: C().real(), t: C().now() });
+    const k = JSON.stringify(o); if (k === last) return; last = k; R.draws.push({ ...o, came: R.came.size, pushed: R.needles.filter((x) => all(`${LIST} [data-event]`).some((e) => e.dataset.event.includes(x))), real: C().real(), t: C().now() });
   }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
   // A mark that goes out and comes in again fades, even where no picture falls between.
   addEventListener('transitionrun', (e) => { if (/^background/.test(e.propertyName) && e.target.matches && e.target.matches(`${LIST} [data-row],${LIST} [data-ahk]`)) R.fades.push({ k: R.key(e.target), real: C().real(), t: C().now() }); }, true);
@@ -69,14 +69,17 @@ const recorder = () => {
       e.back = C().real(); e.status = r.status; e.knows = R.needles.filter((k) => x.includes(k)); tell(x); return r;
     }).catch(lost);
   };
+  // `came`: the lists handed to the page, counted as each arrives and before the page's own code hears of it. `built`, below, is
+  // stamped once the page has done with it, so after the drawing it led to: it is for waiting, never for judging that drawing.
+  { const W = window.Worker; window.Worker = class extends W { constructor(...a) { super(...a); this.addEventListener('message', (e) => { if (e.data && R.want.has(e.data.id)) R.came.add(e.data.id); }); } }; }
   // Every list the page has its worker build of this project, when it was asked for and when it was there; `hold`: ms a build waits first.
-  const post = Worker.prototype.postMessage; Worker.prototype.postMessage = function (m, ...a) { let ours = false; try { ours = m.input.projects.some((x) => Object.values(x).some((v) => typeof v === 'string' && /Service-Desk$/.test(v))); } catch { /* no build */ } if (!ours) return post.call(this, m, ...a); R.builds.push(R.now()); this.addEventListener('message', (e) => { if (e.data && e.data.id === m.id) R.built.push(R.now()); }); if (!R.hold) return post.call(this, m, ...a); window.setTimeout(() => post.call(this, m, ...a), R.hold); return undefined; };
+  const post = Worker.prototype.postMessage; Worker.prototype.postMessage = function (m, ...a) { let ours = false; try { ours = m.input.projects.some((x) => Object.values(x).some((v) => typeof v === 'string' && /Service-Desk$/.test(v))); } catch { /* no build */ } if (!ours) return post.call(this, m, ...a); R.builds.push(R.now()); R.want.add(m.id); this.addEventListener('message', (e) => { if (e.data && e.data.id === m.id) R.built.push(R.now()); }); if (!R.hold) return post.call(this, m, ...a); window.setTimeout(() => post.call(this, m, ...a), R.hold); return undefined; };
   // The page's clock at `fast` until it is told of `needle`, but at `slow` while any question of its is out, and at `slow`
   // from the question that tells it on: so no answer is given up for the clock's sake, and what follows is timed.
   // `echo`: with the drawing another project's check brings, a fifth of a second after.
   R.run = (fast, slow, needle, echo) => { R.echo = echo ? needle : null; R.needles.push(needle); R.rule = { fast, slow, needle }; C().pace(open() ? slow : fast); };
   R.brief = () => ({ told: R.told, draws: R.draws.filter((d) => d.rows > 0).map(({ grey, real, t }) => ({ grey, real, t })), builds: R.builds.length, built: R.built.length, out: open(), rounds: R.calls.filter((e) => e.branches && e.back !== null).map((e) => ({ real: e.back, t: e.t, knows: e.knows })) });
-  R.all = () => ({ draws: R.draws, pics: R.pics, calls: R.calls, fades: R.fades, told: R.told, echoes: R.echoes, words: R.words, seen: R.seen, builds: R.builds, built: R.built });
+  R.all = () => ({ draws: R.draws, pics: R.pics, calls: R.calls, fades: R.fades, told: R.told, echoes: R.echoes, words: R.words, seen: R.seen, builds: R.builds, built: R.built, want: R.want.size });
 };
 export async function phone(w, o = {}) {
   const p = await phone31(w, { kept: false, ...o }); await p.context.addInitScript(recorder); await install(p.context);

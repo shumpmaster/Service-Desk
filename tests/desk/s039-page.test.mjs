@@ -28,17 +28,22 @@ async function phone(run) {
   globalThis.Worker = class { constructor() { mine = this; queueMicrotask(() => this.onmessage({ data: { ready: true } })); } postMessage(m) { jobs.push(m); } terminate() { mine = null; } };
   try {
     await d.open(NAME, 5);
-    const { createTimeline, deskWorld } = await import(`../../src/public/timeline.js?s039=${Math.random()}`);
+    let deskWorld;
+    const code = await import(`../../src/public/timeline.js?s039=${Math.random()}`);
+    const { createTimeline } = code;
+    ({ deskWorld } = code);
     const o = { reads: {}, snap: {} };
     const desk = new Proxy(d.desk, { get: (t, k) => (k === 'pageReads' ? (n) => ({ ...t.pageReads(n), ...o.reads }) : k === 'redraw' ? () => {} : t[k]) });
     const world = () => deskWorld([{ project: projectOf(NAME), model: d.desk.model(NAME), snap: { ...d.desk.snapshot(NAME), ...o.snap } }], desk, d.clock.now());
     /** The lists asked for are built. */
     const build = () => { for (const m of jobs.splice(0)) { const levels = []; const offMain = []; const r = readTimeline(m.input, { levels, offMain }); mine.onmessage({ data: { id: m.id, ok: true, events: r.events, sessions: r.sessions, levels, offMain } }); } };
+    /** The desk opened again on this phone: it draws the list it kept, and has built none. */
+    const reopen = async () => { ({ deskWorld } = await import(`../../src/public/timeline.js?s039=${Math.random()}`)); };
     const unread = () => { const u = world().pages[REPO].unread; assert.ok(u.plan === u.records && u.records === u.branches); return u.plan; };
     assert.equal(unread(), true, 'no list yet');
     build();
     assert.equal(unread(), false, 'read whole');
-    await run({ on, minutes: (n) => d.minutes(n), o, unread, build, jobs, page, dom, world, desk: d.desk, tl: createTimeline(memoryStore(), { fresh: true }) });
+    await run({ reopen, on, minutes: (n) => d.minutes(n), o, unread, build, jobs, page, dom, world, desk: d.desk, tl: createTimeline(memoryStore(), { fresh: true }) });
     build(); // no job is left for the page to wait on
   } finally {
     if (kept === undefined) delete globalThis.Worker; else globalThis.Worker = kept;
@@ -129,6 +134,24 @@ test('S-039 AC1: one push greys a confirmed list once: the next read of the bran
     o.snap = { pulls: { ...pulls, list: [{ number: 42, title: 'Made up', state: 'OPEN', createdAt: when(3), head: 'build/y', headSha: '5'.repeat(40) }] } };
     assert.equal(unread(), true, 'a pull request moves');
   });
+});
+
+test('S-039 AC1: a list kept from an earlier opening, confirmed and not built again: the read of the branches that finds main\'s own tip moved greys nothing, and another branch does', async () => {
+  for (const other of [false, true]) {
+    await phone(async ({ on, minutes, reopen, o, unread, build, jobs, desk }) => {
+      await reopen();
+      o.reads = { sure: true };
+      assert.deepEqual([unread(), jobs.length], [false, 0], 'the setting: the kept list is drawn, and none is built');
+      const { version } = desk.pageReads(NAME);
+      const later = commit('c8', ['c7'], { message: 'Work 8', at: when(8) });
+      on.branches = [{ name: 'main', commit: later }, ...(other ? [{ name: 'build/x', commit: later }] : [])];
+      await minutes(6);
+      assert.notEqual(desk.pageReads(NAME).version, version, 'the setting: the branches were read again');
+      assert.deepEqual([unread(), jobs.length], [other, 1]);
+      build();
+      assert.equal(unread(), false);
+    });
+  }
 });
 
 test('S-039 AC2: a drawing marks the row that is marked on the screen and no other; a step its address names only as the page lands on it', async () => {

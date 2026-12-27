@@ -560,7 +560,8 @@ function readPage(desk, repo, pr, snap, nowMs) {
   // S-039 AC1: what a list is of but its session files: `line` with `version`, which counts every read of the page's that
   // brought a change, so `base`, what those reads held, tells whether it changed the list
   const of = { line: [pr.head, ...pulls, ...left].join('|'), version: pr.version };
-  if (hit && hit.key === key && !hit.of) hit.of = of;
+  // a list kept from an earlier opening is of the reads as they stand under its own key: taken once they are confirmed
+  if (hit && hit.key === key && !(hit.of && hit.of.base)) hit.of = pr.done ? { ...of, base: pr.form() } : of;
   if (hit && (hit.key === key || !pr.done)) return { value: valueAt(hit, nowMs), building: false, behind: hit.key !== key };
   if (hit && hit.pending === key) return { value: valueAt(hit, nowMs), building: true, quiet: hit.quiet };
   // L-0157: nor is a first list ever built from a read whose records are only part in

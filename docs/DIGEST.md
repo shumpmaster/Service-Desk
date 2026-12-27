@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-27: 116 active rulings and 0 kills, from 261 ledger entries.
+As of 2026-12-27: 116 active rulings and 0 kills, from 262 ledger entries.
 
 ## Active rulings
 
@@ -68,7 +68,6 @@ As of 2026-12-27: 116 active rulings and 0 kills, from 261 ledger entries.
 | L-0182 | The readings of AC11, AC50, AC52, J1, J14 and rule (x) in the eight older entries superseded here still hold as those entries word them. … | 2026-12-24 | never |
 | L-0184 | The limit is 4 minutes, counted from the tap, for Service-Desk's files as they stand at the freeze. That the records land and the grey … | 2026-12-24 | never |
 | L-0185 | It does not. The plan's words that the job "must know the new name where it looks for a set" (specs/S-033.md:84) are read as: it … | 2026-12-24 | never |
-| L-0192 | The owner's PASS on #626, whose first words were that one limit is missed and that a PASS accepts it: an occasional call over 10 … | 2026-12-24 | never |
 | L-0193 | Their work is on main, and the owner's words stand in them. Still in force: S-019, S-022, S-023, S-024 and S-028 stay frozen as approved, … | 2026-12-24 | never |
 | L-0195 | The line says what S-020 AC16 and the approved drawings (ProjectStates, ProjectSummary) give it: "Can't read since 9:14 am · tap for what to do", … | 2026-12-24 | never |
 | L-0218 | Yes. While such a list is on the screen, three approved sentences give way: S-034 AC4 (a pull request without a time stands after those … | 2026-12-26 | never |
@@ -88,6 +87,7 @@ As of 2026-12-27: 116 active rulings and 0 kills, from 261 ledger entries.
 | L-0257 | "Yes to all three, create the private Sandbox repo". No key that can write, no change to the desk's read key and no build is … | 2026-12-27 | never |
 | L-0261 | "Yes to all". The three texts stand. The full steps come back with the next ready-made list. The test changes as in 7e08583f. S-039 is … | 2026-12-27 | never |
 | L-0262 | "Yes". 1 changes as in b8a41aed and 3 as in acb5578c, with the gaps plan. 2 changes as in 419d51b3 (tests/acceptance/S-035/s035-look.test.mjs), with S-041. S-040 is … | 2026-12-27 | never |
+| L-0263 | "Yes I approve". Both list jobs may go to the owner after the gaps plan's merge, before the preview deploy. The owner's chart is read … | 2026-12-27 | never |
 
 ### project
 | ID | Decision | Since | Expires |

@@ -3724,3 +3724,17 @@ options_considered: 1: leaving the library facts out on a phone without a ready-
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0263 — The processor chart is read on the new preview, not before the other two projects' list jobs
+date: 2026-12-27
+type: ruling
+supersedes: [L-0192]
+scope: P-005
+expires: never
+asked: "do you approve moving the processor chart reading to right after the new preview is deployed, so that Model-Lab's and Personal-Org-Operating-Model's list jobs can merge before it?" Told with it: the server passes the lists on without opening them, so a reading now says little about these two merges; the new desk makes more calls, so there the chart tells something; the stop stays.
+decision: "Yes I approve". Both list jobs may go to the owner after the gaps plan's merge, before the preview deploy. The owner's chart is read right after that deploy. Still in force from L-0192: an occasional call over 10 ms is accepted; calls that go over regularly, or one that Cloudflare refuses, are a stop; the desk's other calls over 10 ms are settled before anything goes live (L-0157); the plain map's recording is owed; L-0188's measured times and dates.
+licenses_next: the three list job merges after the gaps plan's; then the preview deploy; then the chart
+options_considered: the reading first, with both merges and the deploy waiting for it
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes I approve")
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -22,7 +22,7 @@ zlib.brotliCompress[Symbol.for('nodejs.util.promisify.custom')] = (b, o) => new 
 const realStream = require('node:zlib').createBrotliCompress; zlib.createBrotliCompress = (o) => {
   const p = (o && o.params) || {}; fs.appendFileSync(process.env.S037_ZLIB_LOG, `${p[C.BROTLI_PARAM_QUALITY] ?? 11} ${p[C.BROTLI_PARAM_LGWIN] ?? 22}\n`); const z = realStream(o); const t = z._transform.bind(z); const push = z.push.bind(z); let mine = false; let done = false; let out = 0; let slept = false;
   z._transform = (c, e, k) => { let b = Buffer.from(c, typeof c === 'string' ? e : undefined); const as = b; /* a flush is a chunk Node marks: it must go on as it is */ if (heavy(o) && !slept) { slept = true; nap(); } mine ||= b.includes(process.env.S037_ZLIB_ONLY || ''); if (how === 'differs' && mine && !done && b.length > 40) { done = true; b = Buffer.from(b); b[b.length >> 1] = b[b.length >> 1] === 0x61 ? 0x62 : 0x61; } return t(b === as ? c : b, e, k); };
-  z.push = (c, e) => { if (how === 'broken' && c !== null && c.length) { out += c.length; if (out > 1500) c = Buffer.alloc(c.length); } return push(c, e); }; return z;
+  z.push = (c, e) => { if (how === 'broken' && mine && c !== null && c.length) { out += c.length; if (out > 1500) c = Buffer.alloc(c.length); } return push(c, e); }; return z;
 };
 // Whoever asks for node:zlib gets this one: some of the real one's names can't be replaced in it.
 globalThis.__s037Zlib = zlib; const URL_ = 's037:zlib'; const names = Object.keys(zlib).filter((n) => n !== 'default');

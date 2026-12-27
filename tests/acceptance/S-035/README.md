@@ -28,11 +28,14 @@ Not tests: s035-lib.mjs (the rule, drawing, reading a page), s035-samples.mjs (t
 The four points under "What makes a card" are taken to the letter. A merge that is only some pull request's last commit has no card, unless its own record links to that pull request. `supported_by` is not a link. A review is filed under a number whether its source is the bare path or GitHub's page of the file. The plan's table of counts is a little higher, and no check rests on it.
 
 ## Where the time and a lone card's number stand
-`placeErrs` in s035-lib.mjs is the plan's sentence, used in s035-look and s035-use. The time stands last beside what and state. Where it can't fit there, it stands at the right of the next line. A lone card's number stands just before the time; where both don't fit, under the kind; where the time doesn't fit either, both on the next line. The plan names no gap, so within 16 px of fitting either way is right.
+`placeErrs` in s035-lib.mjs is the plan's sentence, used in s035-look and s035-use. The time stands last beside what and state. Where it can't fit there, it stands at the right of the next line. A lone card's number stands just before the time; where both don't fit, under the kind; where the time doesn't fit either, both on the next line. With less than 16 px to spare either way is right: the Check author's own allowance, since the plan names no gap between the state and what stands after it, and a build may choose one.
 
 A lone card's number and time are placed by the page's own step once the page is on a screen. s035-look draws pages without their scripts, so there it asks only that the number is shown; s035-use holds the place on the live page, where all three ways come up.
 
 A text's box is what is seen of it: words cut away with "…", or by the three lines of the details, lie over nothing. A kind, state or time that is cut is a fault of its own.
+
+## Pictures
+Once in about a hundred openings the test browser opens a page zoomed in 1.71 times, as after a pinch, on the code before the build as on the build. The page's own measures don't show it, and two pictures in a row are then alike, so any check may turn red, or pass, by chance. `show` in s035-lib.mjs opens such a page again before anything is judged, five times at most. A picture is taken only once the fonts are in, two frames are drawn, the page isn't zoomed and two pictures in a row are the same. Past those limits the check is red and says "the setting". No judgement is made twice. A page zoomed out, as one too wide for the screen would be, is red at once.
 
 ## "Before the build"
 Today's words, colours, icons, lengths and list come from the code at 9b5bab13, taken out of git while the checks run and drawn beside this tree's.

@@ -46,6 +46,18 @@ export function drawn(events, { repo = REPO, root = ROOT, loads = 8, now = '2026
 }
 // A phone with the desk's page as it stands, its styles kept and its scripts taken out: `show(result, {size, dark, media,
 // old, css})` puts what was drawn in it; `old` with the styles of the code before the build.
+// The browser now and then opens a page zoomed in 1.71 times, as after a pinch, when its screen is made tall: once in about a
+// hundred openings, on the code before the build as on the build. The page's own measures don't show it, but a picture then
+// matches none of them. So `show` opens such a page again, before anything is judged, five times at most, and a picture is
+// taken only of a page that isn't zoomed and has settled: two in a row alike. Past the limit it is red, as "the setting". A
+// judgement is never made twice; and a page zoomed out, which one too wide for the screen would be, is a fault at once.
+const zoomOf = (s) => s.x(() => window.visualViewport.scale);
+const settled = (s, take, size) => async () => {
+  let was = null; for (let k = 0; k < 10; k += 1) {
+    const img = await take(); const zoom = await zoomOf(s); if (Math.abs(zoom - 1) > 0.001 || img.w !== size.width * 2 || img.h !== size.height * 2) throw new Error(`the setting: a picture of ${img.w} by ${img.h}, zoomed ${zoom.toFixed(2)} times, not of the ${size.width} by ${size.height} px asked for`);
+    if (was && Buffer.compare(was.px, img.px) === 0) return img; was = img; await s.page.waitForTimeout(100);
+  } throw new Error('the setting: the page never came to rest: no two of ten pictures in a row were alike');
+};
 export async function studio(t) {
   const w = await world(t); const ph = await phone(w); const d = await ph.open(P(ML)); const bodies = new Map(); let at = 0;
   const shell = await d.x(() => { const a = (e) => [...e.attributes].map((x) => `${x.name}="${x.value.replace(/"/g, '&quot;')}"`).join(' '); const m = document.querySelector('main'); return { html: a(document.documentElement), body: a(document.body), main: a(m), links: [...document.querySelectorAll('link[rel="stylesheet"],meta[name]')].map((l) => l.outerHTML).join(''), more: [...document.querySelectorAll('style')].map((e) => e.textContent).join('\n') }; }); await d.page.close();
@@ -55,7 +67,11 @@ export async function studio(t) {
   const show = async (result, { size = { width: 390, height: 844 }, dark = false, media = {}, old = false, css = '' } = {}) => {
     const links = old ? shell.links.replace(/href="\/?(?!\/|https?:)([^"]*)"/g, 'href="/s035-old/$1"') : shell.links; at += 1; const name = `s035-shown-${at}`;
     bodies.set(name, `<!doctype html><html ${shell.html}><head><meta charset="utf-8">${links}<style>${shell.more}</style><style>${css}</style></head><body ${shell.body}><main ${shell.main}>${result.html}</main></body></html>`);
-    const s = await ph.open(name, { dark, media, wait: false, speed: 1 }); await s.page.setViewportSize(size); await s.page.waitForLoadState('load'); await s.x(() => document.fonts.ready.then(() => true)); await s.page.waitForTimeout(250); bodies.delete(name); return s;
+    for (let k = 1; ; k += 1) {
+      const s = await ph.open(name, { dark, media, wait: false, speed: 1 }); await s.page.setViewportSize(size); await s.page.waitForLoadState('load'); await s.x(() => document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))))); await s.page.waitForTimeout(250);
+      await s.page.screenshot({ clip: { x: 0, y: 0, width: 8, height: 8 } }); /* makes the browser draw: until it has, it may not say it is zoomed */ const zoom = await zoomOf(s); if (Math.abs(zoom - 1) < 0.001) { bodies.delete(name); s.pixels = settled(s, s.pixels, size); return s; }
+      await s.page.close(); if (zoom < 1 || k === 5) throw new Error(zoom < 1 ? `the browser zoomed out to ${zoom.toFixed(2)} to fit the page in` : `the setting: five openings in a row came up zoomed in, ${zoom.toFixed(2)} times`);
+    }
   };
   return { w, ph, show };
 }

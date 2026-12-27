@@ -3171,3 +3171,247 @@ options_considered: none that keep the joined file true to the code
 decided_by: chief-of-staff (L-0070)
 proposed_by: builder
 reversibility: reversible
+
+## L-0225 — #632 is merged and on the preview, and M7's card waits for the owner
+date: 2026-12-26
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Where does M7 stand after #632?
+decision: The owner: "632 merged and deployed"; main is eaed6a98 and the preview runs it, production unchanged. Two things stand before M7: the owner's look at whether ready pull requests show "waiting" with a time on the preview, and their answer to questions/P-005-m7-accept.md. That message answers neither.
+licenses_next: after a yes, M7 is marked reached and design C's plan starts (L-0219)
+options_considered: none
+decided_by: chief-of-staff (L-0070); the merge is the owner's
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0226 — The desk's key can read when a pull request became ready: the preview shows it
+date: 2026-12-26
+type: reading
+supersedes: []
+spec: S-034
+scope: P-005
+expires: never
+asked: S-034 left open whether the desk's key can read a pull request's events (L-0211). Does the owner's phone settle it?
+decision: Yes, for Model-Lab. The owner's screenshot of Needs you on the preview, 26 December, 11:17 am, shows #127 "waiting 33 days"; GitHub has it opened on 23 November, never a draft. The page writes a time only when it has read those events, so the key could. Service-Desk's #594 and #473 lie below what the picture shows. The picture came without words and is no answer on M7.
+licenses_next: the owner's answer to questions/P-005-m7-accept.md
+options_considered: none
+decided_by: chief-of-staff (L-0070)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0227 — The owner accepts M7 with the gaps its card listed
+date: 2026-12-26
+type: ruling
+supersedes: [L-0221, L-0225, L-0226]
+scope: P-005
+expires: never
+asked: "Do you accept M7, "everything the agent team does on one timeline", with the gaps listed in its card?" B: not yet, naming what is missing. Told with it: a hand check found 2 wrong steps of 20 against a target of 0, one of them mended since; the gaps by name in questions/P-005-m7-accept.md as merged in #632.
+decision: "I accept M7 with the gaps listed". M7 is reached on 26 December 2026 (decisions/questions/P-005-m7-accept.md, #633). The next work is design C's plan (L-0219), then the gaps, whose plan is drafted beside it. S-021 and M8's work are no longer held by M7. Production stays unchanged, and L-0157's proof still stands before it.
+licenses_next: S-035, the clearer list's plan; S-036, the gaps' plan
+options_considered: not yet
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "I accept M7 with the gaps listed")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0228 — The owner approves the shorter grey (S-037) and the gaps left at M7 (S-036), with A for all three choices
+date: 2026-12-26
+type: ruling
+supersedes: [L-0122, L-0123, L-0129, L-0220]
+scope: P-005
+expires: never
+asked: "Do you approve those two plans, for the shorter grey and for the gaps, and is it A or B for each of the three questions?" 1: may the newest two weeks lose their grey first. 2: when a session that never said it ended stops saying "Running". 3: how much of the automatic checks to see. Told with it, as approved by the same answers: deploys join inside their merge's step; checks and deploys have no number or map mark and aren't counted; a failed one gets a red tag, not the promised red row; shortening the page's code is dropped (0.3 seconds, and faults harder to trace); lists under 200 KB, not 150, load whole; home downloads the lists once a day, up to 1.4 MB; the wording changes listed in the two plans.
+decision: "A for all 3". 1A: the newest two weeks first, older steps grey until checked. 2A: after 24 hours with nothing recorded. 3A: each pull request's last result and each failed check of main. S-036 (draft 6) and S-037 (draft 4) go live together. Until then the page goes on saying what it lacks, as L-0122 and L-0123 say. Still in force from the entries superseded here: S-027 J2's list version rule for every later change; Model-Lab's 5.5 seconds stays the limit; what L-0205 lists.
+licenses_next: the two freezes; one test page on the owner's iPhone, before the build; the locked checks
+options_considered: 1B all at once; 2B at the handover; 3B every run
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "A for all 3")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0229 — The owner's iPhone opens a packed file piece by piece, so S-037 is built as planned
+date: 2026-12-26
+type: reading
+supersedes: []
+spec: S-037
+scope: P-005
+expires: never
+asked: S-037's one-minute try before the build: does the owner's iPhone hand over a packed file in pieces, or only when all of it has come?
+decision: Yes. The owner's screenshot (3:07, Wi-Fi) says "Yes": in three tries of three the start could be read after piece 7 of 11, where piece 4 was the earliest possible; the older kind of packing gave it at piece 4 of 13. So the phone holds back about three pieces of 8 KB, and the packed list's start comes a little later than the plan's sums, which counted none. The build's first timing counts it. The gap found in AC3 is a matter of its own and still comes to the owner.
+licenses_next: S-037's build, once AC3's words are settled
+options_considered: the list unpacked for this phone (AC6), not needed
+decided_by: chief-of-staff (L-0070), on the owner's screenshot
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0230 — The owner approves the clearer list (S-035), names for reviews with no title, and six older tests for the gaps plan
+date: 2026-12-26
+type: ruling
+supersedes: [L-0219]
+scope: P-005
+expires: never
+asked: "Do you approve the clearer list with its six test file changes, is it A or B for untitled reviews, and may the six older test files change for the gaps plan?" Shown with pictures of the real list, today's beside the new one. Told with it: 14% longer at the owner's width, the limit 20%; milestones and sprints share one size; more than half of all steps have no card; one pull request can have several cards; long titles are cut; merges into main grow a little; three small mends. A: "Review of #632 by the reviewer" in place of "not recorded", the one exception to the rule for empty fields, so the weekly hand check stops counting it as an error and two more test files change. B: it goes on saying "not recorded".
+decision: "Yes to all recommendations". The clearer list is approved as design C, S-035 draft 7, with its six test files. A for reviews with no title, with its two. For S-036, these older files change too: S-018/d2-t11.mjs, S-027/s027-count and s027-jumps, S-031/s031-screens, S-032/s032-wrong, S-034/s034-ready.
+licenses_next: S-035's freeze, its locked checks and its build; S-036's locked checks whole
+options_considered: B; leaving the six tests, which would send parts of S-036 back
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-26: "Yes to all recommendations")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0231 — S-035's cards follow the plan's four points as worded; its table counted a few rows too many
+date: 2026-12-26
+type: reading
+spec: S-035
+scope: P-005
+expires: never
+asked: The Check author's count of the rows in cards differs from the table in S-035. Which holds?
+decision: The four points as worded. Over the same lists they put 1,653 rows in cards in Service-Desk, 353 in Model-Lab and 369 in the operating model; the table says 1,681, 360 and 388. The extra ones look like merges that are only a pull request's last commit, and reviews that name a merge as evidence, not as a link. What the owner was told, that more than half of all steps have no card, stays true. The frozen text is not changed.
+licenses_next: J1's checks and the build by the same reading
+options_considered: the table's wider count, which would put rows in cards whose own record names no pull request
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: check-author
+reversibility: reversible
+
+## L-0232 — The operating model has 384 rows in cards, not the 369 in L-0231
+date: 2026-12-26
+type: correction
+spec: S-035
+scope: P-005
+expires: never
+asked: The Builder counts 384 rows in cards in the operating model by the same words. Which figure is right?
+decision: 384. The Chief of Staff counted the kept lists again: 15 "drafted" and "frozen" steps link by their own record to a pull request's merge, so the plan's fourth point puts them in cards. L-0231's other two figures (1,653 and 353) and its rule stand. The figure 369 and its guess about reviews were taken from one helper's count without checking it.
+licenses_next: J1's checks counted by the same words
+options_considered: none
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: builder
+reversibility: reversible
+
+## L-0233 — The 15 rows L-0232 speaks of are reviews, not "drafted" and "frozen" steps
+date: 2026-12-26
+type: correction
+spec: S-035
+scope: P-005
+expires: never
+asked: Which 15 rows did the first count of the operating model leave out?
+decision: Reviews filed under a pull request's number whose source is GitHub's page of the file, not the bare path. They belong in cards by the plan's second point. The figure 384 stands, and so does the rule; L-0232 gave the wrong rows and the wrong point for them.
+licenses_next: J1's checks read both forms as filed under that number
+options_considered: none
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: check-author
+reversibility: reversible
+
+## L-0234 — Steps lose their grey early by the job's own record (S-038), after the gaps plan
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-037
+scope: P-005
+expires: never
+asked: "Should steps lose their grey early by A, the job's own record in a new short plan after the gaps plan, or B, the hand-written rule now?" Told with it: A needs a round of its own, four more merges and one more preview deploy; until it is live all the grey goes at once, about 45 seconds on a weak signal, passing 60 around the end of January, and the owner is told before that; nobody has tried A, and if its trials fail B or all at once can still be chosen; the finished plan comes for approval before anything is built.
+decision: "Go with your reccomendation", which was A. The job notes what each step was built from, and the page uses those notes, in S-038. L-0228's 1A stands, but goes live with S-038 and no longer with S-036. S-037 stays frozen as it is; these of its lines wait for S-038: AC2, AC3, AC4 and J2 whole; AC1's 15 and 30 seconds and its 9 in 10; AC5's names and count of steps put right; AC6's one more request; J1's cut in two and its sixth file. The rest of S-037 goes live with S-036: the packed list, its head, all confirmed within 20 and 60 seconds, the sign and the weekly comparison. S-036's one timing leaves out the limits for the newest steps until S-038.
+licenses_next: S-038's plan review and its question to the owner; S-037's locked checks cut to what stays
+options_considered: B, the hand-written rule of S-037's trial, now
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Go with your reccomendation")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0235 — Two of S-037's files wait for S-038, not one, and so do the changed words that rest on the early grey
+date: 2026-12-27
+type: correction
+spec: S-037
+scope: P-005
+expires: never
+asked: Does L-0234's list of the lines of S-037 that wait for S-038 agree with S-037's own text?
+decision: Not in one place, and it left two things unsaid. L-0234 says "its sixth file"; two files wait, the new records plain and packed, so the set that goes live with S-036 has four: the list and the records, each plain and packed. In S-037's table of changed words, those that rest on the early grey wait too: specs/S-037.md:88, :89, :90, :92, :93 and :95, and :87 but for its promise at 80 seconds. The sign that stays, at 6.5 MB, counts all the records, as they are one file, so it comes sooner than S-037 reckoned. The owner's answer is untouched.
+licenses_next: S-037's locked checks and build read the set as four files
+options_considered: none
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: definer
+reversibility: reversible
+
+## L-0236 — The clearer list keeps its right edge clear of the "Needs you" bar
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-035
+scope: P-005
+expires: never
+extends_scope: docs/design/requests/2026-12-27-needs-you-bar-room.png
+asked: "Is it A (make room for the bar) or B (leave it as planned), and may the older test file tests/acceptance/S-020/s020-ledger.test.mjs gain its three lines?" Shown with a picture of both (docs/design/requests/2026-12-27-needs-you-bar-room.png). Told with it: the bar covers the end of the time and of "Show all of it" on the row being read, and the approved mockup didn't show the bar; Service-Desk's list is 11.2% longer than today's at the owner's width instead of 11.1%, 2.3% at 390 instead of 0.9%, 12.2% at 320 instead of 4.3%, and at most 15% in the other two projects; the room is always there, bar or no bar.
+decision: "A". The time, the pull request's number and "Show all of it" stand 24 px in from the row's right edge at every width, whether or not anything waits. This adds to S-035 AC1 and AC3, which put them at the right edge; the 20% limit stands. The answer names no choice for the test file, so that stays open and is asked again.
+licenses_next: the room is committed to S-035's build, with a check of its own
+options_considered: B, as planned, with the bar over the ends of those lines
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A")
+proposed_by: design-reviewer
+reversibility: reversible
+
+## L-0237 — Five finished approvals in one, to make room in the digest
+date: 2026-12-27
+type: ruling
+supersedes: [L-0168, L-0172, L-0180, L-0183, L-0211]
+scope: P-005
+expires: never
+asked: digest/p-005.md is at 1,576 of its 1,600 words. Consolidate finished entries, changing no decision.
+decision: S-030 to S-034 stay frozen as approved; their work is on main, and the owner's words stand in the entries. Still in force: "No AI session at work" with the last one named under it, S-028 AC8's Lighter glass, and S-027's 60 seconds as the limit until the owner changes it.
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the five entries)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0238 — One more older test file changes with the clearer list (S-035): S-020's list of lines that may differ
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-035
+scope: P-005
+expires: never
+asked: "May the older test file tests/acceptance/S-020/s020-ledger.test.mjs gain its three lines?" It compares copies of older tests line by line and lists the lines allowed to differ. S-035 already changes s020-d2-j17-not-recorded, one of those copies, so lines 126, 138 and 157 join that list. Without them the check fails.
+decision: "Yes". Line 81's list gains those three lines for d2-j17's copy, and nothing else in the file changes. Any other locked test S-035 does not name still comes to the owner.
+licenses_next: that change with S-035's locked tests
+options_considered: no, which would leave the check red
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes")
+proposed_by: check-author
+reversibility: reversible
+
+## L-0239 — L-0236's 24 px are counted from where the words ended before, not from the row's box
+date: 2026-12-27
+type: reading
+spec: S-035
+scope: P-005
+expires: never
+asked: L-0236 says "24 px in from the row's right edge". Which edge, as 24 px from the row's own box would leave 4 px under the bar's touch area?
+decision: The edge where the row's words end. The picture the owner chose from moves the time from 418 to 394 px on a screen of 440: 24 px in from where it ended before, 30 px in from the row's box, 2 px clear of the bar's touch area. The words "row's right edge" were loose; the owner's answer and the picture stand.
+licenses_next: S-035's locked check for the room
+options_considered: 24 px from the row's box, which no build could meet without lying under the bar
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: check-author
+reversibility: reversible
+
+## L-0240 — The owner approves the fix of two faults of today's page (S-039)
+date: 2026-12-27
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: "Do you approve the plan to fix these two faults on the timeline page, A or B?" A: a page opened from a ready-made list greys briefly each time the project changes, until the new steps are in, and on a slow or lost connection it stays grey longer and says why; the blue mark on the row being read no longer goes out by itself; $0, and one verdict, merge and preview deploy, shared with the gaps plan if the timing works out. B: both faults stay.
+decision: "Yes I do", which is A. S-039 (draft 2, its last wording 6a26cb3a) may be frozen and built after S-035, on its code. It changes no approved word: both faults go against lines already approved.
+licenses_next: S-039's freeze, its locked checks and its build
+options_considered: B, leaving both faults
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes I do")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0241 — The owner lets 24 mislabelled saves stand as exceptions, and a remark leaves three plan headers
+date: 2026-12-27
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: "Do you approve (1) listing those 24 saves as exceptions in Service-Desk's rules and removing the remark from the headers of the locked plans S-036, S-037 and S-039", the first of four questions. The Chief of Staff's mistakes in record-keeping, which turn a check of #635 red: two saves by the orchestrator changed the status page, which is the Chief of Staff's; 22 saves of plan drafts lack the line naming their plan, four of them of S-038 and not in #635; and three locked plans carry a remark behind their milestone, where only its name may stand. A: list the 24 as exceptions and take the remark out. B: rewrite the history. C: merge with that check red.
+decision: "A to all of them", which is A here. The 24 commits are listed by their full names in governance/SURFACES.md; the `milestones:` line of S-036, S-037 and S-039 reads "M7". No other word of the three plans changes.
+licenses_next: the mend of #635, and its verdict
+options_considered: B, rewriting the history; C, merging with the check red
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A to all of them")
+proposed_by: chief-of-staff
+reversibility: reversible

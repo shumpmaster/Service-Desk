@@ -15,3 +15,4 @@ A fixed point the list scrolls past, and its match on the branch map. Chosen by 
 - **S-028 AC7:** a coloured row at the pointer keeps its colour and takes a 2 px `accent` ring in place of the wash.
 - **S-030 AC4:** when a drawing makes the map taller, the row being read and the pointer both stay where they are on the screen. The owner's next scroll brings the pointer back to the middle of the list's window.
 - **S-031:** the list's window is counted from the map's foot to the tab bar's place whether the buttons are there or away, so the pointer and the row at it never move with the fade. The map's arrow is in `accent-text` on a solid casing.
+- **S-035 AC5:** on a card’s heading, or in a gap between rows, the pointer takes the nearest row. The wash covers the row, never the card.

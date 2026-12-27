@@ -27,7 +27,7 @@ test('AC1: it is one more thing waiting: the home sentence, the tab\'s count, th
   assert.match(d.words(), /8 things need you, in 1 project/); assert.equal(d.count(), 8); assert.match(await d.see(PROJECT(SD)), /8 things wait on you/); assert.match(await d.see('#/'), /8 waiting on you/);
 });
 test('AC1: its own row on the project\'s page says it waits on the owner, as an ordinary one\'s does', async () => {
-  const row = async (ref) => { const d = await deskWith({ at: READY + 5 * MIN, pulls: [[628, at628('ready', { ref })]], hash: PROJECT(SD) }); const t = d.words(); const i = t.indexOf(R628.pull.title); assert.ok(i > 0, 'the page has its row'); return t.slice(t.lastIndexOf('Pull request', i), i); };
+  const row = async (ref) => { const d = await deskWith({ at: READY + 5 * MIN, pulls: [[628, at628('ready', { ref })]], hash: PROJECT(SD) }); const t = d.words(); const i = t.lastIndexOf(R628.pull.title); /* the row's, not its card's heading (S-035) */ assert.ok(i > 0, 'the page has its row'); return t.slice(t.lastIndexOf('Pull request', i), i); };
   const [a, b] = [await row(ORDINARY), await row(RELEASE)]; assert.match(a, /Waiting (for|on) you/); assert.equal(b, a);
 });
 test('AC1: on the core board it is a card with its step: the verdict first, then "Verdict in. Next, the merge."', async () => {

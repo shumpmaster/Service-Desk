@@ -25,7 +25,7 @@
 // S-031 AC4: the card is glass from the page's top edge, under the buttons. So every line and mark lies on a casing: its own
 // shape, a little wider, in the card's solid colour, in a drawing of its own just under the map's (`casingSvg`).
 
-import { kindIcon, kindWord } from './tl-sheets.js';
+import { kindIcon, kindWord, titleOf as stepTitle } from './tl-sheets.js';
 import { summaryLine, summaryNode } from './tl-ahead.js';
 import { planFrame, shortNames } from './tl-planmap.js';
 import { toHtml } from './tl-shell.js';
@@ -572,7 +572,7 @@ function stationNode(s, mm) {
   // keyed by the event's number, as its row is (data-row), never by its record's id; its title names the event's kind
   // and title, as the list's row does once opened
   return n('g', { class: `st${cls ? ` ${cls}` : ''}`, 'data-n': e.number || e.id, 'data-x': String(s.x), 'data-y': String(s.y), 'data-in': s.holders.join(' ') },
-    n('title', {}, `${kindWord(e)}: ${titleOf(e)}`),
+    n('title', {}, `${kindWord(e)}: ${stepTitle(e)}`),
     n('circle', { class: 'dot', cx: String(s.x), cy: String(s.y), r: e.id === mm.now ? '5' : '4' }),
     n('g', { class: 'ic' }, n('circle', { class: 'disc', cx: String(s.x), cy: String(s.y), r: '10.5' }), nested));
 }

@@ -3415,3 +3415,77 @@ options_considered: B, rewriting the history; C, merging with the check red
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A to all of them")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0242 — The owner approves the steps losing their grey early by the job's own record (S-038), with its two changed limits
+date: 2026-12-27
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: "Do you approve ... (2) the second round's plan, S-038, with its two changed limits", the second of four questions. A: approve it with the two changed limits. B: approve it but keep the limit of 3 in 30, which needs a new trial. C: drop it.
+decision: "A to all of them", which is A here. S-038 (draft 6, its last wording fba64546) may be frozen and built after S-036 and S-037, on their code, once its first steps are done.
+licenses_next: S-038's freeze, its first steps, its locked checks and its build
+options_considered: B, keeping 3 in 30 with a new trial; C, dropping it
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A to all of them")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0243 — The owner lets one read-only counting job run once in Service-Desk, from the working branch
+date: 2026-12-27
+type: ruling
+supersedes: []
+scope: P-005
+expires: 2027-01-31
+asked: "Do you approve ... (3) running the one-time, read-only counting job in Service-Desk from my working branch", the third of four questions. It reads the project's checks, deploys and pull requests, prints counts and error codes only, can't change anything, costs $0 and is taken away after. A: run it. B: wait until the gaps plan goes live.
+decision: "A to all of them", which is A here: one run, in Service-Desk alone. It ran on 27 December 2026 (run 52108041128) and stopped after 9 of its 40 requests: GitHub answered 502 twice to one large question, for the jobs of fifty runs at once. The rest was not read. A second run needs the owner's word.
+licenses_next: that one run
+options_considered: B, finding out when the gaps plan goes live
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A to all of them")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0244 — The owner lets eight older test files change for the gaps plan and the shorter grey
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-036
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-018/d2-j15-at-work.test.mjs, tests/acceptance/S-018/d2-j17-not-recorded.test.mjs, tests/acceptance/S-018/d2-t11.mjs, tests/acceptance/S-018/s018-ac1-8-event-record.test.mjs, tests/acceptance/S-027/s027-count.test.mjs, tests/acceptance/S-027/s027-job.test.mjs, tests/acceptance/S-027/s027-jumps.test.mjs, tests/acceptance/S-027/s027-pulls.test.mjs, tests/acceptance/S-030/s030-lanes.test.mjs, tests/acceptance/S-031/s031-screens.test.mjs, tests/acceptance/S-032/s032-file.mjs, tests/acceptance/S-032/s032-ninety.test.mjs, tests/acceptance/S-032/s032-samples.mjs, tests/acceptance/S-032/s032-wrong.test.mjs, tests/acceptance/S-034/README.md, tests/acceptance/S-034/s034-ready.test.mjs
+asked: "Do you approve ... (4) changing those eight older test files as described", the fourth of four questions. Told with it: they expect four list files, with the size warning at 6.5 MB; allow for the list being packed too; count a step without a number as its own row; compare step numbers on a phone that has the ready-made list; and wait until the page's change is noted before reading the 90 seconds, whose limit stays. B: leave them.
+decision: "A to all of them", which is A here. For S-036: S-030/s030-lanes, S-032/s032-file, s032-samples and s032-ninety. For S-037: S-033/s033d-maker, s033d-weekly, s033d-page and s033d-zlib.mjs. The further mend of S-018/d2-t11 stands under L-0230, which names that file.
+licenses_next: the locked checks of S-036 and S-037 whole
+options_considered: B, leaving them
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A to all of them")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0245 — S-037's older test files join its areas
+date: 2026-12-27
+type: reading
+supersedes: []
+spec: S-037
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-027/s027-job.test.mjs, tests/acceptance/S-032/s032-head.test.mjs, tests/acceptance/S-032/s032-samples.mjs, tests/acceptance/S-033/s033d-job.test.mjs, tests/acceptance/S-033/s033d-maker.test.mjs, tests/acceptance/S-033/s033d-page.test.mjs, tests/acceptance/S-033/s033d-weekly.test.mjs, tests/acceptance/S-033/s033d-zlib.mjs
+asked: S-037's "Areas touched" names only its own test folder, though the plan and the owner's words let older test files change with it.
+decision: The files named above join S-037's areas. Each is named in S-037's frozen text (L-0228) or in L-0244. L-0244's own list does the same for S-036, with the files L-0228, L-0230 and L-0244 name. No criterion changes.
+licenses_next: the locked checks of S-037
+options_considered: none that keep the scope check true
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0246 — Consolidation: three widened areas whose work is on main
+date: 2026-12-27
+type: ruling
+supersedes: [L-0150, L-0177, L-0178]
+scope: P-005
+expires: never
+asked: The rulings page of P-005 passed its 1,600 words. Which entries are finished business?
+decision: The three entries' work is on main, and the words in them stand. V9's sample script stays owed (L-0152).
+licenses_next: room for the next rulings
+options_considered: a longer page
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: chief-of-staff
+reversibility: reversible

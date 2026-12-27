@@ -127,10 +127,10 @@ test('the page: Needs you draws what waits from the desk\'s reads, a row opens i
   try {
     await app.advance(1000);
     assert.equal(pageRows(app).length, 0, 'home draws no waiting card (S-028 AC6)');
-    assert.equal(byClass(app.view, 'tl-nbar').length, 1, 'the bar stands on it');
+    assert.equal(byClass(app.view, 'tl-nbar').length, 0, 'nor the bar (S-040 AC1)');
     await app.go('#/t/needs');
     assert.equal(app.loc.hash, '#/t/needs');
-    assert.equal(byClass(app.view, 'tl-nbar').length, 0, 'and not on the page that is that list');
+    assert.equal(byClass(app.view, 'tl-nbar').length, 0, 'nor does the page that is that list');
     const home = pageRows(app);
     assert.equal(home.length, 2);
     assert.equal(byClass(app.view, 'tl-empty').length, 0, 'no empty frame');

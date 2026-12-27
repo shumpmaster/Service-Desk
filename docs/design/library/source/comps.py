@@ -2339,7 +2339,7 @@ ROWS8 = '<div class="dk-list">' + row("git-merge", "The job that makes the ready
 comp("NeedsBar", "Desk", 260, G8 + '<div class="dk-stage" style="display:block;position:relative;max-width:393px;height:220px;overflow:hidden">' + ROWS8 + BAR8 % 40 + '</div>',
  """# NeedsBar
 
-The bar that floats what needs the owner, on every page of the timeline but Needs you (S-028; the mockup is docs/design/mockups/needs-you-floating.html).
+The bar that floats what needs the owner, on every page of the timeline but home and Needs you (S-028, S-040; the mockup is docs/design/mockups/needs-you-floating.html).
 
 - **Drawn:** 28 by 104, 4 from the right edge, 44 by 120 to touch; a tray icon over the count on a solid disc; the one glass (the glass tokens). The count and name are the tab badge's.
 - **While scrolling:** down 14 px draws it back to a solid line of 5 by 64 (`glass-line`); up 6 px, or 0.6 s of rest, brings it back.

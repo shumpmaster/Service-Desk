@@ -21,6 +21,8 @@ const SCROLL_KEYS = { ArrowDown: 40, ArrowUp: -40, PageDown: 0.85, PageUp: -0.85
 // what floats over the page and goes with the bar; and the screens that are a sheet over it
 const BUTTONS = '.tl-tabbar, .tl-round, .tl-pills > *';
 const SHEET_SCREENS = new Set(['bell', 'words', 'more']);
+// the screens with no bar: Needs you is that list (S-028 AC3), and home's own line opens the panel (S-040 AC1)
+const NO_BAR = new Set(['needs', 'home']);
 // the kinds of sheet the bar stays over (AC3); any other sheet is a waiting step's own, where the bar goes
 const OTHER_SHEETS = new Set(['event', 'handover', 'sessions', 'about', 'milestone']);
 
@@ -290,7 +292,7 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
   };
   /**
    * Closes the panel, which is a dialog no more at once. `to`: the address it closes for; `focus`: whether the bar takes
-   * the focus back (home's line where the last step went meanwhile, and the bar with it, else the Needs you tab); `back`: whether its entry of the history is still there to leave.
+   * the focus back (where there is none, home's line, else the Needs you tab); `back`: whether its entry of the history is still there to leave.
    */
   const shut = ({ to = null, focus = true, back = true } = {}) => {
     if (!st.open) return;
@@ -470,7 +472,7 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
   return {
     /**
      * The page is about to be drawn at a place ({ address, place, sheet }) from home's model: what newly waits is told, and
-     * the open panel follows. Returns the bar's tree, or null for none (AC3: Needs you is that list).
+     * the open panel follows. Returns the bar's tree, or null for none (NO_BAR).
      */
     drawn(model, where) {
       const moved = !at || at.address !== where.address;
@@ -495,7 +497,7 @@ export function createFloat({ domOf, sheetOf, sheetOff, keep, wasOpen = false })
           queueMicrotask(() => open(true)); // once this drawing is on the page
         }
       }
-      return where.place.screen === 'needs' ? null : barNode(home, state());
+      return NO_BAR.has(where.place.screen) ? null : barNode(home, state());
     },
     scrolled,
     /** The desk moved the page by `by` px itself, perhaps under the owner's own scroll: that much of the next scroll is not theirs. */

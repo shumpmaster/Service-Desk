@@ -53,7 +53,7 @@ test('Needs you, home\'s list and the project\'s page show the release with its 
   shut(); let s = await ph.open('#/t/needs', { speed: 20, wait: false }); let was = await early(s, 'Needs you'); judge(await seen(s), 'Needs you', was); await back(s); judge(again(await seen(s), was), 'Needs you'); await s.page.close();
   // Home's list on a phone that holds nothing, so that its times land with the panel open.
   const p2 = await phone(w, { kept: false }); await trialOn(p2, w); shut(); s = await p2.open('#/t/', { speed: 1 }); await s.openPanel(); was = await early(s, 'home\'s list'); await s.pace(20); judge(await seen(s), 'home\'s list', was);
-  await s.pace(1); await s.tapBar(); await s.shut(); await s.full(); await s.openPanel(); judge(again(await seen(s), was), 'home\'s list'); assert.match(await s.x(() => document.body.innerText.replace(/\s+/g, ' ')), /12 things need you/); await s.page.close();
+  await s.pace(1); await s.tapClose(); await s.shut(); await s.full(); await s.openPanel(); judge(again(await seen(s), was), 'home\'s list'); assert.match(await s.x(() => document.body.innerText.replace(/\s+/g, ' ')), /12 things need you/); await s.page.close();
   s = await ph.open(P(SD), { speed: 1 }); const row = await s.x(() => { const e = window.__x.all('main [data-event]').find((x) => /Sample pull request 841/.test(x.textContent)); if (!e) return null; e.scrollIntoView({ block: 'center' }); return window.__x.words(e); }); assert.match(row || 'no row', /Waiting (for|on) you/); await s.page.close();
   assert.deepEqual([...ph.errors, ...p2.errors], []);
 });

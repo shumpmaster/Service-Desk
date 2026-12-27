@@ -1,0 +1,347 @@
+--- ../s38e/cases.mjs
++++ cases.mjs
+@@ -7,6 +7,9 @@
+ export const sessionLine = (o) => `${JSON.stringify(o.event === 'end' && !o.usage ? { ...o, usage: { input_tokens: null } } : o)}\n`;
+ const pathOf = (e) => (typeof e.source === 'string' && !e.source.startsWith('https') ? e.source.slice(0, e.source.lastIndexOf('@')).replace(/#.*$/, '').replace(/:\d+$/, '') : null);
+ 
++/** A pull request's text: its words are always made from its body, as GitHub gives only the one. */
++export const said = (body) => ({ body, words: bodyWords(body) });
++
+ export function kit(R, w0, N, list) {
+   const run = (args, o = {}) => execFileSync('git', ['-C', R.dir, ...args], { input: o.input, env: { ...process.env, GIT_INDEX_FILE: `${R.dir}/.trial-index-${process.pid}`, ...o.env }, maxBuffer: 1e9 }).toString('utf8').trim();
+   let clock = w0.t + 60_000;
+@@ -33,10 +36,13 @@
+   const T = (sid, s = 'Spec: S-990') => `\n\nAgent-Session: ${sid}\n${s}`;
+   const sid = [...list.values()].reverse().map((e) => e.kind === 'commit' && e.session && e.session.id).find(Boolean) || 'session_01TRIAL';
+   const maxPr = Math.max(...w0.pulls.map((p) => p.number), 0);
+-  const pr = (n, o) => ({ number: n, title: `Trial pull request ${n}`, state: 'OPEN', createdAt: new Date(w0.t + 30_000).toISOString(), mergedAt: null, mergeCommit: null, head: `build/trial/${n}`, words: bodyWords('Milestone: none (a trial)'), body: 'Milestone: none (a trial)', closedAt: null, ...o });
++  // an open pull request has a head commit and its branch: where a case gives none, one unsigned commit of its own, made just before it was opened
++  const opened = new Map();
++  const pr = (n, o) => { const p = prOf(n, o); if (p.state === 'OPEN' && !p.headSha) { if (!opened.has(p.head)) opened.set(p.head, commit({ at: ms(p.createdAt) - 10_000, files: { [`src/trial-pull-${n}.js`]: '1' }, msg: `Work on pull request ${n}`, who: 'someone' })); p.headSha = opened.get(p.head); } return p; };
++  const prOf = (n, o) => ({ number: n, title: `Trial pull request ${n}`, state: 'OPEN', createdAt: new Date(w0.t + 30_000).toISOString(), mergedAt: null, mergeCommit: null, head: `build/trial/${n}`, ...said('Milestone: none (a trial)'), closedAt: null, ...o });
+   const specIn = (from) => pick(from, /^specs\/S-\d+/);
+   const idOf = (p) => (/S-\d+/.exec(p || '') || [])[0] || null;
+-  return { R, w0, N, list, read, commit, all, old, win, pick, T, sid, maxPr, pr, specIn, idOf, sessionsNow, clock: () => clock, branchesOf: () => w0.base.branches.map((b) => [b.name, b.commit.sha]) };
++  return { R, w0, N, list, read, commit, all, old, win, pick, T, sid, maxPr, pr, opened, specIn, idOf, sessionsNow, clock: () => clock, branchesOf: () => w0.base.branches.map((b) => [b.name, b.commit.sha]) };
+ }
+ 
+ /** Each case: name -> (k) => null (nothing of the kind here) or { head, pulls?, branches? }. */
+@@ -73,9 +79,9 @@
+   'a long branch of old commits merged today': (k) => { const line = k.R.line; const from = line[Math.max(0, line.indexOf(k.w0.commit) - 200)]; let c = from; const n = k.maxPr + 1; const shas = []; for (let i = 0; i < 6; i += 1) { c = k.commit({ parents: [c], at: k.w0.t - (30 - 5 * i) * DAY, files: { [`reviews/trial-long/_plan-review-r${i}.md`]: `# Critic's plan review of S-990, round ${i}\n\nVerdict: ${i % 2 ? 'PASS' : 'FAIL'}\n`, ...(i === 3 ? { 'decisions/questions/P-005-trial-long.md': 'Ruling: A, long ago\n\nMilestone: M6\n' } : {}) }, msg: `Long ago ${i}${k.T(k.sid)}` }); shas.push(c); } const f = {}; for (let i = 0; i < 6; i += 1) f[`reviews/trial-long/_plan-review-r${i}.md`] = k.read(`reviews/trial-long/_plan-review-r${i}.md`, c); f['decisions/questions/P-005-trial-long.md'] = k.read('decisions/questions/P-005-trial-long.md', c); const m = k.commit({ parents: [k.w0.commit, c], files: f, msg: `Merge pull request #${n} from shumpmaster/build/trial/${n}\n\nThe long branch` }); return { head: m, pulls: [k.pr(n, { state: 'MERGED', mergedAt: new Date(k.clock()).toISOString(), mergeCommit: m, closedAt: k.clock(), title: 'The long branch' })] }; },
+   'a long branch merged inside a build branch, by hand': (k) => { const line = k.R.line; const from = line[Math.max(0, line.indexOf(k.w0.commit) - 200)]; const c = k.commit({ parents: [from], at: k.w0.t - 25 * DAY, files: { 'src/a.js': 'a' }, msg: `Old work${k.T(k.sid)}` }); const mid = k.commit({ parents: [k.w0.commit], files: { 'src/b.js': 'b' }, msg: `New work${k.T(k.sid)}` }); const m = k.commit({ parents: [mid, c], files: { 'src/a.js': 'a' }, msg: `Merge build/builder/old: old work${k.T(k.sid)}`, who: 'orchestrator' }); const old = line[Math.max(0, line.indexOf(k.w0.commit) - 150)]; const c2 = k.commit({ parents: [m, old], files: {}, msg: `Merge main into it${k.T(k.sid)}` }); return { head: k.commit({ parents: [k.w0.commit, c2], tree: c2, msg: `Merge orch/trial${k.T(k.sid)}`, who: 'orchestrator' }) }; },
+   'a pull request opened, merged, closed and renamed since': (k) => { const n = k.maxPr + 1; const a = k.commit({ files: { 'src/c.js': 'c' }, msg: `Work${k.T(k.sid)}` }); const m = k.commit({ parents: [k.w0.commit, a], tree: a, msg: `Trial pull request ${n} (#${n})`, who: 'GitHub' }); const out = [k.pr(n, { state: 'MERGED', mergedAt: new Date(k.clock()).toISOString(), mergeCommit: m, closedAt: k.clock() }), k.pr(n + 1, { state: 'CLOSED', closedAt: k.clock() })]; const open = k.w0.pulls.filter((p) => p.state === 'OPEN'); if (open[0]) out.push({ ...open[0], title: `${open[0].title}, renamed` }); if (open[1]) out.push({ ...open[1], state: 'CLOSED', headSha: undefined, closedAt: k.clock() }); const done = k.N.pulls.filter((p) => p.mergedAt); if (done[0]) out.push({ ...done[0], title: `${done[0].title}, renamed` }); return { head: m, pulls: out }; },
+-  'an old merged pull request renamed': (k) => { const x = k.w0.pulls.filter((p) => p.mergedAt && !k.N.pulls.some((q) => q.number === p.number)); const p = x[x.length >> 1]; return p && { head: k.commit({ files: { 'src/d.js': 'd' }, msg: `Else${k.T(k.sid)}` }), pulls: [{ ...p, title: 'Renamed long after', words: bodyWords('Milestone: M9') }] }; },
++  'an old merged pull request renamed': (k) => { const x = k.w0.pulls.filter((p) => p.mergedAt && !k.N.pulls.some((q) => q.number === p.number)); const p = x[x.length >> 1]; return p && { head: k.commit({ files: { 'src/d.js': 'd' }, msg: `Else${k.T(k.sid)}` }), pulls: [{ ...p, title: 'Renamed long after', ...said('Milestone: M9') }] }; },
+   'an old closed pull request opened again': (k) => { const p = k.w0.pulls.find((q) => q.state === 'CLOSED' && !k.N.pulls.some((z) => z.number === q.number)); return p && { head: k.commit({ files: { 'src/e.js': 'e' }, msg: `Else${k.T(k.sid)}` }), pulls: [{ ...p, state: 'OPEN', closedAt: null, headSha: k.w0.commit }] }; },
+-  'a pull request opened at an old commit, its session old': (k) => { const e = [...k.list.values()].find((x) => x.kind === 'commit' && timeOf(x) < k.N.cut && x.session && x.session.id && ![...k.list.values()].some((y) => y.kind === 'commit' && timeOf(y) >= k.N.cut && y.session && y.session.id === x.session.id)); if (!e) return null; const s = e.id.slice(-40); const n = k.maxPr + 1; return { head: k.w0.commit, pulls: [k.pr(n, { headSha: s, words: bodyWords(`Milestone: M7\nhttps://claude.ai/code/${e.session.id}`) }), k.pr(n + 1, { words: bodyWords(`Milestone: M7\nhttps://claude.ai/code/${e.session.id}`) }), k.pr(n + 2, { state: 'CLOSED', closedAt: k.w0.t, words: bodyWords(`Milestone: M7\nhttps://claude.ai/code/${e.session.id}`) })] }; },
++  'a pull request opened at an old commit, its session old': (k) => { const e = [...k.list.values()].find((x) => x.kind === 'commit' && timeOf(x) < k.N.cut && x.session && x.session.id && ![...k.list.values()].some((y) => y.kind === 'commit' && timeOf(y) >= k.N.cut && y.session && y.session.id === x.session.id)); if (!e) return null; const s = e.id.slice(-40); const n = k.maxPr + 1; return { head: k.w0.commit, pulls: [k.pr(n, { headSha: s, ...said(`Milestone: M7\nhttps://claude.ai/code/${e.session.id}`) }), k.pr(n + 1, { ...said(`Milestone: M7\nhttps://claude.ai/code/${e.session.id}`) }), k.pr(n + 2, { state: 'CLOSED', closedAt: k.w0.t + 50_000, ...said(`Milestone: M7\nhttps://claude.ai/code/${e.session.id}`) })] }; },
+   'a branch rewritten, one deleted, new ones at an old and a new commit': (k) => { const b = k.branchesOf(); const x = k.commit({ files: { 'src/f.js': 'f' }, msg: `On a branch${k.T(k.sid)}` }); const line = k.R.line; const old = line[Math.max(0, line.indexOf(k.w0.commit) - 200)]; const oldOff = k.commit({ parents: [old], at: k.w0.t - 40 * DAY, files: { 'src/g.js': 'g' }, msg: `An old branch${k.T(k.sid)}` }); const oldRef = k.w0.pulls.find((p) => p.mergedAt && !k.N.pulls.some((z) => z.number === p.number) && p.head && !b.some(([n]) => n === p.head)); return { head: k.w0.commit, branches: [...b.slice(2), ...(b[0] ? [[b[0][0], x]] : []), ['trial/at-old', old], ['trial/old-off', oldOff], ['trial/new', x], ...(oldRef ? [[oldRef.head, k.commit({ files: { 'src/h.js': 'h' }, msg: `The old name again${k.T(k.sid)}` })]] : []), ...(b[2] ? [['trial/same-head', b[2][1]]] : [])] }; },
+   'a session ended, one opened again, one begun long ago': (k) => { const f = {}; const ps = Object.entries(k.w0.sessions); const line = sessionLine; const at = (d) => new Date(k.w0.t - d * DAY).toISOString(); for (const e of k.sessionsNow.filter((x) => timeOf(x) >= k.N.cut).slice(-2)) { const p = pathOf(e); const t = k.w0.sessions[p]; f[p] = `${t.trimEnd()}\n${e.state === 'running' ? line({ event: 'end', session: e.session.id, time: at(0) }) : line({ event: 'start', session: e.session.id, time: at(0), doing: 'Opened again' })}`; } if (ps[0]) { const [p, t] = ps[0]; const s = JSON.parse(t.split('\n')[0]); if (s && s.session) f[p] = `${t.trimEnd()}\n${line({ event: 'end', session: s.session, time: at(0) })}`; } const old = [...k.list.values()].find((x) => x.kind === 'commit' && timeOf(x) < k.N.cut && x.session && x.session.id && !ps.some(([p]) => p.includes(x.session.id))); if (old) f[`sessions/chief-of-staff/${old.session.id}.jsonl`] = line({ event: 'start', session: old.session.id, time: at(40), doing: 'Begun long ago' }) + line({ event: 'end', session: old.session.id, time: at(0) }); f[`sessions/chief-of-staff/${k.sid}x.jsonl`] = line({ event: 'start', session: `${k.sid}x`, time: at(0), doing: 'New today' }); if (old) f['docs/handoff/2026-12-30-chief-of-staff-trial.md'] = `# Handover\n\nWritten by the Chief of Staff (${old.session.id})\n`; return { head: k.commit({ files: f, msg: `Session lines${k.T(k.sid)}`, who: 'chief-of-staff' }) }; },
+   'a review in the folder of an old experiment': (k) => { const p = k.pick(k.old, /^experiments\/(EXP|P)-/); if (!p) return null; const id = (/^experiments\/((?:EXP-\d+|P-\d+-E\d+))/.exec(p) || [])[1]; return id && { head: k.commit({ files: { [`reviews/${id}-x/critic.md`]: '# Cold read of the card\n\nVerdict: PASS\n', [`reviews/${id}/_plan-review-late.md`]: `# Critic's plan review of the draft\n\nVerdict: PASS\n` }, msg: `File it${k.T(k.sid)}` }) }; },
+--- ../s38e/cases2.mjs
++++ cases2.mjs
+@@ -1,10 +1,9 @@
+ // Cases for each place the reader follows (RULE.md, part 1), beside J2's own in cases.mjs.
+-import { CASES, sessionLine } from './cases.mjs';
+-import { bodyWords } from '../s37proof/src/lib/pulls.js';
++import { CASES, said, sessionLine } from './cases.mjs';
+ import { timeOf } from './lib.mjs';
+ const DAY = 864e5;
+ const srcOf = (e) => (typeof e.source === 'string' && !e.source.startsWith('https') ? e.source.slice(0, e.source.lastIndexOf('@')).replace(/#.*$/, '').replace(/:\d+$/, '') : null);
+-const link = (s) => { const b = `Milestone: M7\nhttps://claude.ai/code/${s}`; return { words: bodyWords(b), body: b }; };
++const link = (s) => said(`Milestone: M7\nhttps://claude.ai/code/${s}`);
+ /** A session of the list whose commits are all older than the window, and one of its commits. */
+ const oldSession = (k) => { const inWin = new Set([...k.list.values()].filter((e) => e.session && e.session.id && timeOf(e) >= k.N.cut).map((e) => e.session.id)); const c = [...k.list.values()].filter((e) => e.kind === 'commit' && timeOf(e) < k.N.cut && e.session && e.session.id && !inWin.has(e.session.id)); const e = c[c.length >> 1]; return e ? { id: e.session.id, sha: e.id.slice(-40) } : null; };
+ const line = sessionLine;
+@@ -42,7 +41,7 @@
+ const LONG = `# Spec S-991\n\nstatus: draft\ndesign_id: P-005   milestones: M7\n${'word '.repeat(170_000)}\n`;
+ Object.assign(MORE, {
+   'size: S-001 changed': (k) => { const p = s001(k); return p && { head: k.commit({ files: { [p]: `${k.read(p)}\nOne line more.\n` }, msg: `S-001${k.T(k.sid)}` }) }; },
+-  'size: S-001 changed, header too, with steps that name it': (k) => { const p = s001(k); if (!p) return null; const n = k.maxPr + 1; const a = k.commit({ files: { [p]: moved(k.read(p)), 'reviews/trial-s1/_reviewer-r1.md': '# Reviewer build review of S-001, stage 1\n\nVerdict: PASS\n', 'reviews/S-001/_plan-review-round91.md': '# Plan review of S-001, round 91\n\nVerdict: FAIL\n', [`reviews/${n}/reviewer.md`]: '# The verdict\n\nVerdict: PASS\n' }, msg: `Change S-001${k.T(k.sid, 'Spec: S-001')}` }); const m = k.commit({ parents: [k.w0.commit, a], tree: a, msg: `Merge pull request #${n} from shumpmaster/build/trial/${n}\n\nTrial${k.T(k.sid, 'Spec: S-001')}` }); return { head: m, pulls: [k.pr(n, { state: 'MERGED', mergedAt: new Date(k.clock()).toISOString(), mergeCommit: m, closedAt: k.clock(), words: bodyWords('A trial'), body: 'A trial' })] }; },
++  'size: S-001 changed, header too, with steps that name it': (k) => { const p = s001(k); if (!p) return null; const n = k.maxPr + 1; const a = k.commit({ files: { [p]: moved(k.read(p)), 'reviews/trial-s1/_reviewer-r1.md': '# Reviewer build review of S-001, stage 1\n\nVerdict: PASS\n', 'reviews/S-001/_plan-review-round91.md': '# Plan review of S-001, round 91\n\nVerdict: FAIL\n', [`reviews/${n}/reviewer.md`]: '# The verdict\n\nVerdict: PASS\n' }, msg: `Change S-001${k.T(k.sid, 'Spec: S-001')}` }); const m = k.commit({ parents: [k.w0.commit, a], tree: a, msg: `Merge pull request #${n} from shumpmaster/build/trial/${n}\n\nTrial${k.T(k.sid, 'Spec: S-001')}` }); return { head: m, pulls: [k.pr(n, { state: 'MERGED', mergedAt: new Date(k.clock()).toISOString(), mergeCommit: m, closedAt: k.clock(), ...said('A trial') })] }; },
+   'size: one commit touches S-001 and other records': (k) => { const p = s001(k); if (!p) return null; const q = k.pick(k.win, /^reviews\//); const o = k.pick(k.old, /^(reviews|decisions)\//); const f = { [p]: moved(k.read(p)), 'decisions/questions/P-005-trial-beside.md': 'Ruling: A, beside it\n\nMilestone: M7\n' }; for (const x of [q, o].filter(Boolean)) f[x] = `${k.read(x)}\nMore.\n`; if (![...k.w0.tree.keys()].some((x) => x.startsWith('decisions/'))) delete f['decisions/questions/P-005-trial-beside.md']; return { head: k.commit({ files: f, msg: `Two at once${k.T(k.sid)}` }) }; },
+   'size: a new record over 800 KB, with steps that name it': (k) => { const a = k.commit({ files: { 'specs/S-991.md': LONG }, msg: `A long spec${k.T(k.sid)}` }); return { head: k.commit({ parents: [a], files: { 'reviews/trial-s991/_reviewer-r1.md': '# Reviewer build review of S-991, stage 1\n\nVerdict: PASS\n', 'reviews/S-991/_plan-review-round1.md': '# Plan review of S-991, round 1\n\nVerdict: PASS\n' }, msg: `Work on it${k.T(k.sid, 'Spec: S-991')}` }) }; },
+ });
+@@ -66,10 +65,10 @@
+ export const BASED = {
+   'by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec': {
+     base: (k) => { const p = oldSpec(k); if (!p) return null; const n = k.maxPr + 1; const a = k.commit({ files: { 'src/w.js': 'w' }, msg: `Work${k.T(k.sid, `Spec: ${k.idOf(p)}`)}` }); const h = k.commit({ files: { [`reviews/${n}/reviewer.md`]: '# The verdict\n\nVerdict: PASS\n' }, msg: `The verdict, early${k.T(k.sid)}` }); return { head: h, pulls: [k.pr(n, { headSha: a })], branches: [...k.branchesOf(), [`build/trial/${n}`, a]], a, n }; },
+-    next: (k, b) => { const w = k.R.g('show', `${b.a}:src/w.js`); const m = k.commit({ parents: [k.w0.commit, b.a], files: { 'src/w.js': w }, msg: `Merge pull request #${b.n} from shumpmaster/build/trial/${b.n}\n\nTrial` }); return { head: m, pulls: [k.pr(b.n, { state: 'MERGED', mergedAt: new Date(k.clock()).toISOString(), mergeCommit: m, closedAt: k.clock() })], branches: k.branchesOf().filter(([x]) => x !== `build/trial/${b.n}`) }; },
++    next: (k, b) => { const w = k.R.g('show', `${b.a}:src/w.js`); const m = k.commit({ parents: [k.w0.commit, b.a], files: { 'src/w.js': w }, msg: `Merge pull request #${b.n} from shumpmaster/build/trial/${b.n}\n\nTrial` }); return { head: m, pulls: [k.pr(b.n, { state: 'MERGED', createdAt: k.w0.pulls.find((p) => p.number === b.n).createdAt, mergedAt: new Date(k.clock()).toISOString(), mergeCommit: m, closedAt: k.clock() })], branches: k.branchesOf().filter(([x]) => x !== `build/trial/${b.n}`) }; },
+   },
+   'by hand: a round that an older file already told in one line': {
+-    base: (k) => { const n = k.maxPr + 1; const a = k.commit({ files: { [`reviews/${n}/reviewer.md`]: '# The verdict\n\nVerdict: PASS\n\n- S-990 plan review: round 1 FAIL, round 2 PASS. Build review: round 1 PASS\n' }, msg: `Told in one line${k.T(k.sid)}` }); const at = k.w0.t + 20 * DAY; const m = k.commit({ parents: [a], at, files: { 'src/later.js': '1' }, msg: `Three weeks on${k.T('session_01TRIALLATER')}` }); const h = k.commit({ parents: [m], at: at + 60_000, files: { 'specs/S-990.md': '# Spec S-990\n\nstatus: draft\ndesign_id: P-005   milestones: M7\n' }, msg: `The spec${k.T('session_01TRIALLATER')}` }); return { head: h, pulls: [k.pr(n, { state: 'CLOSED', closedAt: k.w0.t })], n }; },
++    base: (k) => { const n = k.maxPr + 1; const a = k.commit({ files: { [`reviews/${n}/reviewer.md`]: '# The verdict\n\nVerdict: PASS\n\n- S-990 plan review: round 1 FAIL, round 2 PASS. Build review: round 1 PASS\n' }, msg: `Told in one line${k.T(k.sid)}` }); const at = k.w0.t + 20 * DAY; const m = k.commit({ parents: [a], at, files: { 'src/later.js': '1' }, msg: `Three weeks on${k.T('session_01TRIALLATER')}` }); const h = k.commit({ parents: [m], at: at + 60_000, files: { 'specs/S-990.md': '# Spec S-990\n\nstatus: draft\ndesign_id: P-005   milestones: M7\n' }, msg: `The spec${k.T('session_01TRIALLATER')}` }); return { head: h, pulls: [k.pr(n, { state: 'CLOSED', closedAt: k.w0.t + 50_000 })], n }; },
+     next: (k) => { const T = k.T('session_01TRIALLATER'); return { head: k.commit({ files: { 'reviews/S-990/_plan-review-round1.md': '# Plan review of S-990, round 1\n\nVerdict: FAIL\n', 'reviews/S-990/_plan-review-round2.md': '# Plan review of S-990, round 2\n\nVerdict: PASS\n' }, msg: `The rounds themselves${T}` }) }; },
+   },
+ };
+@@ -92,7 +91,7 @@
+     next: (k) => { const f = 'specs/S-988.md'; const t = k.read(f); const a = k.commit({ files: { [f]: `${t}\nMore.\n` }, msg: `Change it${k.T(LATER)}` }); return { head: k.commit({ parents: [a], files: { [f]: t }, msg: `Change it back${k.T(LATER)}` }) }; },
+   },
+   'third 2: an old verdict file tells a round whose own file is here with no verdict yet': {
+-    base: (k) => { const n = k.maxPr + 1; return { ...weeksOn(k, { [`reviews/${n}/reviewer.md`]: '# The verdict\n\nVerdict: PASS\n\n- S-984 plan review: round 3 FAIL\n' }, (m, at) => ({ head: k.commit({ parents: [m], at, files: { 'specs/S-984.md': SPEC('S-984'), 'reviews/S-984/_plan-review-round3.md': '# Plan review of S-984, round 3\n\nStill to come.\n' }, msg: `The spec, and a round begun${k.T(LATER)}` }) })), pulls: [k.pr(n, { state: 'CLOSED', closedAt: k.w0.t })] }; },
++    base: (k) => { const n = k.maxPr + 1; return { ...weeksOn(k, { [`reviews/${n}/reviewer.md`]: '# The verdict\n\nVerdict: PASS\n\n- S-984 plan review: round 3 FAIL\n' }, (m, at) => ({ head: k.commit({ parents: [m], at, files: { 'specs/S-984.md': SPEC('S-984'), 'reviews/S-984/_plan-review-round3.md': '# Plan review of S-984, round 3\n\nStill to come.\n' }, msg: `The spec, and a round begun${k.T(LATER)}` }) })), pulls: [k.pr(n, { state: 'CLOSED', closedAt: k.w0.t + 50_000 })] }; },
+     next: (k) => ({ head: k.commit({ files: { 'reviews/S-984/_plan-review-round3.md': '# Plan review of S-984, round 3\n\nVerdict: FAIL\n' }, msg: `The round's verdict${k.T(LATER)}` }) }),
+   },
+   'third 3: two files of one spec number, the one here deleted': {
+@@ -104,16 +103,16 @@
+     next: (k) => ({ head: k.commit({ files: { 'specs/S-983-a-first.md': null, 'specs/S-983-c-third.md': BARE }, msg: `Rename it${k.T(LATER)}` }) }),
+   },
+   "third 4: a branch not here, of the session a pull request's opener is told by": {
+-    base: (k) => { const id = 'session_01TRIALOPENER'; const c = k.commit({ files: { 'src/o1.js': '1' }, msg: `On a branch${k.T(id)}` }); const h = k.commit({ files: { 'src/o0.js': '1' }, msg: `On main${k.T(k.sid)}` }); return { head: h, id, pulls: [k.pr(k.maxPr + 1, { state: 'CLOSED', closedAt: k.w0.t, head: 'claude/trial-gone', ...link(id) })], branches: [...k.branchesOf(), ['zz/trial-opener', c]] }; },
++    base: (k) => { const id = 'session_01TRIALOPENER'; const c = k.commit({ files: { 'src/o1.js': '1' }, msg: `On a branch${k.T(id)}` }); const h = k.commit({ files: { 'src/o0.js': '1' }, msg: `On main${k.T(k.sid)}` }); return { head: h, id, pulls: [k.pr(k.maxPr + 1, { state: 'CLOSED', closedAt: k.w0.t + 50_000, head: 'claude/trial-gone', ...link(id) })], branches: [...k.branchesOf(), ['zz/trial-opener', c]] }; },
+     next: (k, b) => { const c = k.commit({ at: k.w0.t - 5 * 60_000, files: { 'src/o2.js': '2' }, msg: `Another role's, just before${k.T(b.id)}`, who: 'definer' }); return { head: k.commit({ files: { 'src/o3.js': '3' }, msg: `Work${k.T(LATER)}` }), branches: [['aa/trial-stray', c], ...k.branchesOf()] }; },
+   },
+   'third 5: a merge whose pull request loses all its words, its spec too large to be here': {
+-    base: (k) => { const n = k.maxPr + 1; const f = 'specs/S-982.md'; const a = k.commit({ files: { [f]: `${SPEC('S-982')}${'word '.repeat(170_000)}\n` }, msg: `A long spec${k.T(LATER)}` }); const m = k.commit({ parents: [k.w0.commit, a], tree: a, msg: `Merge pull request #${n} from shumpmaster/build/trial/${n}\n\nTrial${k.T(LATER, 'Spec: S-982')}` }); return { head: m, n, pulls: [k.pr(n, { state: 'MERGED', mergedAt: new Date(k.clock()).toISOString(), mergeCommit: m, closedAt: k.clock(), words: bodyWords('Some words'), body: 'Some words' })] }; },
+-    next: (k, b) => ({ head: src1(k), pulls: [{ ...k.w0.pulls.find((p) => p.number === b.n), words: null, body: '' }] }),
++    base: (k) => { const n = k.maxPr + 1; const f = 'specs/S-982.md'; const a = k.commit({ files: { [f]: `${SPEC('S-982')}${'word '.repeat(170_000)}\n` }, msg: `A long spec${k.T(LATER)}` }); const m = k.commit({ parents: [k.w0.commit, a], tree: a, msg: `Merge pull request #${n} from shumpmaster/build/trial/${n}\n\nTrial${k.T(LATER, 'Spec: S-982')}` }); return { head: m, n, pulls: [k.pr(n, { state: 'MERGED', mergedAt: new Date(k.clock()).toISOString(), mergeCommit: m, closedAt: k.clock(), ...said('Some words') })] }; },
++    next: (k, b) => ({ head: src1(k), pulls: [{ ...k.w0.pulls.find((p) => p.number === b.n), ...said('') }] }),
+   },
+   // finished projects' plans, left out as the plan has it
+   "plans: a finished project's plan is not here, and new steps name its milestone and its sprint": {
+-    base: (k) => { const n = k.maxPr + 1; return { ...weeksOn(k, { 'docs/projects/P-098.md': `# Project document — a trial (P-098)\n\n## 3. The plan\n\n- The trial is over (M98) · done when it is · phase: Launch · sprints: PR #${n} · reached: ${day(k.w0.t)}\n\n## 4. Owners\n` }, (m, at) => ({ head: k.commit({ parents: [m], at, files: { 'src/p1.js': '1' }, msg: `Work${k.T(LATER)}` }) })), n, pulls: [k.pr(n, { state: 'CLOSED', closedAt: k.w0.t })] }; },
++    base: (k) => { const n = k.maxPr + 1; return { ...weeksOn(k, { 'docs/projects/P-098.md': `# Project document — a trial (P-098)\n\n## 3. The plan\n\n- The trial is over (M98) · done when it is · phase: Launch · sprints: PR #${n} · reached: ${day(k.w0.t)}\n\n## 4. Owners\n` }, (m, at) => ({ head: k.commit({ parents: [m], at, files: { 'src/p1.js': '1' }, msg: `Work${k.T(LATER)}` }) })), n, pulls: [k.pr(n, { state: 'CLOSED', closedAt: k.w0.t + 50_000 })] }; },
+     next: (k, b) => { const a = k.commit({ files: { 'src/p2.js': '2' }, msg: `A late mend\n\nMilestone: M98\n\nAgent-Session: ${LATER}` }); return { head: k.commit({ parents: [a], files: { [`reviews/${b.n}/reviewer.md`]: '# A late verdict\n\nMilestone: M98\n\nVerdict: PASS\n' }, msg: `A late verdict${k.T(LATER)}` }) }; },
+   },
+   "plans: another plan changed to name a finished project's milestone": {
+--- ../s38e/cases3.mjs
++++ cases3.mjs
+@@ -1,6 +1,6 @@
+ // S-038 J2's own awkward cases, beside the hundred of cases.mjs and cases2.mjs. Each has a list of its own: `base` makes the
+ // commit the list is made at, `next` what is newer than it. What each is for stands in CASES-38.md.
+-import { sessionLine as line } from './cases.mjs';
++import { said, sessionLine as line } from './cases.mjs';
+ const DAY = 864e5;
+ const L = 'session_01TRIALLATER';
+ const T = (sid = L, s = '') => `\n\nAgent-Session: ${sid}${s ? `\n${s}` : ''}`;
+@@ -63,7 +63,7 @@
+     next: (k) => ({ head: k.commit({ files: { 'specs/S-979.md': SPEC('S-979', 'P-997', 'M8') }, msg: `The spec${T()}` }) }),
+   },
+   '7b: a pull request names a session with no commit, and its first is on a branch older than the list': {
+-    base: (k) => { const body = 'Milestone: M7\nhttps://claude.ai/code/session_01TRIALZED'; return { head: k.commit({ files: { 'src/z1.js': '1' }, msg: `Work${T()}` }), pulls: [k.pr(k.maxPr + 1, { state: 'CLOSED', closedAt: k.w0.t, head: 'claude/trial-nobody', words: k.bodyWords(body), body })] }; },
++    base: (k) => { const body = 'Milestone: M7\nhttps://claude.ai/code/session_01TRIALZED'; return { head: k.commit({ files: { 'src/z1.js': '1' }, msg: `Work${T()}` }), pulls: [k.pr(k.maxPr + 1, { state: 'CLOSED', closedAt: k.w0.t + 50_000, head: 'claude/trial-nobody', ...said(body) })] }; },
+     next: (k) => { const c = k.commit({ at: k.w0.t - 5 * 60_000, files: { 'src/z2.js': '2' }, msg: `Its first${T('session_01TRIALZED')}`, who: 'definer' }); return { head: k.commit({ files: { 'src/z3.js': '3' }, msg: `Work${T()}` }), branches: [['aa/trial-zed', c], ...k.branchesOf()] }; },
+   },
+   '8: a session at work passes 24 hours between the list and the opening': {
+--- ../s38e/cases4.mjs
++++ cases4.mjs
+@@ -69,7 +69,7 @@
+     next: (k) => filed(k, { 'decisions/questions/P-998-trial-proxy.md': 'Ruling: A, by proxy\nProxy: the Chief of Staff, for the owner\n\nWords.\n' }, 'chief-of-staff') },
+   "key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint": { needs: 'head',
+     base: (k) => { const n = k.maxPr + 1; return { ...weeksOn(k, { 'docs/projects/P-998.md': `# A plan\n\n## 3. Milestones\n- The one (M98) · phase: Build · sprints: PR #${n} · reached: 2026-01-01\n\n## 4. More\n` }, (m, at) => ({ head: k.commit({ parents: [m], at, files: { 'decisions/questions/P-998-trial-plain.md': 'Ruling: A\n\nWords.\n' }, msg: `A ruling${T()}`, who: 'chief-of-staff' }) })), n, pulls: [k.pr(n, { head: 'claude/trial-sprint' })] }; },
+-    next: (k, b) => { const c = k.commit({ files: { 'src/h1.js': '1' }, msg: `Work${T()}` }); const m = k.commit({ parents: [k.w0.commit, c], tree: c, msg: `Merge pull request #${b.n} from shumpmaster/claude/trial-sprint\n\nIt` }); return { head: m, pulls: [k.pr(b.n, { head: 'claude/trial-sprint', state: 'MERGED', mergedAt: iso(k.w0.t + 180_000), closedAt: k.w0.t + 180_000, mergeCommit: m })] }; } },
++    next: (k, b) => { const c = k.commit({ files: { 'src/h1.js': '1' }, msg: `Work${T()}` }); const m = k.commit({ parents: [k.w0.commit, c], tree: c, msg: `Merge pull request #${b.n} from shumpmaster/claude/trial-sprint\n\nIt` }); return { head: m, pulls: [k.pr(b.n, { head: 'claude/trial-sprint', state: 'MERGED', createdAt: k.w0.pulls.find((p) => p.number === b.n).createdAt, mergedAt: iso(k.w0.t + 180_000), closedAt: k.w0.t + 180_000, mergeCommit: m })] }; } },
+   "key hs: a new handover that an old session's lines, not here, name as the one it wrote": { needs: 'hs',
+     base: (k) => weeksOn(k, { [`sessions/chief-of-staff/${LONG}.jsonl`]: sessionLine({ event: 'start', session: LONG, time: iso(k.w0.t), doing: 'Work of long ago' }) + sessionLine({ event: 'end', session: LONG, time: iso(k.w0.t + HOUR), handover: 'docs/handoff/2026-12-30-chief-of-staff-late-p998.md' }) }, quiet),
+     next: (k) => filed(k, { 'docs/handoff/2026-12-30-chief-of-staff-late-p998.md': '# A handover filed late\n\nIts words.\n' }, 'chief-of-staff') },
+--- ../s38e/engine.mjs
++++ engine.mjs
+@@ -1,5 +1,6 @@
+ // S-038's second trial: what the run and the small tests share. The list, its records and notes at one commit, one case made and
+ // judged with its controls, and the notes read back from what was packed.
++import { execFileSync } from 'node:child_process';
+ import { brotliDecompressSync } from 'node:zlib';
+ import { hasIn } from './src/lib/filing.js';
+ import { wholeAt, formOf, recordsOf, firstSteps, doorSteps, nameable, timeOf, ms } from './lib.mjs';
+@@ -24,8 +25,39 @@
+ export const needsOf = (name) => (KEYED[name] ? KEYED[name].needs : null);
+ const words = (m) => [...m.values()].map((e) => JSON.stringify(e));
+ 
++/**
++ * Whether what a case or a point gives is something GitHub could give: every pull request's words are its body's, its state fits
++ * its dates, one merged has a merge commit, an open one a head, no number or branch name comes twice, and every commit named exists.
++ * With the list's own `w0`: none was opened on another day or from another branch by then, and one merged stays so.
++ */
++const seenShas = new WeakMap(); const textOf = new Map();
++export function cantBe(R, w, w0 = null) {
++  const was = new Map(w0 ? w0.pulls.map((p) => [p.number, p]) : []);
++  if (!seenShas.has(R)) seenShas.set(R, new Map()); const is = seenShas.get(R); const out = [];
++  const ask = [...new Set([...w.pulls.flatMap((p) => [p.headSha, p.mergeCommit]), ...w.heads.map(([, s]) => s)])].filter((s) => s && !is.has(s));
++  if (ask.length) execFileSync('git', ['-C', R.dir, 'cat-file', '--batch-check'], { input: `${ask.join('\n')}\n`, maxBuffer: 1e9 }).toString('utf8').trim().split('\n').forEach((l, i) => is.set(ask[i], / commit /.test(l)));
++  const wordsOf = (b) => { if (!textOf.has(b)) textOf.set(b, JSON.stringify(bodyWords(b))); return textOf.get(b); };
++  const twice = (xs) => xs.filter((x, i) => xs.indexOf(x) !== i);
++  for (const p of w.pulls) {
++    const no = (why) => out.push(`#${p.number} ${why}`); const c = ms(p.createdAt); const m = p.mergedAt ? ms(p.mergedAt) : null;
++    if (JSON.stringify(p.words ?? null) !== wordsOf(p.body)) no('its words are not its body\'s');
++    if (!(c <= w.t)) no('opened after now'); if (p.closedAt != null && !(p.closedAt >= c && p.closedAt <= w.t)) no('closed before it was opened, or after now');
++    if (p.state === 'OPEN') { if (p.closedAt != null || m || p.mergeCommit) no('open, and closed or merged'); if (!p.headSha) no('open with no head commit'); }
++    else if (p.state === 'CLOSED') { if (p.closedAt == null || m || p.mergeCommit) no('closed with no day, or merged'); }
++    else if (p.state === 'MERGED') { if (!m || !p.mergeCommit) no('merged with no day or no merge commit'); else if (p.closedAt == null || Math.abs(p.closedAt - m) > 1000) no('merged and closed at two times'); }
++    else no(`a state GitHub has not: ${p.state}`);
++    const o = was.get(p.number); if (o && ms(o.createdAt) !== c) no('opened on another day than the list has'); if (o && o.head !== p.head) no('from another branch than the list has'); if (o && o.state === 'MERGED' && (p.state !== 'MERGED' || p.mergeCommit !== o.mergeCommit || p.mergedAt !== o.mergedAt)) no('merged otherwise than the list has');
++    if (p.headSha && !is.get(p.headSha)) no('its head commit is nowhere'); if (p.mergeCommit && !is.get(p.mergeCommit)) no('its merge commit is nowhere');
++  }
++  for (const n of twice(w.pulls.map((p) => p.number))) out.push(`#${n} given twice`); for (const n of twice(w.heads.map(([x]) => x))) out.push(`branch ${n} given twice`);
++  for (const [n, s] of w.heads) if (!is.get(s)) out.push(`branch ${n}: its head is nowhere`);
++  return out;
++}
++export function asGitHub(R, w, w0 = null) { const x = cantBe(R, w, w0); if (x.length) throw new Error(`GitHub can't give this: ${R.key === 'po' ? x.map((y) => y.replace(/^#\d+ |^branch \S+ ?/, '')).slice(0, 5).join('; ') : x.slice(0, 5).join('; ')}`); }
++
+ /** The list at a commit, by the reader that has only the door, and whether the first reader's is the same word for word. */
+ export function listAt(R, w0) {
++  asGitHub(R, w0);
+   const turns = []; const supply = { names: nameable(w0.tree) }; const records = recordsOf(R, w0);
+   const list = doorSteps(records, w0.t, { ...supply, turns });
+   const mine = words(list); const first = words(firstSteps(formOf(R, w0), w0.t)); const same = mine.length === first.length && mine.every((x, i) => x === first[i]);
+@@ -55,6 +87,7 @@
+ const setOf = (R, w0, l, c) => setFrom(R, filesOf(R, w0, l, c), w0.tree);
+ /** The rule at one later commit: decide(), and how to judge what it confirms. The phone has the job's files and GitHub's answers, no more. */
+ export function at(R, w0, w1, { set }) {
++  asGitHub(R, w1, w0);
+   const { N, list } = set; const gh = githubAt(R, w0, w1); const P = phoneBuild(R, set, gh); const decide = ruleFor(R, set, gh, P);
+   const F = firstSteps(formOf(R, w1), w1.t);
+   return { F, P, asked: gh.asked, decide, judged: (C) => judge({ w0, w1, N, list, P, C, F }), silent: (C) => silent(w0, w1, N, list, C, F) };
+@@ -67,6 +100,8 @@
+   for (const g of GUARDS) out.set(`guard ${g}`, wrongAt({ skip: new Set([g]) }));
+   return out;
+ }
++/** The branches a case gives, with those of the pull requests it opened without naming one. */
++const withOpened = (k, branches) => [...branches, ...[...k.opened].filter(([n]) => !branches.some(([x]) => x === n))];
+ const later = (R, w0, head, at_, { pulls = null, branches = null } = {}) => {
+   const by = new Map(w0.pulls.map((p) => [p.number, p])); for (const p of pulls || []) by.set(p.number, { ...p, updated: at_ - 30_000 }); // GitHub moves "changed last" with any change
+   return wholeAt(R, head, { pulls: [...by.values()].sort((a, b) => b.number - a.number), branches: branches || w0.base.branches.map((b) => [b.name, b.commit.sha]), t: at_ });
+@@ -77,15 +112,15 @@
+   const x = at(R, w0, later(R, w0, head, k.clock() + 60_000), c); return { wrong: x.judged(x.decide()).wrong, left: controls(x) };
+ }
+ 
+-/** One case at one point: null if the point has nothing of the kind. */
+-export function runCase(R, name, { at0, own, cut0, days, none0 }) {
+-  const kitOf = (w0, N, list) => Object.assign(kit(R, w0, N, list), { bodyWords });
++/** One case made at one point, nothing judged: null if the point has nothing of the kind. */
++export function makeCase(R, name, { at0, own, cut0, days }) {
++  const kitOf = (w0, N, list) => kit(R, w0, N, list);
+   let w0 = at0; let l = own; let c = cut0; let k = kitOf(w0, c.N, l.list); let made = null;
+   if (BASED[name]) {
+     made = BASED[name].base(k); if (!made) return null;
+     const ps = new Map(w0.pulls.map((p) => [p.number, p]));
+     for (const p of made.pulls || []) ps.set(p.number, { ...p, updated: Math.min(ms(p.createdAt), w0.t) });
+-    w0 = wholeAt(R, made.head, { pulls: [...ps.values()].sort((a, b) => b.number - a.number), branches: made.branches || k.branchesOf(), t: Number(R.g('log', '-1', '--format=%ct', made.head).trim()) * 1000 + 1000 });
++    w0 = wholeAt(R, made.head, { pulls: [...ps.values()].sort((a, b) => b.number - a.number), branches: withOpened(k, made.branches || k.branchesOf()), t: Number(R.g('log', '-1', '--format=%ct', made.head).trim()) * 1000 + 1000 });
+     l = listAt(R, w0); if (!l.same) return { list: 'the door reader makes another list than the first' };
+     c = cutAt(R, w0, l, days); k = kitOf(w0, c.N, l.list);
+   }
+@@ -107,8 +142,13 @@
+   } else if (BASED[name]) v = BASED[name].next(k, made);
+   else v = CASES[name](k);
+   if (!v) return null;
+-  const w1 = later(R, w0, v.head, Math.max(k.clock(), Number(R.g('log', '-1', '--format=%ct', v.head).trim()) * 1000) + 60_000, v);
+-  const x = at(R, w0, w1, c); const C = x.decide(); const V = x.judged(C);
++  const w1 = later(R, w0, v.head, Math.max(k.clock(), Number(R.g('log', '-1', '--format=%ct', v.head).trim()) * 1000) + 60_000, { ...v, branches: withOpened(k, v.branches || k.branchesOf()) });
++  return { w0, l, c, w1 };
++}
++/** One case at one point: made, then judged with its controls. */
++export function runCase(R, name, { at0, own, cut0, days, none0 }) {
++  const made = makeCase(R, name, { at0, own, cut0, days }); if (!made || made.list) return made;
++  const { w0, l, c, w1 } = made; const x = at(R, w0, w1, c); const C = x.decide(); const V = x.judged(C);
+   // the same commit's own do-nothing push: its errors aren't this case's
+   const still = c === cut0 && none0 ? none0 : nothing(R, w0, l, c); const mine = controls(x); const own_ = (key) => [...mine.get(key)].filter((y) => !still.left.get(key).has(y));
+   const of = (pre) => Object.fromEntries([...mine.keys()].filter((y) => y.startsWith(pre)).map((y) => [y.slice(pre.length), own_(y).length]).filter(([, n]) => n));
+--- ../s38e/run40.mjs
++++ run40.mjs
+@@ -23,6 +23,9 @@
+   return null;
+ }
+ 
++/** An input GitHub could not give (engine.mjs asGitHub) ends the run too. */
++const cant = (e) => /^GitHub can't give this|gives one name twice/.test(e.message);
++
+ if (isMainThread) {
+   if (existsSync(STOP)) throw new Error('this run has ended at a wrong step or a missed bound');
+   for (const l of readFileSync(`${HERE}FROZEN.sha`, 'utf8').trim().split('\n')) { const [, sum, name] = /^(\S+)\s+(.+)$/.exec(l); if (createHash('sha256').update(readFileSync(new URL(name, import.meta.url))).digest('hex') !== sum) throw new Error(`${name} is not the one frozen`); }
+@@ -30,7 +33,7 @@
+   for (const f of readdirSync(OUT).filter((x) => /\.jsonl$/.test(x))) for (const l of readFileSync(OUT + f, 'utf8').split('\n').filter(Boolean)) { const o = JSON.parse(l); const why = ends(o); if (why) { writeFileSync(STOP, `${JSON.stringify({ why, id: o.id })}\n`); throw new Error(`a saved row ends this run: ${o.id}, ${why}`); } }
+   for (const [part, key] of PARTS) {
+     console.log(new Date().toISOString(), part, key);
+-    const code = await new Promise((done) => { const w = new Worker(new URL(import.meta.url), { workerData: { part, key }, resourceLimits: { maxOldGenerationSizeMb: 9000 } }); w.on('error', (e) => { console.error(part, key, e); done(2); }); w.on('exit', done); });
++    const code = await new Promise((done) => { const w = new Worker(new URL(import.meta.url), { workerData: { part, key }, resourceLimits: { maxOldGenerationSizeMb: 9000 } }); w.on('error', (e) => { console.error(part, key, e); if (cant(e) && !existsSync(STOP)) writeFileSync(STOP, `${JSON.stringify({ why: e.message, part, key })}\n`); done(2); }); w.on('exit', done); });
+     if (code || existsSync(STOP)) { console.log(new Date().toISOString(), existsSync(STOP) ? 'STOPPED' : 'BROKE'); process.exit(code || 3); }
+   }
+   console.log(new Date().toISOString(), 'whole');
+@@ -78,7 +81,7 @@
+       const { w0, l } = listOf(i); const cut0 = cutAt(R, w0, l, days); const own = { at0: w0, own: l, cut0, days, none0: nothing(R, w0, l, cut0) };
+       if (!did.has(`${i} nothing`)) save({ id: `${i} nothing`, i, still: own.none0.wrong.length, standing: own.none0.left.get('bare').size, lost: lostOf(R, cut0.set, cut0.J, w0) });
+       for (const name of names) {
+-        const began = Date.now(); const r = runCase(R, name, own); const id = `${i} ${name}`;
++        const began = Date.now(); let r; try { r = runCase(R, name, own); } catch (e) { if (cant(e)) stop(e.message, { i, name }); throw e; } const id = `${i} ${name}`;
+         if (!r) { save({ id, key: part === 'made-up' ? 'toy' : key, i, name, none: true }); continue; }
+         if (r.list) stop(r.list, { i, name });
+         const short = (xs) => (key === 'po' ? undefined : xs.slice(0, 3).map((x) => x.slice(R.repo.length + 1)));
+--- ../s38e/RULE-40.md
++++ RULE-40.md
+@@ -130,3 +130,28 @@
+ - A page whose open list lost a pull request that nothing explains yet.
+ - GitHub's answers come from a whole copy, so none comes late.
+ - The time it takes on a phone.
++
++## 7. The second run
++**Added on 27 December 2026, before the second run. Parts 0 to 6 are as they were for the first.** The rule's code, the door and the reader are byte for byte the same.
++
++**The first run stopped and stays on record as stopped, not passed.** At Service-Desk 334 one step was confirmed wrongly. The case gave one open pull request two texts: its words said one milestone, its body another. Its results on real history don't count here. Only this run's do.
++
++**So this trial's points are less fresh still.** The first run judged all of steps 1 to 4, point 237 and 35 cases at 334.
++
++**What changed is the cases, for their whole class:**
++- **Words come from the body** wherever a case gives a pull request a text. One function makes both, so no case can hold two.
++- **Two more kinds of input GitHub can't give** turned up when every case was built, and one more by reading. All were mended before the freeze (KEYS-20.md, part 7).
++
++**One check is new, and it stops the run.** It is asked of every list and every push, for every pull request, open or not:
++- its words are its body's, its state fits its dates, one merged has a merge commit, an open one has a head commit;
++- every commit named exists, and no number or branch name comes twice;
++- by the push, no pull request has another opening day or branch than the list has, and one merged stays merged.
++
++**Every case was built at all 20 points before the freeze,** and `up` on the made-up project, with inputs.mjs. It looks only at whether each input is one GitHub could give. No step was judged and no verdict printed.
++- **First pass,** stopped early in Model-Lab: 12 of the 98 cases that could be made at its first point couldn't come from GitHub. The two causes were a day of closing before the opening, and an open pull request with no head.
++- **After mending:** 2,211 built, none impossible. A further 370 had nothing of their kind there.
++- **The points themselves** and the pushes after them, 35 in all: none impossible.
++
++**Not mended, only counted:** an open pull request whose branch is missing from the list or stands at another commit. On GitHub a pull request from another copy of the repository can look like that. Both readings are given the same.
++
++**The runner and the check were tried on the made-up project** (points 40, 30, 36, 37, 35, 44 and 48): 456 case results, none wrong. A list spoilt on purpose in eight ways was refused each time.
+--- ../s38e/KEYS-20.md
++++ KEYS-20.md
+@@ -67,3 +67,15 @@
+ | `br` | yes | yes | made, but never bites: a closed pull request isn't read there |
+ | `up` | made-up project only | | |
+ | The edge | yes | yes | no |
++
++## 7. The cases changed for the second run
++*Part 1's "byte for byte the first trial's" holds no longer for the cases named here.*
++
++| What GitHub can't give | Mended how | Cases |
++|---|---|---|
++| Words that aren't the body's | One function, `said`, makes both | A pull request opened at an old commit; an old merged one renamed. All others that give a text use it too, with the same text as before |
++| Closed before it was opened | It closes 20 seconds after it opens, as in the cases that had it right | The same first case; "third 2", "third 4", "a round that an older file already told in one line", "a finished project's plan is not here", "new 7b" |
++| Open with no head commit | The helper makes one unsigned commit just before the opening, and its branch is in GitHub's list | The first case's second pull request; "new 3b", `spr`, `head`, the edge of the newest 300 |
++| Opened on another day once merged | It keeps the list's day | "By hand: a verdict on main while its pull request is open", `head` |
++
++"All of them in one push" takes these changes from the cases it is made of. The unsigned commit says nothing of who opened the pull request, so its words still do, as each case means.
+--- /dev/null
++++ inputs.mjs
+@@ -0,0 +1,26 @@
++// node inputs.mjs <sd|ml|po|toy> [history] : builds every case at every point of the run, and says only whether each input is one GitHub could
++// give (engine.mjs cantBe). It confirms nothing, judges nothing and prints no verdict. `history`: the points themselves and the pushes after them.
++import { NAMES, openRepo, wholeAt } from './lib.mjs';
++import { listAt, cutAt, makeCase, cantBe, EVERY } from './engine.mjs';
++const POINTS = { sd: [14, [237, 334, 431, 528, 625, 721, 818, 915, 1012, 1109]], ml: [3, [70, 85, 100, 114, 129]], po: [14, [8, 24, 40, 55, 71]], toy: [14, [48]] };
++const REAL = [[1158, []], [417, []], [1144, [1]], [1151, [1]], [337, [1, 5]], [357, [1, 5]], [1127, [1, 5]]];
++const [key, history] = process.argv.slice(2); const [days, points] = POINTS[key]; const here = new URL('.', import.meta.url).pathname;
++const R = key === 'toy' ? openRepo('sd', `${here}toy/repo`, `${here}toy/pulls.json`) : openRepo(key, `${here}git/${NAMES[key]}`);
++const kinds = (xs) => { const o = {}; for (const x of xs) { const k = x.replace(/^#\d+ /, '').replace(/^branch \S+/, 'branch').replace(/^#\d+/, 'a number'); (o[k] = o[k] || []).push((/^#(\d+)/.exec(x) || [])[1] || ''); } return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, key === 'po' ? v.length : `${v.length}: ${v.slice(0, 6).join(' ')}`])); };
++const say = (what, xs) => console.log(xs.length ? 'CAN NOT BE' : 'can be', what, xs.length ? JSON.stringify(kinds(xs)) : '');
++if (history) { for (const [i, ks] of key === 'sd' ? [...REAL, ...points.map((i) => [i, []])] : points.map((i) => [i, []])) for (const k of [0, ...ks]) say(`${key} ${i + k}`, cantBe(R, wholeAt(R, R.line[i + k]))); process.exit(0); }
++let made = 0; let none = 0; let bad = 0;
++// not mended, only counted: an open pull request of this repository whose branch is gone or stands at another commit (GitHub would have closed or moved it)
++const loose = new Map(); const look = (name, w, i) => { const b = new Map(w.heads); for (const p of w.pulls) if (p.state === 'OPEN' && b.get(p.head) !== p.headSha) { loose.set(name, (loose.get(name) || new Set()).add(i)); return; } };
++for (const i of points) {
++  const w0 = wholeAt(R, R.line[i]); const own = listAt(R, w0); const cut0 = cutAt(R, w0, own, days);
++  for (const name of EVERY) {
++    if (key !== 'toy' && name.startsWith('key up')) continue; if (key === 'toy' && !name.startsWith('key up')) continue; // as run40.mjs has it
++    let c; try { c = makeCase(R, name, { at0: w0, own, cut0, days }); } catch (e) { if (!/GitHub can't|twice/.test(e.message)) throw e; bad += 1; made += 1; console.log('CAN NOT BE', key, i, name, '| at its list:', e.message.slice(0, 400)); continue; }
++    if (!c) { none += 1; continue; } if (c.list) throw new Error(c.list); made += 1;
++    look(name, c.w1, i); const xs = [...cantBe(R, c.w0), ...cantBe(R, c.w1, c.w0)]; if (xs.length) { bad += 1; say(`${key} ${i} ${name}`, xs); }
++  }
++  console.log('point', key, i, 'made so far', made, 'nothing of the kind', none, 'can not be', bad);
++}
++console.log('open pull request apart from its branch, results by case:', JSON.stringify(Object.fromEntries([...loose].map(([n, x]) => [n, x.size]))));
++console.log('done', key);

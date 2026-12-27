@@ -1,0 +1,85 @@
+ended at no stop
+size 1158 days 14 records 1275970 today 34776 five 103392 five with old answers 103389 everything 30 of 1571
+size 417 days 14 records 903162 today 26074 five 34042 five with old answers 34621 everything 0 of 2168
+point 1144 1 bound wrong 0 confirmed 1150 of 1183 97.2% everything 23 of 1164 without guards 0 notes ignored 0 standing 0 asked {'head': 1, 'commits': 1, 'trees': 2, 'texts': 5, 'histories': 5, 'branches': 4, 'heads': 2, 'pull requests': 1}
+point 1151 1 bound wrong 0 confirmed 1367 of 1439 95% everything 29 of 1381 without guards 0 notes ignored 0 standing 0 asked {'head': 1, 'commits': 1, 'trees': 2, 'texts': 15, 'histories': 15, 'branches': 4, 'heads': 1, 'pull requests': 1}
+point 337 1 told only wrong 0 confirmed 1309 of 1421 92.1% everything 1 of 1395 without guards 4 notes ignored 4 standing 0 asked {'head': 1, 'commits': 1, 'trees': 2, 'texts': 9, 'histories': 9, 'branches': 2, 'heads': 1, 'pull requests': 1}
+point 337 5 told only wrong 0 confirmed 1332 of 1472 90.5% everything 1 of 1395 without guards 18 notes ignored 18 standing 0 asked {'head': 1, 'commits': 1, 'trees': 2, 'texts': 26, 'histories': 26, 'branches': 2, 'heads': 2, 'pull requests': 1}
+point 357 1 told only wrong 0 confirmed 1274 of 1398 91.1% everything 0 of 1390 without guards 0 notes ignored 0 standing 0 asked {'head': 1, 'commits': 1, 'trees': 2, 'texts': 0, 'histories': 0, 'branches': 2, 'heads': 1, 'pull requests': 1}
+point 357 5 told only wrong 0 confirmed 0 of 1448 0% everything 0 of 1390 without guards 0 notes ignored 0 standing 0 asked {'head': 1, 'commits': 1, 'trees': 2, 'texts': 26, 'histories': 24, 'branches': 3, 'heads': 1, 'pull requests': 1}
+point 1127 1 told only wrong 0 confirmed 384 of 411 93.4% everything 0 of 404 without guards 0 notes ignored 0 standing 0 asked {'head': 1, 'commits': 1, 'trees': 2, 'texts': 1, 'histories': 1, 'branches': 4, 'heads': 3, 'pull requests': 1}
+point 1127 5 told only wrong 0 confirmed 554 of 755 73.4% everything 0 of 404 without guards 5 notes ignored 0 standing 0 asked {'head': 1, 'commits': 1, 'trees': 2, 'texts': 145, 'histories': 143, 'branches': 4, 'heads': 9, 'pull requests': 1}
+results 2211 wrong 0 steps confirmed 1284505 of 1556354
+PASSED: cases that bite somewhere and are never wrong 84 of 130 ; results that bite 1085
+NOT COUNTED, never bit:
+   a revert of an old commit 19 times
+   a revert of a recent commit 20 times
+   an old verdict changed 19 times
+   an old verdict deleted 19 times
+   an old spec deleted 16 times
+   an old ruling changed 14 times
+   a commit that names the spec left out for its size 9 times
+   an old card ruled today, its ruling absent before 9 times
+   a ruling by proxy 20 times
+   a deleted file added again 20 times
+   an old file deleted long ago added again 18 times
+   a ledger entry put in the middle 20 times
+   a ledger entry about last week, at the end 20 times
+   a long branch of old commits merged today 20 times
+   a long branch merged inside a build branch, by hand 20 times
+   a pull request opened, merged, closed and renamed since 20 times
+   an old merged pull request renamed 20 times
+   an old closed pull request opened again 9 times
+   a branch rewritten, one deleted, new ones at an old and a new commit 20 times
+   a new month's dispatch log 10 times
+   a new piece of research on an old question 14 times
+   the plan's milestones changed 10 times
+   a recent spec moved to another milestone 12 times
+   a second spec file with an old one's number 20 times
+   opener: words of recent pull requests changed to name an old session 17 times
+   session: the lines of a recent session name an old one's work 19 times
+   spec: a recent verdict's pull request, merged since with commits naming an old spec 1 times
+   card and research told by an older log 3 times
+   gate: a view of the case an older graduation ruling names 2 times
+   who decided: the operating model's version and the ledger change 20 times
+   size: a new record over 800 KB 20 times
+   size: a record over 800 KB changed 9 times
+   log: a line dated long ago 10 times
+   sprint: a plan names an old pull request as a sprint 9 times
+   an experiment’s check in a folder of its id, the experiment changed 13 times
+   size: a new record over 800 KB, with steps that name it 20 times
+   branch: a new pull request from a branch at an old commit of main 19 times
+   days: a new branch with commits far older than the days here, merged today 20 times
+   sessions: a session of these days whose handover is written since, and one whose lines grow 20 times
+   new 2a: a handover on record, and its session's end line lands later, with its times and snapshot 20 times
+   new 3a: a pull request merged into another branch than main, and that branch merged to main later 20 times
+   new 4: a merge takes a commit out of a branch's fold 20 times
+   new 5a: a branch deleted and one rewritten, their commits held by nothing else 20 times
+   new 7a: a round names a spec no file was here for, and the spec arrives 20 times
+   new 8: a session at work passes 24 hours between the list and the opening 20 times
+   the clock: a line of the log dated ahead, in the month of a step then an hour old 20 times
+NEVER MADE:
+without its own key, by project:
+   key a: a step of the log goes on by a file that is here, its adding co {'sd': '10/10', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   key i: a step of the log goes on by a file of its piece that isn't her {'sd': '10/10', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   key li: a step of the log goes on by a later line of its piece, in a m {'sd': '10/10', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   key ls: a step of the log has ended by a line in a month that isn't he {'sd': '10/10', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   key lc: a card whose line in the log came long before it, in a month t {'sd': '10/10', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   key lr: a piece of research whose record a line names, in a month that {'sd': '10/10', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   key d: a check filed in a folder whose earlier round isn't here {'sd': '10/10', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   key t: a copy of a round that isn't here, in a project that keeps no l {'sd': '0/0', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   key case: a critic's view of a gate's case that a graduation ruling no {'sd': '10/10', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   key spr: a verdict on a pull request that a finished plan, not here, n {'sd': '10/10', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   key br: a verdict on a pull request marked merged now, whose merge was {'sd': '10/10', 'ml': '5/5', 'po': '0/5', 'toy': '0/0'}
+   key head: main's head becomes the merge of a pull request that a finis {'sd': '10/10', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   key hs: a new handover that an old session's lines, not here, name as  {'sd': '10/10', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   the newest pull requests: a verdict on one the page keeps, which only  {'sd': '10/10', 'ml': '5/5', 'po': '0/0', 'toy': '0/0'}
+   the clock: an old file dated ahead by a wrong clock, a step then an ho {'sd': '10/10', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   key kc (new): an old folder's check stops being a cold reading, so its {'sd': '10/10', 'ml': '5/5', 'po': '5/5', 'toy': '0/0'}
+   key up: a ruling by proxy, after the ledger and the model's version pu {'sd': '0/0', 'ml': '0/0', 'po': '0/0', 'toy': '1/1'}
+groups {'files': 403, 'spec': 194, 'session': 133, 'pull request': 80, 'branch': 70, 'commit': 66, 'rest': 41, 'everything': 40}
+single {'sp': 194, 's': 113, 'b': 70, 'p': 65, 'm': 51, 'spr': 45, 'tl': 40, '*': 40, 'ms': 40, 'i': 40, 'f': 35, 'card': 22, 'a': 20, 'li': 20, 'ls': 20, 'lc': 20, 'lr': 20, 'd': 20, 'case': 20, 'head': 20, 'hs': 20, 'now': 20, 'kc': 20, 'pm': 15, 'br': 15, 't': 10, 'x': 8, 'kr': 2, 'gk': 1, 'up': 1}
+guards {'freeze': 40}
+all grey {'reverts a commit that is not here': 19, 'a record over 800 KB is new or changed': 153}
+back 1144 {'list': 654097, 'records': 2021642, 'notes': 13538, 'marks': 17091} as judged before True {'notes': 0, 'answers': 0, 'marks': 0, 'asked': 0, 'untold': {}}
+back 1151 {'list': 670927, 'records': 2233417, 'notes': 16202, 'marks': 17091} as judged before True {'notes': 0, 'answers': 0, 'marks': 0, 'asked': 0, 'untold': {}}

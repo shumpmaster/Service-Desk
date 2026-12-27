@@ -19,27 +19,61 @@ const look = (s) => s.x(() => {
     marked: [...document.querySelectorAll('.is-centre')].filter((e) => X.shown(e)).map((e) => e.dataset.ahk || e.dataset.event || e.dataset.row || e.dataset.k || e.className), plan: !!one('[data-k="tl-plan-map"]'), past: !!one('[data-k="tl-branch-map"]') };
 });
 const pause = (s, ms) => s.page.waitForTimeout(ms);
+// Once nothing the checks look at changes any more: four looks alike. It waits as long as a busy machine needs, and judges nothing.
+const rest = async (s, ms = 20000) => { let was = ''; let same = 0; let o; for (const end = Date.now() + ms; Date.now() < end && same < 4; await pause(s, 150)) { o = await look(s); const k = JSON.stringify(o); same = k === was ? same + 1 : 0; was = k; } assert.ok(same >= 4, `the setting: the page never came to rest: ${was}`); return o; };
 // The very end, once the page is still there: its map may change on the way down.
-const toEnd = async (s) => { let still = 0; let o; for (let i = 0; i < 40 && still < 4; i += 1) { await s.x(() => window.scrollTo({ top: 1e7, behavior: 'instant' })); if (!i) await s.scrollBy(30); await pause(s, 200); o = await look(s); still = o.end < 1.5 ? still + 1 : 0; } assert.ok(still >= 4, `the setting: never at the page's end: ${JSON.stringify(o)}`); return look(s); };
+const toEnd = async (s) => { let still = 0; let o; for (let i = 0; i < 80 && still < 4; i += 1) { await s.x(() => window.scrollTo({ top: 1e7, behavior: 'instant' })); if (!i) await s.scrollBy(30); await pause(s, 200); o = await look(s); still = o.end < 1.5 ? still + 1 : 0; } assert.ok(still >= 4, `the setting: never at the page's end: ${JSON.stringify(o)}`); return rest(s); };
 const lands = (o) => { const x = o.now && o.now.t - o.pointer; return o.now && Math.abs(x - LANDS) <= 0.6 && o.marked.join() === 'now' ? [] : [`Now stands ${x} px from the pointer, not ${LANDS}; the pointer is on ${o.marked}`]; };
 const clear = (o, row, map = true) => [...(o.key ? [] : ['no icons']), ...(o.key && o.key.b > o.floor ? [`the icons end at ${o.key.b}, the bottom buttons begin at ${o.floor}`] : []), ...(o.low && o.low.length ? [`below the icons: ${o.low}`] : []), ...(map && (!o.plan || o.past) ? ['the map is not on the plan'] : []), ...(o.marked.join() === row ? [] : [`the pointer is on ${o.marked.join() || 'nothing'}, not ${row}`])];
 
+const NOTES = () => {
+  window.__s027.pace(1); const l = window.__s041 = []; let was = null; const y = (q) => { const e = document.querySelector(q); const r = e && e.getClientRects().length ? e.getBoundingClientRect() : null; return r && { t: r.top, b: r.bottom }; };
+  const f = () => { requestAnimationFrame(f); const e = document.querySelector('[data-k="tl-key-note"]'); const o = { note: e && e.getClientRects().length ? e.textContent : '', now: y('[data-k="tl-now"]'), work: y('[data-k="tl-at-work"]'), ahead: y('[data-k="tl-ahead"]'), plan: !!y('[data-ahk="foot"]') }; if (was && was.note !== o.note) l.push([was, o]); was = o; }; f();
+};
 test('S-041 on the screen', { concurrency: 1 }, async (t) => {
   let gate = null; let shutAll = false; const w = await world(t, { quiet: true, onCall: async (c) => { const part = c.query && c.query.part; if (gate && part === 'checks') await gate; if (shutAll && c.path !== '/api/poll') await new Promise((k) => { setTimeout(k, 60000).unref(); }); } });
   const sha = git(w.sd.dir, ['rev-parse', 'main~3']).trim(); const hub = makeHub({ [SD]: { dir: w.sd.dir, name: SD } }, { now: () => NOW }); hub.run(SD, { sha, at: NOW - 36e5, jobs: [job('governance', 'failure', 'Tests')] }); await hub.listen(); t.after(() => hub.close()); await w.putSet(SD); putSmall(w.gh, SD, await makeSmall(hub, { dir: w.sd.dir, name: SD }), { at: w.now() });
-  const on = async (size, hash = P(SD), o = {}) => { const ph = await phone(w, { size, kept: false }); if (script()) await ph.context.addInitScript(script()); const s = await ph.open(hash, { css: style(), ...o }); s.ph = ph; return s; };
-  const noted = async (s, ms = 30000) => { for (const end = Date.now() + ms; Date.now() < end; await pause(s, 80)) if (/as read at/.test((await look(s)).note)) return pause(s, 400); throw new Error(`the icons' line never said when checks and deploys were read: "${(await look(s)).note}"`); };
+  // A page whose clock runs at its normal speed from its first moment: the desk gives up on the small file 30 s after it asks
+  // (S-036), and at the world's own speed, 20 times too fast, those would be 1.5. `NOTES` keeps each frame in which the icons' line is new.
+  const on = async (size, hash = P(SD), o = {}) => { const ph = await phone(w, { size, kept: false }); await ph.context.addInitScript(NOTES); if (script()) await ph.context.addInitScript(script()); const s = await ph.open(hash, { css: style(), ...o }); s.ph = ph; return s; };
+  const noted = async (s, ms = 30000) => { for (const end = Date.now() + ms; Date.now() < end; await pause(s, 80)) if (/as read at/.test((await look(s)).note)) return rest(s); throw new Error(`the icons' line never said when checks and deploys were read: "${(await look(s)).note}"`); };
+
+  // A later commit on main, read by the open page: the owner is away for a minute of the page's time and comes back, so it looks at
+  // once. It reads at the clock's normal speed, or its own time limits would be up before a busy machine answers; and if it
+  // missed it, its look of each minute comes too.
+  const later = async (s) => {
+    const id = w.commit(SD, { 'research/Q-941-memo.md': `# A later memo\n\nMilestone: M2\n\nLater, at ${Date.now()}.\n` }, 'Add a later memo'); const has = (x) => x.ids.some((i) => i.endsWith(id)); let n = 0;
+    for (const end = Date.now() + 240000; Date.now() < end;) { n += 1; await s.x(() => window.__s027.hide(true)); await s.pace(w.speed); await pause(s, 3500); await s.pace(1); await s.x(() => window.__s027.hide(false)); if (await s.until('the later commit read', (x) => has(x) && /Nothing newer/.test(x.text), 70000).then(() => true, () => false)) return rest(s); }
+    throw new Error(`the setting: the later commit never came, in ${n} tries`);
+  };
 
   for (const [name, size] of [['440 by 956', TALL], ['390 by 664', SHORT]]) await t.test(`AC2, AC3, J1: at ${name}: Now lands where it did, from the opening and from the round button; at the very end the icons and their line stand clear of the bottom buttons, the map is on the plan and the pointer on the plan's last row, with the map open and folded, after a redraw and a reload`, async () => {
     const s = await on(size); await noted(s); const errs = []; const say = (when, l) => errs.push(...l.map((x) => `${when}: ${x}`)); let o = await look(s); say('opened', lands(o)); if (!(o.now.b <= o.work.t + 1 && o.work.b <= o.ahead.t && o.ahead.b <= o.key.t + 1)) errs.push(`opened: the parts stand at ${JSON.stringify([o.now, o.work, o.ahead, o.key])}`); if (size === TALL && !(o.first.t < o.floor)) errs.push(`opened: the first planned step starts at ${o.first.t}, the bottom buttons at ${o.floor}`);
     say('the end', clear(await toEnd(s), 'foot'));
-    const id = w.commit(SD, { 'research/Q-941-memo.md': '# A later memo\n\nMilestone: M2\n\nLater.\n' }, 'Add a later memo'); await s.pace(w.speed); await s.until('the later commit read', (x) => /Nothing newer/.test(x.text) && x.ids.some((i) => i.endsWith(id)), 45000).catch(() => errs.push('the setting: the later commit never came')); await s.pace(1); await pause(s, 700); say('redrawn there', clear(await toEnd(s), 'foot'));
-    await s.page.reload(); await s.loaded(); await pause(s, 500); o = await look(s); if (o.marked.includes('tl-key')) errs.push('reloaded: the pointer is on the icons'); say('reloaded there', clear(await toEnd(s), 'foot'));
+    await later(s); say('redrawn there', clear(await toEnd(s), 'foot'));
+    await s.page.reload(); await s.loaded(); await pause(s, 500); o = await rest(s); if (o.marked.includes('tl-key')) errs.push('reloaded: the pointer is on the icons'); say('reloaded there', clear(await toEnd(s), 'foot'));
     await s.x(() => [...document.querySelectorAll('[data-k="tl-map"] button')].find((e) => /^Show or hide the map/.test(window.__x.name(e))).click()); await pause(s, 900); say('its map folded', clear(await toEnd(s), 'foot', false));
-    await s.x(() => document.querySelector('[data-k="tl-round-now"]').click()); await pause(s, 1500); say('the round button', lands(await look(s))); assert.deepEqual(errs, []); assert.deepEqual(s.ph.errors, []); await s.page.close();
+    await s.x(() => document.querySelector('[data-k="tl-round-now"]').click()); await pause(s, 1500); say('the round button', lands(await rest(s))); assert.deepEqual(errs, []); assert.deepEqual(s.ph.errors, []); await s.page.close();
   });
-  await t.test('AC2, J1: the icons\' line arriving late moves nothing the owner is reading, at Now and at the page\'s end', async () => {
-    const errs = []; for (const where of ['Now', 'the end']) { let open; gate = new Promise((k) => { open = k; }); const s = await on(TALL); if (where !== 'Now') await toEnd(s); await pause(s, 500); const a = await look(s); assert.ok(!/as read at/.test(a.note), 'the setting: the line was there already'); open(); gate = null; await noted(s); const b = await look(s); for (const k of ['now', 'work', 'first', 'foot']) if (Math.abs(a[k].t - b[k].t) > 0.6) errs.push(`${where}: ${k} went from ${a[k].t} to ${b[k].t}`); if (a.marked.join() !== b.marked.join()) errs.push(`${where}: the pointer went from ${a.marked} to ${b.marked}`); await s.page.close(); } assert.deepEqual(errs, []);
+  // The line's three changes. It comes ("aren't read yet") as the page asks; then the file is held, and either let in within the
+  // 30 s of the page's time or never. A page that gave up before its file was let in shows nothing of this: it is opened again.
+  await t.test('AC2, J1: the icons\' line moves nothing the owner is reading when it comes, when it says when checks and deploys were read, and when it says they couldn\'t be, at Now and at the page\'s end', async () => {
+    const errs = []; const FULL = /as read at/; const NONE = /couldn.t be read/;
+    for (const where of ['Now', 'the end']) for (const [then, WANT] of [['the file comes', FULL], ['it never comes', NONE]]) {
+      for (let k = 1; ; k += 1) {
+        let open; gate = new Promise((done) => { open = done; }); const s = await on(TALL); const a = where === 'Now' ? await rest(s) : await toEnd(s); assert.ok(!FULL.test(a.note), 'the setting: the line was there already');
+        if (!NONE.test(a.note)) { if (WANT === FULL) { open(); gate = null; } } let b = a; for (const end = Date.now() + 90000; /* its own 30 s run at the clock's normal speed */ Date.now() < end && !FULL.test(b.note) && !NONE.test(b.note); await pause(s, 80)) b = await look(s); open(); gate = null;
+        if (NONE.test(a.note) || (WANT === FULL && NONE.test(b.note))) { await s.page.close(); if (k === 5) throw new Error('the setting: five pages in a row gave up on the file before it was let in'); continue; }
+        if (!WANT.test(b.note)) throw new Error(`${where}, ${then}: the icons' line never said it: "${b.note}"`); b = await rest(s); const say = `${where}, "${a.note}" to "${b.note.slice(-60)}"`;
+        for (const x of ['now', 'work', 'first', 'foot']) if (Math.abs(a[x].t - b[x].t) > 0.6) errs.push(`${say}: ${x} went from ${a[x].t} to ${b[x].t}`); if (a.marked.join() !== b.marked.join()) errs.push(`${say}: the pointer went from ${a.marked} to ${b.marked}`);
+        // Frame by frame, from the line's first word: in that frame the box may grow, as it says "Checking", and the plan's own
+        // rows may be read anew. So Now is held to its place, and the plan's top to the box's foot, where the icons used to stand.
+        const news = (await s.x(() => window.__s041)).filter(([p, q]) => p.plan && q.plan && q.note); if (where === 'Now' && !news.some(([p]) => p.note === '')) errs.push('the setting: the line was never seen to come');
+        for (const [p, q] of news) { const by = { Now: q.now.t - p.now.t, 'the plan': (q.ahead.t - q.work.b) - (p.ahead.t - p.work.b) }; for (const x of ['Now', 'the plan']) if (Math.abs(by[x]) > 0.6) errs.push(`${where}: as "${p.note}" became "${q.note.slice(0, 40)}", ${x} went ${by[x]} px`); }
+        await s.page.close(); break;
+      }
+    }
+    assert.deepEqual(errs, []);
   });
   await t.test('AC1: Words opened from the icons and closed: the page is at the icons again, where it was', async () => {
     const s = await on(SHORT); await noted(s); const a = await toEnd(s); await s.page.locator('[data-k="tl-key-open"]').tap(); await s.until('the Words sheet', (o) => /What the words mean/.test(o.dialog || ''), 8000); await s.page.locator('[role="dialog"] [aria-label="Close"]').first().tap(); await s.until('the project again', (o) => !o.dialog && o.project, 8000); await pause(s, 700); const b = await look(s); assert.ok(Math.abs(a.key.t - b.key.t) <= 1, `the icons stood at ${a.key.t}, and stand at ${b.key.t}`); assert.deepEqual(clear(b, 'foot'), []); await s.page.close();

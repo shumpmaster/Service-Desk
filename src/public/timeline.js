@@ -1273,14 +1273,15 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   // S-041 AC2: the icons' line ends the page, and one drawn shorter would slide all in sight down at the page's very end. It
   // keeps the height it had while its project's page is open, on the same width and text size. The line on the screen gets it
   // too: a redraw patches that one by its attributes, and the page's own rules (CSP) let none of them set a style.
-  let noteRoom = null; // { at (its width and text size), px }
+  let noteRoom = null; // { of (its project), at (its width and text size), px }
+  const noteOf = (el) => el.closest('[data-project]').getAttribute('data-project');
   const seeNote = () => {
     const el = typeof document !== 'undefined' && document.querySelector ? document.querySelector('[data-k="tl-key-note"]') : null;
     const r = el && el.getBoundingClientRect();
     if (!r || !r.height) return;
     const at = `${r.width} ${typeof getComputedStyle === 'function' ? getComputedStyle(el).fontSize : ''}`;
     if (noteRoom && noteRoom.at !== at && el.style) el.style.minHeight = '';
-    noteRoom = { at, px: el.getBoundingClientRect().height };
+    noteRoom = { of: noteOf(el), at, px: el.getBoundingClientRect().height };
     if (el.style) el.style.minHeight = `${noteRoom.px}px`;
   };
   /** The desk drew: where that left the page. Its new height is noted by the observer, after the scroll it may cause is told. */
@@ -2247,7 +2248,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (leaving && world && typeof world.left === 'function') world.left(wanted);
       if (page) wanted = r.place.project;
       else if (leaving) wanted = null;
-      if (leaving) noteRoom = null; // opened afresh, the line is as tall as its words
+      // opened afresh, the line is as tall as its words; an address drawn a second time, written right, still finds the last page's on the screen
+      if (noteRoom && (page ? noteRoom.of !== page.project : ['home', 'needs', 'more'].includes(r.place.screen))) noteRoom = null;
       readyPush(cameFrom, page && page.jumped ? { ...r.place, sheet: page.sheet, reader: page.reader } : r.place);
       cameFrom = r.place;
       desk.bar = float.drawn(home, { address: r.address, place: page && page.jumped && page.reader ? { ...r.place, reader: page.reader } : r.place, sheet: (page && page.sheet) || r.place.sheet || null });
@@ -2269,7 +2271,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       heldRowNow = page && reader ? { address: r.address, ...reader } : null;
       const node = domOf(tree);
       const note = noteRoom && node.querySelector('[data-k="tl-key-note"]');
-      if (note && note.style) note.style.minHeight = `${noteRoom.px}px`;
+      if (note && note.style && noteOf(note) === noteRoom.of) note.style.minHeight = `${noteRoom.px}px`;
       carryMark(node, Boolean(next));
       return { ...r, notFound, home, page, node };
     },

@@ -104,45 +104,77 @@ test('S-041 J1: left beside the icons, the page is put back there by a reload: a
   }, { fresh: false });
 });
 
-test('S-041 AC2: the icons\' line, drawn shorter, keeps its height while its project\'s page is open; another width or text size, and the page opened afresh, start again', async () => {
+const CHECKS = { checks: { value: null, first: null, state: 'waiting', tipOf: () => null } }; // so the icons' line is there
+/** `live`, with the icons' line measured: 18 px for each line its words take (`draw`), or the least its own style says. `go` opens an address as the desk does. */
+async function measured(run) {
   const saved = ['style', 'getBoundingClientRect'].map((k) => [k, Object.getOwnPropertyDescriptor(FakeElement.prototype, k)]);
   const wasStyle = globalThis.getComputedStyle;
-  const checking = world(PLAN, 3, { checks: { value: null, first: null, state: 'waiting', tipOf: () => null } });
-  await live(memoryStore(), ({ dom, tl, q, open }) => {
-    const NOTE = '[data-k="tl-key-note"]';
-    const now = { width: 400, font: '13px' };
-    const isNote = (x) => x.getAttribute('data-k') === 'tl-key-note';
-    const rect = FakeElement.prototype.getBoundingClientRect;
-    const [styles, lines] = [new WeakMap(), new WeakMap()]; // each drawn line's own style, and how many lines its words take
-    Object.defineProperty(FakeElement.prototype, 'style', { configurable: true, get() { if (!isNote(this)) return undefined; if (!styles.has(this)) styles.set(this, {}); return styles.get(this); } });
-    FakeElement.prototype.getBoundingClientRect = function noteRect() {
-      if (!isNote(this)) return rect.call(this);
-      return { ...rect.call(this), width: now.width, height: Math.max((lines.get(this) || 0) * 18, parseFloat(this.style.minHeight) || 0) };
-    };
-    globalThis.getComputedStyle = () => ({ fontSize: now.font });
-    const high = () => q(NOTE).getBoundingClientRect().height;
-    const draw = (n) => {
-      const old = q(NOTE);
-      open(checking);
-      // the desk patches the line on the screen by its attributes, and a style can't be set that way: it must have it already
-      if (old) assert.equal(old.style.minHeight, q(NOTE).style.minHeight);
-      lines.set(q(NOTE), n);
-      return high();
-    };
+  try {
+    await live(memoryStore(), ({ dom, tl, q }) => {
+      const now = { width: 400, font: '13px' };
+      const isNote = (x) => x.getAttribute('data-k') === 'tl-key-note';
+      const rect = FakeElement.prototype.getBoundingClientRect;
+      const [styles, lines] = [new WeakMap(), new WeakMap()]; // each drawn line's own style, and how many lines its words take
+      Object.defineProperty(FakeElement.prototype, 'style', { configurable: true, get() { if (!isNote(this)) return undefined; if (!styles.has(this)) styles.set(this, {}); return styles.get(this); } });
+      FakeElement.prototype.getBoundingClientRect = function noteRect() {
+        if (!isNote(this)) return rect.call(this);
+        return { ...rect.call(this), width: now.width, height: Math.max((lines.get(this) || 0) * 18, parseFloat(this.style.minHeight) || 0) };
+      };
+      globalThis.getComputedStyle = () => ({ fontSize: now.font });
+      const note = () => q('[data-k="tl-key-note"]');
+      const high = () => note().getBoundingClientRect().height;
+      const go = (address, w) => {
+        let v = tl.view(address, w);
+        if (v.address !== address) v = tl.view(v.address, w); // written right, and drawn anew over the page still shown
+        const old = q('section.tl');
+        if (old) old.replaceWith(v.node); else dom.document.body.append(v.node);
+        tl.restorePlace(v.address);
+      };
+      const draw = (n, address = PAGE, w = world(PLAN, 3, CHECKS)) => { go(address, w); lines.set(note(), n); return high(); };
+      return run({ dom, tl, q, now, note, high, lines, go, draw });
+    });
+  } finally {
+    globalThis.getComputedStyle = wasStyle;
+    for (const [k, d] of saved) if (d) Object.defineProperty(FakeElement.prototype, k, d); else delete FakeElement.prototype[k];
+  }
+}
+
+test('S-041 AC2: the icons\' line, drawn shorter, keeps its height while its project\'s page is open; another width or text size, and the page opened afresh, start again', async () => {
+  await measured(({ dom, tl, q, now, note, high, lines, draw }) => {
     assert.equal(draw(5), 90, 'opened: no room but its own');
-    assert.deepEqual([draw(3), draw(3)], [90, 90], 'shorter, and drawn twice');
+    const old = note();
+    assert.equal(draw(3), 90, 'shorter');
+    // the desk patches the line on the screen by its attributes, and a style can't be set that way: it must have it already
+    assert.equal(old.style.minHeight, note().style.minHeight);
+    assert.equal(draw(3), 90, 'drawn twice');
     assert.deepEqual([draw(6), draw(4)], [108, 108], 'longer, then shorter');
     now.width = 800;
-    lines.set(q(NOTE), 2);
+    lines.set(note(), 2);
     dom.window.dispatch('resize');
     assert.equal(high(), 36, 'the phone turned');
     now.font = '19.5px';
-    lines.set(q(NOTE), 3);
+    lines.set(note(), 3);
     assert.deepEqual([draw(3), draw(2)], [54, 54], 'another text size, then shorter');
     tl.leftTimeline();
     q('section.tl').remove();
     assert.equal(draw(1), 18, 'opened afresh');
   });
-  globalThis.getComputedStyle = wasStyle;
-  for (const [k, d] of saved) if (d) Object.defineProperty(FakeElement.prototype, k, d); else delete FakeElement.prototype[k];
+});
+
+test('S-041 AC2: another project\'s icons\' line never has the height of the last one\'s: opened straight from it, by an address the desk writes anew, and over home', async () => {
+  const LAMP = 'acme/Lamp';
+  const both = { ...world(PLAN, 3, CHECKS), hasEvent: (p) => p !== LAMP };
+  both.projects.push(LAMP);
+  both.pages[LAMP] = { ...both.pages[REPO], events: [] };
+  both.home.projects.push({ ...both.home.projects[0], project: LAMP, url: `https://github.com/${LAMP}` });
+  const lamp = addressOf(place('project', { project: LAMP }));
+  const gone = addressOf(place('project', { project: LAMP, event: `${LAMP}/commit/9` })); // a step it doesn't have
+  for (const [way, steps, to] of [['straight', [], lamp], ['by a step it lacks', [], gone], ['over home', ['#/t/'], lamp], ['over home at #/t', ['#/t'], lamp], ['the same again, over home at #/t', ['#/t'], PAGE]]) {
+    await measured(({ q, go, draw }) => {
+      assert.equal(draw(5, PAGE, both), 90);
+      for (const x of steps) go(x, both);
+      assert.equal(draw(1, to, both), 18, way);
+      assert.equal(q('[data-k="tl-page"]').getAttribute('data-project'), to === PAGE ? REPO : LAMP);
+    });
+  }
 });

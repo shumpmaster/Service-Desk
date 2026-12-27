@@ -1315,13 +1315,13 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     return { row: best.row, off: best.off, ...(t == null ? {} : { t }) };
   };
   const heldOf = (page, kept) => heldRow(page, { id: kept.row.startsWith('event ') ? kept.row.slice(6) : null, t: kept.t });
-  /** Puts a kept row back where it stood; false where the list does not draw it. A row now shorter than that keeps to the pointer. */
+  /** Puts a kept row back where it stood; false where the list does not draw it. A row now shorter than that keeps to the pointer, but the plan, which the page's end lies under (S-041). */
   const putBack = ({ row, off }) => {
     const el = [...document.querySelectorAll('.tl-list [data-row]')].find((x) => keyOf(x) === row);
     if (!el) return false;
     for (let i = 0; i < 6; i++) {
       const r = el.getBoundingClientRect();
-      const by = Math.round(r.top - centreY(window, document) - Math.max(off, 1 - r.height));
+      const by = Math.round(r.top - centreY(window, document) - (row === 'row ahead' ? off : Math.max(off, 1 - r.height)));
       const was = window.scrollY;
       if (by) window.scrollBy(0, by);
       if (!by || window.scrollY === was) break;
@@ -1650,7 +1650,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   };
   /**
    * The smallest of `els` the line at `y` crosses. On a card's heading or a gap between rows, in a level or in none, the
-   * nearest row (S-035); null above the first or below the last.
+   * nearest row (S-035); null above the first or below the last, save that the plan keeps it to the page's end, beside
+   * the key under it, which is no row (S-041 AC3).
    */
   const crossed = (els, y) => {
     let best = null;
@@ -1671,7 +1672,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       over ||= r.bottom < y || (r.top > y && !!head && head.classList.contains('tl-chd') && head.getBoundingClientRect().top <= y);
       under ||= r.top > y;
     }
-    return over && under ? near : null;
+    return over && (under || near.el.classList.contains('tl-ahead')) ? near : null;
   };
   /** FixedCentre: the smallest row the centre line crosses takes the light wash; in Ahead, its own rows do (v53), the nearest between two. */
   const markCentre = () => {

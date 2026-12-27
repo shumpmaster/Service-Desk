@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-27: 116 active rulings and 0 kills, from 245 ledger entries.
+As of 2026-12-27: 116 active rulings and 0 kills, from 246 ledger entries.
 
 ## Active rulings
 
@@ -85,9 +85,9 @@ As of 2026-12-27: 116 active rulings and 0 kills, from 245 ledger entries.
 | L-0240 | "Yes I do", which is A. S-039 (draft 2, its last wording 6a26cb3a) may be frozen and built after S-035, on its code. It changes … | 2026-12-27 | never |
 | L-0241 | "A to all of them", which is A here. The 24 commits are listed by their full names in governance/SURFACES.md; the `milestones:` line of S-036, … | 2026-12-27 | never |
 | L-0242 | "A to all of them", which is A here. S-038 (draft 6, its last wording fba64546) may be frozen and built after S-036 and S-037, … | 2026-12-27 | never |
-| L-0243 | "A to all of them", which is A here: one run, in Service-Desk alone. It ran on 27 December 2026 (run 52108041128) and stopped after … | 2026-12-27 | 2027-01-31 |
 | L-0244 | "A to all of them", which is A here. For S-036: S-030/s030-lanes, S-032/s032-file, s032-samples and s032-ninety. For S-037: S-033/s033d-maker, s033d-weekly, s033d-page and s033d-zlib.mjs. The further … | 2026-12-27 | never |
 | L-0246 | The three entries' work is on main, and the words in them stand. V9's sample script stays owed (L-0152). | 2026-12-27 | never |
+| L-0247 | "A for both". #635 may be merged while `spec_check frozen` is red for S-036, S-037 and S-039 and nothing else is. No later pull request … | 2026-12-27 | 2027-01-31 |
 
 ### project
 | ID | Decision | Since | Expires |

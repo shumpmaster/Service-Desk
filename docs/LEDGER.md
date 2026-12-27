@@ -3489,3 +3489,17 @@ options_considered: a longer page
 decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0247 — #635 is merged with the locked-plan check red this once, and the counting job may run three more times
+date: 2026-12-27
+type: ruling
+supersedes: [L-0243]
+scope: P-005
+expires: 2027-01-31
+asked: "Do you approve (1) merging #635 with the locked-plan check red this once, and (2) up to three more runs of the read-only counting job in Service-Desk from my working branch?" 1: taking the remark out of three locked plans' headers (L-0241) turns `spec_check frozen` red, which lets no word of a locked plan change; the Chief of Staff's trial run had left that check out, so the first question was incomplete. A: merge with that one check red. B: rewrite the unmerged history. 2: GitHub answered 502 to one large question (L-0243). A: up to three more runs, Service-Desk alone, read-only, counts and error codes, $0, taken away after. B: none.
+decision: "A for both". #635 may be merged while `spec_check frozen` is red for S-036, S-037 and S-039 and nothing else is. No later pull request may. The job may run up to three more times, on the terms of L-0243.
+licenses_next: #635's verdict and merge; the counting runs
+options_considered: B for either
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "A for both")
+proposed_by: chief-of-staff
+reversibility: reversible

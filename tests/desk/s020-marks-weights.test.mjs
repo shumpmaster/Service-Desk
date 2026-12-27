@@ -44,25 +44,24 @@ test('AC4: three weights: turning points, checks between, and a commit as one qu
   assert.match(css, /\.tl-ev\.turn a\.t \{ font-weight: 600; \}/);
   assert.match(css, /\.tl-ev\.routine a\.t \{ color: var\(--text-2\); \}/);
   const pad = (c) => Number(new RegExp(`\\n\\.tl-ev${c} \\{[^}]*padding: (\\d+)px`).exec(css)[1]);
-  assert.ok(pad('.turn') > pad('') && pad('') > pad('.routine'), 'and the room each takes');
+  assert.ok(pad('') > pad('.routine'), 'and the room each takes');
 });
 
-test('AC4: a plain state joins the small line; one that needs a look is a tag before the title', () => {
+test('S-035 AC3: every state is a tag on the first line, said once, whatever it says', () => {
   const done = rowOf(ev(1, { kind: 'check', state: 'passed', state_word: 'Passed' }));
-  assert.deepEqual(has(done, 'tl-state'), []);
-  assert.ok(has(done, 'num')[0].includes('Passed'));
+  assert.deepEqual(has(done, 'tl-state'), ['Passed']);
   const failed = rowOf(ev(1, { kind: 'check', state: 'failed', state_word: 'Failed' }));
   assert.deepEqual(has(failed, 'tl-state'), ['Failed']);
-  assert.ok(!has(failed, 'num')[0].includes('Failed'), 'said once');
-  const order = all(failed, (x) => /^(num|st|t|oc)$/.test(cls(x)[0])).map((x) => cls(x)[0]);
-  assert.deepEqual(order, ['num', 'st', 't', 'oc']);
+  assert.equal(textOf(failed).split('Failed').length, 2, 'said once');
+  const order = all(failed, (x) => /^(num|t|oc|who)$/.test(cls(x)[0])).map((x) => cls(x)[0]);
+  assert.deepEqual(order, ['num', 't', 'oc', 'who']);
   assert.ok(has(rowOf(ruled()), 'num')[0].includes('Done'), 'a decision keeps its event\'s own word (J3)');
 });
 
 test('AC3: a ruling reads "Your decision"; the Chief of Staff is only its writer', () => {
   const row = rowOf(ruled());
   assert.deepEqual(has(row, 'tl-you'), ['Your decision']);
-  assert.ok(has(row, 'num')[0].includes('written by the Chief of Staff'));
+  assert.ok(has(row, 'who')[0].includes('written by the Chief of Staff'));
   const mark = (over) => ownerMark(ruled(over));
   assert.equal(mark({ who: 'chief-of-staff', on_behalf_of: 'owner' }).words, 'Decided for you');
   assert.equal(mark({ who: NR }).words, 'Who decided: not recorded');

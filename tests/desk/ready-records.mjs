@@ -152,6 +152,7 @@ export async function deskRead(project, dir, pulls, start, maxMinutes = 90, from
     calls += 1;
     if (path === '/api/blobs') asked.push(body);
     try {
+      if (from && from.takes) await new Promise((r) => { setTimeout(r, from.takes(body)); });
       const res = await handle({ request: request(path, { jwt, body }), env: ENV }, path === '/api/poll' ? 'poll' : 'blobs', { config, now: () => clock.now(),
         fetch: async (u, i) => { const c = certs(String(u)); return c ? new Response(c.body) : github(u, i); } });
       return res.status === 200 ? { ok: true, status: 200, json: await res.json() } : { ok: false, status: res.status, reason: 'cloudflare', words: await res.text() };

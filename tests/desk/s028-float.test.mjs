@@ -1,4 +1,4 @@
-// S-028 AC2 to AC6: the bar and the panel that float Needs you. The Builder's own tests, on a made-up page with an exact
+// S-028 AC2 to AC6, S-040: the bar and the panel that float Needs you. The Builder's own tests, on a made-up page with an exact
 // clock; the locked checks (tests/acceptance/S-028/) see them on the real page in a browser.
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -44,7 +44,7 @@ test('S-028 AC4, AC6: the panel holds every card, home only its line; "Nothing n
 });
 
 /** A page with the bar on it, 844 high and 4,000 long, that the test scrolls, and a history of its own. */
-function page() {
+function page({ wasOpen = false } = {}) {
   const dom = installDom('#/t/p/Service-Desk');
   const { document: doc, window: win } = dom;
   for (const el of [doc.documentElement, doc.body]) el.classList.toggle = () => {};
@@ -61,7 +61,7 @@ function page() {
   const kept = [];
   const live = (x) => { if (!(x instanceof FakeElement)) return; x.classList.toggle = (c, on) => (on ? x.classList.add(c) : x.classList.remove(c)); x.style = { setProperty() {}, removeProperty() {} }; x.childNodes.forEach(live); };
   const made = (node) => { const el = domOf(node); live(el); return el; };
-  const float = createFloat({ domOf: made, sheetOf: () => null, sheetOff: () => {}, keep: () => kept.push(float.open) });
+  const float = createFloat({ domOf: made, sheetOf: () => null, sheetOff: () => {}, keep: () => kept.push(float.open), wasOpen });
   let section = null;
   const draw = (m, where = {}) => {
     const node = float.drawn(m, { address: '#/t/p/Service-Desk', place: { screen: 'project' }, sheet: null, ...where });
@@ -206,6 +206,117 @@ test('S-028 AC4, AC5: a tap opens the panel, a dialog whose heading takes the fo
     p.win.dispatch('popstate');
     assert.deepEqual([p.float.open, p.entries.length], [false, 1], 'the phone\'s Back closes the panel alone');
     assert.deepEqual(p.kept, [true, false, true, false], 'a reload is told how it stood');
+  } finally { p.end(); }
+});
+
+// ---------- home has no bar (S-040) ----------
+const HOME = { address: '#/t/', place: { screen: 'home' } };
+/**
+ * page(), drawn as home: its line while a step is known to wait, and the Needs you tab on every screen. `there` and `on` answer true or
+ * false: a failed comparison of an element itself would write the whole page out, gigabytes of it.
+ */
+function homePage(o) {
+  const p = page(o);
+  const add = (attrs) => p.doc.querySelector('section.tl').append(domOf({ tag: 'button', attrs, children: ['x'] }));
+  const draw = (ids, where = HOME) => {
+    p.draw(model(ids), where);
+    add({ 'data-k': 'tl-tab-needs' });
+    if (where.place.screen === 'home' && ids.length) add({ 'data-needs-open': true });
+  };
+  const one = (k) => p.doc.querySelector(k);
+  return { ...p, draw, line: () => one('[data-needs-open]'), tab: () => one('[data-k="tl-tab-needs"]'),
+    there: () => p.bar() !== null && !p.bar().hidden, on: (el) => el !== null && p.doc.activeElement === el,
+    news: () => { const x = all(p.doc.body, '.new')[0]; return x ? x.textContent : null; },
+    said: () => all(p.layer(), '[role="status"]').map((x) => x.textContent).join('') };
+}
+const PROJECT = { address: '#/t/p/Service-Desk', place: { screen: 'project' } };
+
+test('S-040 AC1, AC3: no bar on home, at rest, scrolled or with a step newly there; it stands on every other screen but Needs you, also when opened from home', () => {
+  const p = homePage();
+  try {
+    p.draw(['a']);
+    assert.equal(p.there(), false);
+    p.scroll(300);
+    p.draw(['a', 'b']);
+    assert.equal(p.there(), false, 'scrolled down, a step new');
+    for (const screen of ['project', 'bell', 'more', 'words', 'records']) {
+      p.draw(['a', 'b'], { address: `#/t/${screen}`, place: { screen } });
+      assert.equal(p.there(), true, screen);
+      p.draw(['a', 'b']);
+      assert.equal(p.there(), false, `home again, from ${screen}`);
+    }
+    p.draw(['a', 'b'], { address: '#/t/needs', place: { screen: 'needs' } });
+    assert.equal(p.there(), false);
+  } finally { p.end(); }
+});
+
+test('S-040 AC2, AC3: a step found on home is said once, and brings the buttons back; a project opened within the 3 s shows "1 new" for what is left, and says nothing again', () => {
+  const p = homePage();
+  const root = p.doc.documentElement;
+  root.classList.toggle = (c, on) => (on ? root.classList.add(c) : root.classList.remove(c));
+  try {
+    p.draw(['a']);
+    p.win.dispatch('touchmove', { touches: [{}] });
+    p.scroll(300);
+    assert.equal(root.classList.contains('tl-gone'), true, 'scrolled down by a finger, the buttons are away');
+    p.draw(['a', 'b']);
+    assert.deepEqual([p.said(), p.news(), root.classList.contains('tl-gone')], ['1 new thing needs you, 2 in all', null, false]);
+    mock.timers.tick(2000);
+    const live = all(p.layer(), '[role="status"]')[0];
+    let again = 0;
+    const words = live.textContent;
+    Object.defineProperty(live, 'textContent', { get: () => words, set: () => { again += 1; }, configurable: true });
+    p.draw(['a', 'b'], PROJECT);
+    assert.equal(p.news(), '1 new');
+    assert.equal(again, 0, 'not said again');
+    mock.timers.tick(999);
+    assert.equal(p.news(), '1 new');
+    mock.timers.tick(1);
+    assert.equal(p.news(), null);
+  } finally { p.end(); }
+});
+
+test('S-040 AC2: a step found while the desk is hidden on home is said once when it is shown again', () => {
+  const p = homePage();
+  try {
+    p.draw(['a']);
+    p.doc.visibilityState = 'hidden';
+    p.draw(['a', 'b']);
+    assert.equal(p.said(), '');
+    p.doc.visibilityState = 'visible';
+    p.doc.dispatch('visibilitychange', {});
+    assert.deepEqual([p.said(), p.there()], ['1 new thing needs you, 2 in all', false]);
+    mock.timers.tick(3000);
+    p.doc.dispatch('visibilitychange', {});
+    assert.equal(p.said(), '');
+  } finally { p.end(); }
+});
+
+test('S-040 AC1, AC2: home\'s line opens the panel; closed, the focus is on the line again, or on the Needs you tab where the last step went meanwhile', () => {
+  for (const left of [['a', 'b'], []]) {
+    const p = homePage();
+    try {
+      p.draw(['a']);
+      p.tap(p.line());
+      assert.equal(p.float.open, true);
+      assert.equal(p.doc.activeElement.getAttribute('id'), 'tl-np-h');
+      p.draw(left);
+      assert.deepEqual([p.float.open, all(p.layer(), '[data-wait]').length, p.there()], [true, left.length, false], 'a read while it is open');
+      p.tap(all(p.layer(), '.tl-npscrim')[0]);
+      assert.equal(p.float.open, false);
+      assert.equal(p.on(left.length ? p.line() : p.tab()), true, left.length ? 'home\'s line' : 'the tab');
+    } finally { p.end(); }
+  }
+});
+
+test('S-040 AC2: a panel open on home before a reload opens again, with no bar, and closes to home\'s line', async () => {
+  const p = homePage({ wasOpen: true });
+  try {
+    p.draw(['a']);
+    await Promise.resolve();
+    assert.deepEqual([p.float.open, p.there()], [true, false]);
+    p.tap(all(p.layer(), '.tl-npscrim')[0]);
+    assert.deepEqual([p.float.open, p.on(p.line())], [false, true]);
   } finally { p.end(); }
 });
 

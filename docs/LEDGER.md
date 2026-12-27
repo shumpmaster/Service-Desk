@@ -3373,3 +3373,17 @@ options_considered: no, which would leave the check red
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes")
 proposed_by: check-author
 reversibility: reversible
+
+## L-0239 — L-0236's 24 px are counted from where the words ended before, not from the row's box
+date: 2026-12-27
+type: reading
+spec: S-035
+scope: P-005
+expires: never
+asked: L-0236 says "24 px in from the row's right edge". Which edge, as 24 px from the row's own box would leave 4 px under the bar's touch area?
+decision: The edge where the row's words end. The picture the owner chose from moves the time from 418 to 394 px on a screen of 440: 24 px in from where it ended before, 30 px in from the row's box, 2 px clear of the bar's touch area. The words "row's right edge" were loose; the owner's answer and the picture stand.
+licenses_next: S-035's locked check for the room
+options_considered: 24 px from the row's box, which no build could meet without lying under the bar
+decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
+proposed_by: check-author
+reversibility: reversible

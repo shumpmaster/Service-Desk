@@ -1,4 +1,4 @@
-// S-041 AC1 and AC3, join-test: S-041/J1: what a project's page ends with, and the pointer at its very end, beside the
+// S-041 AC1, AC2 and AC3, join-test: S-041/J1: what a project's page ends with, and the pointer at its very end, beside the
 // icons, which are no row. The Builder's own tests, over the fake document; every record here is MADE UP. Where the page
 // lands and what stands clear of the bottom buttons is measured in a browser by the locked checks (tests/acceptance/S-041/).
 import { test } from 'node:test';
@@ -102,4 +102,47 @@ test('S-041 J1: left beside the icons, the page is put back there by a reload: a
     open(world(PLAN, 6));
     assert.equal(under(), 150);
   }, { fresh: false });
+});
+
+test('S-041 AC2: the icons\' line, drawn shorter, keeps its height while its project\'s page is open; another width or text size, and the page opened afresh, start again', async () => {
+  const saved = ['style', 'getBoundingClientRect'].map((k) => [k, Object.getOwnPropertyDescriptor(FakeElement.prototype, k)]);
+  const wasStyle = globalThis.getComputedStyle;
+  const checking = world(PLAN, 3, { checks: { value: null, first: null, state: 'waiting', tipOf: () => null } });
+  await live(memoryStore(), ({ dom, tl, q, open }) => {
+    const NOTE = '[data-k="tl-key-note"]';
+    const now = { width: 400, font: '13px' };
+    const isNote = (x) => x.getAttribute('data-k') === 'tl-key-note';
+    const rect = FakeElement.prototype.getBoundingClientRect;
+    const [styles, lines] = [new WeakMap(), new WeakMap()]; // each drawn line's own style, and how many lines its words take
+    Object.defineProperty(FakeElement.prototype, 'style', { configurable: true, get() { if (!isNote(this)) return undefined; if (!styles.has(this)) styles.set(this, {}); return styles.get(this); } });
+    FakeElement.prototype.getBoundingClientRect = function noteRect() {
+      if (!isNote(this)) return rect.call(this);
+      return { ...rect.call(this), width: now.width, height: Math.max((lines.get(this) || 0) * 18, parseFloat(this.style.minHeight) || 0) };
+    };
+    globalThis.getComputedStyle = () => ({ fontSize: now.font });
+    const high = () => q(NOTE).getBoundingClientRect().height;
+    const draw = (n) => {
+      const old = q(NOTE);
+      open(checking);
+      // the desk patches the line on the screen by its attributes, and a style can't be set that way: it must have it already
+      if (old) assert.equal(old.style.minHeight, q(NOTE).style.minHeight);
+      lines.set(q(NOTE), n);
+      return high();
+    };
+    assert.equal(draw(5), 90, 'opened: no room but its own');
+    assert.deepEqual([draw(3), draw(3)], [90, 90], 'shorter, and drawn twice');
+    assert.deepEqual([draw(6), draw(4)], [108, 108], 'longer, then shorter');
+    now.width = 800;
+    lines.set(q(NOTE), 2);
+    dom.window.dispatch('resize');
+    assert.equal(high(), 36, 'the phone turned');
+    now.font = '19.5px';
+    lines.set(q(NOTE), 3);
+    assert.deepEqual([draw(3), draw(2)], [54, 54], 'another text size, then shorter');
+    tl.leftTimeline();
+    q('section.tl').remove();
+    assert.equal(draw(1), 18, 'opened afresh');
+  });
+  globalThis.getComputedStyle = wasStyle;
+  for (const [k, d] of saved) if (d) Object.defineProperty(FakeElement.prototype, k, d); else delete FakeElement.prototype[k];
 });

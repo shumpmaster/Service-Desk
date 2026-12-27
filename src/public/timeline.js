@@ -1270,6 +1270,19 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const heightNow = () => `${document.documentElement.scrollHeight} ${window.innerHeight}`;
   const noteHeight = () => { seenHeight = heightNow(); deskY = window.scrollY; };
   const watchesHeight = typeof ResizeObserver === 'function';
+  // S-041 AC2: the icons' line ends the page, and one drawn shorter would slide all in sight down at the page's very end. It
+  // keeps the height it had while its project's page is open, on the same width and text size. The line on the screen gets it
+  // too: a redraw patches that one by its attributes, and the page's own rules (CSP) let none of them set a style.
+  let noteRoom = null; // { at (its width and text size), px }
+  const seeNote = () => {
+    const el = typeof document !== 'undefined' && document.querySelector ? document.querySelector('[data-k="tl-key-note"]') : null;
+    const r = el && el.getBoundingClientRect();
+    if (!r || !r.height) return;
+    const at = `${r.width} ${typeof getComputedStyle === 'function' ? getComputedStyle(el).fontSize : ''}`;
+    if (noteRoom && noteRoom.at !== at && el.style) el.style.minHeight = '';
+    noteRoom = { at, px: el.getBoundingClientRect().height };
+    if (el.style) el.style.minHeight = `${noteRoom.px}px`;
+  };
   /** The desk drew: where that left the page. Its new height is noted by the observer, after the scroll it may cause is told. */
   const noteDrawn = () => { drawnAt = typeof performance === 'undefined' ? 0 : performance.now(); pressed = false; if (watchesHeight) deskY = window.scrollY; else noteHeight(); movedY = window.scrollY; };
   const scrolledByOwner = (y) => {
@@ -1959,10 +1972,10 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         markCentre();
       }, { passive: true });
       // the window's own change puts the pointer in the middle: what is held through it keeps its row, not its old line
-      window.addEventListener('resize', () => { keepCentre(null); for (const x of [read, lost]) if (x) x.y = null; markLong(); }, { passive: true });
+      window.addEventListener('resize', () => { keepCentre(null); for (const x of [read, lost]) if (x) x.y = null; markLong(); seeNote(); }, { passive: true });
       window.addEventListener('resize', noteHeight, { passive: true });
       if (watchesHeight) {
-        const seen = new ResizeObserver(() => { heldLate(); noteHeight(); });
+        const seen = new ResizeObserver(() => { seeNote(); heldLate(); noteHeight(); });
         for (const el of [document.documentElement, document.body]) if (el) seen.observe(el);
       }
       // piece 11: the map card's window, pan, arrow and taps (src/lib/tl-map.js), kept in this opening's page view
@@ -2102,6 +2115,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
      * desk knows (resolvePlace's): the connected projects, and whether an event or a step is in the records read.
      */
     view(hash, world) {
+      seeNote();
       const r = resolvePlace(hash, world);
       if (r.notFoundParts) {
         Object.assign(said, { address: r.address, line: r.notFoundParts });
@@ -2233,6 +2247,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (leaving && world && typeof world.left === 'function') world.left(wanted);
       if (page) wanted = r.place.project;
       else if (leaving) wanted = null;
+      if (leaving) noteRoom = null; // opened afresh, the line is as tall as its words
       readyPush(cameFrom, page && page.jumped ? { ...r.place, sheet: page.sheet, reader: page.reader } : r.place);
       cameFrom = r.place;
       desk.bar = float.drawn(home, { address: r.address, place: page && page.jumped && page.reader ? { ...r.place, reader: page.reader } : r.place, sheet: (page && page.sheet) || r.place.sheet || null });
@@ -2253,6 +2268,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       if (page) dropGone(tree);
       heldRowNow = page && reader ? { address: r.address, ...reader } : null;
       const node = domOf(tree);
+      const note = noteRoom && node.querySelector('[data-k="tl-key-note"]');
+      if (note && note.style) note.style.minHeight = `${noteRoom.px}px`;
       carryMark(node, Boolean(next));
       return { ...r, notFound, home, page, node };
     },
@@ -2343,7 +2360,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       held = null;
       cameFrom = null;
       if (wanted && world && typeof world.left === 'function') world.left(wanted);
-      wanted = null;
+      wanted = noteRoom = null;
     },
   };
   return api;

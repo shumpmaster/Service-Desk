@@ -34,6 +34,8 @@ const KEYS = {
 // SESSION_OPTIONAL): J13's screens read none of them, and the timeline reads them as written (S-020 J16, J17)
 const LATER_KEYS = { start: ['project', 'name', 'from_handover'], helper: ['project'], end: ['project', 'context_used', 'handover_required', 'handover', 'handed_on', 'snapshot'] };
 const LATER_LINES = { checkin: ['event', 'session', 'time', 'context_used'], correction: ['event', 'session', 'time', 'line', 'ended', 'why', 'by'] };
+/** Every kind of session line the desk knows, by its `event`. */
+export const LINE_EVENTS = new Set([...Object.keys(KEYS), ...Object.keys(LATER_LINES)]);
 export const REPORTED_KEYS = ['tokens', 'tool_uses', 'duration_ms'];
 const UTC_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(?:Z|\+00:00)$/;
 

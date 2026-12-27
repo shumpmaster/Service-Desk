@@ -7,8 +7,12 @@
 // in their fixed form: the start line's `name`, `project` and `from_handover`, the check-in and end lines'
 // `context_used`, and the end line's `handover_required`, `handover` and `snapshot`. A key absent, or present in a form
 // the desk's own check refuses, is `not recorded` (J17): no field is guessed and none is read in part (AC1).
-//  - A start line with no end line: the session is at work, `ended_at` null; a session with an end line
-//    and no handover file: no handover event (J1, awkward cases).
+//  - S-036 AC1: a session's last start or end says whether it has ended (`ended_at`, else null: no end is made up). One with
+//    no end is at work ("Running") only while it recorded something in the last 24 hours, by the read's own time: a line of
+//    its own, or a commit whose `Agent-Session:` trailer names it, on main or on a branch (`last_work_at`). After that it
+//    reads "Handed over, no end recorded" where a handover of its own is on record, else "No end recorded". `sittings`
+//    are its starts, each with the end that followed it. A session with an end line and no handover file: no handover
+//    event (J1, awkward cases).
 //  - A handover is joined to its session by the session id the file names as its writer on line 3
 //    ("Written by the Chief of Staff (<session id>) …"; README open point 14). A handover file no
 //    session's lines name is an event only where its path names the item (J16's awkward case), its piece
@@ -18,7 +22,7 @@
 //    its lines are read. A path the read holds wins over it.
 //  - `helpers` are the session's `helper` lines as they record them; none recorded is an empty list.
 
-import { NR, map, list, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath, filesOf } from './eventbase.js';
+import { NR, ms, map, list, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath, filesOf, sessionIdOf as idInTrailer } from './eventbase.js';
 import { stateWord } from './states.js';
 
 export const SESSION_ROLE = 'Chief of Staff';
@@ -81,19 +85,33 @@ export function snapshotOk(v) {
 }
 const has = (o, k) => Boolean(o) && Object.prototype.hasOwnProperty.call(o, k);
 
+export const SILENT_MS = 24 * 3600_000; // S-036 AC1
+export const NO_END = 'No end recorded';
+export const HANDED_NO_END = 'Handed over, no end recorded';
+/** What a session (J16's object) reads as at `at` (milliseconds or a written time): { state, word, at_work, turns } , `turns` the moment a running one no longer does. */
+export function sessionState(s, at) {
+  const now = typeof at === 'number' ? at : ms(at);
+  if (s.ended_at !== null) return { state: 'done', word: stateWord('done'), at_work: false, turns: null };
+  const last = ms(s.last_work_at);
+  const running = !Number.isFinite(now) || !Number.isFinite(last) || now - last <= SILENT_MS;
+  if (running) return { state: 'running', word: stateWord('running'), at_work: true, turns: Number.isFinite(last) ? last + SILENT_MS : null };
+  return { state: 'other', word: stateWord('other', s.handover ? HANDED_NO_END : NO_END), at_work: false, turns: null };
+}
+
 /** `{ events, sessions }` for the session lines and handovers of every project of a read. */
-export function readSessions(input) {
+export function readSessions(input, options = {}) {
   const events = [];
   const sessions = [];
+  const now = ms((input && input.now) || options.now);
   for (const p of (input && input.projects) || []) {
-    const r = readProjectSessions(p);
+    const r = readProjectSessions(p, now, options.turns);
     events.push(...r.events);
     sessions.push(...r.sessions);
   }
   return { events, sessions };
 }
 
-function readProjectSessions(p) {
+function readProjectSessions(p, now, turns = null) {
   const repo = p.project; // J1's `project`: the repository as the read names it (`<owner>/<repo>`)
   const files = map(p.files);
   const idx = commitIndex(p);
@@ -108,7 +126,7 @@ function readProjectSessions(p) {
   const bySession = new Map();
   if (lineFiles.length || held.length) {
     for (const c of idx.all()) {
-      const id = String(commitInfo(c).tr['Agent-Session'] || '').trim().split('/')[0];
+      const id = idInTrailer(commitInfo(c).tr['Agent-Session']);
       if (!id) continue;
       if (!bySession.has(id)) bySession.set(id, []);
       bySession.get(id).push(c);
@@ -123,6 +141,14 @@ function readProjectSessions(p) {
     const id = String(start.session);
     named.add(id);
     const end = ls.filter((l) => l.event === 'end' && l.session === id).pop() || null;
+    const turnsOf = ls.filter((l) => (l.event === 'start' || l.event === 'end') && l.session === id);
+    const over = turnsOf[turnsOf.length - 1].event === 'end';
+    const sittings = [];
+    for (const l of turnsOf) {
+      if (l.event === 'start') sittings.push({ started_at: l.time || NR, ended_at: null });
+      else if (sittings.length && sittings[sittings.length - 1].ended_at === null) sittings[sittings.length - 1].ended_at = l.time || NR;
+    }
+    const written = ls.filter((l) => l.session === undefined || l.session === id).flatMap((l) => [l.time, l.started, l.ended]);
     const helpers = ls.filter((l) => l.event === 'helper').map((l) => ({
       role: l.role === undefined ? NR : l.role,
       started: l.started || NR,
@@ -146,7 +172,9 @@ function readProjectSessions(p) {
       session: id,
       role: SESSION_ROLE,
       started_at: start.time || NR,
-      ended_at: end ? (end.time || NR) : null,
+      ended_at: over ? (end.time || NR) : null,
+      sittings,
+      last_work_at: lastWork(id, written),
       doing: typeof start.doing === 'string' && start.doing.trim() ? start.doing : NR, // a blank `doing` is not recorded (AC1)
       name: nameOk(start.name) ? start.name : NR,
       projects: items.length ? items.map((project) => ({ project, part: NR })) : NR,
@@ -159,37 +187,46 @@ function readProjectSessions(p) {
       helpers,
       snapshot: end && has(end, 'snapshot') && snapshotOk(end.snapshot) ? end.snapshot : NR,
     });
-    startOf({ id, path, line: start._line, doing: start.doing, time: start.time, ended: Boolean(end), items, mine });
+    startOf({ s: sessions[sessions.length - 1], path, line: start._line, doing: start.doing, time: start.time, items, mine });
   }
   for (const { path, line, session: s } of held) {
     if (named.has(s.session)) continue;
     named.add(s.session);
     const mine = handovers.filter((h) => h.writer === s.session);
-    sessions.push(s.handover === null && mine.length ? { ...s, handover: mine[mine.length - 1].path } : s);
-    startOf({ id: s.session, path, line, doing: s.doing, time: s.started_at, ended: s.ended_at !== null, items: list(s.projects).map((x) => x.project), mine });
+    const as = { ...s, handover: s.handover === null && mine.length ? mine[mine.length - 1].path : s.handover, last_work_at: lastWork(s.session, [s.last_work_at, s.started_at, s.ended_at]) };
+    sessions.push(as);
+    startOf({ s: as, path, line, doing: s.doing, time: s.started_at, items: list(s.projects).map((x) => x.project), mine });
+  }
+
+  /** The time of a session's last recorded work: the latest of `times` (its lines') and of its own commits, as UTC; or `not recorded`. */
+  function lastWork(id, times) {
+    const all = [...times.map(ms), ...(bySession.get(id) || []).map((c) => ms(commitInfo(c).committerDate))].filter(Number.isFinite);
+    return all.length ? new Date(all.reduce((a, b) => Math.max(a, b))).toISOString().replace(/\.000Z$/, 'Z') : NR;
   }
 
   /** A session's start, placed by its own record or by its commits. */
-  function startOf({ id, path, line, doing, time, ended, items, mine }) {
+  function startOf({ s, path, line, doing, time, items, mine }) {
+    const id = s.session;
     const w = writtenBy(idx.addedBy(path));
     // AC51 (specs/S-020.md:448), AC2: until a session's own record names its project, it is placed in a
     // project only where its own commits (by their `Agent-Session:` trailer) touch that project's piece of
     // work, marked reconstructed with those commits as its support; its own session lines and handovers
     // are no piece of work.
     // The files a commit is known to touch are GitHub's own list where a read holds it; the desk's page reads hold the
-    // commit that added each record file (S-025 AC1), which touched that file, so they place a session too. A session
-    // still open is not placed by those: S-025 AC8 reads At work now as naming no such session.
+    // commit that added each record file (S-025 AC1), which touched that file, so they place a session too.
     const mineC = bySession.get(id) || [];
-    const touched = (c) => itemsOf(ended ? filesOf(c) : list(c.files));
+    const touched = (c) => itemsOf(filesOf(c));
     const own = mineC.filter((c) => touched(c).length);
     const worked = [...new Set(own.flatMap(touched))].sort();
     // its own record names its piece of work (batch 1's `project`): placed by that record, not reconstructed (AC51)
     const byRecord = items.length > 0;
     const pieces = byRecord ? items : worked;
+    const st = sessionState(s, now);
+    if (Array.isArray(turns) && st.turns !== null) turns.push({ id: `${repo}/session start/${id}`, after: new Date(st.turns).toISOString() });
     events.push(makeEvent(repo, {
       kind: 'session start', sourceId: id, source: fileSource(p, path, line),
       title: typeof doing === 'string' && doing.trim() ? doing : NR,
-      state: ended ? 'done' : 'running', word: stateWord(ended ? 'done' : 'running'),
+      state: st.state, word: st.word,
       who: ROLE_ID, writer: `agent ${ROLE_ID}`,
       occurred_at: time || NR, recorded_at: w.recorded_at,
       session: { id, from: 'session lines' },

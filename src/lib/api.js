@@ -167,6 +167,7 @@ const ISO_RE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,9})?Z$/;
 const PAGE_PATH_RE = /^(?!.*(?:^|\/)\.\.?(?:\/|$))[A-Za-z0-9._@+-][A-Za-z0-9._@+\/-]{0,299}$/;
 const PAGE_LAST = 100_000;
 const STATUS_FILE_RE = /^status\/[A-Z]+-[0-9]+\.toml$/;
+const DATED_FILE_RE = /^(?:specs\/S-\d+(?:-[A-Za-z0-9._-]*)?|experiments\/[A-Za-z0-9][A-Za-z0-9._-]*)\.md$/;
 export function pageItemOf(x) {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
   const sha = (v) => typeof v === 'string' && SHA_RE.test(v);
@@ -180,8 +181,8 @@ export function pageItemOf(x) {
     case 'history': return keys('path', 'sha', 'page') && typeof x.path === 'string' && PAGE_PATH_RE.test(x.path) && sha(x.sha) && pg(x.page)
       ? { k: 'history', path: x.path, sha: x.sha, page: x.page } : null;
     case 'ledgerAt': return keys('ref') && sha(x.ref) ? { k: 'ledgerAt', ref: x.ref } : null;
-    // S-023 AC2: a missing card's status file as it stood at a commit, and nothing else
-    case 'fileAt': return keys('path', 'ref') && typeof x.path === 'string' && STATUS_FILE_RE.test(x.path) && sha(x.ref) ? { k: 'fileAt', path: x.path, ref: x.ref } : null;
+    // S-023 AC2: a missing card's status file as it stood at a commit; S-036 AC2: a spec or an experiment, as main got it; nothing else
+    case 'fileAt': return keys('path', 'ref') && typeof x.path === 'string' && (STATUS_FILE_RE.test(x.path) || DATED_FILE_RE.test(x.path)) && sha(x.ref) ? { k: 'fileAt', path: x.path, ref: x.ref } : null;
     case 'compare': return keys('base', 'head', 'page') && sha(x.base) && sha(x.head) && pg(x.page) ? { k: 'compare', base: x.base, head: x.head, page: x.page } : null;
     default: return null;
   }
@@ -200,13 +201,12 @@ function validateBlobs(body, config) {
   if (compare.some((c) => !c || typeof c !== 'object' || Array.isArray(c) || typeof c.base !== 'string'
     || typeof c.head !== 'string' || !SHA_RE.test(c.base) || !SHA_RE.test(c.head))) return { error: 'bad compare' };
   const pairs = [...new Map(compare.map((c) => [`${c.base}...${c.head}`, { base: c.base, head: c.head }])).values()];
-  // J12 (2026-10-16): the optional `pulls` field, { after: null | "<cursor>" }; a v3 project's only.
+  // J12 (2026-10-16): the optional `pulls` field, { after: null | "<cursor>" }; any project's (S-036 AC6).
   let pulls = null;
   if (body.pulls != null) {
     const pl = body.pulls;
     if (typeof pl !== 'object' || Array.isArray(pl) || Object.keys(pl).some((k) => k !== 'after')) return { error: 'bad pulls' };
     if (pl.after != null && (typeof pl.after !== 'string' || !PULLS_CURSOR_RE.test(pl.after))) return { error: 'bad pulls cursor' };
-    if (project.model !== 'v3') return { error: 'pulls are read for v3 projects only' };
     pulls = { after: pl.after == null ? null : pl.after };
   }
   // J20 (2026-10-18): the optional `files` field, open pull requests' numbers, each one page of its

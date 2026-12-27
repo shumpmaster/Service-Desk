@@ -19,8 +19,8 @@ const J1_FIELDS = ['id', 'project', 'kind', 'kind_name', 'title', 'plain_title',
   'supported_by', 'kept', 'waits_on_owner', 'follows', 'rolls_into'];
 const J1_KINDS = ['branch', 'commit', 'pull request', 'check', 'review', 'merge', 'deploy', 'gate', 'decision', 'research', 'stop',
   'session start', 'handover', 'other'];
-// J16's session, its fields in J16's order (specs/S-020.md:720).
-const J16_FIELDS = ['session', 'role', 'started_at', 'ended_at', 'doing', 'name', 'projects', 'started_from', 'handover', 'handover_needed',
+// J16's session, its fields in J16's order (specs/S-020.md:720), and S-036 J1's two after its end.
+const J16_FIELDS = ['session', 'role', 'started_at', 'ended_at', 'sittings', 'last_work_at', 'doing', 'name', 'projects', 'started_from', 'handover', 'handover_needed',
   'context_share', 'tokens', 'helpers'];
 
 // join-test: S-020/J1 join-test: S-020/J16

@@ -26,7 +26,6 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { weekStart, nextWeekStart } from '../lib/metrics.js';
 import { buildModel, missingCards, neededReads, parseRecord, recordKind } from '../lib/model.js';
-import { PULLS_MAX } from '../lib/pulls.js';
 import { DEPLOY_WORKFLOW, GOVERNANCE_WORKFLOW, classifyPull, parsePulls } from '../lib/records.js';
 import { dayDateTime, dayKey, durationText } from '../lib/timefmt.js';
 import { stateWord } from '../lib/states.js';
@@ -468,7 +467,7 @@ export async function sampleOf({ week, clones, seed, get = ghGet, config, now = 
     const head = text(git, ['rev-parse', `refs/remotes/origin/${project.defaultBranch}`]).trim();
     const pulls = { all: [], open: [] };
     for (let next = `${repo}/pulls?state=open&per_page=100`; next;) { const r = read.list(next, 'the open pull requests'); pulls.open.push(...r.v); next = r.next; }
-    if (project.model === 'v3') for (let next = `${repo}/pulls?state=all&base=${encodeURIComponent(project.defaultBranch)}&sort=created&direction=desc&per_page=100`; next && pulls.all.length <= PULLS_MAX;) { const r = read.list(next, 'its pull requests'); pulls.all.push(...r.v); next = r.next; }
+    for (let next = `${repo}/pulls?state=all&base=${encodeURIComponent(project.defaultBranch)}&sort=created&direction=desc&per_page=100`; next;) { const r = read.list(next, 'its pull requests'); pulls.all.push(...r.v); next = r.next; }
     const { value } = makeSet({ project, dir: git, commit: head, pulls: pullsFor(project, pulls, () => true, mergeWords(git, pulls.all)), at: iso(now - (now % 1000)), run: '1' }).list.built;
     // a pull request on the owner's list now reads so on its own row (tl-page.js asListed)
     const listed = new Set(parsePulls([JSON.stringify(pulls.open)]).pulls.filter((p) => classifyPull(p, project).flagged).map((p) => `https://github.com/${project.repo}/pull/${p.number}`));

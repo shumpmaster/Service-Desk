@@ -17,8 +17,8 @@ test('main moved on: the open, changed and new session files go in one of the fi
   await o.look(5);
   const m = o.model();
   assert.equal(m.parts.sessions, true, 'no longer checking');
-  // the one the set held open has ended; the unchanged one that had ended needs no read
-  assert.deepEqual(m.openSessions, []);
+  // the one the set held open has ended; the unchanged one that had ended needs no read; the one opened again after its end is at work (S-036 AC1)
+  assert.deepEqual(m.openSessions.map((s) => s.session), [S.again]);
   const ended = (sid) => m.sessions.find((s) => s.session === sid).ended_at;
   assert.deepEqual([ended(S.open), ended(S.ended)], ['2026-10-06T12:36:00Z', '2026-10-06T08:30:00Z']);
   const [first, ...rest] = ofSessions(o);
@@ -56,7 +56,7 @@ test('their read fails: nobody is told as at work or as ended on the set\'s word
   await o.stop();
 });
 
-test('S-020 AC49, S-027 AC2: the pull requests refused, the list can\'t be built again: the row says what is known and what can\'t be checked, with a still mark, for as long as it lasts; answered, it says who was last', async () => {
+test('S-020 AC49, S-027 AC2: the pull requests refused, the list can\'t be built again: the row says what is known and what can\'t be checked, with a still mark, for as long as it lasts; answered, it says who is at work', async () => {
   const say = { pulls: 'refused' };
   const o = await opening(at, github(NEW, merged, say), phoneOf(), null, null, { on: true }, true);
   const find = (x) => (!x || typeof x !== 'object' ? null : x.attrs && x.attrs['data-k'] === 'tl-at-work' ? x : x.children.map(find).find(Boolean));
@@ -72,8 +72,8 @@ test('S-020 AC49, S-027 AC2: the pull requests refused, the list can\'t be built
   }
   say.pulls = 'answers';
   for (let n = 0; n < 70 && !o.model().parts.sessions; n++) await o.look(60);
-  assert.equal(row()[0], 'd idle');
-  assert.match(row()[1], /Last one: The bell, ended /);
+  assert.equal(row()[0], 'd');
+  assert.match(row()[1], /1 session at work here/); // the one opened again after its end (S-036 AC1)
   await o.stop();
 });
 

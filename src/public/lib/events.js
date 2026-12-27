@@ -19,7 +19,7 @@
 //    `no longer kept` event; with no other record naming it, there is no event.
 
 import { runState, commitStatusState, deploymentState, stateWord } from './states.js';
-import { specMilestones, runOf, withRun, writerOfRole } from './eventbase.js';
+import { sessionOf, specMilestones, runOf, withRun, writerOfRole } from './eventbase.js';
 
 export const NR = 'not recorded';
 
@@ -95,13 +95,15 @@ function offsetKnown(...times) {
   return !times.some((t) => typeof t === 'string' && t !== NR && /-00:00$/.test(t));
 }
 
-function sessionOf(trailerValue) {
-  if (!trailerValue) return NR;
-  // S-022 AC7: `<session id>/<role>-<brief>` (Model-Lab's helper form) names the session before the first `/`
-  const id = String(trailerValue).trim().split('/')[0];
-  // A headless run's id (`gha-<run>`) names no session until the batch 1 record for T3 does (J1).
-  if (!id || /^gha-/.test(id)) return NR;
-  return { id, from: 'trailer' };
+/** T11's outcome of a pull request, as its own step takes it: from a body in T12's form, opened after its project took T11. */
+const outcomeOfPull = (slug, pr) => {
+  const body = String((pr && pr.body) || '').replace(/\r\n?/g, '\n');
+  return /^## Purpose[ \t]*$/m.test(body) && takenBy(slug, pr.created_at) ? prOutcome(body) : NR;
+};
+/** S-036 AC3: a merge's outcome: its message's own `Outcome:` line, wherever it stands, since its project took T11; else its pull request's; else none. */
+function mergeOutcome(slug, i, pr) {
+  const own = i && takenBy(slug, i.committerDate) ? /^Outcome:[ \t]*(\S.*?)[ \t]*$/m.exec(i.message.replace(/\r\n?/g, '\n')) : null;
+  return own ? own[1] : outcomeOfPull(slug, pr);
 }
 
 function milestonesOf(body) {
@@ -256,7 +258,7 @@ function readProject(p, options) {
     }
     out.push(make({
       kind: 'merge', sourceId: sha, source: commitUrl(sha),
-      title: first(pr && pr.title, i && i.message.split('\n')[0]),
+      title: first(pr && pr.title, i && i.message.split('\n')[0]), outcome: mergeOutcome(slug, i, pr),
       state: 'done', word: 'Merged',
       who, writer, reconstructed, supported_by: supported,
       occurred_at: first(pr && pr.merged_at, i && i.authorDate), recorded_at: first(i && i.committerDate, pr && pr.merged_at),
@@ -270,13 +272,30 @@ function readProject(p, options) {
   // the first commit that carries each session's trailer and names its agent, found once
   let agents = null;
   const agentsOf = () => agents || (agents = [...commitIndex.values()].map(cInfo).filter((i) => i.agent));
+  /**
+   * S-036 AC3: the commit a pull request was opened at, whose author opened it: of its commits held (its own, and its
+   * branch's), the newest made by that moment; none where every one held is newer. Where its opening is in no record read,
+   * its head commit.
+   */
+  const openedAt = (pr, head) => {
+    const at = ms(pr.created_at);
+    if (!Number.isFinite(at)) return head;
+    const ref = pr.head && pr.head.ref;
+    const theirs = [...list(map(p.pull_commits)[pr.number]), ...(ref && !pr.merged_at ? list(map(p.branch_commits)[ref]) : []), ...(head ? [head] : [])];
+    const made = (c) => ms(c.commit && c.commit.committer && c.commit.committer.date);
+    const later = (c, x) => made(c) > made(x) || (made(c) === made(x) && list(c.parents).some((q) => q && q.sha === x.sha));
+    let newest = null;
+    for (const c of theirs) if (c && made(c) <= at && (!newest || later(c, newest))) newest = c;
+    return newest;
+  };
   for (const pr of pulls) {
     const n = pr.number;
     // AC2: one no read gives, known only by the merge commits that name it (pullcommits.js pullsOfMerges)
     const rests = list(pr.from_merge).map(commitUrl);
     const head = byPrefix(pr.head && pr.head.sha) || list(map(p.pull_commits)[n]).slice(-1)[0];
-    let v = viaCommit(head);
-    if (v.who === NR) {
+    const opened = openedAt(pr, head);
+    let v = viaCommit(opened);
+    if (v.who === NR && (opened || !head)) {
       // The body's session link, where a commit of the read carries that session's trailer.
       const link = /claude\.ai\/code\/(session_[A-Za-z0-9]+)/.exec(String(pr.body || ''));
       const named = link && agentsOf().find((i) => String(i.tr['Agent-Session']).startsWith(link[1]));
@@ -294,7 +313,7 @@ function readProject(p, options) {
     const prMilestones = milestonesOf(body) !== NR ? milestonesOf(body) : (specOfMerge && specMilestones(p, specOfMerge[1])) || NR;
     out.push(Object.assign(make({
       kind: 'pull request', sourceId: String(n), source: first(pr.html_url, pullUrl(n)),
-      title: first(pr.title, NR), plain_title: t11 ? pr.title : NR, outcome: t11 ? prOutcome(body) : NR,
+      title: first(pr.title, NR), plain_title: t11 ? pr.title : NR, outcome: outcomeOfPull(slug, pr),
       state: st, word,
       who: v.who, writer: 'GitHub', reconstructed: v.reconstructed || rests.length > 0, supported_by: [...rests, ...v.supported_by.filter((x) => !rests.includes(x))], session: v.session,
       // AC2: when it was opened is in no record read, so it stands where its merge is recorded

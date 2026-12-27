@@ -40,7 +40,7 @@ import { STANDARD_MILESTONES } from './timeline.js';
 import { planMilestones } from './eventnumbers.js';
 import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.js';
 import { textOf } from './tl-shell.js';
-import { SESSION_ITEMS, sessionIdOf, placedSessions, listedEvents } from './sessionevents.js';
+import { SESSION_ITEMS, sessionIdOf, placedSessions, listedEvents, sessionState } from './sessionevents.js';
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, titleOf, plainMarks, refOf, NR as SNR,
   sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, writerWords, ownerMark, ownerMarkNode, ownerWordsOf, ownerWordsNode, recordedBy, STATE_CLASS, fileWords, rolledWords, SHEET_WORDS } from './tl-sheets.js';
@@ -608,7 +608,7 @@ export function pageModel(input) {
     workflow: r.name || NR, status: r.status, since: r.run_started_at || r.created_at || NR, html_url: r.html_url || NR }));
   const mine = lp.mine;
   // the lines of one still to be read may say it has ended (`sessionsUnread`: the sessions are those known so far)
-  const open_ = state === 'cant' || !parts.sessions ? [] : mine.filter((s) => s.ended_at == null);
+  const open_ = state === 'cant' || !parts.sessions ? [] : mine.filter((s) => sessionState(s, now).at_work); // S-036 AC1: not one silent for a day
   // J15: a failed read of the runs at work is "unknown", never "no run" nor the list of an earlier read
   const pipeline = state === 'cant' || state === 'error' || input.runsFailed === true ? 'unknown' : !parts.runs ? 'checking' : null;
   const atWork = { project, runs: pipeline === 'unknown' ? [] : runs, sessions: open_.map((s) => s.session), pipeline };
@@ -1649,7 +1649,7 @@ export function sessionsNode(m, on = null) {
   const k = m.openSessions.length;
   const checking = `Checking ${m.name}…`;
   const rows = m.sessions.map((s) => {
-    const at = s.ended_at == null && m.state !== 'cant' && m.parts.sessions;
+    const at = m.openSessions.includes(s);
     return n('li', { class: `tl-ses${s.session === on ? ' on' : ''}`, 'data-session': s.session, 'aria-current': s.session === on ? 'true' : null },
       n('p', { class: 'st' }, n('i', { class: `d${at ? '' : ' idle'}`, 'aria-hidden': 'true' }),
         at ? `At work since ${clockWords(s.started_at, m.now, m.tz)}` : s.ended_at && m.parts.sessions ? `Ended ${clockWords(s.ended_at, m.now, m.tz)}` : `Began ${clockWords(s.started_at, m.now, m.tz)}`),

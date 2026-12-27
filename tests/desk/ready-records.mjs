@@ -6,9 +6,10 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { handle } from '../../src/lib/api.js';
 import { _resetKeyCache } from '../../src/lib/access.js';
-import { createDesk } from '../../src/lib/scheduler.js';
+import { createDesk, pageStoreName } from '../../src/lib/scheduler.js';
 import { createStore, memoryPageStore } from '../../src/lib/store.js';
-import { deskWorld } from '../../src/public/timeline.js';
+import { READY_VERSION } from '../../src/lib/ready.js';
+import { BUILT_FORM, deskWorld } from '../../src/public/timeline.js';
 import { CONFIG, ENV, certsRoute, fakeClock, goodClaims, makeKey, request, signJwt } from './helpers.mjs';
 
 const GIT_ENV = { PATH: process.env.PATH, HOME: '/nonexistent', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', TZ: 'UTC', LC_ALL: 'C.UTF-8' };
@@ -64,14 +65,14 @@ export function makeRepo(dir, more = []) {
 /** The fixed repository's pull requests, as readPulls gives them: one merged, one open. */
 export function fixedPulls(project, git) {
   const body = 'x\n\n## What this means for you\nThe times read right.\n\nMilestone: M1\n\n## Purpose\nTell the times.\n';
-  const merge = git(['log', '--merges', '-1', '--format=%H', 'main']).trim();
+  const merge = git(['log', '--merges', '--grep=^Merge pull request #1 ', '-1', '--format=%H', 'main']).trim();
   const node = (n, title, head, over) => ({ number: n, title, body, state: 'OPEN', createdAt: `2026-10-0${n + 3}T09:30:00Z`, mergedAt: null, closedAt: null, headRefName: head, mergeCommit: null,
     changedFiles: 1, files: { nodes: [{ path: 'src/times.js' }] }, commits: { nodes: [] }, ...over });
   const nodes = [node(2, 'A quieter bell', 'build/bell'), node(1, 'The times are told', 'build/times', { state: 'MERGED', mergedAt: '2026-10-05T09:00:00Z', closedAt: '2026-10-05T09:00:00Z',
     mergeCommit: { oid: merge, message: git(['log', '-1', '--format=%B', merge]).trimEnd(), author: { name: 'orchestrator' } } })];
   const open = [{ number: 2, title: 'A quieter bell', body, state: 'open', created_at: nodes[0].createdAt, updated_at: nodes[0].createdAt, draft: false, user: { login: 'owner' }, base: { ref: 'main', repo: { default_branch: 'main' } },
     head: { ref: 'build/bell', sha: git(['rev-parse', 'build/bell']).trim() } }];
-  return { project: project.repo, open: [JSON.stringify(open)], pages: project.model === 'v3' ? [JSON.stringify({ data: { repository: { pullRequests: { pageInfo: { hasNextPage: false, endCursor: null }, nodes } } } })] : [] };
+  return { project: project.repo, open: [JSON.stringify(open)], pages: [JSON.stringify({ data: { repository: { pullRequests: { pageInfo: { hasNextPage: false, endCursor: null }, nodes } } } })] };
 }
 
 /** GitHub over a full copy at `dir` (its origin/main), for one project: its records from Git, its pull requests as given, everything else empty. */
@@ -91,7 +92,8 @@ export function githubOver(dir, project, pulls) {
   const main = commits([head]);
   const refs = git('for-each-ref', '--format=%(refname:lstrip=3) %(objectname)', 'refs/remotes/origin').split('\n').filter((l) => l && !l.startsWith('HEAD ')).map((l) => l.split(' '));
   const tips = new Map([...main, ...commits(['--no-walk', ...new Set(refs.map((r) => r[1]))])].map((c) => [c.sha, c]));
-  const entries = git('ls-tree', '-r', '-l', '-z', head).split('\0').filter(Boolean).map((l) => { const t = l.indexOf('\t'); const [meta, path] = [l.slice(0, t), l.slice(t + 1)]; const [mode, type, sha, size] = meta.split(/\s+/); return { path, mode, type, sha, size: Number(size) || 0 }; });
+  const treeOf = (ref) => git('ls-tree', '-r', '-l', '-z', ref).split('\0').filter(Boolean).map((l) => { const t = l.indexOf('\t'); const [meta, path] = [l.slice(0, t), l.slice(t + 1)]; const [mode, type, sha, size] = meta.split(/\s+/); return { path, mode, type, sha, size: Number(size) || 0 }; });
+  const entries = treeOf(head);
   const J = (v, h = {}) => new Response(typeof v === 'string' ? v : JSON.stringify(v), { headers: h });
   return async (url, init = {}) => {
     const u = new URL(String(url));
@@ -109,7 +111,16 @@ export function githubOver(dir, project, pulls) {
     if (p === '/branches/main') return J({ name: 'main', commit: { sha: head, commit: { tree: { sha: treeSha }, committer: { date: at } } } });
     if (p === '/pulls') return J(q.get('state') === 'open' ? pulls.open[0] : []);
     if (/^\/pulls\/\d+\/(files|commits)$/.test(p)) return J([]);
-    if (p.startsWith('/git/trees/')) return J({ sha: treeSha, truncated: false, tree: entries });
+    const c = /^\/compare\/([0-9a-f]{40})\.\.\.([0-9a-f]{40})$/.exec(p);
+    if (c) {
+      const got = commits(['--topo-order', `${c[1]}..${c[2]}`]).reverse();
+      const behind = Number(git('rev-list', '--count', `${c[2]}..${c[1]}`));
+      const files = git('diff', '--raw', '--no-abbrev', '--no-renames', `${c[1]}...${c[2]}`).split('\n').filter(Boolean).map((l) => { const [m, path] = l.split('\t'); const x = m.split(' '); return { filename: path, status: { A: 'added', D: 'removed' }[x[4]] || 'modified', sha: x[3] }; });
+      const last = Math.ceil(got.length / 100) || 1;
+      return J({ status: !got.length ? (behind ? 'behind' : 'identical') : behind ? 'diverged' : 'ahead', ahead_by: got.length, behind_by: behind, total_commits: got.length, commits: got.slice((n - 1) * 100, n * 100), files: n === 1 ? files : [] },
+        last > 1 ? { Link: `<${u.href.replace(/&page=\d+/, '')}&page=${last}>; rel="last"` } : {});
+    }
+    if (p.startsWith('/git/trees/')) { const sha = p.split('/').pop(); return J(sha === head || sha === treeSha ? { sha: treeSha, truncated: false, tree: entries } : { sha, truncated: false, tree: treeOf(sha) }); }
     if (p.startsWith('/git/blobs/')) return new Response(run(['cat-file', 'blob', p.split('/').pop()]));
     if (p.startsWith('/contents/')) return new Response(run(['cat-file', 'blob', `${q.get('ref')}:${decodeURIComponent(p.slice(10))}`]));
     if (p === '/commits' && q.get('path')) return paged(commits([q.get('sha') === 'main' ? head : q.get('sha'), '--', q.get('path')]));
@@ -122,9 +133,10 @@ export function githubOver(dir, project, pulls) {
 
 /**
  * The desk's own read of a project, whole, as a phone makes it today: the real scheduler, server and page code over
- * githubOver. Returns { read (the kept read, its built list in it), minutes, nowMs (when the list was built) }.
+ * githubOver, or, with `from` ({ packed: packSet's (null: none to be had), commit, run, at, kept (what the phone kept before) }), a phone that is offered that ready-made set.
+ * Returns { read (the kept read, its built list in it), minutes, nowMs (when the list was built) }.
  */
-export async function deskRead(project, dir, pulls, start, maxMinutes = 90) {
+export async function deskRead(project, dir, pulls, start, maxMinutes = 90, from = null) {
   const key = await makeKey('ready');
   _resetKeyCache();
   const jwt = await signJwt(key, goodClaims({ exp: Math.floor(start / 1000) + 864000, iat: Math.floor(start / 1000) - 60 }));
@@ -137,6 +149,7 @@ export async function deskRead(project, dir, pulls, start, maxMinutes = 90) {
   const call = async (path, body) => {
     open += 1;
     calls += 1;
+    if (path === '/api/blobs') asked.push(body);
     try {
       const res = await handle({ request: request(path, { jwt, body }), env: ENV }, path === '/api/poll' ? 'poll' : 'blobs', { config, now: () => clock.now(),
         fetch: async (u, i) => { const c = certs(String(u)); return c ? new Response(c.body) : github(u, i); } });
@@ -144,20 +157,26 @@ export async function deskRead(project, dir, pulls, start, maxMinutes = 90) {
     } finally { open -= 1; }
   };
   const pageStore = memoryPageStore();
-  const desk = createDesk({ config, call, clock, store: createStore(null), pageStore, isVisible: () => true, onChange: () => {}, j11: true });
+  const asked = [];
+  const took = [];
+  if (from && from.kept) await pageStore.save(pageStoreName(project.name), structuredClone(from.kept));
+  const ready = async ({ part }) => { took.push(part); return !from.packed ? { failed: true, none: true } : ({ ok: true, bytes: from.packed[part].bytes, named: { project: project.repo, version: READY_VERSION, part, commit: from.commit, run: from.run, made_at: from.at, sha256: from.packed[part].sha256 } }); };
+  ready.begun = () => null;
+  const desk = createDesk({ config, call, clock, store: createStore(null), pageStore, isVisible: () => true, onChange: () => {}, j11: true, ...(from ? { ready, builtForm: BUILT_FORM, startedAt: start } : {}) });
   const settle = async () => { for (let still = 0, c = calls; still < 3; c = calls) { await new Promise((r) => setTimeout(r, 3)); still = open === 0 && c === calls ? still + 1 : 0; } };
   const world = () => deskWorld([{ project, model: desk.model(project.name), snap: desk.snapshot(project.name) }], desk, clock.now());
   desk.start();
+  if (from) world().shown(project.repo); // opened at the project's page, not on home first
   await clock.runUntil(start + 10);
   await settle();
   world().shown(project.repo);
   await settle();
   let minutes = 0;
-  while (minutes < maxMinutes && !(desk.pageReads(project.name).done && !desk.snapshot(project.name).pulls.unread)) { await clock.runUntil(clock.now() + 60_000); await settle(); minutes += 1; }
+  while (minutes < maxMinutes && !(desk.pageReads(project.name).done && !desk.snapshot(project.name).pulls.unread)) { if (from) world(); await clock.runUntil(clock.now() + 60_000); await settle(); minutes += 1; }
   const nowMs = clock.now();
   world();
   desk.keepPages();
   await settle();
   desk.stop();
-  return { read: JSON.parse(JSON.stringify(Object.values(pageStore.dump())[0])), minutes, nowMs, done: desk.pageReads(project.name).done };
+  return { read: JSON.parse(JSON.stringify(Object.values(pageStore.dump())[0])), minutes, nowMs, asked, took, done: desk.pageReads(project.name).done };
 }

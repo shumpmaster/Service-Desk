@@ -70,13 +70,13 @@
         "timeline.js",
         "tl-float.js"
       ],
-      "sha256": "63968023393446ce56fee38e79c5e42b9d9be74db992bdd7ed8e2a7179f4be80"
+      "sha256": "57cbc12c46d641c4907b45c12f5933e2d0e4b061c97508b5e3de3a8e2155a888"
     },
     "early.js": {
       "from": [
         "early.js"
       ],
-      "sha256": "d070e8a630da77f608116d5adc0837be63ed420b68895301c319a0dbf4a4e4da"
+      "sha256": "fac307a24bfed2b352d6151cdca8a00728d349726e35707ab3d2330f0f50c80c"
     },
     "index.html": {
       "sha256": "d9148437af36d209fa927377f5f700eba89c09d87541cd192f245dd660e8bcf2"
@@ -96,7 +96,7 @@
         "lib/summaryrounds.js",
         "tl-build.js"
       ],
-      "sha256": "a4234669386ac1b16c6c27e37d63c14b4eb18f9c178eca6b8bb982c44470d60c"
+      "sha256": "7b1c502a7d9d6294f71aa0f5a56200f61a81c64964b5baa993f90daf9a1b940f"
     }
   }
 }

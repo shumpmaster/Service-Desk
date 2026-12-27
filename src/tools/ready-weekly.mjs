@@ -28,8 +28,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { PULLS_MAX } from '../lib/pulls.js';
-import { READY_TAG, READY_UPLOADER, STOP_REPO, packedFile, readyFileOf, readyLabelOf, timeOf } from '../lib/ready.js';
-import { firstPiece, opensTo } from './ready-pack.mjs';
+import { READY_TAG, READY_UPLOADER, READY_VERSION, STOP_REPO, packedFile, readyFileOf, readyLabelOf, timeOf } from '../lib/ready.js';
+import { opensTo, timeToLeaveOut } from './ready-pack.mjs';
 
 export const WORKFLOW = '.github/workflows/desk-ready-list.yml';
 const NEEDS_CALLS = 100; // a check takes some 20 calls a project; begun with fewer than this left, it might stop half way
@@ -173,16 +173,16 @@ export function mergeWords(git, pulls) {
   return merges;
 }
 
-/** The pull requests as the maker takes them (ready-list.mjs `pulls`), of `all` (newest first) and `open`, those `keep` passes alone. */
-export function pullsFor(project, { all, open }, keep, merges = new Map()) {
+/** The pull requests as the maker takes them (ready-list.mjs `pulls`), of `all` (newest first) and `open`, those `keep` passes alone. A set of version 1 held a v3 project's newest 300, any other none (S-036 AC6). */
+export function pullsFor(project, { all, open }, keep, merges = new Map(), version = READY_VERSION) {
   const nodes = all.filter(keep);
-  const kept = nodes.slice(0, PULLS_MAX);
+  const kept = version === 1 ? nodes.slice(0, PULLS_MAX) : nodes;
   const pages = [];
   for (let i = 0; i === 0 || i < kept.length; i += PAGE) {
     const more = i + PAGE < nodes.length;
     pages.push(JSON.stringify({ data: { repository: { pullRequests: { pageInfo: { hasNextPage: more, endCursor: more ? String(i + PAGE) : null }, nodes: kept.slice(i, i + PAGE).map((p) => nodeOf(p, merges)) } } } }));
   }
-  return { project: project.repo, open: [JSON.stringify(open.filter(keep))], pages: project.model === 'v3' ? pages : [] };
+  return { project: project.repo, open: [JSON.stringify(open.filter(keep))], pages: project.model === 'v3' || version > 1 ? pages : [] };
 }
 
 // ---------- what differs ----------
@@ -236,7 +236,7 @@ export function changedRows(diffs, changed, repo) {
 /**
  * Splits a set's differences (the rule, points 4 and 5) into { hand: [{ ...d, pulls }], real }. `rows`: changedRows's.
  * What rests on a changed pull request, and so is checked by hand:
- * - what a row says, where the row names one that changed;
+ * - what a row says, where the row names one that changed; and what the records hold of that one (S-036 AC6);
  * - a row's number, an order, or anything else, only where the own row of one differs (`rows`) and the set made again
  *   without those, or with other words in them, comes out otherwise at that very place (`moved`, the differences from `again`);
  * - the list's key, which holds a fingerprint of every pull request's words and no row.
@@ -260,6 +260,10 @@ export function sortDifferences(diffs, { there, again, changed, rows, repo, move
         for (const [id, n] of merges) if (e && (e.id === id || e.rolls_into === id)) pulls.add(n);
       }
     }
+    if (at[0] === 'reads' && at[1] === 'keep' && at[2] === 'pulls' && at[3] === 'list' && at.length > 5) {
+      const [a, b] = [there, again].map((s) => s.reads?.keep?.pulls?.list?.[at[4]]?.number);
+      if (a === b && numbers.includes(a)) pulls.add(a);
+    }
     if (!pulls.size && pathOf(d) === 'list > built > key') for (const n of rows.length ? rows.map((p) => p.number) : numbers) pulls.add(n);
     // a place inside one that moves, or that holds one, is the same place
     if (!pulls.size && rows.length && d.at.some((_, i) => places.has(d.at.slice(0, i + 1).join(' > ')))) for (const p of rows) pulls.add(p.number);
@@ -269,7 +273,7 @@ export function sortDifferences(diffs, { there, again, changed, rows, repo, move
 }
 
 // ---------- a set ----------
-/** One set of the release, opened and held against what GitHub says of it: its parts, what is wrong added to `faults`, and its packed records' size as `packed`. */
+/** One set of the release, opened and held against what GitHub says of it: its parts, what is wrong added to `faults`, and its packed files' sizes as `packed` ({ list, reads }). */
 function opened(set, read, project, faults) {
   const there = {};
   const whole = (a, what) => {
@@ -284,11 +288,13 @@ function opened(set, read, project, faults) {
     const body = whole(a, `${part} part`);
     let text = null;
     try { text = gunzipSync(body); } catch { /* it does not open */ }
-    if (part === 'reads' && set.packed) {
-      const packed = whole(set.packed, 'packed records');
-      there.packed = packed.length;
-      if (text && !opensTo(packed, text)) faults.push('its packed records do not open to the text of its reads part');
-      if (set.packed.label !== a.label) faults.push("its packed records' run or time is not its reads part's");
+    const p = set[`packed ${part}`];
+    if (p) {
+      const name = part === 'reads' ? 'records' : 'list';
+      const packed = whole(p, `packed ${name}`);
+      there.packed = { ...there.packed, [part]: packed.length };
+      if (text && !opensTo(packed, text)) faults.push(part === 'reads' ? 'its packed records do not open to the text of its reads part' : 'its packed list does not open to the text of its list part');
+      if (p.label !== a.label) faults.push(`its packed ${name}${part === 'reads' ? "'" : "'s"} run or time is not its ${part} part's`);
     }
     let v = null;
     try { v = JSON.parse(text.toString('utf8')); } catch { /* it does not open */ }
@@ -305,13 +311,13 @@ function opened(set, read, project, faults) {
 /** What readyFileOf says of a file's name, for a packed file. */
 const packedOf = (name) => {
   const f = readyFileOf(String(name).replace(/\.br$/, '.gz'));
-  return f && name === packedFile(f.version, f.commit) ? { ...f, part: 'packed' } : null;
+  return f && name === packedFile(f.version, f.commit, f.part) ? { ...f, part: `packed ${f.part}` } : null;
 };
 
 /**
  * The comparison of every set of one project. opts: { project (J7's entry), clone, desk, get (ghGet), say, work (a folder
  * of its own), out (the list to fill) }. Fills and returns [{ version, commit, made_at, run, done, faults, real, hand,
- * changed, notes, packed (its packed records' bytes, where it has them), wait }], so that what was found stands though a later read fails: `done` once a set is compared whole;
+ * changed, notes, packed (its packed files' bytes, { list, reads }, those it has), wait }], so that what was found stands though a later read fails: `done` once a set is compared whole;
  * `wait` where it can't be yet, the job being at work on it.
  */
 export async function compareSets({ project, clone, desk, get = ghGet, say = () => {}, work, out = [] }) {
@@ -365,7 +371,7 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
       next = r.v.length && ms(r.v[r.v.length - 1].timestamp) >= oldest ? r.next : null;
     }
   }
-  // the pull requests: the open ones; those changed since the oldest set; and, as J12 reads them, the newest into main
+  // the pull requests: the open ones; those changed since the oldest set; and every one into main (for sets of version 1 alone, the newest 300)
   const pulls = { all: [], open: [] };
   const changedSince = new Map();
   for (let next = `${repo}/pulls?state=open&per_page=100`, n = 0; next && n < 3; n += 1) { const r = read.list(next, 'the open pull requests'); pulls.open.push(...r.v); next = r.next; }
@@ -374,9 +380,9 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
     for (const p of r.v) if (ms(p.updated_at) >= oldest) changedSince.set(p.number, p);
     next = r.v.length && ms(r.v[r.v.length - 1].updated_at) >= oldest ? r.next : null;
   }
-  if (project.model === 'v3') {
-    const old = () => pulls.all.filter((p) => ms(p.created_at) < oldest).length;
-    for (let next = `${repo}/pulls?state=all&base=${encodeURIComponent(project.defaultBranch)}&sort=created&direction=desc&per_page=100`; next && old() <= PULLS_MAX;) { const r = read.list(next, 'its pull requests'); pulls.all.push(...r.v); next = r.next; }
+  if (project.model === 'v3' || all.some((s) => s.version > 1)) {
+    const enough = () => all.every((s) => s.version === 1) && pulls.all.filter((p) => ms(p.created_at) < oldest).length > PULLS_MAX;
+    for (let next = `${repo}/pulls?state=all&base=${encodeURIComponent(project.defaultBranch)}&sort=created&direction=desc&per_page=100`; next && !enough();) { const r = read.list(next, 'its pull requests'); pulls.all.push(...r.v); next = r.next; }
   }
   const merges = mergeWords(git, pulls.all);
 
@@ -425,7 +431,7 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
         writeFileSync(join(dir, 'pulls.json'), JSON.stringify(given));
         writeFileSync(join(dir, 'stop.json'), '{ "stopped": [], "withdrawn": [] }');
         const { GITHUB_TOKEN, GH_TOKEN, ...rest } = process.env;
-        const env = { ...rest, DESK_PACK: 'no' }; // its packed records are compared as they are, not packed again, which takes a minute a set
+        const env = { ...rest, DESK_PACK: 'no' }; // its packed files are compared as they are, not packed again, which takes a minute a set
         const m = spawnSync(process.execPath, [join(at, 'src/tools/ready-list.mjs'), '--project', project.repo, '--clone', git, '--commit', s.commit, '--pulls', join(dir, 'pulls.json'), '--stop', join(dir, 'stop.json'),
           '--now', r.made_at, '--run', r.run, '--out', join(dir, 'set')], { env, maxBuffer: 1 << 26 });
         if (m.status !== 0) throw new NotDone(`the desk's code could not make the set again (${clean(m.stderr)})`);
@@ -437,7 +443,7 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
     let best = null;
     for (const until of [start - 1, ...during]) {
       const keep = (p) => ms(p.created_at) <= until;
-      const again = make(pullsFor(then, pulls, keep, merges));
+      const again = make(pullsFor(then, pulls, keep, merges, s.version));
       const diffs = setDifferences(s.there, again);
       if (!best || diffs.length < best.diffs.length) best = { keep, again, diffs };
       if (!diffs.length) break;
@@ -454,8 +460,8 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
     if (rows.length) {
       const words = 'Milestone: M1\n\nhttps://claude.ai/code/session_0\n\n## What this means for you\n\nOther words.\n\n## Purpose\n\nOther words.\n';
       const other = (p) => (numbers.has(p.number) ? { ...p, title: 'Other words', body: words } : p);
-      moved.push(...setDifferences(best.again, make(pullsFor(then, pulls, (p) => best.keep(p) && !numbers.has(p.number), merges))),
-        ...setDifferences(best.again, make(pullsFor(then, { all: pulls.all.map(other), open: pulls.open.map(other) }, best.keep, merges))));
+      moved.push(...setDifferences(best.again, make(pullsFor(then, pulls, (p) => best.keep(p) && !numbers.has(p.number), merges, s.version))),
+        ...setDifferences(best.again, make(pullsFor(then, { all: pulls.all.map(other), open: pulls.open.map(other) }, best.keep, merges, s.version))));
     }
     Object.assign(r, sortDifferences(best.diffs, { there: s.there, again: best.again, changed, rows, repo: project.repo, moved }));
     r.changed = changed.map((p) => ({ number: p.number, url: `https://github.com/${project.repo}/pull/${p.number}`, updated_at: p.updated_at, during: ms(p.updated_at) <= end, what: whatChanged(p, pushes, start) }));
@@ -516,7 +522,8 @@ export async function main(argv, { get = ghGet, log = console.log, projects = nu
   // what was found is told though the check then stops: a fault already seen must not be lost
   const told = () => {
     for (const r of rs) for (const l of linesOf(r)) log(l);
-    const sign = firstPiece(o.project, Math.max(0, ...rs.map((r) => r.packed ?? 0)));
+    const most = (part) => Math.max(0, ...rs.map((r) => (r.packed && r.packed[part]) || 0));
+    const sign = timeToLeaveOut({ list: most('list'), reads: most('reads') });
     if (sign) log(sign);
     if (o.report) writeFileSync(o.report, `${JSON.stringify(rs, null, 1)}\n`);
   };

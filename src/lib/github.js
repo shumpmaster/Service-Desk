@@ -67,7 +67,7 @@ const RUN_ID_RE = /^[0-9]{1,20}$/;
 export const KEPT_LOG_PREFIXES = ['PR #', 'NOTE: the asks-merge grant is ', 'NOTE: no asks-merge grant stands'];
 
 // J12 (2026-10-16, AC60, AC61, AC72): the one GraphQL query, its text fixed here; the page sends only
-// its cursor. The default branch's pull requests, newest first by creation, 100 to a page, with the
+// its cursor. The default branch's pull requests, the last changed first (S-036 AC6), 100 to a page, with the
 // fields the Timeline and the Queue's deploy check use, and the check rollup of each one's last commit.
 export const GRAPHQL_URL = `${'https://api.github.com'}/graphql`;
 export const PULLS_PAGE = 100;
@@ -75,10 +75,10 @@ export const PULLS_COST = 5; // J12: the read counts 5 against the blob call's b
 export const PULLS_CURSOR_RE = /^[A-Za-z0-9+/=_-]{1,200}$/;
 export const PULLS_QUERY = `query($owner: String!, $name: String!, $base: String!, $after: String) {
   repository(owner: $owner, name: $name) {
-    pullRequests(baseRefName: $base, first: ${PULLS_PAGE}, after: $after, orderBy: {field: CREATED_AT, direction: DESC}) {
+    pullRequests(baseRefName: $base, first: ${PULLS_PAGE}, after: $after, orderBy: {field: UPDATED_AT, direction: DESC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number title body state createdAt mergedAt closedAt headRefName
+        number title body state createdAt updatedAt mergedAt closedAt headRefName
         mergeCommit { oid message author { name } }
         changedFiles files(first: 2) { nodes { path } }
         commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
@@ -870,7 +870,7 @@ async function pageItem(it, { get, post, u, project, optionalFail }) {
   const json = async (res) => { try { return JSON.parse(await res.text()); } catch { return undefined; } };
   const lastOf = (res, n) => Math.max(n, linkPage(res.headers.get('Link'), 'last') || n);
   // a missing card's reads are the desk's own (S-023 AC3); every other item is the page's
-  const opt = { forWhom: it.k === 'fileAt' || (it.k === 'history' && /^status\//.test(it.path)) ? 'desk' : 'page' };
+  const opt = { forWhom: (it.k === 'fileAt' && /^status\//.test(it.path)) || (it.k === 'history' && /^status\//.test(it.path)) ? 'desk' : 'page' };
   if (it.k === 'branches') {
     const [owner, name] = String(project.repo).split('/');
     const res = await post(GRAPHQL_URL, { query: BRANCHES_QUERY, variables: { owner, name, after: it.after } }, 'page');

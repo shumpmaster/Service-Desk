@@ -130,7 +130,7 @@ test('J2: the head is read from the pieces as they come, before the rest of the 
 test('AC6: a file with no head, one of another set, and one that is not in its form give none, and say nothing', async () => {
   const bad = (change) => { const h = structuredClone(HEAD); change(h); return gzipSync(line(LIST, h)); };
   assert.deepEqual(await read(gzipSync(line(LIST, null)), NAMES, 1000), []);
-  for (const k of ['project', 'version', 'commit', 'run', 'made_at']) assert.deepEqual(await read(gzipSync(line(LIST)), { ...NAMES, [k]: k === 'version' ? 2 : 'x' }, 1000), [], k);
+  for (const k of ['project', 'version', 'commit', 'run', 'made_at']) assert.deepEqual(await read(gzipSync(line(LIST)), { ...NAMES, [k]: k === 'version' ? 99 : 'x' }, 1000), [], k);
   assert.deepEqual(await read(gzipSync(line(LIST, { note: 'no steps' })), NAMES, 1000), []);
   for (const f of [(h) => { h.built.value.events = {}; }, (h) => { h.built.value.events = []; }, (h) => { delete h.facts.gaps; }, (h) => { h.facts.phase = 'Build'; }, (h) => { h.turns = null; }]) assert.deepEqual(await read(bad(f), NAMES, 1000), []);
   assert.deepEqual(await read(Buffer.from('not gzip at all'), NAMES, 5), []);

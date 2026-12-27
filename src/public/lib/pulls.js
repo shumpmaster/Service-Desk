@@ -8,6 +8,8 @@ import { plainInline } from './j11.js';
 export const NOT_RECORDED = 'not recorded';
 export const PULLS_MAX = 300; // J12: at most 3 pages of 100 are read, and at most 300 kept, the newest
 export const PULLS_MAX_PAGES = 3;
+export const PULLS_ALL_PAGES = 100; // S-036 AC6: a project's job reads every one, 10,000 at most
+export const PULLS_FAR = 20; // and a device its list has waited for a long time reads those changed since, 2,000 at most
 // J12: the device's own store for them, apart from the blob cache. v2 from 2026-10-17 (model 3.5.0's
 // records, draft 5): each kept entry holds whether its merge is the asks-merge job's, so the key moved
 // on and v1 is removed on load, every entry read again from J12. v3 from 2026-10-19 (draft 4 of "Work
@@ -417,8 +419,14 @@ export function judgePulls(raw) {
   const pulls = conn.nodes.filter((n) => n && Number.isInteger(n.number) && typeof n.title === 'string')
     .map((n) => keptPull(n, fieldError ? { error: fieldError } : { state: rollupOf(n) }, filesUnread));
   const info = conn.pageInfo || {};
-  return { ok: true, pulls, hasNext: info.hasNextPage === true, cursor: typeof info.endCursor === 'string' ? info.endCursor : null, fieldError };
+  // S-036 AC6: when the page's pull requests last changed, by GitHub's clock (ms); null where the answer doesn't say
+  const changed = conn.nodes.map((n) => Date.parse(n && n.updatedAt)).filter(Number.isFinite);
+  const [newest, oldest] = changed.length ? [Math.max(...changed), Math.min(...changed)] : [null, null];
+  return { newest, oldest, ok: true, pulls, hasNext: info.hasNextPage === true, cursor: typeof info.endCursor === 'string' ? info.endCursor : null, fieldError };
 }
+
+/** What the timeline draws of a kept pull request, and nothing more: a ready-made list carries every one (S-036 AC6). */
+export const timelinePull = ({ number, title, state, createdAt, mergedAt, mergeCommit, head, words }) => ({ number, title, state, createdAt, mergedAt, mergeCommit, head, words });
 
 /** Merge a page into what is kept (J12): each one replaces the one kept under its number; at most 300, the newest by creation. */
 export function mergePulls(kept, page) {

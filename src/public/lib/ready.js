@@ -9,7 +9,9 @@
 //          so that the page can draw the newest rows while the rest is still coming
 //   reads  the second part: { ...names, store, keep }: everything else a kept read holds (scheduler.js createPageReader's
 //          keep()), each text under its Git fingerprint, each ledger line stored once. Where the job could make it, the same
-//          text packed with Brotli as well (S-033 J1), for a phone that can open that: some half the size
+//          text packed with Brotli as well (S-033 J1), for a phone that can open that: some half the size. The first part too
+//          (S-037 J1), its head in a block of its own, so that it can be opened before the rest has come
+// Version 2 (S-036): `keep` also holds `facts`, `branchCommits` and `pulls` (scheduler.js createPageReader).
 // Both carry the names: { kind: "desk-ready-list", part, project, version, commit, made_at, run }. Nothing else in either
 // depends on when or by which run it was made: the list stands as at its commit's own time, and `turns` carries it on.
 
@@ -18,7 +20,7 @@
  * tests/desk/fixtures/ready-list/versions.json: tests/desk/s027-ready-list.test.mjs fails if the output over its fixed
  * records changes and this number does not.
  */
-export const READY_VERSION = 1;
+export const READY_VERSION = 2;
 export const READY_TAG = 'desk-ready-list';
 export const READY_PARTS = Object.freeze(['list', 'reads']);
 /** The account GitHub records as the uploader of a workflow's file. */
@@ -46,8 +48,8 @@ export function readyFileOf(name) {
   return m ? { version: Number(m[1]), commit: m[2], part: m[3] } : null;
 }
 
-/** The second part's packed file (S-033 J1). readyFileOf knows it not, so whatever takes a set by its two files passes over it. */
-export const packedFile = (version, commit) => `${version}-${commit}-reads.json.br`;
+/** A part's packed file (S-033 J1, S-037 J1). readyFileOf knows it not, so whatever takes a set by its two files passes over it. */
+export const packedFile = (version, commit, part = 'reads') => `${version}-${commit}-${part}.json.br`;
 
 /** The file's label on the release, `<run id> <RFC 3339>`: the run that made it and when, so the server can say both without opening the file. */
 export const readyLabel = (run, at) => `${run} ${at}`;
@@ -101,7 +103,7 @@ export function keptReadOf(reads, built = null) {
   const { ledgerTexts, ...keep } = reads.keep;
   const texts = Object.fromEntries(Object.entries(unpackLedger(ledgerTexts)).map(([c, x]) => [c, x.text]));
   const at = Date.parse(reads.made_at);
-  return { ...keep, keptAt: at, branches: { ...keep.branches, at }, built, ledger: { ...keep.ledger, texts } };
+  return { ...keep, keptAt: at, branches: { ...keep.branches, at }, ...(keep.pulls ? { pulls: { ...keep.pulls, at } } : {}), built, ledger: { ...keep.ledger, texts } };
 }
 
 // ---------- states that change with time alone (AC2) ----------

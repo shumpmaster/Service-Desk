@@ -228,8 +228,10 @@ function pullsPast(snap) {
   const held = new Set(pullsOf(snap).map((x) => x.number));
   if (p.reach === 'never') return (n) => !held.has(n);
   const kept = Array.isArray(p.list) ? p.list : [];
+  if (p.all) return () => false; // S-036 AC6: the list came with every one
   if (p.reach !== 'whole' || !kept.length || !(p.tooMany || kept.length >= PULLS_MAX)) return () => false;
-  const oldest = kept.reduce((a, x) => Math.min(a, x.number), Infinity);
+  // it keeps the last changed, so one it lacks may have any number; while a later read is to come, only one before them all
+  const oldest = p.current === false ? kept.reduce((a, x) => Math.min(a, x.number), Infinity) : Infinity;
   return (n) => n < oldest && !held.has(n);
 }
 
@@ -251,7 +253,8 @@ function openPulls(pages) {
 }
 const leftKey = (left) => left.map((x) => `${x.number}${x.state}${x.wait ? '?' : ''}`).join(' ');
 function pullsOf(snap) {
-  const list = snap.pulls && Array.isArray(snap.pulls.list) ? snap.pulls.list : [];
+  const p = snap.pulls || {};
+  const list = Array.isArray(p.all) ? p.all : Array.isArray(p.list) ? p.list : [];
   const hit = pullsCache.get(list);
   const left = (snap.pulls && snap.pulls.left) || [];
   if (hit && hit.pages === snap.pullPages && hit.left === leftKey(left)) return hit.out;
@@ -294,11 +297,8 @@ function sessionFiles(snap, files = null) {
     if (!SESSION_FILE.test(path)) continue;
     const r = records.get(path);
     if (r && Array.isArray(r.lines)) {
-      // the lines as written, those with the keys the model added later among them (cos.js `written`; J16, J17), once the
-      // session has ended. One still open keeps the lines J13 reads: S-025 AC8's locked check fixes that At work now on
-      // Service-Desk names none of them, one whose start line records its project among them.
-      const later = Array.isArray(r.written) && r.written.some((x) => JSON.parse(x).event === 'end');
-      const raws = later ? r.written : r.lines.map((l) => l.raw);
+      // the lines as written, those with the keys the model added later among them (cos.js `written`; J16, J17)
+      const raws = Array.isArray(r.written) ? r.written : r.lines.map((l) => l.raw);
       if (files) files[path] = `${raws.join('\n')}\n`;
       sizes.push(`${path}:${raws.length}`);
     } else unread.push(path);
@@ -391,8 +391,9 @@ function cardRecords(cards, pr) {
 export const pageBuilds = { n: 0 };
 // The kept list's form: a kept list of another form is built again from the kept reads. 2: a headless run's page among an
 // event's links (AC13), and a pull request's own words; 3: a merged pull request's head commit; 4: sessions placed by the commits that
-// added their records, and commits rolled into the merge that carried them; 5: which merges went into another branch (`offMain`).
-export const BUILT_FORM = 5;
+// added their records, and commits rolled into the merge that carried them; 5: which merges went into another branch (`offMain`);
+// 6 (S-036): sessions by their last recorded work and all their sittings, words as they stood, every review round, library facts and a branch's commits.
+export const BUILT_FORM = 6;
 const pageReadCache = new WeakMap();
 
 // S-025 AC5: in a browser the list is built off the main thread, in a worker (tl-build.js), so no build is one long task;

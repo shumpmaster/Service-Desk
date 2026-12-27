@@ -50,16 +50,16 @@ test('S-020 AC1: the merges on main\'s first-parent line, each with its head and
 
 test('S-020 AC1, AC2: on the live desk a merged pull request names who, its session, its head commit and its commits, from the commits held, with no read of its own', async () => {
   const { commits } = line();
-  const pulls = [pullNode(1, { title: 'One', merge: 'm1' }), pullNode(2, { title: 'Two', merge: 'm2', head: 'claude/two' })];
+  const pulls = [pullNode(1, { title: 'One', merge: 'm1' }), pullNode(2, { title: 'Two', merge: 'm2', head: 'claude/two', created: '2026-12-01T11:30:00Z' })];
   const d = liveDesk({ [SD]: { commits, pulls: () => pulls } });
   await d.open(SD);
   const ev = d.events(SD);
   const one = eventOf(ev, 'pull request', 1);
   assert.equal(one.who, 'builder');
-  assert.equal(one.session.id, 'session_BBB');
+  assert.equal(one.session.id, 'session_AAA', 'S-036 AC3: of its newest commit when it was opened, not of its last');
   assert.deepEqual(one.links, [urlOf(SD, 'commit', shaOf('b2'))]);
   assert.equal(one.reconstructed, true);
-  assert.deepEqual(one.supported_by, [urlOf(SD, 'commit', shaOf('b2'))]);
+  assert.deepEqual(one.supported_by, [urlOf(SD, 'commit', shaOf('b1'))]);
   const two = eventOf(ev, 'pull request', 2);
   assert.deepEqual([two.who, two.session.id], ['orchestrator', 'session_CCC']);
   const pullsOf = (k) => eventOf(ev, 'commit', shaOf(k)).links;

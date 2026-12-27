@@ -8,7 +8,7 @@
 // holds both to it.
 (function () {
   'use strict';
-  var VERSION = 1;
+  var VERSION = 2;
   var DB = 'desk-page-reads';
   var STORE = 'reads';
   var FORM = 4;

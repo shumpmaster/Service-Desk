@@ -42,7 +42,7 @@ import { bellNode, newCountNode, newDotNode, isNew, holdsNew } from './tl-bell.j
 import { textOf } from './tl-shell.js';
 import { SESSION_ITEMS, sessionIdOf, placedSessions, listedEvents, sessionState } from './sessionevents.js';
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
-import { placeChecks, isRunId, runSheet, foldLine, checkLine, keyWords } from './tl-checks.js';
+import { CHECKS_WORDS, placeChecks, isRunId, runSheet, foldLine, checkLine, keyWords } from './tl-checks.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, titleOf, plainMarks, refOf, NR as SNR,
   sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, writerWords, ownerMark, ownerMarkNode, ownerWordsOf, ownerWordsNode, recordedBy, STATE_CLASS, fileWords, rolledWords, SHEET_WORDS } from './tl-sheets.js';
 export { writerWords };
@@ -680,7 +680,7 @@ export function pageModel(input) {
 export function overlayOf(m) {
   const closeHref = m.closeTo || pageHref(m.project); // AC48: over an event's own page, back to it (timeline.js)
   const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: { ...m.held, ...m.files, ...Object.fromEntries(Object.entries(m.held).filter(([, t]) => typeof t === 'string')) }, url: m.url,
-    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, checkOf: (k) => (m.checks ? list(m.checks.by.get(`${m.project}/pull request/${k}`))[0] : null), holdPage: m.holdPage, jumped: m.jumped === true };
+    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, checkOf: (k) => (m.checks ? list(m.checks.by.get(`${m.project}/pull request/${k}`))[0] : null), noChecks: (k) => (m.checks && m.checks.bare.has(k) ? CHECKS_WORDS.sheetNoChecks : null), holdPage: m.holdPage, jumped: m.jumped === true };
   if (m.reader) {
     // the event that recorded the file, where the desk read one: who wrote it and when, and the version it was read at
     const own = m.events.find((e) => { const r = refOf(e.project, e.source); return r && r.path === m.reader; }) || null;

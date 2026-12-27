@@ -85,8 +85,12 @@ test('an address holds the run\'s own number: with no file held, or the run not 
   }
 });
 
-test('the key\'s line: none held and none to be had; nothing yet while the first is on its way; what GitHub refused', () => {
+test('the key\'s line: none held and none to be had; the first on its way; first of all, how many pull requests\' checks aren\'t read', () => {
   assert.equal(keyWords(null, 'cant', o), 'Checks and deploys couldn’t be read.');
-  assert.equal(keyWords(null, 'waiting', o), null);
-  assert.match(keyWords(placeChecks(file({ left: 2 }), { project: P, rows: [] }), 'held', o), /The checks of 2 pull requests couldn’t be read yet\.$/);
+  assert.equal(keyWords(null, 'waiting', o), 'Checks and deploys aren’t read yet.');
+  assert.equal(keyWords(null, null, o), null, 'a project that has none');
+  const left = (k) => keyWords(placeChecks(file({ left: k }), { project: P, rows: [] }), 'held', o);
+  assert.match(left(20), /^The checks of 20 pull requests aren’t read yet\. Their rows don’t show it\. Shown: /);
+  assert.match(left(1), /^The checks of 1 pull request aren’t read yet\. Its row doesn’t show it\. Shown: /);
+  assert.match(left(0), /^Shown: /);
 });

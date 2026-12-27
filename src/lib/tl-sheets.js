@@ -621,14 +621,14 @@ export function eventSheet(e, ctx) {
     if (e.kind === 'pull request') {
       const runs = pr && typeof ctx.pullChecks === 'function' ? ctx.pullChecks(Number(pr[1])) : null;
       parts.push(n('h3', {}, SHEET_WORDS.checks));
-      // S-036 AC5: its checks as the small file has them; with no file held they are not read yet
+      // S-036 AC5: its checks as the small file has them; with no file held they are not read yet, and read with none to count it says that
       const line = pr && typeof ctx.checkOf === 'function' ? ctx.checkOf(Number(pr[1])) : null;
       if (line) {
         places.checklist = line.word;
         parts.push(n('ul', { class: 'tl-checks', 'data-k': 'tl-checklist' }, n('li', { class: checkTone(line.state) }, n('i', { class: 'd', 'aria-hidden': 'true' }),
           n('span', { class: 't' }, n('b', {}, line.word), ' ', n('span', { class: 'w' }, `as read at ${clockWords(line.at, ctx.now, tz)}`)),
           n('a', { class: 'tl-ink', href: `https://github.com/${e.project}/pull/${pr[1]}/checks`, target: '_blank', rel: 'noopener' }, SHEET_WORDS.openGitHub))));
-      } else if (!Array.isArray(runs) || !runs.length) parts.push(n('p', { class: 'by', 'data-k': 'tl-checklist' }, SHEET_WORDS.checksNotRead));
+      } else if (!Array.isArray(runs) || !runs.length) parts.push(n('p', { class: 'by', 'data-k': 'tl-checklist' }, pr && typeof ctx.noChecks === 'function' && ctx.noChecks(Number(pr[1])) || SHEET_WORDS.checksNotRead));
       else {
         parts.push(n('ul', { class: 'tl-checks', 'data-k': 'tl-checklist' }, runs.map((r) => n('li', { class: r.tone }, n('i', { class: 'd', 'aria-hidden': 'true' }),
           n('span', { class: 't' }, n('b', {}, r.name), ' ', n('span', { class: 'w' }, r.word)), code(r.id != null ? `run ${r.id}` : null)))));

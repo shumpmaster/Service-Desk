@@ -8,6 +8,7 @@ const MIN = 60_000;
 export const SMALL_GAP_MS = 10 * MIN; // never more often than this for a project
 export const SMALL_HOUR_MS = 60 * MIN; // while its page is shown
 export const SMALL_MOVED_MS = 10 * MIN; // after main moved, when its checks have ended
+export const SMALL_TIMEOUT_MS = 30_000; // a request not answered in full by then is given up, as the desk's others are (scheduler.js CALL_TIMEOUT_MS)
 export const SMALL_A_DAY = 150; // on this device, over all its projects
 const DAY = 24 * 60 * MIN;
 export const SMALL_ASKS_KEY = 'desk-small-asks-v1'; // when each was asked for: [[name, ms], …], a day of them
@@ -15,13 +16,20 @@ const entryOf = (name) => `${name}#checks-v1`;
 
 /**
  * The page's reader of the small file: ask({ repo, run }) answers { same }, { value } or { failed }. Its bytes are held
- * against the fingerprint GitHub recorded, then its names and form against what was asked and the answer's own.
+ * against the fingerprint GitHub recorded, then its names and form against what was asked and the answer's own. One that
+ * hangs is ended after `timeoutMs`, and failed.
  */
-export function createSmallReader({ fetch }) {
-  return async ({ repo, run = null }) => {
+export function createSmallReader({ fetch, timeoutMs = SMALL_TIMEOUT_MS }) {
+  return async (asked) => {
+    const ctl = new AbortController();
+    let timer = null;
+    const late = new Promise((resolve) => { timer = setTimeout(() => { ctl.abort(); resolve({ failed: true }); }, timeoutMs); });
+    try { return await Promise.race([read(asked, ctl.signal), late]); } finally { clearTimeout(timer); }
+  };
+  async function read({ repo, run = null }, signal) {
     try {
       const q = new URLSearchParams({ project: repo, version: String(READY_VERSION), part: 'checks', ...(run ? { run } : {}) });
-      const res = await fetch(`/api/ready?${q}`, { credentials: 'same-origin', redirect: 'manual', cache: 'no-store' });
+      const res = await fetch(`/api/ready?${q}`, { credentials: 'same-origin', redirect: 'manual', cache: 'no-store', signal });
       if (res.status === 204) return { same: true };
       if (res.status !== 200) return { failed: true };
       const bytes = new Uint8Array(await res.arrayBuffer());
@@ -32,7 +40,7 @@ export function createSmallReader({ fetch }) {
     } catch {
       return { failed: true };
     }
-  };
+  }
 }
 
 /** Whether `a` is a later file than `b`: by its own time, then its run. */
@@ -45,7 +53,7 @@ const later = (a, b) => !b || Date.parse(a.made_at) > Date.parse(b.made_at) || (
  */
 export function createSmallFiles(o) {
   const { clock } = o;
-  const by = new Map(o.projects.map((p) => [p.name, { ...p, value: null, first: null, stopped: false, busy: false, due: false, moved: null, head: null, loaded: false, wait: null }]));
+  const by = new Map(o.projects.map((p) => [p.name, { ...p, value: null, first: null, stopped: false, busy: false, failed: false, due: false, moved: null, head: null, loaded: false, wait: null }]));
   let timer = null;
   const asks = () => { const now = clock.now(); const l = o.store ? o.store.getJSON(SMALL_ASKS_KEY, []) : []; return (Array.isArray(l) ? l : []).filter((x) => Array.isArray(x) && x[1] <= now && x[1] > now - DAY); };
   const lastOf = (name, l = asks()) => l.reduce((t, x) => (x[0] === name && x[1] > (t ?? -Infinity) ? x[1] : t), null);
@@ -97,6 +105,7 @@ export function createSmallFiles(o) {
     if (o.store) o.store.setJSON(SMALL_ASKS_KEY, [...asks(), [s.name, now]]);
     const r = await o.ask({ repo: s.repo, run: s.value ? s.value.run : null });
     s.busy = false;
+    s.failed = Boolean(r.failed);
     if (r.value && !s.stopped && later(r.value, s.value)) {
       s.value = r.value;
       s.first ||= r.value.made_at;
@@ -116,7 +125,7 @@ export function createSmallFiles(o) {
     /** { value, first (the time of the first one received), state: 'held', 'cant' (asked for, and none held) or 'waiting' }; null for a project that has none. */
     of(name) {
       const s = by.get(name);
-      return s ? { value: s.value, first: s.first, state: s.value ? 'held' : s.stopped || (!s.busy && s.loaded && lastOf(name) !== null) ? 'cant' : 'waiting' } : null;
+      return s ? { value: s.value, first: s.first, state: s.value ? 'held' : s.stopped || s.failed || (!s.busy && s.loaded && lastOf(name) !== null) ? 'cant' : 'waiting' } : null;
     },
   };
 }

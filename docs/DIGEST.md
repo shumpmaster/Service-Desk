@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-27: 116 active rulings and 0 kills, from 253 ledger entries.
+As of 2026-12-27: 115 active rulings and 0 kills, from 255 ledger entries.
 
 ## Active rulings
 
@@ -58,10 +58,8 @@ As of 2026-12-27: 116 active rulings and 0 kills, from 253 ledger entries.
 | L-0135 | Still in force from the phone try: M7 is not accepted until the owner has tried the fix. S-027 covers the quick first open, by … | 2026-12-22 | never |
 | L-0142 | Made again as things stood when the set was made, by specs/_S-027-weekly-comparison.md. A difference that can't be shown right still withdraws, as AC9 says. No … | 2026-12-23 | never |
 | L-0144 | S-028's glass is approved as drawn, one glass for everything that floats. Amber rows for what waits on the owner; red only when something breaks … | 2026-12-23 | never |
-| L-0148 | Yes, 1 minute, there only. Everywhere else S-001 J12's waits stand. | 2026-12-23 | never |
 | L-0149 | Yes to both. S-029 (draft 3) is frozen, built and merged after S-027, its merge put to the owner by itself. S-046 (draft 3) covers … | 2026-12-23 | never |
 | L-0151 | Taken: asks_merge.py is the model's file unchanged, and the list's job runs every six hours as a backstop, not every 15 minutes. After a missed … | 2026-12-23 | never |
-| L-0153 | desk_config_check.py refuses any link at or under src/, one more refusal than S-001's Workflow 1 lists (specs/S-001.md:17709). Its test joins desk-build.yml after S-029. | 2026-12-23 | never |
 | L-0157 | "A list it may use" (S-027 AC4) means one read whole or drawn from a set. An unfinished read never counts: the desk asks for … | 2026-12-23 | never |
 | L-0160 | Their work is on main, and the owner's words stand in them. Still in force: a frozen spec's date can be wrong, on a kept … | 2026-12-23 | never |
 | L-0167 | "It looks great." Wanted: the floating bar's way of coming and going for the bottom left buttons and the toggles at the top; the branch … | 2026-12-23 | never |
@@ -87,7 +85,8 @@ As of 2026-12-27: 116 active rulings and 0 kills, from 253 ledger entries.
 | L-0247 | "A for both". #635 may be merged while `spec_check frozen` is red for S-036, S-037 and S-039 and nothing else is. No later pull request … | 2026-12-27 | 2027-01-31 |
 | L-0251 | "Yes, I would also like proposals for a 3rd button to be added. In my head it would be some sort of visual workspace. I'm … | 2026-12-27 | never |
 | L-0253 | "My red arrows are just simple markup on screenshots, nothing integrated which is what I would love. So I LOVE the design. I want you … | 2026-12-27 | never |
-| L-0254 | Both entries' work is on main. Still in force: the list's right edge stays 24 px clear of the "Needs you" bar at every width; … | 2026-12-27 | never |
+| L-0255 | "Yes to all, start with Mechanics". S-041 may be frozen as version 2 once its plan review passes. The proposal is written, and nothing of … | 2026-12-27 | never |
+| L-0256 | Still in force: a greyed list tries a failed read of pull requests again after one minute, there only; desk_config_check.py refuses any link under src/; … | 2026-12-27 | never |
 
 ### project
 | ID | Decision | Since | Expires |

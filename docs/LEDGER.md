@@ -3604,3 +3604,33 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0255 — A project's page opens as version 2; a sandbox proposal, Mechanics first; three older test files change
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-036
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-027/s027-unfinished.test.mjs, tests/acceptance/S-032/s032-world.mjs, tests/acceptance/S-032/s032-older.test.mjs
+asked: "Do you approve (1) version 2 for how a project's page opens, (2) having me write the sandbox proposal, and (3) changing those three older test files to match the gaps plan?" Shown with 1: pictures of Service-Desk as it opens today, with the icons moved, and with the plan's opening also cut to "What's planned from here, in your order.", the sentence about estimates moving below the plan. Told with 2: a project of its own, opened from the third button, starting with Mechanics, covering the first small piece, how the owner and agents share boards, and the saving choice; no repository, key or code until the owner approves it. Told with 3, one sentence each: home may now ask for a project's list once; the test looks only at the project it tests; the older kind of list stands beside the new one.
+decision: "Yes to all, start with Mechanics". S-041 may be frozen as version 2 once its plan review passes. The proposal is written, and nothing of the sandbox is created or built on this yes. The three files change as in fc12c754, d3c4a3fd and 0bc14035.
+licenses_next: S-041's review, freeze, checks and build; the sandbox proposal; S-036's three older test files
+options_considered: the icons moved with the plan's opening left whole (version 1)
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes to all, start with Mechanics")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0256 — Three finished entries in one, to make room in the digest
+date: 2026-12-27
+type: ruling
+supersedes: [L-0148, L-0153, L-0254]
+scope: P-005
+expires: never
+asked: digest/p-005.md passed its 1,600 words with L-0255. Join three entries whose work is on main, changing no decision.
+decision: Still in force: a greyed list tries a failed read of pull requests again after one minute, there only; desk_config_check.py refuses any link under src/; the list's right edge stays 24 px clear of the "Needs you" bar at every width; V9's sample script stays owed (L-0152).
+licenses_next: none
+options_considered: raising the pack's word limit
+decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the three entries)
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -28,6 +28,7 @@ The checks that moved are kept whole on the local branch build/check-author/S-03
 | s037-server.test.mjs | J1 and AC6, which form the server sends, and when a set stands; `join-test: S-037/J1` | the server knows no packed list |
 | s037-page.test.mjs | J1 and AC6 on the phone; `join-test: S-037/J1` | the page asks for no packed list |
 | s037-weekly.test.mjs | AC5, the weekly check's own script over a release | the job makes no packed list |
+| s037-opener.test.mjs | that the lent opener does what its note says; no browser, and nothing of the desk | green: it holds the tool |
 
 **Run on the desk's code before the build, 27 December 2026** (src/ tree 7c985494), each file alone. Counts are node's own:
 
@@ -77,8 +78,11 @@ The spec leaves these names open, so the checks fix them:
 
 s037-standin-maker.mjs is today's maker with the packed files put behind it. `S037_MAKER=<that file> node --test tests/acceptance/S-037/s037-maker.test.mjs` should pass, and `S037_FAULT=` each of `cut`, `no-block`, `each-two-minutes` and `quiet` should be caught. Run on 27 December 2026: 13 of 13 without a fault, and each of the four caught.
 
+The lent opener looked at its limit of 128 KB once for each chunk, so a finished file handed over in one chunk went to Node wholly in trips of 8 KB, and AC1's times came out too long. Mended on 27 December 2026; s037-opener.test.mjs is red (3 of 4) with the opener as it was.
+
 ## Not held here
 
 - "Nothing is merged or deployed in any project until all three pass": a rule for the work, not for the code.
 - The promise at 80 seconds and 12: the sign stands for it.
 - The owner's iPhone itself.
+- The unpacking on a slowed phone: the lent opener unpacks in Node at the machine's own speed, as S-033's does. Its trips, and the text after 128 KB waiting for the end, count the other way.

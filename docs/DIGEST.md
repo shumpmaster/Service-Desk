@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-26: 114 active rulings and 0 kills, from 227 ledger entries.
+As of 2026-12-27: 115 active rulings and 0 kills, from 233 ledger entries.
 
 ## Active rulings
 
@@ -82,10 +82,11 @@ As of 2026-12-26: 114 active rulings and 0 kills, from 227 ledger entries.
 | L-0195 | The line says what S-020 AC16 and the approved drawings (ProjectStates, ProjectSummary) give it: "Can't read since 9:14 am · tap for what to do", … | 2026-12-24 | never |
 | L-0211 | "Option A - approved". S-034 (draft 3) is frozen, with the changed words in its "What this changes". Built and merged before M7 is offered … | 2026-12-25 | never |
 | L-0218 | Yes. While such a list is on the screen, three approved sentences give way: S-034 AC4 (a pull request without a time stands after those … | 2026-12-26 | never |
-| L-0219 | Option C, planned right after M7. The mockup is "Timeline list: clearer sections", 26 December 2026. | 2026-12-26 | never |
 | L-0223 | "A". "Spec review" stays for a review of a plan; every other review says "Review", with a line on its sheet that is true of … | 2026-12-26 | never |
 | L-0227 | "I accept M7 with the gaps listed". M7 is reached on 26 December 2026 (decisions/questions/P-005-m7-accept.md, #633). The next work is design C's plan (L-0219), then … | 2026-12-26 | never |
 | L-0228 | "A for all 3". 1A: the newest two weeks first, older steps grey until checked. 2A: after 24 hours with nothing recorded. 3A: each pull … | 2026-12-26 | never |
+| L-0230 | "Yes to all recommendations". The clearer list is approved as design C, S-035 draft 7, with its six test files. A for reviews with no … | 2026-12-26 | never |
+| L-0234 | "Go with your reccomendation", which was A. The job notes what each step was built from, and the page uses those notes, in S-038. L-0228's … | 2026-12-27 | never |
 
 ### project
 | ID | Decision | Since | Expires |

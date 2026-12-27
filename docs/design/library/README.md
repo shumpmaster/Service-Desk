@@ -4,6 +4,9 @@ The quiet, round, neutral look for the whole desk, taken from the owner's Craft 
 
 This library holds every element seen in the owner's seven Craft screenshots (references 11 to 17 in Service-Desk `docs/design/references/`). The measures come from the external audit of those screenshots (`docs/design/audit-2026-11-14-craft-v7.md`, Part 2). Mockup v8 (`docs/design/mockups/timeline-v8-craft.html`) is the first desk screen built from them. The palette is neutral only for now; the owner will add colour later.
 
+## Change, 26 December 2026 (S-035: the list in cards, and one order in every step)
+The frozen S-035; the owner chose design C and approved it, with names for reviews that have no title (docs/LEDGER.md L-0219, L-0230; docs/design/mockups/list-sections.html). New card: **StepCard**. **LevelRails**: a phase 28, a milestone and a sprint 20; a merge's icon on a dark disc. **EventWeight**, **StatusMark**, **RolledUp**: one order in every step, every state a tag, Show last. **PlainTitle**: a review with no title is named from its record. **SectionHeading**, **FixedCentre**: a card's heading. **KindSheet**, **BottomSheet**: the close cross clear of the Needs you bar. **Glossary**: the map's small dots. No token's value changed, only the uses of four text styles. Library version 78.
+
 ## Change, 25 December 2026 (S-032: the newest steps show first)
 The frozen S-032; the owner approved it (docs/LEDGER.md L-0180). **ProjectStates**: the quiet "still loading" line where steps are missing. **BranchMap**: a dotted break in the lines there. No token changed, and the previews don't draw them; the words are in each element's README. Library version 77.
 

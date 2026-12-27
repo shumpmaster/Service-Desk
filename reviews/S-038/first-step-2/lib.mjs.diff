@@ -1,0 +1,67 @@
+--- S-037/lib.mjs
++++ lib.mjs
+@@ -3,14 +3,17 @@
+ import { gzipSync, gunzipSync } from 'node:zlib';
+ import { execFileSync } from 'node:child_process';
+ import { gitAnswers, gitIn, projectOf, filesOf } from './rl.mjs';
+-import { createPageReader, pageFileClass } from '../s37proof/src/lib/scheduler.js';
+-import { recordKind, parseRecord } from '../s37proof/src/lib/model.js';
+-import { pageForm } from '../s37proof/src/public/timeline.js';
+-import { readTimeline } from '../s37proof/src/lib/eventreader.js';
+-import { bodyWords } from '../s37proof/src/lib/pulls.js';
+-import { listedEvents } from '../s37proof/src/lib/sessionevents.js';
++import { createPageReader, pageFileClass } from './src/lib/scheduler.js';
++import { recordKind, parseRecord } from './src/lib/model.js';
++import { pageForm } from './src/public/timeline.js';
++import { readTimeline } from './src/lib/eventreader.js';
++import { bodyWords } from './src/lib/pulls.js';
++import { listedEvents } from './src/lib/sessionevents.js';
++import { handoverOf, ownerWordsOf } from './src/lib/tl-sheets.js';
++import * as K from './src/lib/notes.js';
+ 
+-export const ROOT = new URL('.', import.meta.url).pathname;
++export const ROOT = new URL('../s37p/', import.meta.url).pathname; // the copies are read where they stand; nothing is written there
++const HERE = new URL('.', import.meta.url).pathname;
+ process.env.S37_ONE = '1';
+ export const NAMES = { sd: 'Service-Desk', ml: 'Model-Lab', po: 'Personal-Org-Operating-Model' };
+ export const isRecord = (p) => pageFileClass(p) != null;
+@@ -61,7 +64,7 @@
+ /** The whole read at `commit`, as the job makes it: { commit, t, base (the page reader's form), tree, pulls, sessions }. */
+ export function wholeAt(R, commit, { pulls, branches, t } = {}) {
+   const at = t || Number(R.g('log', '-1', '--format=%ct', commit).trim()) * 1000;
+-  const file = `${ROOT}cache/${R.key}-${commit}.json.gz`;
++  const file = `${HERE}cache/${R.key}-${commit}.json.gz`;
+   const plain = !pulls && !branches;
+   if (plain && existsSync(file)) { const v = JSON.parse(gunzipSync(readFileSync(file))); v.tree = new Map(v.tree); return v; }
+   const pl = pulls || R.pullsAt(at);
+@@ -95,9 +98,13 @@
+ }
+ 
+ /** The steps, each with `_place`: the phase, milestone and sprint it stands in, by name and not by number. */
+-export function stepsOf(form, now, turns = null) {
+-  const levels = [];
+-  const r = readTimeline({ now: new Date(now).toISOString(), projects: [form] }, { levels, ...(turns ? { turns } : {}) });
++/** `note`: take down each step's keys too (`out.reading`). */
++export function stepsOf(form, now, turns = null, note = false) {
++  const levels = []; const offMain = [];
++  if (note) K.begin();
++  const r = readTimeline({ now: new Date(now).toISOString(), projects: [form] }, { levels, offMain, ...(turns ? { turns } : {}) });
++  const reading = note ? K.end() : null;
++  const off = new Set(offMain);
+   const by = new Map(levels.map((l) => [l.number, l.item === 'phase' ? l.phase : l.code]));
+   const out = new Map();
+   const shown = new Set(listedEvents(r.events, r.sessions));
+@@ -109,8 +116,13 @@
+     // what the page takes of a session beside its steps: the session itself, on its start; and whether its rows are listed
+     if (e.kind === 'session start') e._session = r.sessions.find((s) => s.session === e.session.id) || null;
+     if (e.kind === 'session start' || e.kind === 'handover') e._listed = shown.has(e);
++    // what the row draws from beside its step: whether a merge went into main, a handover's session and the text it opens, the owner's words
++    if (e.kind === 'merge') e._offMain = off.has(e.id);
++    if (e.kind === 'handover') { const h = handoverOf(e, r.sessions); e._session = h.session; e._text = h.path ? form.files[h.path] ?? null : null; }
++    const said = ownerWordsOf(e, form.files); if (said) e._said = said;
+     out.set(e.id, e);
+   }
++  out.reading = reading;
+   return out;
+ }
+ export const timeOf = (e) => Math.max(...[e.occurred_at, e.recorded_at].map((x) => Date.parse(x)).filter(Number.isFinite), 0);

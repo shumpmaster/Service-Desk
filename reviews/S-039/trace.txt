@@ -1,0 +1,40 @@
+== READY= load 3.49
+0.0 not grey | Build · 12 things wait on you
+0.1 main moved
+41.6 held: /graphql
+41.6 held: /compare/6b3b42489728a962051dc67bf83a3db398dedd1f...79d3066d
+41.6 held: /compare/e216c52438e877b0caf3741ed71aa1beb11e2e81...79d3066d
+41.8 GREY | Checking Service-Desk…
+56.9 GREY | Checking Service-Desk… The connection is slow, and the desk is still trying.
+71.6 not grey | Can't read since 12:03 pm · tap for what to do
+86.6 let go
+101.8 not grey | Build · 12 things wait on you
+✔ x (120907.582064ms)
+== READY=1 load 2.69
+0.0 not grey | Build · 12 things wait on you
+0.1 main moved
+24.6 held: /graphql
+24.6 held: /compare/e216c52438e877b0caf3741ed71aa1beb11e2e81...2473e4d0
+54.6 held: /compare/6b3b42489728a962051dc67bf83a3db398dedd1f...2473e4d0
+69.6 let go
+✔ x (98217.348375ms)
+== READY= load 2.60
+0.0 not grey | Build · 12 things wait on you
+0.1 main moved
+40.4 held: /graphql
+40.4 held: /compare/6b3b42489728a962051dc67bf83a3db398dedd1f...056d45ee
+40.4 held: /compare/e216c52438e877b0caf3741ed71aa1beb11e2e81...056d45ee
+40.7 GREY | Checking Service-Desk…
+55.7 GREY | Checking Service-Desk… The connection is slow, and the desk is still trying.
+70.6 not grey | Can't read since 12:03 pm · tap for what to do
+85.5 let go
+100.7 not grey | Build · 12 things wait on you
+✔ x (119330.614761ms)
+== READY=1 load 5.07
+0.0 not grey | Build · 12 things wait on you
+0.1 main moved
+33.0 held: /graphql
+33.0 held: /compare/e216c52438e877b0caf3741ed71aa1beb11e2e81...7712600d
+63.0 held: /compare/6b3b42489728a962051dc67bf83a3db398dedd1f...7712600d
+78.1 let go
+✔ x (105876.629007ms)

@@ -1,0 +1,31 @@
+--- S-037/rl.mjs
++++ rl.mjs
+@@ -31,17 +31,17 @@
+ import { join } from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { gunzipSync, gzipSync } from 'node:zlib';
+-import CONFIG from '../s37proof/src/lib/config.js';
+-import { API, GRAPHQL_URL, MAX_PAGES, PULLS_QUERY, SHA_RE, keptCommit, linkPage, pageUrl, pullsVariables, urlsFor } from '../s37proof/src/lib/github.js';
+-import { readTimeline } from '../s37proof/src/lib/eventreader.js';
+-import { parseRecord, recordKind } from '../s37proof/src/lib/model.js';
+-import { PULLS_MAX_PAGES, judgePulls, mergePulls } from '../s37proof/src/lib/pulls.js';
+-import { READY_TAG, READY_VERSION, STOP_PATH, STOP_REPO, checkReady, isRun, isWithdrawn, keptReadOf, packLedger, packedFile, readyFile, sha256Of, stopRecordOf, timeOf } from '../s37proof/src/lib/ready.js';
+-import { PAGE_LEDGER, PAGE_STORE_VERSION, createPageReader, pageFileClass, undatedPageFile } from '../s37proof/src/lib/scheduler.js';
+-import { deskWorld, pageForm } from '../s37proof/src/public/timeline.js';
+-import { headOf } from '../s37proof/src/lib/ready-head.js';
+-import { firstPiece, opensTo, packRecords } from '../s37proof/src/tools/ready-pack.mjs';
+-import { headDiffers } from '../s37proof/src/tools/ready-proof.mjs';
++import CONFIG from './src/lib/config.js';
++import { API, GRAPHQL_URL, MAX_PAGES, PULLS_QUERY, SHA_RE, keptCommit, linkPage, pageUrl, pullsVariables, urlsFor } from './src/lib/github.js';
++import { readTimeline } from './src/lib/eventreader.js';
++import { parseRecord, recordKind } from './src/lib/model.js';
++import { PULLS_MAX_PAGES, judgePulls, mergePulls } from './src/lib/pulls.js';
++import { READY_TAG, READY_VERSION, STOP_PATH, STOP_REPO, checkReady, isRun, isWithdrawn, keptReadOf, packLedger, packedFile, readyFile, sha256Of, stopRecordOf, timeOf } from './src/lib/ready.js';
++import { PAGE_LEDGER, PAGE_STORE_VERSION, createPageReader, pageFileClass, undatedPageFile } from './src/lib/scheduler.js';
++import { deskWorld, pageForm } from './src/public/timeline.js';
++import { headOf } from './src/lib/ready-head.js';
++import { firstPiece, opensTo, packRecords } from './src/tools/ready-pack.mjs';
++import { headDiffers } from './src/tools/ready-proof.mjs';
+ 
+ const PAGE = 100;
+ export const HEAD_FROM = 150_000; // S-032 AC2: a list of fewer bytes than this, as sent, needs no head

@@ -679,7 +679,7 @@ export function pageModel(input) {
 export function overlayOf(m) {
   const closeHref = m.closeTo || pageHref(m.project); // AC48: over an event's own page, back to it (timeline.js)
   const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: { ...m.held, ...m.files, ...Object.fromEntries(Object.entries(m.held).filter(([, t]) => typeof t === 'string')) }, url: m.url,
-    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, checkOf: (k) => (m.checks ? list(m.checks.by.get(`${m.project}/pull request/${k}`))[0] : null), noChecks: (k) => (m.checks && m.checks.bare.has(k) ? CHECKS_WORDS.sheetNoChecks : null), holdPage: m.holdPage, jumped: m.jumped === true };
+    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, checkOf: (k) => (m.checks ? list(m.checks.by.get(`${m.project}/pull request/${k}`))[0] : null), noChecks: (k) => (m.checks && m.checks.bare.has(k) ? CHECKS_WORDS.sheetNoChecks(clockWords(m.checks.bare.get(k), m.now, m.tz)) : null), holdPage: m.holdPage, jumped: m.jumped === true };
   if (m.reader) {
     // the event that recorded the file, where the desk read one: who wrote it and when, and the version it was read at
     const own = m.events.find((e) => { const r = refOf(e.project, e.source); return r && r.path === m.reader; }) || null;

@@ -46,7 +46,7 @@ export function readyAsked(url, config) {
   const q = new URL(url).searchParams;
   const keys = [...q.keys()];
   if (keys.some((k) => !ASKED.includes(k)) || new Set(keys).size !== keys.length) return { error: 'bad question' };
-  const project = config.projects.find((p) => p.repo === q.get('project'));
+  const project = config.projects.find((p) => p.model !== 'none' && p.repo === q.get('project'));
   if (!project) return { error: 'unknown project' };
   const version = /^[1-9][0-9]{0,3}$/.test(q.get('version') || '') ? Number(q.get('version')) : null;
   if (!isVersion(version)) return { error: 'bad version' };

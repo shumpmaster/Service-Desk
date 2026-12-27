@@ -60,6 +60,9 @@ import { createReadyReader, oncePainted } from './lib/readyset.js';
 import { createSmallReader } from './lib/smallask.js';
 
 let CONFIG = DEFAULT_CONFIG; // J7; the tests pass their own (AC42's five projects)
+/** The portfolio runs no operating model, so the core screens read it by its own reads (J23) and only the timeline as a project (S-036 AC7). */
+const runsModel = (p) => p.model !== 'none';
+const coreProjects = () => CONFIG.projects.filter(runsModel);
 
 // ---------------------------------------------------------------------------
 // AC74 from 2026-10-19 (the owner's ruling "A. Go live now, switch later (Recommended)"): a
@@ -80,7 +83,7 @@ const rowId = (key) => `row-${String(key).replace(/[^A-Za-z0-9_-]/g, '-')}`;
  */
 function followOpening(desk, built) {
   if (!opening.target || opening.done) return null;
-  const d = tapDecision({ target: opening.target, projects: CONFIG.projects, settled: (n) => desk.closedSettled(n),
+  const d = tapDecision({ target: opening.target, projects: coreProjects(), settled: (n) => desk.closedSettled(n),
     box: (n) => {
       const b = built.find((x) => x.project.name === n);
       return b ? { read: b.box.read, model: b.error ? null : b.model } : null;
@@ -91,7 +94,7 @@ function followOpening(desk, built) {
   if (d.kind === 'usage') {
     // AC78's line, in the More detail of the project whose entry holds `actionsUsage` (J7, draft 9).
     const e = usageEntry(CONFIG);
-    const name = e ? e.project : CONFIG.projects[0].name;
+    const name = e ? e.project : coreProjects()[0].name;
     openMore = name;
     return { hash: go('p', name), words: null, key: null };
   }
@@ -725,7 +728,7 @@ const homeState = { titles: new Map(), accepted: null, since: null };
 
 /** The stalest project's last successful read in this opening, or null before every project has one (AC82: "checked <age> ago"). */
 function stalestRead() {
-  const states = DESK && DESK.states ? [...DESK.states.values()] : [];
+  const states = DESK && DESK.states ? [...DESK.states.values()].filter((st) => runsModel(st.project)) : [];
   const times = states.map((s) => s.lastSuccessAt);
   if (!times.length || times.some((x) => x == null)) return null;
   return Math.min(...times);
@@ -738,7 +741,7 @@ function stalestRead() {
  * while any project's first read has failed and, else, the words as built. No read added (A3).
  */
 function titleReads(built) {
-  const states = DESK && DESK.states ? [...DESK.states.entries()] : [];
+  const states = DESK && DESK.states ? [...DESK.states.entries()].filter(([, st]) => runsModel(st.project)) : [];
   return states.map(([name, st]) => {
     const b = (built || []).find((x) => x.project.name === name);
     return { read: b && b.box && b.box.read ? b.box.read.read : null, succeeded: readInOpening(name), lastSuccessAt: st.lastSuccessAt };
@@ -756,7 +759,7 @@ const waitingChecked = (built) => () => titleLine({ reads: titleReads(built), no
 function briefingNode(desk, built, bd) {
   const reads = built.map((b) => ({ name: b.project.name, read: b.box.read, drawError: b.box.drawError || null, opening: !readInOpening(b.project.name) }));
   const flagged = sandboxBoxes(built).reduce((n, b) => n + (b.flaggedCount || 0), 0);
-  const v3 = (name) => { const p = CONFIG.projects.find((x) => x.name === name); return Boolean(p && p.model === 'v3'); };
+  const v3 = (name) => { const p = coreProjects().find((x) => x.name === name); return Boolean(p && p.model === 'v3'); };
   const view = (nowMs) => briefingView({ bd, reads, flagged, signedOut: desk.signedOut, v3, lastReadMs: stalestRead(), nowMs, tz: TZ,
     portfolio: lastPf ? portfolioRead(desk.portfolio(), nowMs, TZ) : null });
   const v = view(Date.now());
@@ -1553,7 +1556,7 @@ function valueChecksRead(nowMs) {
     const doc = b && b.j && b.j.projectDoc;
     return doc && Array.isArray(doc.valueTargets) ? new Set(doc.valueTargets) : null;
   };
-  return { state: 'ok', ...readValueChecks({ lines: rec.lines, nowMs, projects: CONFIG.projects, targetsOf }) };
+  return { state: 'ok', ...readValueChecks({ lines: rec.lines, nowMs, projects: coreProjects(), targetsOf }) };
 }
 
 /** Every connected project as V5's figures take it (values.js: v5Figure, v5Week), as last drawn. */
@@ -3565,7 +3568,7 @@ let metrics = null; // the device's notes, made when the desk starts (startSandb
 function noteShown(bd, built) {
   // No window open (the page hidden or unloaded): nothing is shown, so nothing is noted.
   if (!metrics || metrics.openedAt == null || !bd || !bd.counted) return;
-  const connected = new Set(CONFIG.projects.map((p) => p.name));
+  const connected = new Set(coreProjects().map((p) => p.name));
   // A read in this window: one finished while the page was hidden counts nothing until the opening's read (VT2's row: "a card
   // raised while the desk is closed first shown at the next opening's read").
   const readNow = (name) => {
@@ -4866,7 +4869,7 @@ function replaceHash(to) {
  * `p/<name>/queue/<key>` that card's sheet over it).
  */
 function redirectOf(r) {
-  const proj = r.name ? CONFIG.projects.find((x) => x.name === r.name) : null;
+  const proj = r.name ? coreProjects().find((x) => x.name === r.name) : null;
   if (r.kind === 'pipeline' && proj && proj.model === 'v3') return go('p', r.name, 'timeline');
   if (r.kind === 'queue') return r.sheet ? go('waiting', r.name, 'card', r.sheet) : go('waiting', r.name);
   return null;
@@ -5496,7 +5499,7 @@ export function startSandbox(opts = {}) {
     // AC89 (i): while the "<n> more" sheet is open, "last looked" holds, so a reload brings it back with its lines.
     seen.hold(nav.route.kind === 'home' && nav.route.sheet === 'since');
     waMemo = null;
-    const built = lastBuilt = CONFIG.projects.map((project) => {
+    const built = lastBuilt = coreProjects().map((project) => {
       const box = safeBox(project.name, () => desk.model(project.name), desk.states.get(project.name), desk, now.getTime());
       if (box.drawError) return { project, box, error: new Error(box.drawError.replace(/^Can't show this project: /, '')) };
       try {
@@ -5866,7 +5869,7 @@ function restoreScroll(view, desk) {
     if (k.y && typeof window.scrollTo === 'function') window.scrollTo(0, k.y);
     const sh = openSheetEl(view);
     if (sh && k.sheetY) sh.scrollTop = k.sheetY;
-    const states = desk && desk.states ? [...desk.states.values()] : [];
+    const states = desk && desk.states ? [...desk.states.values()].filter((st) => runsModel(st.project)) : [];
     const allRead = states.length > 0 && states.every((st) => st.lastSuccessAt != null || st.failure);
     // Done once both are where they were, or a few drawings after every project was first read (the screen is then as
     // tall as it gets; a shorter one keeps the browser's nearest place).

@@ -3,6 +3,7 @@
 // docs/LEDGER.md L-0142). Every set on the project's release is made again as things stood when it was made, with the
 // desk's code that made it, and everything in it but its time and its run is compared. Where a set has its packed records
 // too (S-033 AC5), they are held against today's file of that set, byte for byte once opened; a set may stand without them.
+// The newest small file of checks and deploys (S-036) is read again from GitHub with them, by ready-weekly-checks.mjs.
 //
 //   node src/tools/ready-weekly.mjs --project <owner/repo> --clone <a full copy of it> --desk <a full copy of Service-Desk>
 //       [--report <file>]   every difference with both values, as JSON
@@ -30,6 +31,7 @@ import { gunzipSync } from 'node:zlib';
 import { PULLS_MAX } from '../lib/pulls.js';
 import { READY_TAG, READY_UPLOADER, READY_VERSION, STOP_REPO, packedFile, readyFileOf, readyLabelOf, timeOf } from '../lib/ready.js';
 import { opensTo, timeToLeaveOut } from './ready-pack.mjs';
+import { compareSmall } from './ready-weekly-checks.mjs';
 
 export const WORKFLOW = '.github/workflows/desk-ready-list.yml';
 const NEEDS_CALLS = 100; // a check takes some 20 calls a project; begun with fewer than this left, it might stop half way
@@ -467,6 +469,9 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
     r.changed = changed.map((p) => ({ number: p.number, url: `https://github.com/${project.repo}/pull/${p.number}`, updated_at: p.updated_at, during: ms(p.updated_at) <= end, what: whatChanged(p, pushes, start) }));
     finish(r);
   }
+  // S-036 J4: the newest small file, read again last, since it takes a call for each pull request
+  const small = await compareSmall({ project, assets: release.assets, read, NotDone, workflow: WORKFLOW });
+  if (small) out.small = small;
   return Object.assign(out, { calls: read.seen.calls, left: read.seen.left });
 }
 
@@ -525,7 +530,12 @@ export async function main(argv, { get = ghGet, log = console.log, projects = nu
     const most = (part) => Math.max(0, ...rs.map((r) => (r.packed && r.packed[part]) || 0));
     const sign = timeToLeaveOut({ list: most('list'), reads: most('reads') });
     if (sign) log(sign);
-    if (o.report) writeFileSync(o.report, `${JSON.stringify(rs, null, 1)}\n`);
+    const s = rs.small;
+    if (s) {
+      log(`Small file of checks, made ${s.made_at ?? 'at an unknown time'} by run ${s.run}: ${s.faults.length ? `${s.faults.length} different` : 'the same as read again'}; ${s.lines} lines${s.changed ? `, ${s.changed} changed on GitHub since` : ''}${s.left ? `, ${s.left} pull requests it says it couldn't get to` : ''}.`);
+      for (const f of s.faults) log(`  DIFFERENT: ${f}`);
+    }
+    if (o.report) writeFileSync(o.report, `${JSON.stringify(s ? [...rs, { small: s }] : rs, null, 1)}\n`);
   };
   try {
     for (let i = 0; i < argv.length; i += 2) {
@@ -541,10 +551,12 @@ export async function main(argv, { get = ghGet, log = console.log, projects = nu
     await compareSets({ project, clone: resolve(o.clone), desk: resolve(o.desk), get, say: log, work, out: rs });
     if (rs.some((r) => r.wait)) throw new NotDone('a set lacks a part while the job is at work. Look again in some minutes');
     told();
-    const code = endOf(rs);
+    const wrong = rs.small ? rs.small.faults.length : 0;
+    const code = wrong ? 1 : endOf(rs);
     const count = (f) => rs.reduce((k, r) => k + f(r), 0);
-    log(`${o.project}: ${rs.length} ${rs.length === 1 ? 'set' : 'sets'} compared; ${count((r) => r.faults.length + r.real.length)} different, ${count((r) => r.hand.length)} to check by hand; ${Math.round((performance.now() - t0) / 1000)} seconds, ${rs.calls} calls to GitHub${rs.left == null ? '' : `, ${rs.left} left this hour`}.`);
-    log(code === 0 ? 'PASSED: every set is the same as made again.' : code === 3 ? 'NOT PASSED YET: check each one above by hand and write down what you found. One you can\'t show right is a difference.' : `DIFFERENT: withdraw every set made since the last clean check, unless you can show which are right (AC9), and report it today. The record of withdrawn sets is ${STOP_REPO}'s.`);
+    log(`${o.project}: ${rs.length} ${rs.length === 1 ? 'set' : 'sets'} compared; ${count((r) => r.faults.length + r.real.length) + wrong} different, ${count((r) => r.hand.length)} to check by hand; ${Math.round((performance.now() - t0) / 1000)} seconds, ${rs.calls} calls to GitHub${rs.left == null ? '' : `, ${rs.left} left this hour`}.`);
+    if (wrong && !endOf(rs)) log('DIFFERENT: the small file of checks, and no set. Every set stands and nothing is withdrawn; report it today.');
+    else log(code === 0 ? 'PASSED: every set is the same as made again.' : code === 3 ? 'NOT PASSED YET: check each one above by hand and write down what you found. One you can\'t show right is a difference.' : `DIFFERENT: withdraw every set made since the last clean check, unless you can show which are right (AC9), and report it today. The record of withdrawn sets is ${STOP_REPO}'s.`);
     return code;
   } catch (e) {
     try { told(); } catch { log('The report could not be written.'); }

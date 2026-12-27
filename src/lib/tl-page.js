@@ -637,7 +637,7 @@ export function pageModel(input) {
     mapFailed = true;
     mapFault(err, view);
   }
-  return { now, tz, project, view, mapFailed, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, asOf, net: input.net || null, readsAll: input.readsAll === true, mm, lpRows: rows, noList,
+  return { now, tz, project, view, mapFailed, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, asOf, net: input.net || null, readsAll: input.readsAll === true, mapless: noList || (input.direct === true && !main), mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
     waiting, stepsAt: new Set(waiting.map((x) => heldEvent(events, x.event)).filter(Boolean)), soFar, offMain, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
@@ -1573,7 +1573,7 @@ const silentWords = (s, m) => { const st = s ? sessionState(s, m.now) : null; re
 /** The page's read state above the list (ProjectStates): being read, or can't read with what that means. */
 function stateNode(m) {
   // what is being read is said in the map card's row (S-031 AC6); here only on a page with no map
-  const said = m.noList ? checkingNode(m) : null;
+  const said = m.mapless ? checkingNode(m) : null;
   if (m.state === 'cant' && m.asOf) return [said, cantNode(m)];
   if (said) return said;
   // ProjectStates' line, for a page that keeps no list: said once, with no being-read dot
@@ -1773,7 +1773,7 @@ export function pageNode(m, banners = []) {
  * for a page with no map. A map that can't be drawn leaves its place saying so, as tall as the last one (S-031 AC8).
  */
 export function mapCardNode(m, look) {
-  if (m.noList) return null;
+  if (m.mapless) return null; // the portfolio's page has its map card once it has steps (S-036 AC7)
   const v = m.view.map && typeof m.view.map === 'object' ? m.view.map : (m.view.map = {});
   const said = checkingNode(m);
   if (m.mm) {

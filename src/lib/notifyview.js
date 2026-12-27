@@ -116,7 +116,7 @@ export const SEND_TEST_WORDS = 'Send a test from GitHub';
 
 /** Setup N6's steps, for the value the owner copies (J19: the same value in both projects). */
 export function copySteps(config) {
-  const names = (config.projects || []).map((p) => p.name);
+  const names = (config.projects || []).filter((p) => p.model !== 'none').map((p) => p.name);
   const first = names[0] || 'Service-Desk';
   const rest = names.slice(1);
   return [

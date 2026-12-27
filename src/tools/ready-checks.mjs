@@ -35,7 +35,7 @@ const WITH_STEPS = 20;
 const PAGES = 20; // of a hundred pull requests or runs
 
 const lower = (s) => (typeof s === 'string' ? s.toLowerCase() : null);
-const seconds = (t) => { const v = Date.parse(t); return Number.isFinite(v) ? Math.floor(v / 1000) : null; };
+export const seconds = (t) => { const v = Date.parse(t); return Number.isFinite(v) ? Math.floor(v / 1000) : null; };
 const short = (sha) => sha.slice(0, SHA_KEPT);
 const chunks = (l, n) => Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, (i + 1) * n));
 class Refused extends Error {}
@@ -84,7 +84,7 @@ const CHECK = 'databaseId name status conclusion startedAt completedAt';
 const STEPS = 'steps(first: 50) { nodes { name conclusion } }';
 const VERDICT = 'status { context(name: "owner-verdict") { description } }';
 const checkOf = (c) => ({ id: c.databaseId, name: c.name, status: lower(c.status), conclusion: lower(c.conclusion), started: seconds(c.startedAt) ?? 0, ended: seconds(c.completedAt), steps: c.steps ? c.steps.nodes.map((s) => ({ name: s.name, conclusion: lower(s.conclusion) })) : null });
-const jobOf = (j) => ({ id: j.id, name: j.name, status: j.status, conclusion: j.conclusion, started: seconds(j.started_at) ?? 0, ended: seconds(j.completed_at), steps: j.steps || [] });
+export const jobOf = (j) => ({ id: j.id, name: j.name, status: j.status, conclusion: j.conclusion, started: seconds(j.started_at) ?? 0, ended: seconds(j.completed_at), steps: j.steps || [] });
 
 /** Every pull request into main: { number, head, closed }, the newest first. */
 async function pullsOf(gh, { owner, name, base }) {
@@ -169,7 +169,7 @@ async function insideOf(gh, { repo }, runs, { jobs = false, reviews = false }) {
   return out;
 }
 
-const runIn = (url) => (/\/actions\/runs\/(\d+)(?:\/|$)/.exec(url || '') || [])[1] ?? null;
+export const runIn = (url) => (/\/actions\/runs\/(\d+)(?:\/|$)/.exec(url || '') || [])[1] ?? null;
 /** The deployments to preview and production by the run that made them, the newest of a run: run -> { env, at, approved }. The thousands made for alerts are never asked for. */
 async function deploymentsOf(gh, { owner, name }, wanted) {
   const out = new Map();
@@ -200,8 +200,10 @@ async function flowsOf(gh, { repo }) {
   return new Set(value.workflows.map((w) => String(w.path).split('/').pop()));
 }
 
-/** The small file's value for `project`, read by `gh`. `before`: the one before it, judged, or null; `also`: a workflow beside MAIN_CHECKS, or null. */
-export async function smallOf(gh, project, { now, run, before = null, also = null }) {
+/** How the job reads what the file is made of; the weekly check gives its own, which a sign-in without GraphQL can use (ready-weekly-checks.mjs). */
+const READS = { pullsOf, checksOn, verdictsOn, insideOf, deploymentsOf };
+/** The small file's value for `project`, read by `gh`. `before`: the one before it, judged, or null; `also`: a workflow beside MAIN_CHECKS, or null; `reads`: READS' own five, else those. */
+export async function smallOf(gh, project, { now, run, before = null, also = null, reads = READS }) {
   const [owner, name] = project.repo.split('/');
   const at = { repo: project.repo, owner, name, base: project.defaultBranch };
   const t = seconds(now);
@@ -218,9 +220,9 @@ export async function smallOf(gh, project, { now, run, before = null, also = nul
   for (const x of main) { const k = known.get(x.line.run); if (k && k.ended === x.line.ended) x.line.word = k.word; }
   const unread = main.filter((x) => !x.line.word);
   if (unread.length) {
-    const inside = await insideOf(gh, at, unread.map((x) => x.r), { jobs: true });
+    const inside = await reads.insideOf(gh, at, unread.map((x) => x.r), { jobs: true });
     const jobs = (x) => inside.get(x.line.run).jobs;
-    const said = await verdictsOn(gh, at, [...new Set(unread.filter((x) => needsSteps(jobs(x))).map((x) => x.r.head_sha))]);
+    const said = await reads.verdictsOn(gh, at, [...new Set(unread.filter((x) => needsSteps(jobs(x))).map((x) => x.r.head_sha))]);
     for (const x of unread) { const w = wordOfChecks(jobs(x), said.get(x.r.head_sha) ?? null); x.line.word = w && w !== 'none' && w !== 'passed' ? w : 'unsaid'; } // GitHub says the run failed
   }
 
@@ -231,8 +233,8 @@ export async function smallOf(gh, project, { now, run, before = null, also = nul
     const same = (r) => { const k = had.get(String(r.id)); return k && r.status === 'completed' && k.ended === seconds(r.updated_at) ? k : null; };
     const runs = await runsOf(gh, at, DEPLOYS, null);
     const fresh = runs.filter((r) => !same(r) && r.status !== 'waiting');
-    const inside = fresh.length ? await insideOf(gh, at, fresh, { reviews: true }) : new Map();
-    const made = fresh.length ? await deploymentsOf(gh, at, fresh) : new Map();
+    const inside = fresh.length ? await reads.insideOf(gh, at, fresh, { reviews: true }) : new Map();
+    const made = fresh.length ? await reads.deploymentsOf(gh, at, fresh) : new Map();
     for (const r of runs) {
       if (same(r)) { deploys.push(same(r)); continue; }
       const { reviews } = inside.get(String(r.id)) || { reviews: [] };
@@ -248,14 +250,14 @@ export async function smallOf(gh, project, { now, run, before = null, also = nul
   const line = new Map((before?.pulls || []).map((l) => [l[0], l]));
   const pulls = [];
   const asks = [];
-  for (const p of await pullsOf(gh, at)) {
+  for (const p of await reads.pullsOf(gh, at)) {
     const l = line.get(p.number);
     if (l && p.closed && l[1] === short(p.head) && !(l[4] > t - WEEK)) pulls.push([p.number, l[1], l[2], l[3] || was]);
     else asks.push(p);
   }
-  const got = await checksOn(gh, at, [...new Set(asks.map((p) => p.head))], { spare: 5 });
+  const got = await reads.checksOn(gh, at, [...new Set(asks.map((p) => p.head))], { spare: 5 });
   const deep = [...new Set(asks.map((p) => p.head))].filter((sha) => got.has(sha) && needsSteps(got.get(sha).checks) && wordOfChecks(got.get(sha).checks) !== null);
-  const withSteps = await checksOn(gh, at, deep, { steps: true });
+  const withSteps = await reads.checksOn(gh, at, deep, { steps: true });
   let left = 0;
   for (const p of asks) {
     const c = deep.includes(p.head) ? withSteps.get(p.head) : got.get(p.head);

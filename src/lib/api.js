@@ -163,8 +163,8 @@ export function validatePortfolio(body, config, kind) {
 
 const ISO_RE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,9})?Z$/;
 
-// S-025: the page part's items (validateBlobs). A path is a repository path of plain parts, never `..`.
-const PAGE_PATH_RE = /^(?!.*(?:^|\/)\.\.?(?:\/|$))[A-Za-z0-9._@+-][A-Za-z0-9._@+\/-]{0,299}$/;
+// S-025: the page part's items (validateBlobs). A path is a repository path of plain parts, never `..`; a space may stand inside it.
+const PAGE_PATH_RE = /^(?!.*(?:^|\/)\.\.?(?:\/|$))[A-Za-z0-9._@+-][A-Za-z0-9._@+\/ -]{0,299}(?<! )$/;
 const PAGE_LAST = 100_000;
 const STATUS_FILE_RE = /^status\/[A-Z]+-[0-9]+\.toml$/;
 const DATED_FILE_RE = /^(?:specs\/S-\d+(?:-[A-Za-z0-9._-]*)?|experiments\/[A-Za-z0-9][A-Za-z0-9._-]*)\.md$/;

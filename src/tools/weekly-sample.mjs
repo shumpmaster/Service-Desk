@@ -451,7 +451,7 @@ export async function sampleOf({ week, clones, seed, get = ghGet, config, now = 
   const isPrivate = new Map();
   const unplaced = new Map();
   const portfolio = config.portfolio ? [{ name: 'portfolio', defaultBranch: 'main', ...config.portfolio, portfolio: true }] : [];
-  for (const project of [...config.projects, ...portfolio]) {
+  for (const project of [...config.projects.filter((p) => p.model !== 'none'), ...portfolio]) {
     const repo = `repos/${project.repo}`;
     // only one GitHub itself calls public goes in the public file
     isPrivate.set(project.repo, read.json(repo, 'the repository').v.private !== false);

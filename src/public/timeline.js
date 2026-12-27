@@ -732,6 +732,72 @@ export function deskWorld(built, desk, nowMs) {
     if (isIn) wholeOf.add(repo);
     p.soFar = !wholeOf.has(repo) || p.read.failing === true || p.cantShow === true;
   };
+  /** Fills `pages[repo]` from the reads the desk has made for that project's page, and home's strip and phase from its list. `home_`: the project as home has it. */
+  const fillPage = ({ repo, name, st, snap, pr, paths, records, failing, keptAt, cantShow, home_ }) => {
+    // S-025 AC6: every part of the page's read is unread until the read is whole and its list built (a kept list drawn
+    // meanwhile); AC11: Now names the as-of time of the read the list is drawn from
+    const unread = { plan: true, records: true, branches: true };
+    // `listHeld`: whether the list of what waits is known for the files read (`paths`): false while the newest read's list
+    // is not whole, and while reads fail with a list kept that was made from other files (AC16, AC24: a poll brings the
+    // new file list before the records it names are read, and moves no read time until all are)
+    pages[repo] = { events: null, levels: [], files: {}, paths, listHeld: false, sessions: null, unread, checks: null, listAt: pr ? isoOf(pr.at) : null, lists: true,
+      // what the page can say of a record's file with no text here: 'coming' where its reads take it, 'failed' once they gave it
+      // up or while the project's own reads fail, in a first opening too, null for a file it reads none of or main does not
+      // hold; one read only when opened says so itself (`opened`)
+      fileState: (path) => {
+        const none = paths.length ? !paths.includes(path) || pageFileClass(path) == null : pageFileClass(path) == null && !openedFile(path);
+        const gone = (pr && pr.gaveUp && pr.gaveUp(path)) || (Boolean(st.failure) && !(pr && pr.net === 'offline'));
+        return none ? null : gone ? 'failed' : 'coming';
+      },
+      runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
+      held: heldTexts(records, paths), heldAt: snap.head || null, ...pageExtras(repo, snap, pr, pullsOf(snap)) };
+    // S-027 AC2, AC3, AC5: a ready-made list not confirmed yet, the connection, and today's reading of every record
+    if (pr) Object.assign(pages[repo], { asOf: pr.asOf ? { at: isoOf(pr.asOf.at), cant: pr.asOf.cant } : null, net: pr.net || null, readsAll: pr.readsAll === true });
+    if (pr && pr.asOf) warmBuilder();
+    // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
+    // device holds a read of the project (AC9)
+    if (pr && Number.isFinite(pr.failing) && (st.lastSuccessAt != null || keptAt != null)) pages[repo].failing = isoOf(pr.failing);
+    try {
+      const r = readPage(desk, repo, pr, snap, nowMs);
+      const v = r && r.value;
+      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, offMain: v.offMain, sessions: v.sessions || v.sessionsSoFar || null,
+        // S-032: only the head of a ready-made list is here, with what it says of the whole
+        facts: v.facts || null,
+        // who is at work is never told on a ready-made list's word: only from one this phone has built with the files it read
+        sessionsUnread: !v.sessions || Boolean(v.facts) || Boolean(pr.asOf && (r.behind || r.building)), files: pageFiles(desk, repo, pr, v.plans) });
+      // AC16: the pull requests can't be read: the list is drawn all the same, and the page says so in one line
+      if (v && snap.pulls && snap.pulls.failure) pages[repo].pullsFailed = isoOf(snap.pulls.failedAt) || true;
+      // AC9: home's strip takes the dots of the list the device holds, as of its read; none from a head (S-032 AC4)
+      if (v && !v.facts) Object.assign(home_, { strip: { events: stripEvents(v.events), at: pages[repo].listAt, grey: Boolean(pages[repo].asOf) }, work: workOf(v, repo, snap, nowMs) });
+      const whole = Boolean(pr && pr.done && v && !r.building && !pullsUnread(snap));
+      // a ready-made list once confirmed is the desk's own from then on, whatever of the desk's other reads is still to come
+      const sure = Boolean(pr && pr.asOf && whole) || Boolean(pr && pr.sure);
+      if (whole) pages[repo].asOf = null;
+      pages[repo].sure = sure;
+      // a ready-made list's merges move to their lanes in the one draw that ends its grey, never before it (S-030 AC2)
+      if (v && !pages[repo].asOf) pages[repo].carriers = () => carriers(v.events, pr, repo);
+      Object.assign(unread, { plan: !whole && !sure, records: !whole && !sure, branches: !whole && !sure });
+      // S-027 AC2: the records the list was last read whole with in this opening, and what waited on the owner then: Ahead
+      // keeps their plan, greyed, while what is newer is read. A list taken away or replaced (`gen`) takes them with it
+      const last = lastWhole(desk);
+      if (whole) { last.set(repo, { gen: pr.gen || 0, files: pages[repo].files, waiting: [] }); wholeNow.push(repo); }
+      const was = last.get(repo);
+      pages[repo].lastWhole = v && was && was.gen === (pr.gen || 0) ? was : null;
+      if (v && typeof pr.drew === 'function') pr.drew(whole);
+      // S-036 AC5: the checks and deploys, once the grey has gone here, and on through each later read; never on a grey list
+      const small = pages[repo].small = smallOf(desk, name, pages[repo].openHeads);
+      if (v && !v.facts && !pages[repo].asOf && (sure || pages[repo].lastWhole || failing)) pages[repo].checks = small;
+      // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
+      // two never disagree; until then home keeps its reading of the project's status file
+      const label = whole ? pageLabelPhase({ project: repo, events: v.events, levels: v.levels, files: pages[repo].files, sessions: pages[repo].sessions }) : null;
+      if (whole && !cantShow) home_.phase = label;
+    } catch (err) {
+      // the page stays being read for its events; the error is said, never swallowed
+      if (typeof console !== 'undefined') console.error('timeline: a project page\'s events', err);
+    }
+    // L-0093 (B3): the list's time names only a read the drawn list holds: with no list drawn, there is none
+    if (!pages[repo].events) pages[repo].listAt = null;
+  };
   // A project (the last one listed) read but for a record that dates a step: "Can't read since" its last whole read, with
   // that read's entries kept; with none in this opening, the entries this read does date.
   const cantDate = (repo, entries, at, failedAt) => {
@@ -775,70 +841,8 @@ export function deskWorld(built, desk, nowMs) {
       phase: b.model && b.project.model === 'v3' && !cantShow ? phaseOf(paths, statusOf, decisionOf) : null });
     if (failing && st.lastSuccessAt == null && keptAt != null) projects[projects.length - 1].keptAt = isoOf(keptAt);
     else if (failing && !st.failure) projects[projects.length - 1].keptAt = failedAt; // the time that read began to fail, unless entries are kept from before it
-    // S-025 AC6: every part of the page's read is unread until the read is whole and its list built (a kept list drawn
-    // meanwhile); AC11: Now names the as-of time of the read the list is drawn from
-    const unread = { plan: true, records: true, branches: true };
-    // `listHeld`: whether the list of what waits is known for the files read (`paths`): false while the newest read's list
-    // is not whole, and while reads fail with a list kept that was made from other files (AC16, AC24: a poll brings the
-    // new file list before the records it names are read, and moves no read time until all are)
-    pages[repo] = { events: null, levels: [], files: {}, paths, listHeld: false, sessions: null, unread, checks: null, listAt: pr ? isoOf(pr.at) : null, lists: true,
-      // what the page can say of a record's file with no text here: 'coming' where its reads take it, 'failed' once they gave it
-      // up or while the project's own reads fail, in a first opening too, null for a file it reads none of or main does not
-      // hold; one read only when opened says so itself (`opened`)
-      fileState: (path) => {
-        const none = paths.length ? !paths.includes(path) || pageFileClass(path) == null : pageFileClass(path) == null && !openedFile(path);
-        const gone = (pr && pr.gaveUp && pr.gaveUp(path)) || (Boolean(st.failure) && !(pr && pr.net === 'offline'));
-        return none ? null : gone ? 'failed' : 'coming';
-      },
-      runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
-      held: heldTexts(records, paths), heldAt: snap.head || null, ...pageExtras(repo, snap, pr, pullsOf(snap)) };
-    // S-027 AC2, AC3, AC5: a ready-made list not confirmed yet, the connection, and today's reading of every record
-    if (pr) Object.assign(pages[repo], { asOf: pr.asOf ? { at: isoOf(pr.asOf.at), cant: pr.asOf.cant } : null, net: pr.net || null, readsAll: pr.readsAll === true });
-    if (pr && pr.asOf) warmBuilder();
-    // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
-    // device holds a read of the project (AC9)
-    if (pr && Number.isFinite(pr.failing) && (st.lastSuccessAt != null || keptAt != null)) pages[repo].failing = isoOf(pr.failing);
+    fillPage({ repo, name: b.project.name, st, snap, pr, paths, records, failing, keptAt, cantShow, home_: projects[projects.length - 1] });
     const made = { head: snap.head ?? null, tree: snap.tree, pulls: list_(snap.pullPages), checks: list_(snap.checkPages) };
-    try {
-      const r = readPage(desk, repo, pr, snap, nowMs);
-      const v = r && r.value;
-      if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, offMain: v.offMain, sessions: v.sessions || v.sessionsSoFar || null,
-        // S-032: only the head of a ready-made list is here, with what it says of the whole
-        facts: v.facts || null,
-        // who is at work is never told on a ready-made list's word: only from one this phone has built with the files it read
-        sessionsUnread: !v.sessions || Boolean(v.facts) || Boolean(pr.asOf && (r.behind || r.building)), files: pageFiles(desk, repo, pr, v.plans) });
-      // AC16: the pull requests can't be read: the list is drawn all the same, and the page says so in one line
-      if (v && snap.pulls && snap.pulls.failure) pages[repo].pullsFailed = isoOf(snap.pulls.failedAt) || true;
-      // AC9: home's strip takes the dots of the list the device holds, as of its read; none from a head (S-032 AC4)
-      if (v && !v.facts) Object.assign(projects[projects.length - 1], { strip: { events: stripEvents(v.events), at: pages[repo].listAt, grey: Boolean(pages[repo].asOf) }, work: workOf(v, repo, snap, nowMs) });
-      const whole = Boolean(pr && pr.done && v && !r.building && !pullsUnread(snap));
-      // a ready-made list once confirmed is the desk's own from then on, whatever of the desk's other reads is still to come
-      const sure = Boolean(pr && pr.asOf && whole) || Boolean(pr && pr.sure);
-      if (whole) pages[repo].asOf = null;
-      pages[repo].sure = sure;
-      // a ready-made list's merges move to their lanes in the one draw that ends its grey, never before it (S-030 AC2)
-      if (v && !pages[repo].asOf) pages[repo].carriers = () => carriers(v.events, pr, repo);
-      Object.assign(unread, { plan: !whole && !sure, records: !whole && !sure, branches: !whole && !sure });
-      // S-027 AC2: the records the list was last read whole with in this opening, and what waited on the owner then: Ahead
-      // keeps their plan, greyed, while what is newer is read. A list taken away or replaced (`gen`) takes them with it
-      const last = lastWhole(desk);
-      if (whole) { last.set(repo, { gen: pr.gen || 0, files: pages[repo].files, waiting: [] }); wholeNow.push(repo); }
-      const was = last.get(repo);
-      pages[repo].lastWhole = v && was && was.gen === (pr.gen || 0) ? was : null;
-      if (v && typeof pr.drew === 'function') pr.drew(whole);
-      // S-036 AC5: the checks and deploys, once the grey has gone here, and on through each later read; never on a grey list
-      const small = pages[repo].small = smallOf(desk, b.project.name, pages[repo].openHeads);
-      if (v && !v.facts && !pages[repo].asOf && (sure || pages[repo].lastWhole || failing)) pages[repo].checks = small;
-      // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
-      // two never disagree; until then home keeps its reading of the project's status file
-      const label = whole ? pageLabelPhase({ project: repo, events: v.events, levels: v.levels, files: pages[repo].files, sessions: pages[repo].sessions }) : null;
-      if (whole && !cantShow) projects[projects.length - 1].phase = label;
-    } catch (err) {
-      // the page stays being read for its events; the error is said, never swallowed
-      if (typeof console !== 'undefined') console.error('timeline: a project page\'s events', err);
-    }
-    // L-0093 (B3): the list's time names only a read the drawn list holds: with no list drawn, there is none
-    if (!pages[repo].events) pages[repo].listAt = null;
     const p_ = projects[projects.length - 1];
     // S-036 AC7: where its page's own list is older, or there is none, what home asked for; greyed, since nothing checked it
     const hl = desk && typeof desk.homeList === 'function' ? desk.homeList(b.project.name) : null;
@@ -899,7 +903,15 @@ export function deskWorld(built, desk, nowMs) {
     soFar(pf.repo, p_, false);
     const paths = pf.tree instanceof Map ? [...pf.tree.keys()] : Array.isArray(pf.tree) ? pf.tree.map((x) => (x && x.path) || x) : [];
     const made = { head: pf.head ?? null, tree: pf.tree, pulls: [], checks: [] };
-    pages[pf.repo] = { events: null, levels: [], files: {}, paths, listHeld: false, sessions: [], runsActive: null, lists: false };
+    // S-036 AC7: its page's own steps, branches and map, once it is connected as a project and its page was opened here
+    const own = desk && desk.states ? [...desk.states.values()].find((x) => x && x.project && x.project.repo === pf.repo) : null;
+    if (own && own.page) {
+      const snap = desk.snapshot(own.project.name);
+      fillPage({ repo: pf.repo, name: own.project.name, st: own, snap, pr: desk.pageReads(own.project.name), paths: snap.tree instanceof Map ? [...snap.tree.keys()] : [],
+        records: snap.records, failing: Boolean(own.failure) && own.lastSuccessAt != null, keptAt: null, cantShow: false, home_: p_ });
+      Object.assign(p_, { work: workOf(pages[pf.repo].events && pages[pf.repo], pf.repo, { headAt: pf.headAt, pulls: snap.pulls }, nowMs) });
+    } else pages[pf.repo] = { events: null, levels: [], files: {}, paths, listHeld: false, sessions: [], runsActive: null, lists: Boolean(own), readsAll: Boolean(own) };
+    pages[pf.repo].direct = Boolean(own);
     if (pfFailing) {
       const k = kept.get(pf.repo);
       if (k) { waiting.push(...k.entries); projects[projects.length - 1].keptAt = isoOf(k.at); }
@@ -920,12 +932,12 @@ export function deskWorld(built, desk, nowMs) {
         waiting.push(...dated);
       }
     }
-    Object.assign(pages[pf.repo], { held: heldTexts(pf.records), heldAt: pf.head || null });
+    Object.assign(pages[pf.repo], { held: { ...pages[pf.repo].held, ...heldTexts(pf.records) }, heldAt: pf.head || null });
   }
   const inOrder = ranked(waiting); // J4's order, for home and for the rows a whole read keeps alike
   for (const repo of wholeNow) lastWhole(desk).get(repo).waiting = inOrder.filter((e) => e.project === repo);
   // AC11: the owner asked for earlier events than the main line read holds: the desk reads its next page (by repo)
-  const names = new Map((built || []).map((b) => [b.project.repo, b.project.name]));
+  const names = new Map([...(built || []).map((b) => b.project), ...(desk && desk.states ? [...desk.states.values()].map((x) => x && x.project).filter(Boolean) : [])].map((p) => [p.repo, p.name]));
   const earlier = (repo) => (desk && typeof desk.wantEarlier === 'function' && names.has(repo) ? desk.wantEarlier(names.get(repo)) : null);
   // a project's page shown: the desk reads its parts from now on (the main line, the branches, the runs at work)
   const shown = (repo) => { if (desk && typeof desk.wantPage === 'function' && names.has(repo)) desk.wantPage(names.get(repo)); };
@@ -969,7 +981,7 @@ export function deskWorld(built, desk, nowMs) {
 export function pageOf(pl, world, home, view, opener = null) {
   const hp = home.projects.find((p) => p.project === pl.project) || {};
   const pg = (world && world.pages && world.pages[pl.project]) || { events: null, runsActive: null };
-  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, levels: pg.levels, offMain: pg.offMain, carriers: pg.carriers ? pg.carriers() : null, files: pg.files, lastWhole: pg.lastWhole || null, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions, sessionsUnread: pg.sessionsUnread === true,
+  return pageModel({ now: home.now, project: pl.project, url: hp.url, events: pg.events, direct: pg.direct === true, levels: pg.levels, offMain: pg.offMain, carriers: pg.carriers ? pg.carriers() : null, files: pg.files, lastWhole: pg.lastWhole || null, paths: pg.paths, listHeld: pg.listHeld, sessions: pg.sessions, sessionsUnread: pg.sessionsUnread === true,
     runsActive: pg.runsActive, runsFailed: pg.runsFailed === true, more: pg.more === true, unreadParts: pg.unread || null, facts: pg.facts || null,
     // S-025 AC3: the page's own reads failing past their third try: AC16's can't-read state, as of the read it shows (AC11;
     // L-0093: the list's read, never the desk's, so `page` marks it)

@@ -50,7 +50,7 @@ const iso = (d) => (d instanceof Date && !Number.isNaN(d.getTime()) ? d.toISOStr
 export function projectConfigOf(repo) {
   const r = repoName(repo).toLowerCase();
   const p = (config.projects || []).find((x) => repoName(x.repo).toLowerCase() === r);
-  if (p) return p;
+  if (p && p.model !== 'none') return p;
   const portfolio = Boolean(config.portfolio && repoName(config.portfolio.repo).toLowerCase() === r);
   return { name: repoName(repo), repo, defaultBranch: (portfolio && config.portfolio.defaultBranch) || 'main', model: 'v3', portfolio };
 }

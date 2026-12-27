@@ -86,7 +86,7 @@ function startExp004() {
       ' at commit, and record whether the file name and the content were filled, and any error page. On link (a), also record whether “Commit directly to the main branch” is offered (Q1). Afterwards delete the branch.'),
     // AC89 (m): where CI shows now (each project's page, "Details"), never a screen the desk no longer has.
     h('p', {}, 'Q4: on each project’s page, open “Details” and record its CI line.'),
-    CONFIG.projects.map((p) => h('div', { class: 'record' },
+    CONFIG.projects.filter((p) => p.model !== 'none').map((p) => h('div', { class: 'record' },
       h('h3', {}, p.name),
       h('ul', { class: 'plain' }, exp004Links(p).map((l) => h('li', {},
         ext(l.url, `${l.label}`), h('div', { class: 'muted' }, `${l.path} · link length ${l.length} · content ${l.content.length} characters`),

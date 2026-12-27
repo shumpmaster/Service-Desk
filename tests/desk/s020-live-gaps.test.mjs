@@ -298,6 +298,8 @@ test('S-023 AC3: the function reads a status file at a commit, and no other path
   assert.deepEqual(pageItemOf({ k: 'fileAt', path: 'status/P-009.toml', ref: at }), { k: 'fileAt', path: 'status/P-009.toml', ref: at });
   for (const path of ['status/../x.toml', 'src/config/projects.json', 'status/P-009.toml.bak']) assert.equal(pageItemOf({ k: 'fileAt', path, ref: at }), null, path);
   assert.equal(pageItemOf({ k: 'fileAt', path: 'status/P-009.toml', ref: 'main' }), null);
+  // S-036: a record whose name holds a space is asked for as any other; never one that begins or ends with one
+  assert.deepEqual(['library/facts/F a b.md', ' a.md', 'a.md ', 'a/../b c.md', 'a\nb.md'].map((path) => pageItemOf({ k: 'history', path, sha: at, page: 1 }) !== null), [true, false, false, false, false]);
   const seen = [];
   const fetchOf = async (url) => { seen.push(String(url)); return /\/commits\?/.test(url) ? response({ body: JSON.stringify([commit('w2', ['w1m'])]) }) : response({ body: 'state = "running"\n' }); };
   const r = await readBlobs({ project: projectOf(SD), blobs: [], history: [], compare: [], page: [{ k: 'fileAt', path: 'status/P-009.toml', ref: at }, { k: 'history', path: 'status/P-009.toml', sha: at, page: 1 }] },

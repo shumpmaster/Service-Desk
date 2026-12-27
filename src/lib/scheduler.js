@@ -1128,7 +1128,7 @@ export function createDesk(opts) {
 
   // S-036 AC5, J4: the small files of checks and deploys, of the projects that have a ready-made list
   const small = opts.small ? createSmallFiles({ ask: opts.small, clock, store, pageStore, online: isOnline, changed: () => desk.redraw(),
-    projects: config.projects.filter((p) => p.readyList !== false).map((p) => ({ name: p.name, repo: p.repo })),
+    projects: config.projects.filter((p) => p.model !== 'none').map((p) => ({ name: p.name, repo: p.repo })),
     // only once what waits on the owner is in
     ready: (name) => { const st = states.get(name); return desk.running === true && st.pageWanted === true && isVisible() && st.lastSuccessAt != null; },
     stopped: (repo) => (stop.state === 'read' && stop.record ? stop.record.stopped.includes(repo) : null) }) : null;
@@ -1137,7 +1137,7 @@ export function createDesk(opts) {
 
   // S-036 AC7: the first file of each project's ready-made list, for home
   const homeLists = opts.ready ? createHomeLists({ ask: opts.ready, clock, store, pageStore, online: isOnline, visible: isVisible, usable, changed: () => { readStop(); desk.redraw(); },
-    projects: config.projects.filter((p) => p.readyList !== false).map((p) => ({ name: p.name, repo: p.repo })),
+    projects: config.projects.filter((p) => p.model !== 'none').map((p) => ({ name: p.name, repo: p.repo })),
     held: (name) => { const st = states.get(name); if (!st || !st.pageLoaded) return undefined; return holdsList(st) ? st.pageAsOf ?? st.page.keptAt ?? clock.now() : st.keptFirst ? Date.parse(st.keptFirst.at) : null; },
     withdrawn: (name, id) => withdrawn(states.get(name), id) }) : null;
   /** Home is drawn with what waits on the owner in, or it is left; asked after the drawing under way. */
@@ -1235,7 +1235,7 @@ export function createDesk(opts) {
   }
   /** A project's page is shown: a device holding a list of it asks for nothing; any other asks for a first part (AC4). */
   function openSet(st) {
-    if (!opts.ready) return;
+    if (!opts.ready || st.project.model === 'none') return; // its page is read straight from GitHub (S-036 AC7)
     const from = desk.running || opts.startedAt == null ? clock.now() : opts.startedAt;
     st.setOpen = loadPage(st).then(async () => {
       const own = homeLists && !st.keptFirst && !holdsList(st) ? await homeLists.kept(st.project.name) : null;
@@ -1766,7 +1766,7 @@ export function createDesk(opts) {
       // the connection stands; and the drawing's word that the list is on the screen (AC9's line in the log)
       setSessions: (reader.set && reader.set.sessions) || null,
       gen: st.gen || 0, asOf: (first || (reader.set && !sure)) && drawable ? { at: reader.set && reader.set.sure ? reader.keptAt : Date.parse((first || reader.set).at), cant: stopState() === 'cant' } : null, sure,
-      readsAll: setAsk(st).fallback === true && !head, net: netState(), drew: (sure) => drew(st, sure),
+      readsAll: (setAsk(st).fallback === true && !head) || (st.project.model === 'none' && !holdsList(st)), net: netState(), drew: (sure) => drew(st, sure),
       more: false };
   };
   /**
@@ -3209,7 +3209,7 @@ export function createDesk(opts) {
   function schedule(st) {
     if (st.timer != null) clock.clearTimeout(st.timer);
     st.timer = null;
-    if (!desk.running || !isVisible() || st.pending) return;
+    if (!desk.running || !isVisible() || st.pending || (st.project.model === 'none' && !st.pageWanted)) return; // S-036 AC7: the portfolio is read as a project only while its page is shown
     const at = Math.max(st.lastPollStart + POLL_MS, st.retryUntil, clock.now());
     st.dueAt = at;
     st.timer = clock.setTimeout(() => {

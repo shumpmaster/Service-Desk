@@ -57,6 +57,10 @@ Not test files: run.cjs (the runner), s028-lib.mjs (the phone's reading of the b
 - "a greyed list keeps the colours" (rows): S-027's `reading` class.
 - The timing part uses the phone S-027 AC1 measures by.
 
+## Home has no bar since S-040 (27 December 2026)
+
+Specs/S-040.md takes the bar off home, and home only. So `full()` on home waits for home to be still with no bar on it, and `openPanel()` there taps home's line (`tapLine`); elsewhere both do as before. What was checked of the bar on home is checked on a project's page: its place, its touch area, the sliver's first tap, its place in reading order, a count not known yet, "99+", "9+", and "1 new" after the desk was hidden. On home the count is read on its line, the tab and the panel. The stand-in desk of "The proof" below still draws the bar on home, so it no longer passes these; `S040_DESK=right` (tests/acceptance/S-040/README.md) is the right desk for them.
+
 ## Older locked lines
 
 Changed, as S-028 names them: tests/acceptance/S-020/s020-d2-ac12-13-53-56-words.test.mjs, the lines at :30, :43 and :61. S-020's list of allowed changes, s020-ledger.test.mjs, gains 41, 54 and 72 (L-0140).

@@ -1,12 +1,12 @@
-// S-028 AC2 and AC3: the bar, on every page of the timeline and at every moment of AC3's table but "something newly
+// S-028 AC2 and AC3: the bar, on every page of the timeline but home (S-040 AC1) and at every moment of AC3's table but "something newly
 // waits" (s028-count.test.mjs). A real page in a real browser, tapped and scrolled. Check author, from the frozen spec,
 // before any work exists. Red today: the desk has no bar.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, phone, SD, PF, P, E, repo, contrast, rgb, short, still } from './s028-lib.mjs';
+import { world, phone, SD, ML, PF, P, E, repo, contrast, rgb, short, still } from './s028-lib.mjs';
 
 const ENC = encodeURIComponent(repo(SD)); const STOP = `${repo(SD)}/stop/queue/P-001-stop-1.md`;
-const SCREENS = { home: '#/t/', 'a project\'s page': P(SD), 'an event': E(SD, STOP), 'the bell': '#/t/bell', More: '#/t/more', 'the Words sheet': '#/t/words', 'a record': `#/t/p/${ENC}/r/${encodeURIComponent('queue/P-001-stop-1.md')}` };
+const SCREENS = { 'a project\'s page': P(SD), 'an event': E(SD, STOP), 'the bell': '#/t/bell', More: '#/t/more', 'the Words sheet': '#/t/words', 'a record': `#/t/p/${ENC}/r/${encodeURIComponent('queue/P-001-stop-1.md')}` };
 const near = (a, b, by = 1) => Math.abs(a - b) <= by;
 const meet = (a, b) => a.x < b.r - 0.5 && b.x < a.r - 0.5 && a.y < b.b - 0.5 && b.y < a.b - 0.5;
 // The controls the bar must stand clear of: the round button, the tab bar and the top row.
@@ -45,9 +45,9 @@ test('S-028 AC2, AC3: the bar', { concurrency: 2 }, async (t) => {
     assert.deepEqual(errs, []);
   });
 
-  sub('AC2: a control under its touch area can still be reached by scrolling, on home and on a project\'s page', async () => {
+  sub('AC2: a control under its touch area can still be reached by scrolling, on a project\'s page', async () => {
     const errs = [];
-    for (const hash of ['#/t/', P(SD)]) {
+    for (const hash of [P(SD)]) {
       const s = await ph.open(hash); await s.full();
       const bad = await s.x(() => { const r = window.__x.reachBar(); const max = document.documentElement.scrollHeight - innerHeight; const out = []; for (const e of document.querySelectorAll('main a,main button,main summary')) { if (!window.__x.shown(e) || e.closest('nav,[role="dialog"],header,[data-k="tl-band"]') || getComputedStyle(e).position === 'fixed') continue; const b = e.getBoundingClientRect(); const top = b.y + scrollY; if (b.x < r.x) continue; const clear = (y) => top - y + b.height <= r.y || top - y >= r.b; if (!clear(0) && !clear(max)) out.push(e.textContent.trim().slice(0, 40) || e.getAttribute('aria-label')); } return out; });
       errs.push(...bad.map((x) => `${hash}: ${x}`)); await s.page.close();
@@ -93,9 +93,9 @@ test('S-028 AC2, AC3: the bar', { concurrency: 2 }, async (t) => {
     await s.pace(0.2); await s.to(0); await s.page.waitForTimeout(80); await s.full(2500); await s.page.close();
   });
 
-  sub('AC3: drawn back, it takes the first touch: on home and on a project\'s page one tap on it opens the panel', async () => {
+  sub('AC3: drawn back, it takes the first touch: on a project\'s page one tap on it opens the panel', async () => {
     const errs = [];
-    for (const [n, hash] of [['home', '#/t/'], ['a project\'s page', P(SD)]]) {
+    for (const [n, hash] of [['a project\'s page', P(SD)]]) {
       const s = await ph.open(hash); await s.page.setViewportSize({ width: 390, height: 600 }); await s.full(); const stop = await s.keepScrolling(1); await s.see(`the bar drawn back on ${n}`, (o) => o.bar.back, 10000); await s.tapBar(); await stop();
       await s.see('the panel', (o) => o.panel.open, 3000).catch((e) => errs.push(`${n}: ${e.message}`)); await s.page.close();
     }
@@ -131,15 +131,15 @@ test('S-028 AC2, AC3: the bar', { concurrency: 2 }, async (t) => {
     assert.deepEqual(errs, []);
   });
 
-  sub('AC3: gone on the Needs you tab, and there again on leaving it', async () => {
-    const s = await ph.open('#/t/'); await s.full(); await s.openNeedsYou(); await s.see('the bar gone', (o) => !o.bar.there, 1500); await s.go('#/t/'); await s.full(); await s.page.close();
+  sub('AC3: gone on the Needs you tab, and there again on leaving it for a project; left for home it stays gone (S-040 AC1, AC3)', async () => {
+    const s = await ph.open(P(SD)); await s.full(); await s.openNeedsYou(); await s.see('the bar gone', (o) => !o.bar.there, 1500); await s.go(P(SD)); await s.full(); await s.openNeedsYou(); await s.see('the bar gone', (o) => !o.bar.there, 1500); await s.go('#/t/'); await s.full(); await s.page.waitForTimeout(400); await s.full(); await s.page.close();
   });
 
   await Promise.all(all); assert.deepEqual(ph.errors, []);
 });
 
-test('S-028 AC3: with nothing waiting and every project read, there is no bar; once something waits, there is', async (t) => {
+test('S-028 AC3: with nothing waiting and every project read, there is no bar; once something waits, there is, but on home, whose line appears', async (t) => {
   const w = await world(t, { quiet: true }); const ph = await phone(w); const s = await ph.open('#/t/'); assert.equal((await s.bar()).there, false);
-  await s.ask('P-001-late-question'); await s.pace(w.speed); await s.see('the bar, once something waits', (o) => o.bar.there && o.bar.count === '1', 25000);
-  await s.go(P(PF)); await s.see('the bar on another project\'s page', (o) => o.bar.there);
+  await s.ask('P-001-late-question'); await s.pace(w.speed); assert.match((await s.line(25000)).text, /^1 thing needs you\b/); await s.full();
+  await s.go(P(PF)); await s.see('the bar on a project\'s page', (o) => o.bar.there && o.bar.count === '1'); await s.go(P(ML)); await s.see('the bar on another project\'s page', (o) => o.bar.there && o.bar.count === '1');
 });

@@ -17,7 +17,8 @@ const repo = () => ({ commits: Array.from({ length: 8 }, (_, k) => commit(`c${k}
 
 /** Service-Desk's page on a phone: `o` is what the test says of its reads (`reads` over the desk's, `snap` over its files and pull requests). */
 async function phone(run) {
-  const d = liveDesk({ [NAME]: repo() });
+  const on = repo();
+  const d = liveDesk({ [NAME]: on });
   const page = addressOf(place('project', { project: REPO }));
   const dom = installDom(page);
   dom.document.visibilityState = 'visible';
@@ -37,24 +38,25 @@ async function phone(run) {
     assert.equal(unread(), true, 'no list yet');
     build();
     assert.equal(unread(), false, 'read whole');
-    await run({ o, unread, build, jobs, page, dom, world, desk: d.desk, tl: createTimeline(memoryStore(), { fresh: true }) });
+    await run({ on, minutes: (n) => d.minutes(n), o, unread, build, jobs, page, dom, world, desk: d.desk, tl: createTimeline(memoryStore(), { fresh: true }) });
     build(); // no job is left for the page to wait on
   } finally {
     if (kept === undefined) delete globalThis.Worker; else globalThis.Worker = kept;
     dom.restore();
   }
 }
+/** The desk's reads with one more commit of main in them. */
+const newer = (desk) => { const pr = desk.pageReads(NAME); return { version: pr.version + 1, form: () => { const f = pr.form(); return { ...f, commits: [commit('c8', ['c7'], { message: 'Work 8', at: when(8) }), ...f.commits] }; } }; };
 /** A session file main holds and this phone has not read; then the same file, read. */
 const withFile = (desk, read) => { const s = desk.snapshot(NAME); const raw = JSON.stringify({ event: 'start', session: 'session_later' }); return { tree: new Map([...s.tree, [LINES, { sha: '9'.repeat(40) }]]), ...(read ? { records: new Map([...s.records, [LINES, { lines: [{ raw }] }]]) } : {}) }; };
 
 test('S-039 AC1: a confirmed list is greyed while main is not read to its newest, and while the list is built again for what that read brought', async () => {
   await phone(async ({ o, unread, build, desk }) => {
-    const { version } = desk.pageReads(NAME);
     o.reads = { sure: true };
     assert.equal(unread(), false);
     o.reads = { sure: true, done: false };
     assert.equal(unread(), true, 'main moved, and what is newer is not in');
-    o.reads = { sure: true, version: version + 1 };
+    o.reads = { sure: true, ...newer(desk) };
     assert.equal(unread(), true, 'read, and its list still to be built');
     assert.equal(unread(), true, 'still being built');
     build();
@@ -88,10 +90,45 @@ test('S-039 AC1, J1: a session file, and the list built again for it alone, grey
       // main moves while such a list is being built: greyed for main
       o.snap = withFile(desk, false);
       assert.equal(unread(), !sure);
-      o.reads = { sure, version: desk.pageReads(NAME).version + 1 };
+      o.reads = { sure, ...newer(desk) };
       assert.equal(unread(), true);
     });
   }
+});
+
+test('S-039 AC1: one push greys a confirmed list once: the next read of the branches, which finds main at the commit already read, greys nothing', async () => {
+  await phone(async ({ on, minutes, o, unread, build, jobs, desk }) => {
+    const tip = (name, c) => ({ name, commit: c });
+    const work = (x) => commit(x, ['c7'], { message: `Work on ${x}\n\nAgent-Session: session_X`, at: when(9) });
+    const push = async (k) => { on.commits = [commit(`c${k}`, [`c${k - 1}`], { message: `Work ${k}\n\nAgent-Session: session_X`, at: when(k) }), ...on.commits]; await minutes(2); };
+    /** The next read of the branches finds these: whether a drawing is greyed for it, and how many lists it has built. */
+    const round = async (list) => { const { version } = desk.pageReads(NAME); on.branches = list; await minutes(6); assert.notEqual(desk.pageReads(NAME).version, version, 'the setting: the branches were read, and something in them moved'); const grey = unread(); const n = jobs.length; build(); assert.equal(unread(), false); return [grey, n]; };
+    const other = tip('build/x', work('x1'));
+    o.reads = { sure: true };
+    await push(8);
+    assert.equal(unread(), true, 'the push');
+    build();
+    assert.equal(unread(), false);
+    assert.deepEqual(await round([tip('main', on.commits[0]), other]), [true, 1], 'a branch is new, beside main\'s own tip');
+    await push(9);
+    assert.equal(unread(), true, 'the next push');
+    build();
+    assert.deepEqual(await round([tip('main', on.commits[0]), other]), [false, 1], 'only main\'s own tip moved, to the commit read');
+    assert.deepEqual(await round([tip('main', on.commits[0]), tip('build/x', work('x2'))]), [true, 1], 'another branch moved');
+    await push(10);
+    assert.equal(unread(), true, 'and a push after all that greys');
+    build();
+    // main's tip moves, and while that list is being built, something else does
+    on.branches = [tip('main', on.commits[0]), tip('build/x', work('x2'))];
+    await minutes(6);
+    assert.equal(unread(), false);
+    o.reads = { sure: true, done: false };
+    assert.equal(unread(), true, 'main moves past the commit read');
+    o.reads = { sure: true };
+    const { pulls } = desk.snapshot(NAME);
+    o.snap = { pulls: { ...pulls, list: [{ number: 42, title: 'Made up', state: 'OPEN', createdAt: when(3), head: 'build/y', headSha: '5'.repeat(40) }] } };
+    assert.equal(unread(), true, 'a pull request moves');
+  });
 });
 
 test('S-039 AC2: a drawing marks the row that is marked on the screen and no other; a step its address names only as the page lands on it', async () => {

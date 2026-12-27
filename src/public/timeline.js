@@ -179,7 +179,8 @@ const SESSION_FILE = /^sessions\/chief-of-staff\/[^/]+\.jsonl$/;
  * and time from the same GraphQL query), the record files read for the page and the ledger's versions (the desk's
  * `pageReads(name).form()`), the pull requests J12 keeps, and the session lines as read (each parsed file keeps its lines
  * as written). `prior` is the list drawn now, if any: a session it holds whose lines this device has not read yet goes in
- * as it holds it (S-027: a list from a ready-made set loses no event as it is built again). Returns { form, sessionsRead, branchesUnread } or null while the page holds no whole read to draw from.
+ * as it holds it (S-027: a list from a ready-made set loses no event as it is built again). Returns { form, sessionsRead, branchesUnread, base (the desk's
+ * form as given) } or null while the page holds no whole read to draw from.
  */
 export function pageForm(repo, pr, snap, prior = null) {
   if (!pr || !pr.drawable || typeof pr.form !== 'function') return null;
@@ -196,7 +197,7 @@ export function pageForm(repo, pr, snap, prior = null) {
   withMerges(line, pulls, pullCommits);
   // the files the list may name and does not read (a gate's case, a question's file): named here, read when opened (AC13)
   const known = [...(snap.tree instanceof Map ? snap.tree.keys() : [])].filter(openedFile);
-  return { form: { ...base, files, known_paths: known, pulls, pull_commits: pullCommits, ...(sessionsHeld.length ? { sessions_held: sessionsHeld } : {}) }, sessionsRead, branchesUnread: false };
+  return { form: { ...base, files, known_paths: known, pulls, pull_commits: pullCommits, ...(sessionsHeld.length ? { sessions_held: sessionsHeld } : {}) }, sessionsRead, branchesUnread: false, base };
 }
 
 /**
@@ -524,12 +525,18 @@ function valueAt(hit, nowMs) {
   return hit.turned.value;
 }
 
-/** A list's key (readPage) without its two parts of the session files: what main, its branches and its pull requests give it. */
-const mainKey = (key) => String(key).split('|').filter((x, i) => i !== 4 && i !== 5).join('|');
+/** Whether two read forms (the desk's `pageReads(name).form()`) say the same, in the same order. What neither read touched is one object in both, and is not walked. */
+function sameForm(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => Object.hasOwn(b, k) && sameForm(a[k], b[k]));
+}
 
 /**
  * The page's list as read: { value: { events, sessions, levels, offMain, plans } or null, building (a newer read is being built,
- * the value drawn meanwhile is the earlier one), sessionsOnly (S-039 AC1: and all it is built for is a session file) }.
+ * the value drawn meanwhile is the earlier one), quiet (S-039 AC1: and main, its branches
+ * and its pull requests give it nothing new: it is built for a session file, or for main's own tip among the branches, at a commit read before) }.
  */
 function readPage(desk, repo, pr, snap, nowMs) {
   if (!pr || !pr.drawable) return null;
@@ -546,12 +553,16 @@ function readPage(desk, repo, pr, snap, nowMs) {
   }
   const sessions = sessionFiles(snap);
   const sessionsRead = sessions.unread.every((path) => endedInList(hit && hit.value, pr.setSessions, snap.tree, path));
-  const key = [pr.head, pr.version, pullsKeyOf(pullsOf(snap)), (snap.pulls && snap.pulls.reach) || '', sessionsRead, sessions.key,
-    // a pull request that left the open list is told by the reads still to come (settleLeft)
-    ...(pullsOf(snap).some((x) => x.left) ? [`left ${leftUnread(pr, snap)} ${leftKey(snap.pulls.left || [])}`] : [])].join('|');
+  const pulls = [pullsKeyOf(pullsOf(snap)), (snap.pulls && snap.pulls.reach) || ''];
+  // a pull request that left the open list is told by the reads still to come (settleLeft)
+  const left = pullsOf(snap).some((x) => x.left) ? [`left ${leftUnread(pr, snap)} ${leftKey(snap.pulls.left || [])}`] : [];
+  const key = [pr.head, pr.version, ...pulls, sessionsRead, sessions.key, ...left].join('|');
+  // S-039 AC1: what a list is of but its session files: `line` with `version`, which counts every read of the page's that
+  // brought a change, so `base`, what those reads held, tells whether it changed the list
+  const of = { line: [pr.head, ...pulls, ...left].join('|'), version: pr.version };
+  if (hit && hit.key === key && !hit.of) hit.of = of;
   if (hit && (hit.key === key || !pr.done)) return { value: valueAt(hit, nowMs), building: false, behind: hit.key !== key };
-  const sessionsOnly = Boolean(hit && hit.key) && mainKey(hit.key) === mainKey(key);
-  if (hit && hit.pending === key) return { value: valueAt(hit, nowMs), building: true, sessionsOnly };
+  if (hit && hit.pending === key) return { value: valueAt(hit, nowMs), building: true, quiet: hit.quiet };
   // L-0157: nor is a first list ever built from a read whose records are only part in
   if (!hit && pr.whole === false) return null;
   // a first open, the pull requests not read yet: the list is built once they are
@@ -564,13 +575,15 @@ function readPage(desk, repo, pr, snap, nowMs) {
   const plans = Object.fromEntries(Object.entries(pf_.form.files).filter(([p]) => /^docs\/projects\/[^/]+\.md$/.test(p)));
   const input = { now: isoOf(nowMs), projects: [pf_.form] };
   const keep = (value) => {
-    if (byRepo) byRepo.set(repo, { key, value, gen });
+    if (byRepo) byRepo.set(repo, { key, value, gen, of: { ...of, base: pf_.base } });
     try { if (typeof pr.setBuilt === 'function') pr.setBuilt({ form: BUILT_FORM, key, value }); } catch { /* kept for this opening only */ }
   };
   const b = hit && hit.inPlace === key ? null : pageBuilder();
   if (b && byRepo) {
     pageBuilds.n += 1;
-    byRepo.set(repo, { ...(hit || { key: null, value: null, gen }), pending: key });
+    const was = hit && hit.of;
+    const quiet = Boolean(was) && was.line === of.line && (was.version === of.version || (Boolean(was.base) && sameForm(was.base, pf_.base)));
+    byRepo.set(repo, { ...(hit || { key: null, value: null, gen }), pending: key, quiet });
     b.build(repo, input, (d) => {
       const now_ = byRepo.get(repo);
       if (!now_ || now_.pending !== key || (now_.gen || 0) !== gen) return;
@@ -579,7 +592,7 @@ function readPage(desk, repo, pr, snap, nowMs) {
       keep({ events: d.events, levels: d.levels, offMain: d.offMain, ...sessionsOf(sessionsRead, d.sessions), plans });
       if (desk && typeof desk.redraw === 'function') desk.redraw();
     });
-    return { value: hit ? valueAt(hit, nowMs) : null, building: true, sessionsOnly };
+    return { value: hit ? valueAt(hit, nowMs) : null, building: true, quiet };
   }
   const levels = [];
   const offMain = [];
@@ -781,8 +794,8 @@ export function deskWorld(built, desk, nowMs) {
       // a ready-made list's merges move to their lanes in the one draw that ends its grey, never before it (S-030 AC2)
       if (v && !pages[repo].asOf) pages[repo].carriers = () => carriers(v.events, pr, repo);
       // S-039 AC1: but main, its branches and its pull requests not read to the newest, or the list built again for them, are
-      // unread all the same; a session file, and the list built again for it alone, are not
-      const current = whole || (sure && pr.done && Boolean(v) && !pullsUnread(snap) && (!r.building || r.sessionsOnly));
+      // unread all the same; a session file is not, nor is a list built again that they give nothing new (`quiet`)
+      const current = whole || (sure && pr.done && Boolean(v) && !pullsUnread(snap) && (!r.building || r.quiet));
       Object.assign(unread, { plan: !current, records: !current, branches: !current });
       // S-027 AC2: the records the list was last read whole with in this opening, and what waited on the owner then: Ahead
       // keeps their plan, greyed, while what is newer is read. A list taken away or replaced (`gen`) takes them with it

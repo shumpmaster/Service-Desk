@@ -7,4 +7,5 @@ A white, rounded panel round neighbouring steps of one pull request in a project
 - **Heading**, on a card of two or more: the pull request’s title in 15 semibold on one line, cut with "…", and its number at the right in `text-2`, over a hairline. "Pull request" where the title is not held or not recorded. VoiceOver reads it as a heading, "Pull request 630, <the whole title>".
 - **One step**: no heading. Its number, 12 semibold, stands on the step’s first line just before the time; where both don’t fit it takes the second line, under the kind.
 - **A step that waits on you**: its band runs from edge to edge as before (S-028 AC7), over the ground, not the card; the card gains a 1.5 line in `status-wait-arc`, over the band.
+- **Room for the "Needs you" bar** (L-0236): the time, the number, the heading’s number and "Show all of it" end 24 in from the row’s right edge, on every step of the list, in a card or not, whether or not the bar is there. Titles, details and hairlines keep the full width.
 - **More contrast, forced colours**: a 1 px line round every card.

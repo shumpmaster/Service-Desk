@@ -19,7 +19,11 @@ export const isRunId = (id) => RUN_ID.test(String(id));
 export const CHECKS_WORDS = {
   shown: 'Shown: the last checks of each pull request, failed checks of main, and deploys. Not shown: earlier runs, and checks of main that passed.',
   plain: 'They have no number and aren’t counted as events.',
+  // each of these is the owner's to change, here and nowhere else
+  waiting: 'Checks and deploys aren’t read yet.',
   none: 'Checks and deploys couldn’t be read.',
+  unread: (k) => (k === 1 ? 'The checks of 1 pull request aren’t read yet. Its row doesn’t show it.' : `The checks of ${k} pull requests aren’t read yet. Their rows don’t show it.`),
+  sheetNoChecks: 'No checks are recorded for it.',
   sheetNone: 'The desk hasn’t read this check or deploy.',
 };
 
@@ -32,7 +36,7 @@ function tipIn(e, commits) {
 
 /**
  * The file's lines by the row each is folded into: { value, by: Map(event id -> [line]), left (how many checks of main and deploys
- * have no such row) }. `rows` are the list's own ({ event, rolled }), `tipOf(n)` the newest commit of an open pull request
+ * have no such row), bare (the numbers of the pull requests whose checks were read, with none to count) }. `rows` are the list's own ({ event, rolled }), `tipOf(n)` the newest commit of an open pull request
  * as just read, or null. A line is { kind, id, state, word, name, at, main, x }: `main` for a check of main.
  */
 export function placeChecks(value, { project, rows, tipOf = () => null }) {
@@ -48,16 +52,19 @@ export function placeChecks(value, { project, rows, tipOf = () => null }) {
     }
   }
   const by = new Map();
+  const bare = new Set();
   let left = 0;
   const put = (id, line) => { if (!by.has(id)) by.set(id, []); by.get(id).push(line); };
   const made = Date.parse(value.made_at);
-  for (const [number, sha, word, read] of value.pulls) {
+  for (const [number, sha, word, read, , open] of value.pulls) {
     const e = pulls.get(number);
-    if (!e || !CHECK_WORDS[word]) continue;
-    // a newer commit than the one the line is about: its line goes
+    if (!e) continue;
+    // a newer commit than the one the line is about: its line goes. One that was open when the file was made and has left the
+    // open list since may have had one: only a merge says which was its newest. One closed by then can't have (but opened again)
     const now = tipOf(number);
     const own = now ? null : tipIn(e, commits);
-    if (now ? now.slice(0, SHA_KEPT) !== sha : own && own.sha !== sha && own.at > made) continue;
+    if (now ? now.slice(0, SHA_KEPT) !== sha : open ? !(e.state_word === 'Merged' && own && own.sha === sha) : own && own.sha !== sha && own.at > made) continue;
+    if (!CHECK_WORDS[word]) { bare.add(number); continue; }
     const [state, words] = CHECK_WORDS[word];
     put(e.id, { kind: 'check', id: `${project}/pull request/${number}`, number, state, word: words, at: read ? read * 1000 : made });
   }
@@ -74,7 +81,7 @@ export function placeChecks(value, { project, rows, tipOf = () => null }) {
     put(id, { kind: 'deploy', id: `${project}/deploy/${x.run}`, state, word: words, name: x.env, at: (x.ended ?? x.at) * 1000, x });
   }
   for (const l of by.values()) l.sort((a, b) => a.at - b.at);
-  return { value, by, left };
+  return { value, by, left, bare };
 }
 
 const tag = (state, words) => n('span', { class: `tl-state ${STATE_CLASS[state] || 'q'}` }, words);
@@ -122,10 +129,9 @@ export function runSheet(id, { checks, project, now, tz, closeHref }) {
     places: { title, state: words } };
 }
 
-/** The key's line: what is shown and when it was read, how many have no row, what can't be read; null while that isn't known. */
+/** The key's line: whose checks aren't read yet, what is shown and when it was read, how many have no row; with none held, why. Null for a project that has none. */
 export function keyWords(checks, state, { now, tz }) {
-  if (!checks) return state === 'cant' ? CHECKS_WORDS.none : null;
+  if (!checks) return state === 'cant' ? CHECKS_WORDS.none : state === 'waiting' ? CHECKS_WORDS.waiting : null;
   const { value: v, left } = checks;
-  return [CHECKS_WORDS.shown, `Checks and deploys as read at ${clockWords(v.made_at, now, tz)}.`, CHECKS_WORDS.plain, left ? `${left} more can’t be placed on this list.` : null,
-    v.left ? `The checks of ${plural(v.left, 'pull request')} couldn’t be read yet.` : null].filter(Boolean).join(' ');
+  return [v.left ? CHECKS_WORDS.unread(v.left) : null, CHECKS_WORDS.shown, `Checks and deploys as read at ${clockWords(v.made_at, now, tz)}.`, CHECKS_WORDS.plain, left ? `${left} more can’t be placed on this list.` : null].filter(Boolean).join(' ');
 }

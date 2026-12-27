@@ -1,8 +1,9 @@
 // The small file (S-036 AC5, J4): the last checks of each pull request, the failed checks of main and the deploys, made by
 // the project's job (tools/ready-checks.mjs) beside its list and never in it. This module holds its form and its words; it
 // reads nothing. Beside `project`, `version`, `run`, `made_at` and `part`:
-//   pulls   [[number, commit, word, read, ended], …]   a pull request's checks. `read` is there where the line was taken
-//                                                      from the file before, `ended` while its checks ended lately; 0 else
+//   pulls   [[number, commit, word, read, ended, open], …]   a pull request's checks. `read` is there where the line was taken
+//                                                      from the file before, `ended` while its checks ended lately; 0 else.
+//                                                      `open` is 1 where it was open then, so a newer commit may have come since
 //   main    [{ run, commit, flow, word, ended }, …]    a run of a counted workflow on main that failed or ran out of time
 //   deploys [{ run, commit, env, word, at, by, approved, ended }, …]   a deploy that has been decided
 //   left    how many pull requests' checks this run couldn't get to; the next one reads them

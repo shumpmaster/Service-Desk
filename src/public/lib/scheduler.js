@@ -3442,7 +3442,8 @@ export function createDesk(opts) {
         // S-036 AC6: every one of them, as the timeline draws them (a ready-made list's), null where the page has none such
         all: everyPull(st) ? everyPull(st).list : null,
         // S-020: the device's first read of them is due or under way and none has failed, so what they say is not read yet
-        unread: Boolean(opts.j11) && !everyPull(st) && st.project.model === 'v3' && j.day == null && !j.failure,
+        // nor, where the page holds every one, while the first pages of a read are held for the next: more than those have changed
+        unread: Boolean(opts.j11) && !j.failure && (everyPull(st) ? everyPull(st).more != null : st.project.model === 'v3' && j.day == null),
         // how far J12 reads them: never this way (a project of model v2.5), not to its end yet on this device, or to its end
         reach: everyPull(st) ? 'whole' : !opts.j11 || st.project.model !== 'v3' ? 'never' : j.day == null ? 'part' : 'whole' } };
   };

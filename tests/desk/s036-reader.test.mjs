@@ -124,6 +124,14 @@ test('S-036 AC4: a file under reviews/ that main got since 6 December with a lin
   assert.deepEqual(steps, [['48/_reviewer-r1-verbatim.md', 'failed', 'reviewer', '48/reviewer.md'], ['48/a-form-not-yet-invented.txt.md', 'passed', steps[1][2], '48/reviewer.md'], ['48/reviewer.md', 'passed', 'reviewer', null], ['S-040-pieces/_critic-round1.md', 'failed', 'critic', null]]);
 });
 
+test('S-036 AC4: a copy: the same words from the verdict line on, under any heading; where nothing follows the verdict, the same file. Two reviews with the same bare verdict are two steps', () => {
+  const bare = (top, words, end = '\n') => `# ${top}\n\n${words}\n\nVerdict: PASS\n${end}`;
+  const files = { 'reviews/49/reviewer.md': bare('A round', 'The pages are right.'), 'reviews/49/_look-a.md': bare('A look', 'The steps hold.'), 'reviews/49/_look-b.md': bare('A second look', 'The last gap is closed.'),
+    'reviews/49/_look-c.md': bare('A look', 'The steps  hold.', '\n\n'), 'reviews/49/_words-a.md': round('FAIL', 'Two gaps').replace('A round', 'The first heading'), 'reviews/49/_words-b.md': round('FAIL', 'Two gaps').replace('A round', 'Another heading') };
+  const r = read([{ at: 50, by: 'reviewer', adds: Object.keys(files) }], files);
+  assert.deepEqual(r.events.filter((e) => e.kind === 'review').map((e) => e.source.replace(/@.*/, '').slice(11)).sort(), ['_look-a.md', '_look-b.md', '_words-a.md', 'reviewer.md']);
+});
+
 test('S-036 AC4: who, by the file\'s name, else its folder\'s, else not recorded', () => {
   assert.deepEqual(['reviews/48/_design-page-round2.md', 'reviews/48/_critic-r1.md', 'reviews/48/x.md'].map((p) => roleNamed(p, R)), ['design-reviewer', 'critic', 'not recorded']);
 });

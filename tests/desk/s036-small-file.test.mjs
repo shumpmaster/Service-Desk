@@ -16,7 +16,9 @@ import { READY_VERSION } from '../../src/lib/ready.js';
 import { pickReady, readyAsked } from '../../src/lib/readyserve.js';
 import { countedChecks, judgeSmall, needsSteps, smallFile, wordOfChecks, wordOfDeploy } from '../../src/lib/smallfile.js';
 import { MAX_REQUESTS, SIZES, reading, smallOf } from '../../src/tools/ready-checks.mjs';
+import { SMALL_HOUR_MS, createSmallReader } from '../../src/lib/smallask.js';
 import { SD } from './helpers.mjs';
+import { commit, eventOf, liveDesk, pullNode, shaOf } from './live-desk-fixture.mjs';
 
 // ---------- the words ----------
 let n = 0;
@@ -69,7 +71,7 @@ test('S-036 AC5: a deploy is refused where its review says so, cancelled where i
 // ---------- GitHub, as the job sees it ----------
 const project = CONFIG.projects.find((p) => p.repo === SD.repo);
 const sha = (x) => String(x).padStart(12, 'a').padEnd(40, 'b');
-const short = (oid) => /^a*(\d+)b+$/.exec(oid)[1];
+const short = (oid) => (/^a*(\d+)b+$/.exec(oid) || [null, oid])[1];
 const NOW = '2026-12-20T18:00:00Z';
 const T = Date.parse(NOW);
 const t = (hours) => new Date(T - hours * 3_600_000).toISOString().replace('.000Z', 'Z');
@@ -105,7 +107,7 @@ function github({ slow = () => false, pulls = [], on = {}, failed = {}, deploys 
     per = Math.min(most, variables.first ?? most);
     const paged = (l, after) => { const from = after ? Number(after) : 0; return { totalCount: l.length, pageInfo: { hasNextPage: from + per < l.length, endCursor: String(from + per) }, nodes: l.slice(from, from + per) }; };
     const data = { rateLimit: { cost: 1 } };
-    if (/pullRequests\(/.test(query)) data.repository = { pullRequests: paged(pulls.map((p) => ({ number: p.number, state: p.state || 'MERGED', headRefOid: sha(p.head ?? p.number) })), variables.after) };
+    if (/pullRequests\(/.test(query)) data.repository = { pullRequests: paged(pulls.map((p) => ({ number: p.number, state: p.state || 'MERGED', headRefOid: p.oid || sha(p.head ?? p.number) })), variables.after) };
     else if (/deployments\(/.test(query)) {
       assert.deepEqual(variables.envs, ['preview', 'production'], 'the thousands made for alerts are not asked for');
       data.repository = { deployments: paged(deploys.filter((d) => d.env).map((d) => ({ environment: d.env, createdAt: d.states[0][1], statuses: { nodes: [...d.states].reverse().map(([state, at]) => ({ state: state.toUpperCase(), createdAt: at, logUrl: `https://github.com/${SD.repo}/actions/runs/${d.run.id}/job/1` })) } })), variables.after) };
@@ -168,6 +170,7 @@ test('S-036 J4: made again from the one before, a closed pull request whose chec
   const oids = gh.said.queries.flatMap((q) => [...q.matchAll(/oid: "(\w+)"/g)].map((m) => short(m[1])));
   assert.deepEqual(oids, ['5', '3', '22'], 'the open one, the one that ended lately, and the one with another commit');
   assert.deepEqual(v.pulls.map((l) => [l[0], l[2], l[3] || 0]), [[5, 'passed', 0], [4, 'passed', secs(1)], [3, 'passed', 0], [2, 'passed', 0]]);
+  assert.deepEqual(v.pulls.map((l) => l[5] || 0), [1, 0, 0, 0], 'the open one says so');
   assert.deepEqual([v.main, v.deploys], [first.main, first.deploys]);
   assert.ok(!gh.said.queries.some((q) => /nodes\(ids|deployments\(/.test(q)), 'a run or deploy was read again');
   assert.ok(asked < 12, String(asked));
@@ -327,6 +330,8 @@ test('S-036 J4: a file of another project, version or run, or of another form, i
   const good = { project: SD.repo, version: 2, run: '9', made_at: NOW, part: 'checks', pulls: [[1, 'a'.repeat(12), 'passed', 0, 5]], main: [], deploys: [], left: 0 };
   const ok = (v) => judgeSmall(v, { project: SD.repo, version: 2, run: '9' }).ok;
   assert.equal(ok(good), true);
+  // a line's later parts may be there or not: one made before its sixth, whether it was open, is taken as it is
+  for (const more of [[], [7], [0, 5], [0, 5, 1], [0, 0, 1]]) assert.equal(ok({ ...good, pulls: [[1, 'a'.repeat(12), 'passed', ...more]] }), true, String(more));
   for (const bad of [{ project: 'x/y' }, { version: 3 }, { run: '8' }, { run: 9 }, { part: 'list' }, { made_at: 'now' }, { pulls: null }, { left: undefined }, { pulls: [[1, 'a', 'passed']] }, { pulls: [[1, 'a'.repeat(12), 'constructor']] }, { main: [{}] }, { main: [{ run: '1', commit: 'a'.repeat(12), flow: 'x', word: 'none', ended: 5 }] }, { deploys: [{ run: '1' }] }]) assert.equal(ok({ ...good, ...bad }), false, JSON.stringify(bad));
   assert.equal(ok(null), false);
 });
@@ -347,4 +352,38 @@ test('S-036 J4: the server is asked for a small file by project and version, wit
   assert.equal(pick([old, { ...now, digest: null }]), '91001');
   assert.equal(pick([old, { ...now, name: smallFile(3, '91002') }]), '91001');
   assert.equal(pick([]), 'no-checks');
+});
+
+// ---------- on the page: the desk's own read of a made-up GitHub, and a file from the job's own maker ----------
+const PAGE = { commits: [commit('m2', ['m1', 'c1'], { message: 'Merge pull request #2 from o/two', at: '2026-12-01T12:00:00Z' }), commit('c1', ['root'], { at: '2026-12-01T11:00:00Z' }),
+  commit('m1', ['root', 'b1'], { message: 'Merge pull request #1 from o/one', at: '2026-12-01T10:30:00Z' }), commit('b1', ['root'], { at: '2026-12-01T10:00:00Z' }), commit('root', [], { at: '2026-12-01T09:00:00Z' })],
+pulls: () => [pullNode(2, { title: 'Two', merge: 'm2' }), pullNode(1, { title: 'One', merge: 'm1' })] };
+const pageWith = async (small) => { const d = liveDesk({ [SD.name]: PAGE }, { small, start: NOW }); await d.open(SD.name, 5); return { ...d, sheet: (k) => d.drawn(SD.name, { kind: 'event', id: eventOf(d.events(SD.name), 'pull request', k).id }), text: () => d.drawn(SD.name) }; };
+
+test('S-036 AC5: a pull request whose checks were read, with none to count, has none recorded; one the file has no line for is not read yet', async () => {
+  const world = { pulls: [{ number: 2, oid: shaOf('c1') }, { number: 1, oid: shaOf('b1') }], on: { [shaOf('c1')]: { nodes: [node('governance', 'success', 400)] }, [shaOf('b1')]: { nodes: [] } } };
+  const { v } = await read(github(world));
+  assert.deepEqual(v.pulls.map((l) => [l[0], l[2]]), [[2, 'passed'], [1, 'none']], 'the setting');
+  const say = async (value) => { const d = await pageWith(async () => ({ value })); const r = [2, 1].map((k) => (/Checks passed|No checks are recorded for it\.|Its checks are not read yet\./.exec(d.sheet(k).split('Automatic checks')[1]) || [])[0]); d.stop(); return r; };
+  assert.deepEqual(await say(v), ['Checks passed', 'No checks are recorded for it.']);
+  assert.deepEqual(await say({ ...v, pulls: v.pulls.slice(0, 1), left: 1 }), ['Checks passed', 'Its checks are not read yet.']);
+});
+
+test('S-036 AC5: while the small file is on its way the icons\' line says it isn\'t read; a request that hangs, before or within its answer, is ended, said, and asked again within the hour', async () => {
+  for (const [what, hang] of [['no answer', () => new Promise(() => {})], ['an answer cut off', async () => new Response(new ReadableStream({ start() {} }), { status: 200 })]]) {
+    let asked = 0;
+    let ended = 0;
+    const reader = createSmallReader({ timeoutMs: 300, fetch: (_, { signal }) => { asked += 1; signal.addEventListener('abort', () => { ended += 1; }); return hang(); } });
+    const d = await pageWith(reader);
+    assert.match(d.text(), /Checks and deploys aren’t read yet\./, what);
+    assert.equal(asked, 1);
+    await new Promise((r) => { setTimeout(r, 400); });
+    assert.match(d.text(), /Checks and deploys couldn’t be read\./, what);
+    assert.equal(ended, 1, 'the request itself is given up');
+    await d.minutes(SMALL_HOUR_MS / 60_000 + 1);
+    assert.equal(asked, 2, `${what}: asked again`);
+    assert.match(d.text(), /Checks and deploys couldn’t be read\./, 'and while it asks again, what is so is still said');
+    await new Promise((r) => { setTimeout(r, 400); });
+    d.stop();
+  }
 });

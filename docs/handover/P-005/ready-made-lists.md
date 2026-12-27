@@ -68,7 +68,9 @@ On the project's Actions page: `desk-ready-list`, then Run workflow, on main. A 
    `{ "stopped": [], "withdrawn": [ { "project": "<owner>/<repo>", "version": <n>, "commit": "<sha>" } ] }`
    Keep what the record already holds, and its form: one mistake in it counts as a record that can't be read.
 3. Phones stop using it once they have read the record: the desk checks Service-Desk's main every minute while it is open.
-4. Run the project's job by hand, to delete the files, unless a merge by the agents has already done it. GitHub keeps only one run waiting, and a newer one replaces it. So look afterwards that the files are gone, and run it again if they are not.
+4. Run the project's job by hand, to delete the files, unless a merge by the agents has already done it.
+   - **Then check that this run finished.** GitHub keeps only one run waiting, and an hourly run or one started by a failed check can push yours out of the queue. Those don't delete withdrawn files.
+   - If your run shows as cancelled, or the files are still on the release, run it again. Phones obey the record meanwhile, so nothing wrong is shown.
 5. Tell the owner the same day what was wrong and which rows it touched.
 
 **Never take an entry out of `withdrawn`.** A phone closed for months must still meet it.

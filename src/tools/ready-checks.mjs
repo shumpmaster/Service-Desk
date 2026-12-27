@@ -343,6 +343,7 @@ export async function smallOf(gh, project, { now, run, before = null, also = nul
     const ended = Math.max(0, ...c.checks.map((x) => x.ended || 0));
     const l = [p.number, short(p.head), word];
     if (!p.closed || ended > t - WEEK) l.push(0, ended);
+    if (!p.closed) l.push(1);
     pulls.push(l);
   }
   pulls.sort((a, b) => b[0] - a[0]);

@@ -3358,3 +3358,18 @@ options_considered: raising the pack's word limit
 decided_by: orchestrator (consolidation only, no decision changed; the rulings are those of the five entries)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0238 — One more older test file changes with the clearer list (S-035): S-020's list of lines that may differ
+date: 2026-12-27
+type: ruling
+supersedes: []
+spec: S-035
+scope: P-005
+expires: never
+asked: "May the older test file tests/acceptance/S-020/s020-ledger.test.mjs gain its three lines?" It compares copies of older tests line by line and lists the lines allowed to differ. S-035 already changes s020-d2-j17-not-recorded, one of those copies, so lines 126, 138 and 157 join that list. Without them the check fails.
+decision: "Yes". Line 81's list gains those three lines for d2-j17's copy, and nothing else in the file changes. Any other locked test S-035 does not name still comes to the owner.
+licenses_next: that change with S-035's locked tests
+options_considered: no, which would leave the check red
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes")
+proposed_by: check-author
+reversibility: reversible

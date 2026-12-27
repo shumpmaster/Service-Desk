@@ -3387,3 +3387,17 @@ options_considered: 24 px from the row's box, which no build could meet without 
 decided_by: chief-of-staff, session session_01QBwHGHzHFPtpDwprjqJr9A
 proposed_by: check-author
 reversibility: reversible
+
+## L-0240 — The owner approves the fix of two faults of today's page (S-039)
+date: 2026-12-27
+type: ruling
+supersedes: []
+scope: P-005
+expires: never
+asked: "Do you approve the plan to fix these two faults on the timeline page, A or B?" A: a page opened from a ready-made list greys briefly each time the project changes, until the new steps are in, and on a slow or lost connection it stays grey longer and says why; the blue mark on the row being read no longer goes out by itself; $0, and one verdict, merge and preview deploy, shared with the gaps plan if the timing works out. B: both faults stay.
+decision: "Yes I do", which is A. S-039 (draft 2, its last wording 6a26cb3a) may be frozen and built after S-035, on its code. It changes no approved word: both faults go against lines already approved.
+licenses_next: S-039's freeze, its locked checks and its build
+options_considered: B, leaving both faults
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes I do")
+proposed_by: chief-of-staff
+reversibility: reversible

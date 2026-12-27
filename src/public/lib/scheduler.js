@@ -3210,7 +3210,10 @@ export function createDesk(opts) {
     if (st.timer != null) clock.clearTimeout(st.timer);
     st.timer = null;
     if (!desk.running || !isVisible() || st.pending || (st.project.model === 'none' && !st.pageWanted)) return; // S-036 AC7: the portfolio is read as a project only while its page is shown
-    const at = Math.max(st.lastPollStart + POLL_MS, st.retryUntil, clock.now());
+    // S-036 AC8: the portfolio's page, once read whole, is checked every 5 minutes as its other reads are (J23), so a page left
+    // open all day takes 288 of Cloudflare's 10,000 requests and not 1,440
+    const every = st.project.model === 'none' && st.lastSuccessAt != null && !st.failure && desk.pageReads(st.project.name).done ? PORTFOLIO_POLL_MS : POLL_MS;
+    const at = Math.max(st.lastPollStart + every, st.retryUntil, clock.now());
     st.dueAt = at;
     st.timer = clock.setTimeout(() => {
       st.timer = null;

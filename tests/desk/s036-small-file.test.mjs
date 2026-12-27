@@ -103,7 +103,7 @@ function github({ slow = () => false, pulls = [], on = {}, failed = {}, deploys 
     said.sizes.push([about, size]);
     if (slow(about, size)) return 502;
     per = Math.min(most, variables.first ?? most);
-    const paged = (l, after) => { const from = after ? Number(after) : 0; return { pageInfo: { hasNextPage: from + per < l.length, endCursor: String(from + per) }, nodes: l.slice(from, from + per) }; };
+    const paged = (l, after) => { const from = after ? Number(after) : 0; return { totalCount: l.length, pageInfo: { hasNextPage: from + per < l.length, endCursor: String(from + per) }, nodes: l.slice(from, from + per) }; };
     const data = { rateLimit: { cost: 1 } };
     if (/pullRequests\(/.test(query)) data.repository = { pullRequests: paged(pulls.map((p) => ({ number: p.number, state: p.state || 'MERGED', headRefOid: sha(p.head ?? p.number) })), variables.after) };
     else if (/deployments\(/.test(query)) {
@@ -219,21 +219,51 @@ test('S-036 J4: an answer GitHub gives up on is asked for in halves, and in no m
   assert.deepEqual(never.said.sizes.filter(([k]) => k === 'runs').map(([, s]) => s), [9, 4, 2, 1, 1]);
 });
 
-test('S-036 J4: a project of Service-Desk\'s size fits a run\'s 40 requests the first time, and half of them after', async () => {
+/** A project of Service-Desk's size. */
+const serviceDesk = () => {
   // specs/S-036.md, Facts: 51 failed checks of main, 45 of them governance's; 88 deploys; 576 pull requests, a tenth of them with a failed governance check
   const pulls = Array.from({ length: 576 }, (_, i) => ({ number: 576 - i, state: i < 5 ? 'OPEN' : 'MERGED' }));
   const red = () => [node('governance', 'failure', 400, { steps: steps('success', 'failure') })];
   const gov = Array.from({ length: 45 }, (_, i) => run(5000 + i, i + 1));
   const other = Array.from({ length: 6 }, (_, i) => run(6000 + i, i + 1));
-  const world = { pulls, on: Object.fromEntries(pulls.map((p, i) => [p.number, { nodes: p.number % 10 ? [node('governance', 'success', i < 100 ? 20 : 400)] : red() }])),
+  return { pulls, on: Object.fromEntries(pulls.map((p, i) => [p.number, { nodes: p.number % 10 ? [node('governance', 'success', i < 100 ? 20 : 400)] : red() }])),
     failed: { 'governance.yml': gov, 'scrub-proof.yml': other }, jobs: { ...Object.fromEntries(gov.map((r) => [r.id, red()])), ...Object.fromEntries(other.map((r) => [r.id, [node('proof', 'failure', 400)]])) },
     deploys: Array.from({ length: 88 }, (_, i) => deploy(7000 + i, i + 1, 'preview', [['waiting', t(9)], ['success', t(7)]], ['approved'])), flows: ['governance.yml', 'desk-build.yml', 'scrub-proof.yml', 'desk-deploy.yml'] };
+};
+
+test('S-036 J4: a project of Service-Desk\'s size fits a run\'s 40 requests the first time, and half of them after', async () => {
+  const world = serviceDesk();
   const one = await read(github(world));
   assert.deepEqual([one.v.left, one.v.pulls.length, one.v.main.length, one.v.deploys.length], [0, 576, 51, 88]);
   assert.ok(one.asked <= MAX_REQUESTS, `${one.asked} the first time`);
   const two = await read(github(world), { before: { ...one.v, made_at: t(1) } });
   assert.ok(two.asked <= MAX_REQUESTS / 2, `${two.asked} after`);
   console.log(`# requests a run at Service-Desk's size: ${one.asked} the first time, ${two.asked} after`);
+});
+
+test('S-036 J4: a first run that runs out still makes a file: main\'s failed checks and the deploys whole, then the newest pull requests; what is left is said, and the next hours read it', async () => {
+  const world = serviceDesk();
+  const plain = (await read(github(world))).v;
+  const slowOnce = () => { const seen = new Set(); return (k) => !seen.has(k) && Boolean(seen.add(k)); }; // GitHub gives up once on each kind of question
+  // out at the checks, inside the list of pull requests, and in the middle of a halving
+  for (const [limit, slow] of [[36, null], [30, null], [26, null], [24, null], [40, slowOnce]]) {
+    const what = `${limit} requests${slow ? ', halved' : ''}`;
+    let r = await read(github({ ...world, ...(slow ? { slow: slow() } : {}) }), { limit });
+    assert.ok(r.asked <= limit, what);
+    assert.deepEqual([r.v.main, r.v.deploys], [plain.main, plain.deploys], what);
+    assert.equal(r.v.pulls.length + r.v.left, 576, what);
+    assert.ok(r.v.left > 0 && r.v.pulls[0][0] === 576 && r.v.pulls.length >= 50, `${what}: ${r.v.pulls.length} told`);
+    const first = r.v.left;
+    let hours = 1;
+    for (; r.v.left && hours < 6; hours += 1) { const was = r.v; r = await read(github(world), { limit, before: { ...was, made_at: t(1) } }); assert.ok(r.v.left < was.left, `${what}: ${was.left} left, then ${r.v.left}`); }
+    assert.deepEqual([r.v.left, r.v.pulls.map((l) => l.slice(0, 3))], [0, plain.pulls.map((l) => l.slice(0, 3))], what);
+    console.log(`# ${what}: ${first} left, all told after ${hours} runs`);
+  }
+  // hardly anything left after main and the deploys: they are told, and every pull request is counted as left
+  const few = (await read(github(world), { limit: 20 })).v;
+  assert.deepEqual([few.main.length, few.deploys.length, few.pulls.length, few.left], [51, 88, 0, 576]);
+  // GitHub's own refusal still ends it: only this run's end is no fault
+  await assert.rejects(read(github({ ...world, slow: (k) => k === 'commits' })), /GitHub answered 502 for checks/);
 });
 
 test('S-036 J4: the count goes on past a part GitHub refuses, and says for each kind its codes, points, seconds, sizes and halves', async () => {

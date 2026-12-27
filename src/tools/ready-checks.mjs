@@ -12,9 +12,11 @@
 //       GitHub refuses is named by its kind, and the others are read all the same. No word of any record is printed, no name and no number of a pull request (S-036, first step 1).
 //
 // At most 40 requests a run, all reads: GitHub allows a job 1,000 an hour. A closed pull request whose checks ended over a
-// week ago isn't read again: its line comes from the file before. An answer that takes GitHub too long is asked for in halves. Where 40 don't do, as they may not the first time, the
-// newest pull requests come first, and the next run reads what is left. Whatever GitHub refuses ends it with an error and no
-// file: the phones keep the one before, and nothing is made up.
+// week ago isn't read again: its line comes from the file before. An answer that takes GitHub too long is asked for in
+// halves. Where 40 don't do, as they may not the first time, the file is made all the same: main's checks and the deploys,
+// then the newest pull requests; it says how many are `left`, and the next run reads them. Where 40 don't do even for main
+// and the deploys, none is made. Whatever GitHub refuses ends it with an error and no file: the phones keep the one before,
+// and nothing is made up.
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +47,8 @@ const lower = (s) => (typeof s === 'string' ? s.toLowerCase() : null);
 export const seconds = (t) => { const v = Date.parse(t); return Number.isFinite(v) ? Math.floor(v / 1000) : null; };
 const short = (sha) => sha.slice(0, SHA_KEPT);
 class Refused extends Error {}
+/** Refused by this run itself, not by GitHub: it has made as many requests as it may. */
+class Spent extends Refused {}
 
 /** Refused because the answer took GitHub too long: less of it, asked at once, may do. */
 class TooMuch extends Refused {}
@@ -58,7 +62,7 @@ export function reading({ token, api = API, graphqlUrl = GRAPHQL_URL, fetch: fet
   /** `size`: how many things it asks for. One that takes GitHub too long is asked for again only where it can't be halved. */
   const ask = async (kind, url, init = {}, size = null) => {
     for (let again = false; ; again = true) {
-      if (log.length >= limit) throw new Refused(`more than ${limit} requests are needed`);
+      if (log.length >= limit) throw new Spent(`more than ${limit} requests are needed`);
       const line = { kind, code: null, cost: null, seconds: null, size, halved: false };
       log.push(line);
       const began = performance.now();
@@ -120,6 +124,9 @@ async function eachPiece(gh, list, size, ask) {
   if (list.length) await inPieces(gh, Math.min(size, list.length), async (n) => { const some = list.slice(from, from + n); await ask(some); from += some.length; return from < list.length; });
 }
 
+/** Reads as far as this run's requests go: what `read` has taken in by then is kept, and its caller counts the rest as left. */
+const asFar = async (read) => { try { await read(); } catch (e) { if (!(e instanceof Spent)) throw e; } };
+
 // ---------- the forms ----------
 const CHECK = 'id databaseId name status conclusion startedAt completedAt';
 const STEPS = 'steps(first: 50) { nodes { name conclusion } }';
@@ -127,19 +134,25 @@ const VERDICT = 'status { context(name: "owner-verdict") { description } }';
 const checkOf = (c) => ({ id: c.databaseId, node: c.id ?? null, name: c.name, status: lower(c.status), conclusion: lower(c.conclusion), started: seconds(c.startedAt) ?? 0, ended: seconds(c.completedAt), steps: null });
 export const jobOf = (j) => ({ id: j.id, name: j.name, status: j.status, conclusion: j.conclusion, started: seconds(j.started_at) ?? 0, ended: seconds(j.completed_at), steps: j.steps || [] });
 
-/** Every pull request into main: { number, head, closed }, the newest first. */
-async function pullsOf(gh, { owner, name, base }) {
+/**
+ * Every pull request into main: { number, head, closed }, the newest first, and how many older ones are not in it (`rest`):
+ * the list ends early where only `spare` requests are left, so that the newest are told in this run and not only counted.
+ */
+async function pullsOf(gh, { owner, name, base }, { spare = 0 } = {}) {
   const out = [];
   let after = null;
-  await inPieces(gh, SIZES.pulls, async (size) => {
+  let all = null;
+  await asFar(() => inPieces(gh, SIZES.pulls, async (size) => {
     const d = await gh.query('pull requests', `query($owner: String!, $name: String!, $base: String!, $after: String, $first: Int!) { rateLimit { cost } repository(owner: $owner, name: $name) {
-      pullRequests(first: $first, after: $after, baseRefName: $base, orderBy: { field: CREATED_AT, direction: DESC }) { pageInfo { hasNextPage endCursor } nodes { number state headRefOid } } } }`, { owner, name, base, after, first: size }, size);
-    const { pageInfo, nodes } = d.repository.pullRequests;
+      pullRequests(first: $first, after: $after, baseRefName: $base, orderBy: { field: CREATED_AT, direction: DESC }) { totalCount pageInfo { hasNextPage endCursor } nodes { number state headRefOid } } } }`, { owner, name, base, after, first: size }, size);
+    const { pageInfo, nodes, totalCount } = d.repository.pullRequests;
     out.push(...nodes.map((p) => ({ number: p.number, head: p.headRefOid, closed: p.state !== 'OPEN' })));
     after = pageInfo.endCursor;
-    return pageInfo.hasNextPage;
-  });
-  return out;
+    all = pageInfo.hasNextPage ? totalCount : out.length;
+    return pageInfo.hasNextPage && gh.left() > spare;
+  }));
+  if (all === null) throw new Refused('no request was left for the pull requests');
+  return Object.assign(out, { rest: Math.max(0, all - out.length) });
 }
 
 /**
@@ -150,7 +163,7 @@ async function checksOn(gh, { owner, name }, shas, { spare = 0 } = {}) {
   const out = new Map();
   const cut = new Set();
   let asks = shas.map((sha) => ({ sha, after: null }));
-  if (asks.length && gh.left() > spare) await inPieces(gh, SIZES.commits, async (size) => {
+  if (asks.length && gh.left() > spare) await asFar(() => inPieces(gh, SIZES.commits, async (size) => {
     const now = asks.slice(0, size);
     const d = await gh.query('checks', `query($owner: String!, $name: String!) { rateLimit { cost } repository(owner: $owner, name: $name) { ${now.map((a, i) => `c${i}: object(oid: "${a.sha}") { ... on Commit { ${VERDICT}
       statusCheckRollup { contexts(first: 100${a.after ? `, after: ${JSON.stringify(a.after)}` : ''}) { pageInfo { hasNextPage endCursor } nodes { ... on CheckRun { ${CHECK} checkSuite { app { slug } } } } } } } }`).join('\n')} } }`, { owner, name }, now.length);
@@ -165,7 +178,7 @@ async function checksOn(gh, { owner, name }, shas, { spare = 0 } = {}) {
       if (more.pageInfo.hasNextPage) { asks.push({ sha: a.sha, after: more.pageInfo.endCursor }); cut.add(a.sha); } else cut.delete(a.sha);
     });
     return asks.length > 0 && gh.left() > spare;
-  });
+  }));
   for (const sha of cut) out.delete(sha); // read in part: not told
   return out;
 }
@@ -174,11 +187,11 @@ async function checksOn(gh, { owner, name }, shas, { spare = 0 } = {}) {
 async function stepsOf(gh, { repo }, lists) {
   const need = lists.map(hangsOn).filter((c) => !c.steps);
   const known = need.filter((c) => c.node);
-  if (gh.left() > 0) await eachPiece(gh, known.slice(0, gh.left() * SIZES.steps), SIZES.steps, async (some) => {
+  await asFar(() => eachPiece(gh, known, SIZES.steps, async (some) => {
     const d = await gh.query('the steps of checks', `query($ids: [ID!]!) { rateLimit { cost } nodes(ids: $ids) { ... on CheckRun { ${STEPS} } } }`, { ids: some.map((c) => c.node) }, some.length);
     some.forEach((c, i) => { if (d.nodes[i]?.steps) c.steps = d.nodes[i].steps.nodes.map((s) => ({ name: s.name, conclusion: lower(s.conclusion) })); });
-  });
-  for (const c of need) if (!c.steps && gh.left() > 0) c.steps = jobOf((await gh.get('the steps of a job', `/repos/${repo}/actions/jobs/${c.id}`)).value).steps;
+  }));
+  await asFar(async () => { for (const c of need) if (!c.steps) c.steps = jobOf((await gh.get('the steps of a job', `/repos/${repo}/actions/jobs/${c.id}`)).value).steps; });
   return lists.filter((checks) => !hangsOn(checks).steps);
 }
 
@@ -310,7 +323,8 @@ export async function smallOf(gh, project, { now, run, before = null, also = nul
   const line = new Map((before?.pulls || []).map((l) => [l[0], l]));
   const pulls = [];
   const asks = [];
-  for (const p of await part(() => reads.pullsOf(gh, at), [])) {
+  const listed = await part(() => reads.pullsOf(gh, at, { spare: 6 }), []);
+  for (const p of listed) {
     const l = line.get(p.number);
     if (l && p.closed && l[1] === short(p.head) && !(l[4] > t - WEEK)) pulls.push([p.number, l[1], l[2], l[3] || was]);
     else asks.push(p);
@@ -318,7 +332,9 @@ export async function smallOf(gh, project, { now, run, before = null, also = nul
   const got = await part(() => reads.checksOn(gh, at, [...new Set(asks.map((p) => p.head))], { spare: 3 }), new Map());
   const deep = [...got.values()].map((c) => c.checks).filter((l) => needsSteps(l) && wordOfChecks(l) !== null);
   const without = new Set(await part(() => reads.stepsOf(gh, at, deep), deep));
-  let left = 0;
+  let left = listed.rest || 0;
+  // of those the list didn't come to, a line that was settled stands; the others wait for the next run
+  if (left) for (const l of line.values()) if (l[4] === undefined && l[0] < listed.at(-1).number) { pulls.push([l[0], l[1], l[2], l[3] || was]); left -= 1; }
   for (const p of asks) {
     const c = got.get(p.head);
     if (!c || without.has(c.checks)) { left += 1; continue; }

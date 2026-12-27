@@ -1,0 +1,20 @@
+# One-time and read-only (L-0243): it reads Service-Desk's checks, deploys and pull requests and prints counts and error codes.
+# It lives on this working branch alone, never on main, and is taken away after its run.
+name: count-once
+on:
+  push:
+    branches: [claude/happy-hypatia-m52noj]
+    paths: [.github/workflows/count-once.yml]
+permissions: {}
+jobs:
+  count:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: read, pull-requests: read, checks: read, statuses: read, deployments: read, actions: read }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { ref: 9f8844606073df84ef252fae8dafa9f5f845f334, persist-credentials: false }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with: { node-version: 22 }
+      - env: { GITHUB_TOKEN: "${{ github.token }}" }
+        run: node src/tools/ready-checks.mjs count --project "$GITHUB_REPOSITORY" --now "$(date -u +%Y-%m-%dT%H:%M:%SZ)"

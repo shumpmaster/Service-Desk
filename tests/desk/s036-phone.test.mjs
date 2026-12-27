@@ -119,6 +119,19 @@ test('S-036: a list kept from a set of version 1, or by a desk before this one, 
   assert.deepEqual((await deskRead(SD, w.dir, w.given, start, 90, { packed, commit, run: '7', at: MADE, kept: first })).took, []);
 });
 
+test('S-036: a list from a set that holds no pull requests, its project having more than the job reads, is whole: a later opening draws it and asks for no other', async () => {
+  const w = world(SD, OLD, pullsOld);
+  const endless = { ...w.given, pages: w.given.pages.map((p) => p.replace('"hasNextPage":false', '"hasNextPage":true')) };
+  const commit = w.git(['rev-parse', 'main']).trim();
+  const set = await packSet(makeSet({ project: SD, dir: w.dir, commit, pulls: endless, at: MADE, run: '7' }));
+  const from = { packed: set, commit, run: '7', at: MADE };
+  const first = await deskRead(SD, w.dir, w.given, Date.parse(t(120)), 90, from);
+  assert.deepEqual([first.took, first.read.pulls === undefined, first.read.set.noPulls], [['list', 'reads'], true, true]);
+  let drawn = null;
+  const again = await deskRead(SD, w.dir, w.given, Date.parse(t(240)), 90, { ...from, kept: first.read, first: async (d) => { drawn = d.desk.pageReads(d.name).drawable; } });
+  assert.deepEqual([drawn, again.took], [true, []]);
+});
+
 // ---------- a page left, and pull requests that change while main stands still ----------
 const rowsOf = (w, repo) => w.pages[repo].events || [];
 const builtKept = async (d) => { d.desk.keepPages(); await d.pass(0); return (await d.pageStore.load(pageStoreName(d.name))).built; };

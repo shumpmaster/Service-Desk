@@ -4426,7 +4426,8 @@ export function createPageReader({ classOf, now }) {
     state: s, restore, keep, head, plan, apply, done, drawable, form, stuck, placed,
     /** S-027: this read is a ready-made set's; `from` (another reader's state) is what the page had read by itself, which is not read again. */
     fromSet(id, from) {
-      s.set = { ...id, tree: false, sure: false };
+      // a set of a project with more pull requests than its job reads holds none of them: that is no loss (`lacking`)
+      s.set = { ...id, tree: false, sure: false, ...(s.pulls ? {} : { noPulls: true }) };
       this.inherit(from);
     },
     /** What another reader of the project has read, its texts and each record's adding commit, taken where not held. */
@@ -4457,8 +4458,8 @@ export function createPageReader({ classOf, now }) {
       Object.assign(p, { at: Math.max(p.at, was.newest || 0), head: was.head, more: null });
     },
     get short() { return s.short; },
-    /** Whether a read from a set lacks any of what only a set gives it (`given`). */
-    get lacking() { return !(s.facts && s.branchCommits && s.pulls); },
+    /** Whether a read from a set lacks any of what that set gave it (`given`). */
+    get lacking() { return !(s.facts && s.branchCommits && (s.pulls || (s.set && s.set.noPulls))); },
     get refused() { return s.refused; },
     /** Whether the reads that compare a set with main (its tree, main's newer commits, the branches) are still to come. */
     get opening() { return Boolean(s.compares.length || (s.set && !s.set.tree) || !s.branchesChecked); },

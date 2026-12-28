@@ -38,8 +38,6 @@ export const GATE_AFTER = { Discovery: 'Design gate', Design: 'Build gate', Buil
 export const AHEAD_WORDS = {
   ahead: 'Ahead',
   line: 'What’s planned from here, in your order.',
-  // at the plan's end (S-041 AC1); the work that first reads an estimate changes it with it
-  noFinish: 'No rough finish is estimated yet; when your Chief of Staff makes one, it is an expectation, never a deadline.',
   noPlan: 'No plan on record yet',
   noPlanDim: 'Once its plan is on record, Ahead shows the rest of what is in progress, your next gate, each milestone to come in your order with what it delivers and when it is done, and a rough finish.',
   askPlan: 'Ask for its plan to be shown here',
@@ -574,8 +572,7 @@ function aheadBuild(m) {
       n('button', { type: 'button', class: 'tl-npbtn', 'data-ahopen': 'ask' }, AHEAD_WORDS.ask)));
     body.push(n('p', { class: 'tl-ah-foot' }, a.changed ? n('span', { class: 'tl-ktag', 'data-k': 'tl-ah-changed' }, AHEAD_WORDS.changed) : null, a.changed ? ' ' : null,
       `${a.changed ? 'In the order you set on this phone, not the plan’s own.' : 'In the plan’s own order.'} No rough finish is on record for these milestones. ${AHEAD_WORDS.estRule}`,
-      a.plan.files.map((f) => [' ', code(f)])),
-      n('p', { class: 'l', 'data-k': 'tl-ah-nofinish' }, AHEAD_WORDS.noFinish));
+      a.plan.files.map((f) => [' ', code(f)])));
   }
   const node = n('div', { class: 'tl-ahead', 'data-row': 'ahead', 'data-k': 'tl-ahead' }, head, body, askSheets(m, a));
   return { node, places, model: a };

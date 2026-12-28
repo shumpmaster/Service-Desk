@@ -3797,3 +3797,17 @@ options_considered: none; a reading
 decided_by: owner (reviews/638/owner.md; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0268 — The new preview's processor chart: most calls are within 10 ms, the slowest are not, and refusals aren't shown
+date: 2026-12-28
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Does the owner's chart after the preview deploy (L-0263) show calls going over 10 ms regularly, or one that Cloudflare refused?
+decision: Not settled yet. The owner's screenshot (6:27 their time) shows two moments, read off the lines because the figures above them are cut off. First: half the calls took about 4.3 ms or less, three in four about 9.8, the slowest about 52. Second: 3.1, 4.0 and 34. Cloudflare writes "ms" over figures that are thousandths of one (L-0191's reading). So at least three in four are within 10 at both moments, and the second is lower than the first. On 24 December the slowest was 12 to 21 on short ranges and about 100 over a day. The chart mixes all the desk's calls and can't say how many of the last quarter go over, or which. The picture doesn't show whether any was refused. The stop is unchanged; nothing goes to production before the slow calls are settled (L-0157, L-0263).
+licenses_next: the top of the same page, with its errors, from the owner; a measuring of which calls cost most, by an agent
+options_considered: calling it passed on this picture alone
+decided_by: chief-of-staff
+proposed_by: chief-of-staff
+reversibility: reversible

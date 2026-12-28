@@ -3968,3 +3968,32 @@ options_considered: mending it in the same pull request
 decided_by: chief-of-staff
 proposed_by: builder
 reversibility: reversible
+
+## L-0280 — Two older locked tests change with the plan row's mend: S-041's end of the plan, and S-030's wait for the map
+date: 2026-12-28
+type: ruling
+supersedes: [L-0276]
+scope: P-005
+expires: never
+asked: "Do you approve these two changes to the older tests in S-041 and S-030?" Told with it: at the page's end S-041's test holds the row being read, not "Now", which rightly moves there out of sight, and has two new cases in mid-plan; the wait in the map tests takes at least 40 looks before it gives up, and a map that never settles still fails. The desk itself isn't changed by either.
+decision: "Approved". Both changes (0fc19513, cc873f86) may land with the plan row's mend. L-0276 is used up (L-0278).
+licenses_next: the next pull request, with S-047's build and the plan row's mend
+options_considered: none offered
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Approved")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0281 — S-038's first step 1 is met: about 1,109 of the desk's 10,000 daily calls stay free
+date: 2026-12-28
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: Do at least 1,000 of 10,000 calls a day stay free with S-038, on the worst day as S-036 counted it?
+decision: Yes, 1,109 (8,891 used); 1,029 if every move of main falls on one project. 8,525 of it was measured again today on f7944b7c, the rest worked out. It assumes three devices sharing 16 open hours; no record says how many the owner uses. Harsher days leave less, two of them under 1,000 without S-038 already: flipping through three projects' pages all day (949, then about 889) and two screens open for 24 hours (654). With the owner's three real projects over 2,200 stay free. 10,000 is the desk's own limit; Cloudflare's free one is 100,000 a day.
+licenses_next: S-038's first step 2, the trial repeated off the product code
+options_considered: counting a harsher day as the worst day
+decided_by: chief-of-staff
+proposed_by: builder
+reversibility: reversible

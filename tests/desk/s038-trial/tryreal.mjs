@@ -1,0 +1,10 @@
+// node tryreal.mjs <sd|ml|po> <place> <days> [part of a name] [then] : single cases at a point the trial doesn't use. Not a trial.
+import { NAMES, openRepo, wholeAt } from './lib.mjs';
+import { listAt, cutAt, runCase, nothing, lostOf, at, controls, EVERY, needsOf } from './engine.mjs';
+const [key, place, days, want = 'key ', then] = process.argv.slice(2); const R = openRepo(key);
+const T0 = Date.now(); const s = () => `${Math.round((Date.now() - T0) / 100) / 10}s`;
+const w0 = wholeAt(R, R.line[Number(place)]); const own = listAt(R, w0); console.log('same list', own.same, s()); const cut0 = cutAt(R, w0, own, Number(days)); console.log('cut', s(), 'pulls here', cut0.N.pulls.length, 'sessions', Object.keys(cut0.N.sessions).length, 'of', Object.keys(w0.sessions).length, 'named', cut0.job.names.size, 'of', cut0.job.newest, 'marks', cut0.J.marks.size, JSON.stringify(cut0.J.byKind)); console.log('lost', JSON.stringify(lostOf(R, cut0.set, cut0.J, w0)), s());
+const none0 = nothing(R, w0, own, cut0); console.log('do nothing', none0.wrong.length, 'standing', none0.left.get('bare').size, s());
+if (then) { const x = at(R, w0, wholeAt(R, R.line[Number(place) + Number(then)]), cut0); const C = x.decide(); const V = x.judged(C); console.log('then', then, 'wrong', V.wrong.length, key === 'po' ? '' : JSON.stringify(V.wrong.slice(0, 5)), JSON.stringify(V.two), 'control', x.judged(x.decide({ bare: true })).wrong.length, C.all, 'silent', x.silent(C).out.length, JSON.stringify(x.asked), JSON.stringify(C.grey), s()); }
+else for (const name of EVERY.filter((n) => want.split('|').some((w) => n.includes(w)))) { const r = runCase(R, name, { at0: w0, own, cut0, days: Number(days), none0 }); if (!r) { console.log('none ', name); continue; } if (r.list) { console.log('LIST', name); continue; }
+  console.log(r.wrong.length || r.still.length ? 'WRONG' : needsOf(name) && !r.single[needsOf(name)] ? 'no use' : 'ok   ', name.slice(0, 90), '| ok', r.ok, '/', r.of, 'bare', r.bare.length, 'standing', r.standing, 'notes', r.noNotes.length, JSON.stringify(r.single), r.all || '', key === 'po' ? '' : JSON.stringify(r.wrong.slice(0, 3)), s()); }

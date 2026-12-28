@@ -6,20 +6,22 @@ Written by the Check author from specs/S-041.md (frozen 27 December 2026, L-0255
 
 | File | Holds |
 | --- | --- |
-| s041-order | AC1: the parts below the list, in words and in order, with a plan, with none on record (the portfolio's page) and before the plan is read; the line about checks and deploys once, under the icons. The library's card, its preview and their source give the two sentences apart |
+| s041-order | AC1: the parts below the list, in words and in order, with a plan, with none on record (the portfolio's page) and before the plan is read; the line about checks and deploys once, under the icons. The plan's last line stays, and the sentence about estimates stands nowhere (L-0272). Nor do the library's card, its preview and their source hold it |
 | s041-page | J1, AC2, AC3: where Now lands at 440 by 956 and 390 by 664, from the opening and from the round button; the first planned step above the bottom buttons at 440 by 956; the icons' line as it comes, says when checks and deploys were read, or says they couldn't be; the page's very end with the map open and folded, after a redraw and a reload, with no plan and with the plan unread; Words opened from the icons and closed |
 
 ## What the Builder provides
 Names the page has today, which the checks find its parts by: `data-k` `tl-list`, `tl-now`, `tl-at-work`, `tl-key`, `tl-key-open`, `tl-key-note`, `tl-ahead`, `tl-plan-map`, `tl-branch-map`, `tl-map` and `tl-round-now`; `data-ahk` `foot`, `notyet` and `div`; the classes `tl-ah-ms`, `tl-centre`, `is-centre` and `tl-tabbar`.
 
 ## Proof
-All nine tests are red on S-036's build (0e808d3f, and fb0bbd57). Eight are green with the stand-in, s041-standin.mjs (`S041_DESK=right`), and the library's by splitting the sentence in a copy of the three files. The stand-in moves what the page has drawn; it is no part of the desk, and is unset in a normal run.
+All nine tests are red on S-036's build (0e808d3f, and fb0bbd57). Eight are green with the stand-in, s041-standin.mjs (`S041_DESK=right`), and the library's by splitting the sentence in a copy of the three files. The stand-in moves what the page has drawn, and takes the sentence about estimates out; it is no part of the desk, and is unset in a normal run.
+
+**After L-0272, 28 December 2026** (the owner took the sentence about estimates out; the plan's last line stays): on the desk as it was before (dc76381a), two of s041-order's four tests are red, with a plan and the library's, each because the sentence still stands there. With the page's and the library's change joined, all four are green. s041-page names no such sentence and did not change; the faults below were all run again that day.
 
 | Fault (`S041_DESK`) | Caught by |
 | --- | --- |
 | `under-now`: the icons back under Now | order 3 of 3, page 5 of 5 |
-| `lost`: no sentence about estimates | order, with a plan |
-| `twice`: it stands there twice | order, with a plan and unread |
+| `stays`: the sentence about estimates still there | order, with a plan |
+| `no-foot`: the plan's last line gone with it | order, with a plan |
 | `no-plan`: it stands there with no plan | order, no plan and unread |
 | `pointer`: the pointer on the icons at the page's end | page, 4 of 5 |
 | `behind`: the icons behind the bottom buttons at the end | page, 3 of 5; not at 440 by 956, where the page ends higher |

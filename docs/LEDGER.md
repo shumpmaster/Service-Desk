@@ -3997,3 +3997,17 @@ options_considered: counting a harsher day as the worst day
 decided_by: chief-of-staff
 proposed_by: builder
 reversibility: reversible
+
+## L-0282 — For Model-Lab's and the operating model's first rows on a weak signal, "no slower than the build before" replaces the fixed seconds
+date: 2026-12-28
+type: ruling
+supersedes: [L-0275]
+scope: P-005
+expires: never
+asked: "Do you approve A for Model-Lab's and the operating model's first rows on a weak signal, for this merge and later ones?" A, as told: Model-Lab may merge at about 6.1 seconds and the operating model at about 5.6; from then on no build may be slower on these two rows than the one before it, timed in turns on the same day, until a plan makes them faster; until then no fixed number protects them. Told with it: today's desk misses both limits too (6.20 and 5.7), and the operating model's figures weren't timed in turns.
+decision: "All recommendations proceed", so A. This merge may go in with Model-Lab at about 6.1 s and the operating model at about 5.6 s. From then on, for both rows and every later build, S-038 and S-049 included: no slower than the code before it, timed in turns on the same day. This takes the place of L-0275's 6.0 seconds and, for the operating model, of S-036's 5.5. It holds until a plan makes these rows faster and names new seconds. All other limits stay. The rest of L-0275 stands: S-049 is approved as frozen, with its changes to older rules and tests, and the ring stays blue while the map is grey.
+licenses_next: the merge of S-047 and the plan row's mend; the draft plan for faster first rows
+options_considered: B, the limits stay at 6.0 and 5.5 and the merge waits until both rows are faster
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "All recommendations proceed")
+proposed_by: chief-of-staff
+reversibility: reversible

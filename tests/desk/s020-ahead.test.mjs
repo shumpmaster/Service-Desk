@@ -117,7 +117,7 @@ test('AC52: Ahead gives the rest of the phase, the next gate in blue, each miles
   assert.deepEqual(a.later.map((x) => x.kind === 'gate' ? x.name : x.phase), ['Build', 'Launch gate', 'Launch']);
   const r = aheadNode(m);
   const t = textOf(r.node);
-  for (const w of ['Ahead', AHEAD_WORDS.line, 'Design, the rest', 'Before the Build gate', 'The first thing works', 'M1 · the rest', 'Done when the second thing is shown working',
+  for (const w of ['Ahead', AHEAD_WORDS.line, AHEAD_WORDS.noFinish, 'Design, the rest', 'Before the Build gate', 'The first thing works', 'M1 · the rest', 'Done when the second thing is shown working',
     'No estimate yet', 'Build gate', 'Your next gate', 'After the Build gate', 'The third thing is built', '2 of Design’s standard steps not started',
     'Not milestones yet', 'Ask or jot box', 'Change the order', 'Ask for something to become a milestone']) assert.ok(t.includes(w), `Ahead holds "${w}"`);
   assert.ok(!t.includes('Changed · not recorded'));

@@ -83,13 +83,13 @@ test('Design 5: Now is a hairline line, the blue dot and "Now · <time>", then t
   assert.doesNotMatch(checking, /data-row="now"/);
 });
 
-test('Design 7: the phase pill takes the page\'s own phase (the list\'s), its ring holding the number; Ahead keeps its full sentence', () => {
+test('Design 7: the phase pill takes the page\'s own phase (the list\'s), its ring holding the number; Ahead opens with its one line', () => {
   const events = [ev(1, { milestones: ['M1'] })];
   const m = pageModel(base(events, { phase: { current: 'Design' } }));
   assert.deepEqual(m.phase, { current: 'Build', number: 3 });
   const html = toHtml(pageNode(m));
   assert.match(html, /<i class="ring" aria-hidden="true"><span class="pn">3<\/span><\/i><span class="nm">Build<\/span>/);
-  assert.ok(textOf(pageNode(m)).includes('What’s planned from here, in your order. No rough finish is estimated yet; when your Chief of Staff makes one, it is an expectation, never a deadline.'));
+  assert.match(textOf(pageNode(m)), /Ahead ?What’s planned from here, in your order\.(?! ?No rough finish)/); // the rest is at the plan's end (S-041 AC1)
   // round 3 (Design B6): "No phases yet" only where the read shows no plan
   const none = pageModel(base([ev(1)], { files: {} }));
   assert.equal(none.phase, null);

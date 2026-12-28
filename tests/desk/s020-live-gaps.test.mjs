@@ -382,9 +382,9 @@ test('S-020 AC4: the timeline\'s key has its two rows, the seven GitHub kinds th
   const marks = key.split('data-kind="').slice(1).map((k) => k.slice(k.indexOf('<svg'), k.indexOf('</svg>')));
   assert.equal(new Set(marks).size, 11, 'eleven different marks');
   assert.doesNotMatch(d.drawn(SD), /Checks and deploys/);
-  // where the events it explains end: after At work now, above Ahead, in the list's own column
+  // last in the list's own column, under Ahead (S-041 AC1)
   const at = (k) => html.indexOf(`data-k="${k}"`);
-  assert.ok(at('tl-list') < at('tl-at-work') && at('tl-at-work') < at('tl-key') && at('tl-key') < at('tl-ahead'), 'after At work now, above Ahead');
+  assert.ok(at('tl-list') < at('tl-at-work') && at('tl-at-work') < at('tl-ahead') && at('tl-ahead') < at('tl-key'), 'after At work now and Ahead');
   const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
   // measured in a browser: the seven end at 333 of 344 at 360 px, and hold one row to 414
   assert.match(css, /a\.tl-keylink \{[^}]*font: 400 11px\/14px/);

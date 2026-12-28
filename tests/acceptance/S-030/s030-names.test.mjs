@@ -1,7 +1,7 @@
 // S-030 AC3: the lanes' names, greys and widths, and the blue arrow that never covers a name.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, phone, label, mainOf, rowsOf, flatRun, lanesOf, png, rgb, far, contrast, token, hues, SD, ML, P, BUILD, REPO, OWNER, noPlan, shorts } from './s030-lib.mjs';
+import { world, phone, label, mainOf, rowsOf, flatRun, lanesOf, png, rgb, far, contrast, token, hues, SEL, SD, ML, P, BUILD, REPO, OWNER, noPlan, shorts } from './s030-lib.mjs';
 
 const TITLE = { 710: 'The first sample branch, with a title longer than its place', 711: 'Beta sample branch', 712: 'Gamma sample branch', 701: 'Sample pull request: change the sample', 717: 'Theta sample branch', 718: 'Iota sample branch', 722: 'A longer sample title than twenty-two letters' };
 const long = ({ m, x }) => { const c = m.work('work/nu', 54.2, 9, { say: 'Nu' }); x.pulls[722] = m.pull({ number: 722, title: TITLE[722], branch: 'work/nu', tip: c[8], from: 63.5, to: 64, how: 'merged' }); x.commits[722] = c; m.done(); };
@@ -21,6 +21,20 @@ const wrongCut = (m, names, { q, top, lane }, need) => {
   const over = names.filter((n) => n.top && beside(n.q.box)).sort((a, b) => a.q.box.x - b.q.box.x)[0]; const f = Math.min(own, over ? over.q.box.x - q.box.r : Infinity); if (f > enough) return `with ${f.toFixed(0)} px free beside it`;
   return /^\s*(PR )?#\d/.test(over.q.t) ? null : `for the top lane's title, not only its number: "${over.q.t}"`;
 };
+
+// Pictures of a page standing still (L-0272). The page may move itself while a picture is taken, when the rest of a read comes
+// in and a heading above grows a line: that picture then shows the map elsewhere than the other one, or than the places
+// read. So where the page stands is noted before `take` and after it, and if anything there changed, all of it is thrown
+// away, and taken again once the page has come to rest; five tries at most. `take(m)` reads its places from `m`, the map as
+// it is then. It decides by places alone, never by what a picture shows: a pale word earns no second look.
+const place = (s) => s.x((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return JSON.stringify([window.scrollX, window.scrollY, document.documentElement.scrollHeight, r.x, r.y, r.width, r.height]); }, SEL.map);
+async function still(s, take) {
+  for (let k = 1; k <= 5; k += 1) {
+    if (k > 1) { let was = ''; let same = 0; for (const end = Date.now() + 15000; same < 5 && Date.now() < end;) { const is = await place(s); same = is === was ? same + 1 : 0; was = is; await s.page.waitForTimeout(100); } await s.stillMap(); }
+    const from = await place(s); const got = await take(await s.map()); if (await place(s) === from) return got;
+  }
+  return assert.fail('the page never stood still');
+}
 
 test('S-030 AC3: the lanes\' names and look', { concurrency: 2 }, async (t) => {
   const w = await world(t, { more: long }); const p = await phone(w); const all = []; const sub = (...a) => all.push(t.test(...a)); const idOf = (n) => `/pull request/${n}`;
@@ -46,7 +60,7 @@ test('S-030 AC3: the lanes\' names and look', { concurrency: 2 }, async (t) => {
       const later = await s.atEvent(`/merge/${w.x.pulls[712].merge}`); const all2 = [main.l, ...lanes, ...later.lines.filter((l) => l.o > 0.05 && (!l.dash || l.dash === 'none'))]; const m2 = mainOf(later).l; assert.ok(all2.length > 6, `the setting: ${all2.length} lines`);
       for (const l of all2) { const isMain = l === main.l || l === m2; if (far(rgb(l.stroke), grey) > 1 || l.o < 0.99) errs.push(`a line is ${l.stroke} at ${l.o.toFixed(2)}, not ${grey}`); if (Math.abs(l.width - (isMain ? 3 : 2)) > 0.1) errs.push(`${isMain ? 'main' : 'a lane'} is ${l.width} px wide`); }
       // as painted: along each level line in sight, clear of marks and names, against what lies just over and under it
-      const back = await s.map(); const img = png(await s.page.screenshot()); const clear = (x, y) => !back.marks.some((k) => Math.abs(k.x - x) < 14 && Math.abs(k.y - y) < 14) && !back.names.some((n) => n.seen && x > n.box.x - 3 && x < n.box.r + 3 && y > n.box.y - 3 && y < n.box.b + 6) && !back.arrow.some((a) => x > a.x - 3 && x < a.r + 3 && Math.abs(a.y - y) < 20); let looks = 0; const grounds = new Set(); let least = 99;
+      const { back, img } = await still(s, async (m3) => ({ back: m3, img: png(await s.page.screenshot()) })); const clear = (x, y) => !back.marks.some((k) => Math.abs(k.x - x) < 14 && Math.abs(k.y - y) < 14) && !back.names.some((n) => n.seen && x > n.box.x - 3 && x < n.box.r + 3 && y > n.box.y - 3 && y < n.box.b + 6) && !back.arrow.some((a) => x > a.x - 3 && x < a.r + 3 && Math.abs(a.y - y) < 20); let looks = 0; const grounds = new Set(); let least = 99;
       /* what lies behind the top row's buttons while they show is a faint trace (S-031 AC4) */ const behind = (y) => !!back.row && back.row.on && y - 4 < back.row.b; let out = 0; let rest = 0;
       for (const l of back.lines) { const f = flatRun(l); if (!f || f.b - f.a < 20 || (l.dash && l.dash !== 'none')) continue; if (behind(f.y)) { // that stretch is left out, and the same lane is read where it comes out from under them, along its curves
         out += 1; for (let i = 3; i < l.pts.length - 3; i += 2) { const [x, y] = l.pts[i]; if (behind(y - 3) || x < back.view.a + 8 || x > back.view.b - 8 || !clear(x, y)) continue; const [dx, dy] = [l.pts[i + 3][0] - l.pts[i - 3][0], l.pts[i + 3][1] - l.pts[i - 3][1]]; const len = Math.hypot(dx, dy) || 1; if (back.lines.some((o) => o !== l && o.pts.some((q) => Math.hypot(q[0] - x, q[1] - y) < 9))) continue; const at = (k) => img.at((back.at.x + x - (dy / len) * k) * 2, (back.at.y + y + (dx / len) * k) * 2); const on = [-0.5, 0, 0.5].map(at).sort((a, b) => far(b, at(3)) - far(a, at(3)))[0]; for (const k of [-3, 3]) { const c = contrast(on, at(k)); rest += 1; if (c < least) least = c; if (c < 2.95) errs.push(`the lane behind the buttons, out from under them at ${x.toFixed(0)}, ${y.toFixed(0)}, is ${c.toFixed(2)}:1 against rgb(${at(k)})`); } } continue; }
@@ -65,7 +79,8 @@ test('S-030 AC3: the lanes\' names and look', { concurrency: 2 }, async (t) => {
       const s = await p.open(P(SD), { dark }); await s.listed(60000); const errs = new Map(); const grounds = new Set(); const words = new Set(); let least = 99; let tinted = 0;
       for (const n of [null, 710, 711, 712, 713, 716, 722, 717, 718, 701]) {
         if (n === 717) await s.page.setViewportSize({ width: 900, height: 900 }); // room for the last lanes' whole names
-        const m = n === null ? await s.stillMap() : await s.atEvent(idOf(n)); const inks = (await s.x(() => window.__m.inks())).filter((k) => k.box.r > m.view.a && k.box.x < m.view.b); const inked = png(await s.page.screenshot()); await s.x(() => window.__m.hideNames(true)); const img = png(await s.page.screenshot()); await s.x(() => window.__m.hideNames(false));
+        if (n === null) await s.stillMap(); else await s.atEvent(idOf(n));
+        const { m, inks, inked, img } = await still(s, async (m3) => { const l = (await s.x(() => window.__m.inks())).filter((k) => k.box.r > m3.view.a && k.box.x < m3.view.b); const one = png(await s.page.screenshot()); await s.x(() => window.__m.hideNames(true)); const two = png(await s.page.screenshot()); await s.x(() => window.__m.hideNames(false)); return { m: m3, inks: l, inked: one, img: two }; });
         const clear = (x, y) => !m.marks.some((k) => Math.abs(k.x - x) < 14 && Math.abs(k.y - y) < 14) && !m.lines.some((l) => l.o > 0.05 && l.pts.some((q) => Math.abs(q[0] - x) < 4 && Math.abs(q[1] - y) < 4)) && !m.arrow.some((a) => x > a.x - 2 && x < a.r + 2 && y > a.y - 2 && y < a.b + 2);
         for (const k of inks) { const seen = []; const px = (a, b, i = img) => i.at((m.at.x + a) * 2, (m.at.y + b) * 2); const from = Math.max(k.box.x, m.view.a + 2); const to = Math.min(k.box.r, m.view.b - 2); const letter = (x, y) => far(px(x, y, inked), px(x, y)) > 40;
           for (let y = k.box.y; y < k.box.b; y += 1) for (let x = from; x < to; x += 1.5) { if (!letter(x, y)) continue; for (const [a, c] of [[0, 0], [-2, 0], [2, 0], [0, -2], [0, 2]]) { const g = px(x + a, y + c); const f = rgb(k.fill).slice(0, 3).map((v, i) => v * k.o + g[i] * (1 - k.o)); seen.push([contrast(f, g), g]); } }

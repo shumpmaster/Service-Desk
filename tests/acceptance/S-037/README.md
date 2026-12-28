@@ -55,7 +55,7 @@ Each red is for want of the packed list, or of what comes with it: its head from
 
 ## Measured, not tested
 
-AC1's times: `S018_CLONES=<folder> S037_SMALL=<folder> node tests/acceptance/S-037/s037-measure.mjs`, on a machine doing nothing else, once for both plans' finished code. It runs S-027's own measurement with sets of four files, S-036's small files and an opener lent to the phone. It ends with 1 when a median misses a limit, or S-036 AC8's room. It also gives the opener's own time (S-033 AC2), as a record only, with nothing taken off: for each opening how many trips between page and Node, each one's time, how long in all and how much before the first rows, the whole list and the grey's end, and what opening the whole files took; for each row, the medians of the trips. The same is given for the phone's own unpacking, charged to the page (below). Trips at the same time count once. A trip under way is not always a wait: the page may have had other work meanwhile. It gives no time for the newest steps: S-036's one timing leaves that out until S-038 (L-0234).
+AC1's times: `S018_CLONES=<folder> S037_SMALL=<folder> node tests/acceptance/S-037/s037-measure.mjs`, on a machine doing nothing else, once for both plans' finished code. It runs S-027's own measurement with sets of four files, S-036's small files and an opener lent to the phone. It ends with 1 when a median misses a limit, or S-036 AC8's room. It also gives the opener's own time (S-033 AC2), as a record only, with nothing taken off: for each opening how many trips between page and Node, each one's time, how long in all and how much before the first rows, the whole list and the grey's end, and what opening the whole files took; for each row, the medians of the trips. The same is given for the phone's own unpacking, charged to the page (below). Trips at the same time count once. A trip under way is not always a wait: the page may have had other work meanwhile. AC1's table also counts the openings without a head, which a median would hide: rows and whole list then come together. For a list under 200 KB that is as it should be (S-032). It gives no time for the newest steps: S-036's one timing leaves that out until S-038 (L-0234).
 
 ## What the Builder provides
 
@@ -76,9 +76,9 @@ The spec leaves these names open, so the checks fix them:
 
 ## The lent opener, and what it costs
 
-The test browser can't open Brotli by itself (its version 158 holds only Inflate and Deflate for this), so it is lent an opener. It should cost the page what a phone's own costs, **no more and no less**. Changed on 28 December 2026, before any time was taken with it, but after three medians had missed with 16 trips, and passed in the Builder's trial with one trip and no unpacking charged:
+The test browser can't open Brotli by itself (its version 158 holds only Inflate and Deflate for this), so it is lent an opener. It should cost the page what a phone's own costs, **no more and no less**. Changed on 28 December 2026, before any time was taken with it, but after three medians had missed with a trip for each piece, and passed in the Builder's trial with one trip and no unpacking charged:
 
-- **No more:** up to 16 trips a file from page to Node are now one, plus S-033's at the end. A phone makes none. The text still comes no earlier than its bytes and three pieces more.
+- **No more:** each piece of the first 128 KB made a trip from page to Node, and a piece was as small as the line's chunks: about 42 trips an opening on normal and 82 on weak (the first set of times). They are now one a file, plus S-033's at the end. A phone makes none. The text still comes no earlier than its bytes and three pieces more.
 - **No less:** Node does the unpacking, on a processor that isn't slowed. So the page is kept busy for the phone's own work: 4 times what Node takes for that file, the median of five on the same machine, each chunk for its share of the file as it comes in. Before, this was left out, in the desk's favour: by the Reviewer's sums at most about 0.5 s on Service-Desk's grey, 0.15 s on its whole list and 0.05 s on first rows.
 - **Still against the desk:** the two trips a file, Node's own unpacking within S-033's, and the text after the first 128 KB, which waits for the whole file where a phone goes on handing it over.
 - **Not known:** how long a real iPhone takes. "4 times slower than this machine" is S-027's rule for the page, used here for the unpacking too.
@@ -89,7 +89,7 @@ The test browser can't open Brotli by itself (its version 158 holds only Inflate
 
 s037-standin-maker.mjs is today's maker with the packed files put behind it. `S037_MAKER=<that file> node --test tests/acceptance/S-037/s037-maker.test.mjs` should pass, and `S037_FAULT=` each of `cut`, `no-block`, `each-two-minutes` and `quiet` should be caught. Run on 27 December 2026: 13 of 13 without a fault, and each of the four caught.
 
-The lent opener looked at its limit of 128 KB once for each chunk, so a finished file handed over in one chunk went to Node wholly in trips of 8 KB, and AC1's times came out too long. Mended on 27 December 2026; With the opener as it was, one of the four tests then in s037-opener.test.mjs fails, the long file's, and three pass.
+The lent opener looked at its limit of 128 KB once for each chunk, so a finished file handed over in one chunk went to Node wholly in trips of 8 KB, and AC1's times came out too long. Mended on 27 December 2026. With the opener as it was, one of the four tests then in s037-opener.test.mjs fails, the long file's, and three pass.
 
 ## Not held here
 

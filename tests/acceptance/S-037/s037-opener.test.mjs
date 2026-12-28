@@ -81,5 +81,7 @@ test('the phone\'s own unpacking: charged once for the whole file, as its bytes 
   await run(cut(mine, 64 * KB), { slowed }); const all = work(); assert.ok(all > 400 * 0.4 && all < 400 * 2.5, `${all} ms charged for about 400`); assert.ok(window.__s037Work.length >= mine.length / (64 * KB) - 2, `${window.__s037Work.length} times: not as the bytes came`);
   await run([mine], { slowed }); const again = work(); assert.ok(Math.abs(again - all) < all * 0.1 + 5, `in one chunk ${again} ms, in many ${all}`);
   assert.ok((await worker(mine, { slowed })).equals(other)); const there = work(); assert.ok(Math.abs(there - all) < all * 0.1 + 5, `in a worker ${there} ms, on the page ${all}`); assert.equal(window.__s037Trips.length, 1);
+  // who wants the head alone stops before the end: what was charged till then is on record all the same
+  const q = await page({ slowed }); const d = q.open(); const w = d.writable.getWriter(); const r = d.readable.getReader(); w.write(mine.subarray(0, 64 * KB)).catch(() => {}); await r.read(); r.cancel().catch(() => {}); const share = all * (64 * KB) / mine.length; assert.ok(Math.abs(work() - share) < share * 0.2 + 3, `${work()} ms on record at the head, for about ${share}`);
   await run([mine]); assert.equal(window.__s037Work.length, 0); await run([mine], { slowed, pieces: true }); assert.equal(window.__s037Work.length, 0);
 });

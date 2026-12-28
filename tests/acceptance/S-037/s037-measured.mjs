@@ -51,10 +51,10 @@ const LIMITS = { [SD]: { normal: { rows: 3.5, whole: 4, all: 20 }, weak: { rows:
 const ROOM = { normal: { all: 18 }, weak: { whole: 11, all: 52 } };
 export function verdict() {
   let bad = got.length ? 0 : 1; const out = []; for (const k of new Set(got.map((g) => `${g.signal} ${g.repo}`))) {
-    const l = got.filter((g) => `${g.signal} ${g.repo}` === k); const [{ signal, repo }] = l; const row = { opening: k, runs: l.length }; for (const [what, most] of Object.entries((LIMITS[repo] || LIMITS.other)[signal])) { const v = l.map((g) => g[what]).sort((x, y) => x - y); const mid = v[Math.floor(v.length / 2)]; const room = repo === SD ? ROOM[signal][what] : null; const miss = !(mid <= most); const tight = !miss && room && mid > room; if (miss || tight) bad = 1; row[what] = `${mid.toFixed(1)} of ${most}${miss ? ' MISSED' : tight ? ` NO ROOM (${room})` : ''}`; } if (l.length < 5) row.note = 'fewer than five'; out.push(row);
+    const l = got.filter((g) => `${g.signal} ${g.repo}` === k); const [{ signal, repo }] = l; const row = { opening: k, runs: l.length, 'without a head': l.filter((g) => !g.head).length }; for (const [what, most] of Object.entries((LIMITS[repo] || LIMITS.other)[signal])) { const v = l.map((g) => g[what]).sort((x, y) => x - y); const mid = v[Math.floor(v.length / 2)]; const room = repo === SD ? ROOM[signal][what] : null; const miss = !(mid <= most); const tight = !miss && room && mid > room; if (miss || tight) bad = 1; row[what] = `${mid.toFixed(1)} of ${most}${miss ? ' MISSED' : tight ? ` NO ROOM (${room})` : ''}`; } if (l.length < 5) row.note = 'fewer than five'; out.push(row);
   }
   console.log('S-037 AC1, with S-036 AC8\'s room: medians, in seconds, of each limit'); console.table(out);
-  if (PIECES) console.log('With S037_PIECES=1: the lent opener as it was before 28 December 2026, up to 16 trips a file and no unpacking charged');
+  if (PIECES) console.log('With S037_PIECES=1: the lent opener as it was before 28 December 2026, a trip for each piece of the first 128 KB and no unpacking charged');
   const mid = (l) => l.sort((x, y) => x - y)[Math.floor(l.length / 2)];
   for (const [what, k] of [['The opener\'s trips between page and Node, which no phone makes', 'trips'], ['The phone\'s own unpacking, charged to the page (s037-opener.mjs)', 'work']]) {
     console.log(`${what}: medians, in seconds, a record only. They are in the times above`);

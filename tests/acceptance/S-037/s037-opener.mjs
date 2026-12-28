@@ -12,7 +12,7 @@
 // median of five on the same machine. Nothing is taken off for the trips that are left, one here and S-033's at the end.
 // The rule was written on 28 December 2026 before any time was taken with it.
 //   `slowed`: 0, no work is charged (the page's tests, whose clocks are not the wall's). `pieces: true`: as it was before,
-// up to 16 trips a file and no work charged, to set both side by side. `whole: true`: a phone that gives nothing before the
+// a trip for each piece of the first 128 KB and no work charged, to set both side by side. `whole: true`: a phone that gives nothing before the
 // end. Kept, and only kept, each as [from, to] on the clock, a worker's too: `window.__s037Trips`, what each trip took, and
 // `window.__s037Work`, the unpacking charged. Both are in the times already. Check author, from specs/S-037.md (frozen
 // 2026-12-26). Not a test file.
@@ -58,7 +58,7 @@ const inPage = ({ late, slowed, pieces }) => {
           let n = wait.reduce((s, x) => s + x.length, 0); while (took < EARLY && wait.length && n - wait[0].length >= late) { const x = wait.shift(); n -= x.length; took += x.length; const out = await push(id, x); if (out === null) { over = true; return; } if (out.length) { given += out.length; k.enqueue(out); } } over = took >= EARLY;
         };
         // The phone's own unpacking: the thread is busy till the wall's clock says it is paid.
-        let told = null; let paid = 0; const work = []; const pay = () => { if (!told || !slowed) return; const due = told.ms * slowed * Math.min(1, came / told.bytes) - paid; if (due < 1) return; const from = Date.now(); const t = performance.now(); let now = t; while (now - t < due) now = performance.now(); paid += now - t; work.push([from, Date.now()]); };
+        let told = null; let paid = 0; const work = []; const pay = () => { if (!told || !slowed) return; const due = told.ms * slowed * Math.min(1, came / told.bytes) - paid; if (due < 1) return; const from = Date.now(); const t = performance.now(); let now = t; while (now - t < due) now = performance.now(); paid += now - t; work.push([from, Date.now()]); if (!over) note(work.splice(0)); /* at once: who wants the head alone stops before the end */ };
         const { readable, writable } = new TransformStream({
           async transform(c, k) {
             const b = ArrayBuffer.isView(c) ? new Uint8Array(c.buffer, c.byteOffset, c.byteLength).slice() : new Uint8Array(c).slice(); w.write(b).catch(() => {}); if (came < EARLY) first.set(b.subarray(0, EARLY - came), came); came += b.length;

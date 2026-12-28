@@ -252,8 +252,7 @@ test('TopPills: the map follows the phase at the pointer as the pill does: drawn
     assert.equal(label(), 'Branch map of the Design phase');
     await to(['[data-row="1"]', 210, 300], ['[data-row="1.1.1"]', 440, 40]);
     assert.equal(label(), 'Branch map of the Discovery phase');
-    const x = [...dom.document.querySelectorAll('svg.tl-bm g.st')].find((g) => g.getAttribute('data-n') === '1.1.1').getAttribute('data-x');
-    assert.ok(q('svg.tl-bm .arw').getAttribute('transform').startsWith(`translate(${x} `), 'the arrow at the row\'s own station');
+    assert.equal(q('svg.tl-bm .rg').getAttribute('display'), 'none', 'a phase\'s heading has no ring (S-049 AC2)');
     const drawn = q('svg.tl-bm');
     await to(['[data-row="1"]', 200, 300]);
     await to(['[data-row="1"]', 100, 250], ['[data-row="2"]', 550, 250]); // between two rows

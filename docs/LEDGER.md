@@ -3738,3 +3738,18 @@ options_considered: the reading first, with both merges and the deploy waiting f
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes I approve")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0264 — The owner accepts Model-Lab's first rows at 6.0 seconds on a weak signal for the gaps plan's build
+date: 2026-12-28
+type: ruling
+supersedes: [L-0203, L-0241]
+spec: S-036
+scope: P-005
+expires: never
+asked: "do you approve A, accepting Model-Lab's first rows at 6.0 seconds on a weak signal for this build only?" S-036 AC8 and S-037 AC1 allow 5.5, and AC8 lets nothing go to the owner for merging while a row misses. Told with it: today's desk takes 5.6 and misses too; at most 0.7 seconds is the test tool's own; every other row is within its limit, three of them narrowly; Service-Desk gets a little slower but for its whole list on a weak signal, 2.2 seconds sooner; the measuring tool was changed after the first times missed, with both sets shown; the grey is no shorter until S-038. A: accept it for this build; the limit stays 5.5; the owner checks Model-Lab on the iPhone after the preview is deployed. B: change the desk's code first.
+decision: "Yes a is approved". The gaps plan's pull request may go to the owner and be merged with this row at 6.0. The limit stays 5.5 seconds for every later build. From L-0203: its own acceptance was for S-032's build alone, and its test change is made. L-0241 is done: its 24 saves stand by name in governance/SURFACES.md.
+licenses_next: the gaps plan's pull request put to the owner; the look at Model-Lab on the iPhone after the preview's deploy
+options_considered: unpack the list before the desk's code is in, which a real phone would hardly notice
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes a is approved")
+proposed_by: chief-of-staff
+reversibility: reversible

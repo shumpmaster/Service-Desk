@@ -3102,8 +3102,8 @@ export function createDesk(opts) {
   async function cycle(st) {
     st.pending = true;
     st.polling = true;
-    const treeHere = st.head ? null : loadTree(st);
     if (opts.ready) await held();
+    const treeHere = st.head ? null : loadTree(st); // after held(): what a shown page keeps is taken in first
     const gen = st.closedGen;
     const start = clock.now();
     st.lastPollStart = start;

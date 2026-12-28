@@ -3839,3 +3839,17 @@ options_considered: none; a reading
 decided_by: chief-of-staff
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0271 — The owner likes the new preview and asks for two things: a mark on the map for the step being read, and milestones that fold
+date: 2026-12-28
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: How does the new preview look (ff28a3ef, with the new lists in place)?
+decision: "Preview looks great by the way, I think the only thing I would like to see is some visual indicator of what step on the branch timeline we are hovering over for past events - if possible? Additionally the ability to collapse milestones etc would be great." Read as two wishes. (1) On the branch map, mark the very step at the pointer while scrolling the past; today a pale blue window shows only the stretch of steps in view. (2) In the list, fold a milestone, and what stands at its level, to one line and open it again. Pictures come to the owner before any plan is frozen or built. The words don't speak of Model-Lab's speed on the iPhone, so L-0264's look stays open. Nor do they answer the open questions.
+licenses_next: pictures of both, for the owner's choice; then a plan and its place in the order
+options_considered: none; a reading
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28)
+proposed_by: owner
+reversibility: reversible

@@ -49,20 +49,22 @@ AC10's times, on a machine doing nothing else, once, for the finished work:
 
 - **limits:** S-036 AC8's, medians of five, with **Model-Lab's first rows on a weak signal at 6.0 seconds** (the owner's answer, L-0275) and the operating model's at 5.5.
 - **unfolded:** the same limits on a phone that remembers every part unfolded and holds nothing else. It opens each part by its own control, then finds what in the phone's store remembers it.
-- **turns:** Model-Lab's first rows on weak, this work and `S049_BASE` opened by turns, five each, the first to go changing each time. "No slower" is a median at most **0.4 seconds** above the base's. Where the base's own second and fourth openings are more than 1 second apart, the run says "too uneven" and gives no answer. The page's code, as Cloudflare compresses it, may be 4,096 bytes larger than the base's.
+- **turns:** Model-Lab's first rows on weak, this work and `S049_BASE` opened by turns, five each, the first to go changing each time. "No slower" is a median at most **0.4 seconds** above the base's. Both are fresh copies in one folder, so neither gains by where it stands on the disk; `src` must be committed. Where the base's own second and fourth fastest openings are more than 1 second apart, the run says "too uneven" and gives no answer. The page's code, as Cloudflare compresses it, may be 4,096 bytes larger than the base's.
+
+**The 0.4 was chosen first and then tried,** 28 December 2026, on a machine at a load of 5 with other work: the same code against itself, five openings each by turns, came out 0.07 seconds apart, and single openings ranged over 0.5 and 0.6. An earlier trial with one side measured where it stood came out 0.22 apart. A page made 1 second slower came out 1.09 slower and was caught, and 5,000 bytes more were caught too. So a slowdown of less than 0.4 can pass here; the 6.0 limit still holds. Those trials took about 8 seconds to the first rows, and S-037's own script gave the same 8.0 beside them: **on a busy machine the limits say nothing.**
 
 **Three older measurements still print 5.5 for Model-Lab:** S-027/s027-measure.mjs, S-032/s032-measured.mjs and S-037/s037-measured.mjs. They are locked and the plan doesn't name them, so they are unchanged. **For Model-Lab, L-0275's 6.0 is what counts,** here and in every later build.
 
 ## Older checks changed for this plan
 The plan names them ("Locked tests that change"), and the owner's approval covers them (L-0275).
 - **Ring for arrow:** S-030's s030-names and the map reader in s030-lib; S-031's s031-glass-lanes, s031-glass-grey, s031-ink, and a comment in s031-glass-casings.
-- **Folding:** S-032's s032-front allows a folded line its days once the whole list is in, at both places where that file compares headings before and after. S-035's s035-look leaves the phase's and the bar's buttons out of the keyboard's stops, and knows a heading by its number, not by its words.
+- **Folding:** S-032's s032-front allows a folded line its days once the whole list is in, at both places where that file compares headings before and after. S-035's s035-look leaves the phase's and the bar's buttons out of the keyboard's stops, and knows a milestone's or sprint's heading by its number, not by its words. Its sample has a phase but no milestone, so the second is unproven there.
 - **Named but not changed:** s030-standin.mjs and s031-standin.mjs. They were laid over the desk as it stood before S-030 and S-031 were built.
 
 ## Proof
 s049-standin.mjs (the ring) and s049-standin-fold.mjs (the folding) draw over what today's page shows; they are no part of the desk, and are unset in a normal run. `S049_DESK=right` should pass; `S049_DESK=<fault>` breaks one thing; `S049_RING=alone` leaves the folding out.
 
-On the desk as it was before this work (7fad378a), every test here is red for its own missing part, but two that hold today: s049-fold-line's setting, and s049-ring-place's plan below Now, which AC2 keeps "with its arrow, as today". With the stand-in all are green, and the ring's two files with `S049_RING=alone` too.
+On the desk as it was before this work (7fad378a; the folded line, the folds kept and the opening run green with the stand-in again on 06f27ee7, S-047's build), every test here is red for its own missing part, but two that hold today: s049-fold-line's setting, and s049-ring-place's plan below Now, which AC2 keeps "with its arrow, as today". With the stand-in all are green, and the ring's two files with `S049_RING=alone` too.
 
 | Fault (`S049_DESK`) | Caught by |
 | --- | --- |

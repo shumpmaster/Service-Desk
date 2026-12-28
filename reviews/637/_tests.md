@@ -24,7 +24,7 @@ The code is that of bff2a76b; 4b06cc22 has the same `src/`. Most older browser f
 | s033d-steady | red | red |
 | s031-glass-casings, light | red on a busy machine; not run again | red on a busy machine |
 | s033d-page, s033d-list, s031-checking | red once each, then green three times | green three times; s033d-list red once earlier |
-| s027-count | red once, then green three times | red too on a busy machine, then green three times |
+| s027-count | red once; in part runs on a busy machine red in 1 of 3; then green three times | in the same part runs red in 2 of 3, then green three times |
 | s027-pulls | once 20.9 seconds of 20, then green | green |
 | s027-refuse | red in 2 of 4 runs | red in 2 of 3 runs |
 | s030-names, contrast | red once at fb0bbd57, green three times at bff2a76b; being looked into | those cases green three times |

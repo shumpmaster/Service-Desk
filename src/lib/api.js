@@ -18,16 +18,28 @@ export const MAX_ETAGS = 10;
 export const MAX_ETAG_BYTES = 3072;
 const MAX_BODY_BYTES = 16384;
 
+function answer(status, body, type) {
+  return new Response(body, { status, headers: { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+}
+
+const JSON_TYPE = 'application/json; charset=utf-8';
+
 function reply(status, body) {
-  const text = typeof body === 'string' ? body : JSON.stringify(body);
-  return new Response(text, {
-    status,
-    headers: {
-      'Content-Type': typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'X-Content-Type-Options': 'nosniff',
-    },
-  });
+  return typeof body === 'string' ? answer(status, body, 'text/plain; charset=utf-8') : answer(status, JSON.stringify(body), JSON_TYPE);
+}
+
+/**
+ * An answer with its cost last: { github, bytes }, where `bytes` is the answer's length without the cost (J6). Written out
+ * once (S-047 AC1: Cloudflare's free plan allows 10 ms a call): the cost is put on the end of the bytes that were counted.
+ */
+function replyWithCost(out, github) {
+  const enc = new TextEncoder();
+  const own = enc.encode(JSON.stringify(out));
+  const cost = enc.encode(`,"cost":{"github":${github},"bytes":${own.length}}}`);
+  const all = new Uint8Array(own.length - 1 + cost.length); // the cost takes the closing brace's place and brings its own
+  all.set(own);
+  all.set(cost, own.length - 1);
+  return answer(200, all, JSON_TYPE);
 }
 
 function bad(why) {
@@ -377,8 +389,7 @@ export async function handle(context, kind, deps = {}) {
     const pout = kind === 'poll' ? await pollPortfolio(pv.req, pdeps) : await readPortfolioBlobs(pv.req, pdeps);
     const pgithub = pout.githubRequests;
     delete pout.githubRequests;
-    pout.cost = { github: pgithub, bytes: new TextEncoder().encode(JSON.stringify(pout)).length };
-    return reply(200, pout);
+    return replyWithCost(pout, pgithub);
   }
   const v = kind === 'poll' ? validatePoll(body, config) : validateBlobs(body, config);
   if (v.error) return bad(v.error);
@@ -395,7 +406,5 @@ export async function handle(context, kind, deps = {}) {
   // S-026 AC1: what GitHub reported of the key's hour in this call, for the page to size its own reads by
   const r = rate.summary();
   out.rate = r || null; // null: no request reached GitHub in this call
-  const bytes = new TextEncoder().encode(JSON.stringify(out)).length;
-  out.cost = { github, bytes };
-  return reply(200, out);
+  return replyWithCost(out, github);
 }

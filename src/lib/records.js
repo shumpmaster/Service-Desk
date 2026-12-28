@@ -1018,3 +1018,31 @@ export function parseTree(raw) {
   }
   return { ok: true, blobs, truncated: v.truncated === true };
 }
+
+// S-047 AC2: a project's file list as the phone keeps it: main's commit, its time, GitHub's "truncated" mark, and of each
+// file what the page uses, `<sha> <size> <path>`. One text and not a list of thousands, which a phone's store takes in and
+// gives back far slower; NUL parts the files, since no path holds one.
+const TREE_FORM = 1;
+const KEPT_FILE = /^[0-9a-f]{40} \d* [^]/;
+
+/** What the phone keeps of a list read whole, or null where its commit has no time. */
+export function treeToKeep({ commit, at, blobs, truncated }) {
+  const ms = Date.parse(at);
+  if (!Number.isFinite(ms) || !blobs.size) return null;
+  const list = [];
+  for (const [path, e] of blobs) list.push(`${e.sha} ${e.size ?? ''} ${path}`);
+  return { form: TREE_FORM, commit, at: ms, truncated, n: list.length, list: list.join('\0') };
+}
+
+/** A kept list read back: { commit, blobs, truncated }, or null for one damaged or of another form. */
+export function treeFromKept(v) {
+  if (!v || typeof v !== 'object' || v.form !== TREE_FORM || typeof v.commit !== 'string' || !/^[0-9a-f]{40}$/.test(v.commit)
+    || !Number.isFinite(v.at) || typeof v.truncated !== 'boolean' || typeof v.list !== 'string') return null;
+  const blobs = new Map();
+  for (const f of v.list.split('\0')) {
+    if (!KEPT_FILE.test(f)) return null;
+    const end = f.indexOf(' ', 41);
+    blobs.set(f.slice(end + 1), { sha: f.slice(0, 40), size: end > 41 ? Number(f.slice(41, end)) : undefined });
+  }
+  return blobs.size === v.n ? { commit: v.commit, blobs, truncated: v.truncated } : null;
+}

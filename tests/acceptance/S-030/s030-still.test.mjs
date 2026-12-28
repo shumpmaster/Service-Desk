@@ -1,5 +1,5 @@
 // How S-030's checks wait for a map to stand still (`standing` and `stillMap`, s030-lib.mjs): a slow machine's few looks are no
-// fault of the map's, the plan's map is waited for no longer than it takes to see it, and a map that keeps changing is never
+// fault of the map's, the plan's map is moved on from only where a check asks for that, and a map that keeps changing is never
 // taken for a still one. First on looks made up, on a clock of their own; then on the real page. Check author, 28 December 2026.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,5 +25,5 @@ test('the real page: its map still; at the page\'s end the plan\'s; and one made
   const w = await world(t); const p = await phone(w); const s = await p.open(P(SD)); await s.listed(60000); const map = s.map; let looks = 0; s.map = (...a) => { looks += 1; return map(...a); };
   assert.ok((await s.stillMap()).names.length, 'the setting: a map with names');
   await s.x(() => { let n = 0; window.__plant = setInterval(() => { n += 1; for (const e of document.querySelectorAll('[data-k="tl-branch-map"] text')) e.style.transform = `translateX(${n % 40}px)`; }, 50); }); await assert.rejects(s.stillMap(), /never stood still/); await s.x(() => { clearInterval(window.__plant); for (const e of document.querySelectorAll('[data-k="tl-branch-map"] text')) e.style.transform = ''; }); assert.ok(await s.stillMap(), 'the plant gone, it stands still again');
-  for (let i = 0; i < 40 && !(await map('plan')); i += 1) { await s.x(() => window.scrollTo({ top: 1e7, behavior: 'instant' })); await s.page.waitForTimeout(200); } assert.ok(await map('plan'), 'the setting: the page never came to the plan\'s map'); looks = 0; assert.equal(await s.stillMap(), null); assert.ok(looks < 20, `the plan's map: ${looks} looks`); await s.page.close();
+  for (let i = 0; i < 40 && !(await map('plan')); i += 1) { await s.x(() => window.scrollTo({ top: 1e7, behavior: 'instant' })); await s.page.waitForTimeout(200); } assert.ok(await map('plan'), 'the setting: the page never came to the plan\'s map'); looks = 0; assert.equal(await s.stillMap({ orPlan: true }), null); assert.ok(looks < 20, `the plan's map: ${looks} looks`); looks = 0; assert.equal(await s.stillMap(), null); assert.ok(looks >= 40, `unasked, it moved on from the plan's map after ${looks} looks`); await s.page.close();
 });

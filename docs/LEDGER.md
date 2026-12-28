@@ -3797,3 +3797,145 @@ options_considered: none; a reading
 decided_by: owner (reviews/638/owner.md; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0268 — The new preview's processor chart: most calls are within 10 ms, the slowest are not, and refusals aren't shown
+date: 2026-12-28
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Does the owner's chart after the preview deploy (L-0263) show calls going over 10 ms regularly, or one that Cloudflare refused?
+decision: Not settled yet. The owner's screenshot (6:27 their time) shows two moments, read off the lines because the figures above them are cut off. First: half the calls took about 4.3 ms or less, three in four about 9.8, the slowest about 52. Second: 3.1, 4.0 and 34. Cloudflare writes "ms" over figures that are thousandths of one (L-0191's reading). So at least three in four are within 10 at both moments, and the second is lower than the first. On 24 December the slowest was 12 to 21 on short ranges and about 100 over a day. The chart mixes all the desk's calls and can't say how many of the last quarter go over, or which. The picture doesn't show whether any was refused. The stop is unchanged; nothing goes to production before the slow calls are settled (L-0157, L-0263).
+licenses_next: the top of the same page, with its errors, from the owner; a measuring of which calls cost most, by an agent
+options_considered: calling it passed on this picture alone
+decided_by: chief-of-staff
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0269 — Some of the desk's calls go over 10 ms regularly, so production waits for a mend
+date: 2026-12-28
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Which calls are behind the slow end of the owner's chart (L-0268), and do they go over regularly?
+decision: Yes, regularly, measured on our own machine and not Cloudflare's. Service-Desk's board check, made at every opening, takes about 15 ms warm and 22 cold. Calls that read Service-Desk's biggest plans take 27 to 51 warm, on a phone's first few openings. An opening makes one to three calls over 10 ms among 11 to 27. The ready-made lists cost about 0.5. The main causes are that the server writes each answer twice, and that Service-Desk's whole file list (1.9 MB) is asked for at every opening. This meets L-0263's stop: nothing goes to production until it is mended. The preview goes on meanwhile. Not known: whether Cloudflare refuses any call.
+licenses_next: a drafted plan for the mend, its freeze and place in the order the owner's; the errors from the same Cloudflare page
+options_considered: Cloudflare's paid plan, which allows more time a call but costs money each month
+decided_by: chief-of-staff
+proposed_by: builder
+reversibility: reversible
+
+## L-0270 — Cloudflare refused none of the preview's calls that morning
+date: 2026-12-28
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Did Cloudflare refuse any of the new preview's calls (left open in L-0268 and L-0269)?
+decision: None in the range shown. The owner's two screenshots (6:55 their time) show 47 calls that succeeded, 0 errors and 0 over the processor limit, though the slowest call took 52.0 ms. Over the whole range half took 5.0 ms or less and three in four 5.3 or less. A later moment, the last on the chart, has every line near 5 ms. So the slow calls are let through today; that isn't a promise, since Cloudflare says it stops a server that goes over consistently (L-0191). L-0269 stands: production waits for the mend. The preview goes on.
+licenses_next: the mend's plan, S-047, to the owner after the Critic's reading
+options_considered: none; a reading
+decided_by: chief-of-staff
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0271 — The owner likes the new preview and asks for two things: a mark on the map for the step being read, and milestones that fold
+date: 2026-12-28
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: How does the new preview look (ff28a3ef, with the new lists in place)?
+decision: "Preview looks great by the way, I think the only thing I would like to see is some visual indicator of what step on the branch timeline we are hovering over for past events - if possible? Additionally the ability to collapse milestones etc would be great." Read as two wishes. (1) On the branch map, mark the very step at the pointer while scrolling the past; today a pale blue window shows only the stretch of steps in view. (2) In the list, fold a milestone, and what stands at its level, to one line and open it again. Pictures come to the owner before any plan is frozen or built. The words don't speak of Model-Lab's speed on the iPhone, so L-0264's look stays open. Nor do they answer the open questions.
+licenses_next: pictures of both, for the owner's choice; then a plan and its place in the order
+options_considered: none; a reading
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28)
+proposed_by: owner
+reversibility: reversible
+
+## L-0272 — #639 is merged; the slow calls get the small mend first; one sentence goes and one older test is repaired
+date: 2026-12-28
+type: ruling
+supersedes: [L-0230]
+spec: S-041
+scope: P-005
+expires: never
+asked: (1) The slow server calls: A, a small mend first, then the live log, and the larger part only if calls still go over regularly; or B, all at once? (2) May the repeated sentence at the plan's end go ("No rough finish is estimated yet; when your Chief of Staff makes one, it is an expectation, never a deadline.")? (3) May the older test tests/acceptance/S-030/s030-names.test.mjs take both its pictures again when the page moved between them? Recommended: A, yes, yes.
+decision: "Merged, and yes to all your recommendations". So A, and yes to both. #639 (S-041) is merged as 99db49d9, the owner's file "Verdict: PASS". S-041's words on that sentence no longer hold: the line above it stays, and with no plan nothing changes. S-041's own tests and stand-in, and the design library's card, follow. The older test decides on the page's place alone, never on the contrast. S-047's finished plan still comes to the owner before it is built. L-0230 is built and merged (S-035, S-036), so this entry takes its place; its exception for reviews with no title ("Review of #632 by the reviewer", not "not recorded") still holds.
+licenses_next: the sentence's and the test's change in one small pull request; S-047 part 1, once the owner has seen the plan
+options_considered: B; keeping the sentence; keeping the test as it is
+decided_by: owner (reviews/639/owner.md; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0273 — The owner approves S-047, the small mend for slow server calls, and what lifts the stop on production
+date: 2026-12-28
+type: ruling
+supersedes: [L-0263]
+scope: P-005
+expires: never
+asked: "Do you approve plan S-047 as written, with A for both choices, built before S-038?" Told with it: about 17 of 261 calls stay over 10 ms, from 29; A for production is looser than the reading so far, and today's preview already meets it; Cloudflare doesn't promise never to stop the desk; the phone then holds the file names of all projects, private ones too; for Model-Lab it is the third time past 5.5 seconds.
+decision: "Yes and yes", then "A and a". S-047 is frozen as shown (3286967b) and built before S-038. (1) Production's stop is lifted by S-047 AC4's test: over at least two days and 200 calls, Cloudflare refuses none, and three in four stay within 10 ms. A refused call is a stop. (2) Model-Lab's first rows may take up to 6.0 seconds on a weak signal for this build; the limit stays 5.5. L-0263's chart has been read (L-0268, L-0270). Still in force from it: the plain map's recording is owed; L-0188's measured times and dates; L-0157's proof on the owner's phone before production. Going live stays the owner's own yes.
+licenses_next: S-047's freeze, its locked checks and its build
+options_considered: B for either: the present reading, with S-048 before production; no room for Model-Lab
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes and yes", "A and a")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0274 — A ring marks the step on the map, and milestones fold from a bar that stays; one plan for both, before S-038
+date: 2026-12-28
+type: ruling
+supersedes: [L-0262]
+scope: P-005
+expires: never
+asked: "Do you want A for the map, B for folding, phases folding too, and all of it built before S-038?" Shown with pictures over Service-Desk's real page; then: "A \"yes\" covers all four." Told with it: a tiny arrow marks the step already and milestones already fold, both hard to see; some steps have no dot; the bar covers about 44 px of the list.
+decision: "Yes to both". Read as yes to the whole question; the owner is told of this reading. Map: a blue ring round the very dot, following the scroll; steps folded into it turn blue; a step with no dot gets a dashed line at its time, "Not on this map". Folding: a round button at the left of each heading, and a slim bar under the map with the milestone's name and "Fold"; phases, milestones and sprints fold; a folded line shows name, state, count, dates, and in amber what waits on the owner; the phone remembers it; "Show on timeline" opens a folded part. Order: S-047, this, S-038. The finished plan comes to the owner before it is built. L-0262's three test changes are merged (#637, #639), so this entry takes its place to make room in the digest.
+licenses_next: one plan for both, with the older rules and tests it changes named
+options_considered: map B (the number too) and C (a line down the map); folding A (the button alone); phases not folding
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes to both")
+proposed_by: builder
+reversibility: reversible
+
+## L-0275 — The owner approves S-049, the map's ring and folding, and 6.0 seconds as Model-Lab's limit on a weak signal
+date: 2026-12-28
+type: ruling
+supersedes: [L-0264]
+scope: P-005
+expires: never
+asked: "Do you approve plan S-049 as written, with A for both questions?" Told with it: "Fold" in the bar is for milestones only; the bar may stay away on a very narrow phone or with large text; folds are remembered; not tried on a real iPhone; the older rules and tests it changes are named in the plan; three exceptions to 5.5 seconds had been asked for, and no plan to make those rows faster is in hand.
+decision: "Yes, approve S-049 with both recommendations". S-049 is frozen as shown (5143ec83) and built after S-047 and before S-038. (1) The changes it names to older rules and locked tests stand; the ring stays blue while the map is grey. (2) Model-Lab's first rows on a weak signal may take up to 6.0 seconds, not 5.5, in this and every later build, S-038 included, until a plan makes them faster. No build may be slower there than the code before it, measured the same day. This takes the place of L-0264 and of L-0273's words that the limit stays 5.5. The owner's look at Model-Lab on the iPhone is still open.
+licenses_next: S-049's freeze, its locked checks, and its build after S-047's
+options_considered: B for either: a grey ring; the limit kept at 5.5
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes, approve S-049 with both recommendations")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0276 — The history of #640's branch may be replaced once
+date: 2026-12-28
+type: ruling
+supersedes: [L-0247]
+scope: P-005
+expires: 2026-12-31
+asked: "May I replace the history of the branch item/P-005 in Service-Desk, once, with the corrected version?" Told with it: the Critic's reviews of S-047 and S-049 were filed after the plans were frozen, the gate looks at every step in the branch, the approved words are unchanged, and the old version stays on the working branch.
+decision: "Yes". Once, for this correction only. L-0247 is closed with this entry, its merge and its runs being done; it still holds that no later pull request may merge with `spec_check frozen` red.
+licenses_next: one forced push of item/P-005
+options_considered: none offered
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0277 — The row being read in the plan can jump when a plan row above it goes; its mend comes in the next merge
+date: 2026-12-28
+type: reading
+supersedes: []
+spec: S-041
+scope: P-005
+expires: never
+asked: Why was s041-page red once in #640's run, and whose fault is it?
+decision: A fault of the desk, older than #640; main (99db49d9) and 8f426a02 have it too. The desk holds the plan as one row, by its top. When a newer read takes away a plan row above the pointer, what is being read below it moves, 20 px at the plan's end and 107 px in its middle in the test's world, every time the two met. It breaks S-041 AC2, which was accepted without this case seen. It isn't the case L-0266 gave up. #640 doesn't cause it and doesn't mend it. The Builder mends it under S-041, a Check author adds the case, and both come in the next merge, with S-047's. The other red of that run, s030-names' "never stood still", came from the busy machine: 3 looks fitted where 5 equal ones are needed. That case didn't go red again by itself; another case of the same file did, with the same words. Both files were green three times each on a quieter machine.
+licenses_next: the mend under S-041; the wait in S-030's shared library ends on a number of looks too
+options_considered: the mend inside #640
+decided_by: chief-of-staff
+proposed_by: builder
+reversibility: reversible

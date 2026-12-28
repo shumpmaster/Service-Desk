@@ -3,7 +3,6 @@
 // lands and what stands clear of the bottom buttons is measured in a browser by the locked checks (tests/acceptance/S-041/).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AHEAD_WORDS } from '../../src/lib/tl-ahead.js';
 import { addressOf, place } from '../../src/lib/tl-address.js';
 import { centreY } from '../../src/lib/tl-map.js';
 import { memoryStore, readKept, rowKeptAt } from '../../src/lib/tl-place.js';
@@ -35,7 +34,7 @@ async function live(store, run, { fresh = true } = {}) {
     const [i, j] = [list.indexOf(this), inPlan.indexOf(this)];
     let [top, height] = [0, 0];
     if (i >= 0) [top, height] = [i * 100, i === plan ? set.plan : 100];
-    else if (j >= 0) [top, height] = [plan * 100 + (j * (set.plan - 60)) / inPlan.length, (set.plan - 60) / inPlan.length]; // the sentence stands under its last row
+    else if (j >= 0) [top, height] = [plan * 100 + (j * (set.plan - 60)) / inPlan.length, (set.plan - 60) / inPlan.length]; // the order's own line stands under its last row
     top += 1000 - (height ? dom.window.scrollY : 1000);
     return { top, bottom: top + height, height, left: 0, right: 400, width: 400 };
   };
@@ -55,28 +54,30 @@ async function live(store, run, { fresh = true } = {}) {
   }
 }
 
-test('S-041 AC1: below the list stand Now, the box, the plan under its one line, the sentence about estimates, then the icons; without a plan, or before it is read, no sentence', async () => {
+test('S-041 AC1: below the list stand Now, the box, the plan under its one line, then the icons; the plan ends with the order\'s own line, and the sentence about estimates is gone (L-0272)', async () => {
   await live(memoryStore(), ({ open, q }) => {
     const order = () => { const kids = [...q('.tl-list').children].map((x) => x.getAttribute('data-k')); return kids.slice(kids.indexOf('tl-at-work')); };
     const line = () => q('.tl-ahead .l').textContent;
     open(world(PLAN));
     assert.deepEqual(order(), ['tl-at-work', 'tl-ahead', 'tl-key']);
     assert.equal(line(), 'What’s planned from here, in your order.');
-    const end = q('[data-k="tl-ah-nofinish"]');
-    assert.equal(end.textContent, AHEAD_WORDS.noFinish);
-    assert.ok(end.previousElementSibling.classList.contains('tl-ah-foot'), 'at the plan\'s end');
+    const said = () => q('.tl-ahead').textContent.includes('No rough finish is estimated yet');
+    const foot = q('.tl-ahead .tl-ah-foot');
+    assert.match(foot.textContent, /^In the plan’s own order\. No rough finish is on record for these milestones\./);
+    assert.ok(foot.previousElementSibling.classList.contains('tl-ah-acts') && !foot.nextElementSibling?.classList.contains('l'), 'the plan\'s last words, under its buttons');
+    assert.equal(said(), false);
     open(world({}));
-    assert.deepEqual([order(), line(), Boolean(q('[data-k="tl-ah-nofinish"]'))], [['tl-at-work', 'tl-ahead', 'tl-key'], 'What comes next for Desk.', false]);
+    assert.deepEqual([order(), line(), said()], [['tl-at-work', 'tl-ahead', 'tl-key'], 'What comes next for Desk.', false]);
     open(world({}, 0, NONE));
-    assert.deepEqual([order(), line(), Boolean(q('[data-k="tl-ah-nofinish"]'))], [['tl-at-work', 'tl-ahead', 'tl-key'], 'What’s planned from here, in your order.', false]);
+    assert.deepEqual([order(), line(), said()], [['tl-at-work', 'tl-ahead', 'tl-key'], 'What’s planned from here, in your order.', false]);
   });
 });
 
-test('S-041 AC3, J1: beside the sentence and the icons the pointer keeps the plan\'s last row: its two buttons, "Not milestones yet" with no plan, its heading while it is unread; a redraw there moves nothing', async () => {
+test('S-041 AC3, J1: beside the plan\'s last line and the icons the pointer keeps the plan\'s last row: its two buttons, "Not milestones yet" with no plan, its heading while it is unread; a redraw there moves nothing', async () => {
   for (const [w, row] of [[world(PLAN), 'foot'], [world({}), 'notyet'], [world({}, 0, NONE), 'div']]) {
     await live(memoryStore(), ({ open, scroll, marked, under }) => {
       open(w);
-      scroll(-30 - under()); // 30 px above the plan's end: on the sentence
+      scroll(-30 - under()); // 30 px above the plan's end: on its last line
       assert.deepEqual([under(), marked()], [-30, [row]]);
       scroll(180); // beside the icons
       assert.deepEqual([under(), marked()], [150, [row]]);

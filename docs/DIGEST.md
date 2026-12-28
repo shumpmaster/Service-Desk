@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-28: 116 active rulings and 0 kills, from 271 ledger entries.
+As of 2026-12-28: 116 active rulings and 0 kills, from 272 ledger entries.
 
 ## Active rulings
 
@@ -85,9 +85,9 @@ As of 2026-12-28: 116 active rulings and 0 kills, from 271 ledger entries.
 | L-0257 | "Yes to all three, create the private Sandbox repo". No key that can write, no change to the desk's read key and no build is … | 2026-12-27 | never |
 | L-0261 | "Yes to all". The three texts stand. The full steps come back with the next ready-made list. The test changes as in 7e08583f. S-039 is … | 2026-12-27 | never |
 | L-0262 | "Yes". 1 changes as in b8a41aed and 3 as in acb5578c, with the gaps plan. 2 changes as in 419d51b3 (tests/acceptance/S-035/s035-look.test.mjs), with S-041. S-040 is … | 2026-12-27 | never |
-| L-0263 | "Yes I approve". Both list jobs may go to the owner after the gaps plan's merge, before the preview deploy. The owner's chart is read … | 2026-12-27 | never |
 | L-0264 | "Yes a is approved". The gaps plan's pull request may go to the owner and be merged with this row at 6.0. The limit stays … | 2026-12-28 | never |
 | L-0272 | "Merged, and yes to all your recommendations". So A, and yes to both. #639 (S-041) is merged as 99db49d9, the owner's file "Verdict: PASS". S-041's … | 2026-12-28 | never |
+| L-0273 | "Yes and yes", then "A and a". S-047 is frozen as shown (3286967b) and built before S-038. (1) Production's stop is lifted by S-047 AC4's … | 2026-12-28 | never |
 
 ### project
 | ID | Decision | Since | Expires |

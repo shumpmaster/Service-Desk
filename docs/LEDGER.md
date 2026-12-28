@@ -3868,3 +3868,17 @@ options_considered: B; keeping the sentence; keeping the test as it is
 decided_by: owner (reviews/639/owner.md; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0273 — The owner approves S-047, the small mend for slow server calls, and what lifts the stop on production
+date: 2026-12-28
+type: ruling
+supersedes: [L-0263]
+scope: P-005
+expires: never
+asked: "Do you approve plan S-047 as written, with A for both choices, built before S-038?" Told with it: about 17 of 261 calls stay over 10 ms, from 29; A for production is looser than the reading so far, and today's preview already meets it; Cloudflare doesn't promise never to stop the desk; the phone then holds the file names of all projects, private ones too; for Model-Lab it is the third time past 5.5 seconds.
+decision: "Yes and yes", then "A and a". S-047 is frozen as shown (3286967b) and built before S-038. (1) Production's stop is lifted by S-047 AC4's test: over at least two days and 200 calls, Cloudflare refuses none, and three in four stay within 10 ms. A refused call is a stop. (2) Model-Lab's first rows may take up to 6.0 seconds on a weak signal for this build; the limit stays 5.5. L-0263's chart has been read (L-0268, L-0270). Still in force from it: the plain map's recording is owed; L-0188's measured times and dates; L-0157's proof on the owner's phone before production. Going live stays the owner's own yes.
+licenses_next: S-047's freeze, its locked checks and its build
+options_considered: B for either: the present reading, with S-048 before production; no room for Model-Lab
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes and yes", "A and a")
+proposed_by: chief-of-staff
+reversibility: reversible

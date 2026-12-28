@@ -3953,3 +3953,18 @@ options_considered: none; a reading
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Verdict applied and merged")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0279 — A place kept in the plan can be one row off after a reload when a milestone went meanwhile; left for later
+date: 2026-12-28
+type: reading
+supersedes: []
+spec: S-041
+scope: P-005
+expires: never
+asked: Does the plan row's mend (c5f9e35f, L-0277) also cover coming back to a kept place?
+decision: No. In 3 of 3 reloads with the mend and 3 of 3 without, the page came back 107 px off, one row further on, after a milestone above had gone. Nothing jumps on the screen. The phone keeps only the plan's top, so a mend changes what is stored, which S-041 doesn't allow. It is left for later, with the Chief of Staff as its owner, to be put into the next plan that changes what the phone keeps. Left with it, rarer still: a project's very first plan arriving while its empty card is being read can land the reader at the plan's end.
+licenses_next: nothing now
+options_considered: mending it in the same pull request
+decided_by: chief-of-staff
+proposed_by: builder
+reversibility: reversible

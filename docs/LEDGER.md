@@ -3767,3 +3767,19 @@ options_considered: none; a reading
 decided_by: owner (reviews/637/owner.md; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0266 — A script's scroll can no longer be held in place; the mend lands with S-041
+date: 2026-12-28
+type: reading
+supersedes: []
+spec: S-027
+scope: P-005
+expires: never
+extends_scope: src/joined.json
+asked: What made s028-home red about once in 35 runs, and where does its mend go?
+decision: A fault from 23 December (2e632f2a). When the page's height changed while a script scrolled it, the desk took the scroll for the row having moved and pushed back, again and again. With real touch events in Chromium it never happened, in 30 runs; an iPhone wasn't tried. The mend (a964f8ca) is one condition in src/public/timeline.js: while a scroll runs, the row is held only where the page stands as last seen. S-027 AC2 stands. It lands in S-041's pull request, to spare the owner a merge. src/joined.json is the sync's own fingerprint of the page's joined files, so it changes with them. One case is given up: a height change in the same moment as a scroll not yet told to the page is not made up.
+licenses_next: S-041's pull request, with the mend named in its text
+options_considered: a pull request of its own
+decided_by: chief-of-staff
+proposed_by: chief-of-staff
+reversibility: reversible

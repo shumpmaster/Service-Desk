@@ -3783,3 +3783,17 @@ options_considered: a pull request of its own
 decided_by: chief-of-staff
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0267 — The three list jobs are merged and the new lists stand; the preview was already deployed
+date: 2026-12-28
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Are the three list job pull requests merged, and do the new lists stand in all three projects?
+decision: Yes to both. The owner wrote "638, 130 and 75 verdicts applied and merged"; each owner's file says "Verdict: PASS". The merges are bec05564 (Service-Desk), f5a43069 (Model-Lab) and fbd32683 (Personal-Org-Operating-Model), 12:06 to 12:07 UTC. Each project's first run after its merge was green, and at 12:11 UTC the smaller list and the small file of checks and deploys stood in all three. One correction to L-0265: the preview deploy did not wait. The owner approved it at 02:55 UTC, so for about nine hours the new desk ran without its new lists. Production was not touched.
+licenses_next: the owner's look at the preview, with the processor chart (L-0263) and Model-Lab on the iPhone (L-0264); then S-041's pull request
+options_considered: none; a reading
+decided_by: owner (reviews/638/owner.md; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28)
+proposed_by: chief-of-staff
+reversibility: reversible

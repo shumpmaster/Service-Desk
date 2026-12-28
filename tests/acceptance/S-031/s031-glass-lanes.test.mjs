@@ -1,17 +1,17 @@
 // S-031 AC4's table, the marks on the lanes: lanes, curves, main, dots, the rings of what waits or failed, Now's mark, the
-// blue arrow and the chosen milestone's dashed edge keep 3:1 against what lies next to them, on the card, on each blue
+// read step's blue ring (S-049; an arrow before it) and the chosen milestone's dashed edge keep 3:1 against what lies next to them, on the card, on each blue
 // tint and on both, while ink, amber and red pass behind the glass; and each is in its colour of the table. Check author, from specs/S-031.md (frozen 2026-12-24), before any work exists.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { world, phone, SD, P, EV, token, rgb, far } from './s031-lib.mjs';
 import { sweep, places, looks, verdict, wait } from './s031-ink.mjs';
 
-const ALL = ['lines', 'ahead', 'dots', 'ringed', 'now', 'icons', 'discs', 'arrow', 'edge', 'names', 'rings', 'points', 'gates', 'win'];
+const ALL = ['lines', 'ahead', 'dots', 'ringed', 'now', 'icons', 'discs', 'arrow', 'ring', 'edge', 'names', 'rings', 'points', 'gates', 'win'];
 const but = (k) => ALL.filter((n) => n !== k);
-const KINDS = { lines: { need: 3, but: but('lines'), color: ['text-2'] }, dots: { need: 3, but: but('dots'), color: ['text-2-on-field', 'ink-dot'] }, ringed: { need: 3, but: but('ringed'), color: ['status-wait-tag', 'status-bad'] }, now: { need: 3, but: but('now'), color: ['accent-text'] }, arrow: { need: 3, but: but('arrow'), color: ['accent-text'] }, edge: { need: 3, but: but('edge'), color: ['accent-text'] } };
+const KINDS = { lines: { need: 3, but: but('lines'), color: ['text-2'] }, dots: { need: 3, but: but('dots'), color: ['text-2-on-field', 'ink-dot'] }, ringed: { need: 3, but: but('ringed'), color: ['status-wait-tag', 'status-bad'] }, now: { need: 3, but: but('now'), color: ['accent-text'] }, ring: { need: 3, but: but('ring'), color: ['accent-text'] }, edge: { need: 3, but: but('edge'), color: ['accent-text'] } };
 
 test('S-031 AC4, s031-glass-lanes', { concurrency: 2 }, async (t) => {
-  const w = await world(t); const p = await phone(w); await Promise.all([false, true].map((dark) => t.test(`${dark ? 'dark' : 'light'}: every line, dot, ring, Now's mark, the arrow and the dashed edge, at least 3:1`, async (u) => {
+  const w = await world(t); const p = await phone(w); await Promise.all([false, true].map((dark) => t.test(`${dark ? 'dark' : 'light'}: every line, dot, ring, Now's mark, the read step's ring and the dashed edge, at least 3:1`, async (u) => {
     const s = await p.at(P(SD), { dark }); await s.stripe(dark); const worst = {}; const rings = new Set(); const errs = [];
     await sweep(s, places(w), async (where, k) => {
       await wait(s); await looks(s, KINDS, worst, { dark, where }); if (k) return;

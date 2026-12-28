@@ -3853,3 +3853,18 @@ options_considered: none; a reading
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28)
 proposed_by: owner
 reversibility: reversible
+
+## L-0272 — #639 is merged; the slow calls get the small mend first; one sentence goes and one older test is repaired
+date: 2026-12-28
+type: ruling
+supersedes: [L-0230]
+spec: S-041
+scope: P-005
+expires: never
+asked: (1) The slow server calls: A, a small mend first, then the live log, and the larger part only if calls still go over regularly; or B, all at once? (2) May the repeated sentence at the plan's end go ("No rough finish is estimated yet; when your Chief of Staff makes one, it is an expectation, never a deadline.")? (3) May the older test tests/acceptance/S-030/s030-names.test.mjs take both its pictures again when the page moved between them? Recommended: A, yes, yes.
+decision: "Merged, and yes to all your recommendations". So A, and yes to both. #639 (S-041) is merged as 99db49d9, the owner's file "Verdict: PASS". S-041's words on that sentence no longer hold: the line above it stays, and with no plan nothing changes. S-041's own tests and stand-in, and the design library's card, follow. The older test decides on the page's place alone, never on the contrast. S-047's finished plan still comes to the owner before it is built. L-0230 is built and merged (S-035, S-036), so this entry takes its place; its exception for reviews with no title ("Review of #632 by the reviewer", not "not recorded") still holds.
+licenses_next: the sentence's and the test's change in one small pull request; S-047 part 1, once the owner has seen the plan
+options_considered: B; keeping the sentence; keeping the test as it is
+decided_by: owner (reviews/639/owner.md; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28)
+proposed_by: chief-of-staff
+reversibility: reversible

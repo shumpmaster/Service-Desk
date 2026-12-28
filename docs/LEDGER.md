@@ -3811,3 +3811,17 @@ options_considered: calling it passed on this picture alone
 decided_by: chief-of-staff
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0269 — Some of the desk's calls go over 10 ms regularly, so production waits for a mend
+date: 2026-12-28
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Which calls are behind the slow end of the owner's chart (L-0268), and do they go over regularly?
+decision: Yes, regularly, measured on our own machine and not Cloudflare's. Service-Desk's board check, made at every opening, takes about 15 ms warm and 22 cold. Calls that read Service-Desk's biggest plans take 27 to 51 warm, on a phone's first few openings. An opening makes one to three calls over 10 ms among 11 to 27. The ready-made lists cost about 0.5. The main causes are that the server writes each answer twice, and that Service-Desk's whole file list (1.9 MB) is asked for at every opening. This meets L-0263's stop: nothing goes to production until it is mended. The preview goes on meanwhile. Not known: whether Cloudflare refuses any call.
+licenses_next: a drafted plan for the mend, its freeze and place in the order the owner's; the errors from the same Cloudflare page
+options_considered: Cloudflare's paid plan, which allows more time a call but costs money each month
+decided_by: chief-of-staff
+proposed_by: builder
+reversibility: reversible

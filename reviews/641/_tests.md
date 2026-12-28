@@ -18,13 +18,14 @@ s025-reads ran out of its 1,200 seconds the first time, with 7 cases green and n
 | File | Red | Why |
 |---|---|---|
 | S-018/d3-j9-device-log | 8 of 8 | the test can't read the log: "result.lines is not a list" |
-| S-036/s036-job | 5 of 7 | it asks for job settings that aren't in the repository |
 | S-025/s025-github | 1 of 10 | by its own words it waits for the experiment E3, which hasn't run |
 
-All three were run on main 1767cb4a on 28 December, with the same cases red.
+Both were run on main 1767cb4a on 28 December, with the same cases red.
+
+S-036/s036-job was red in 5 of 7 cases in my run, and that was my run's fault: I had given it a copy of Model-Lab from 22 December. Without that copy it passes 7 of 7, here and on main.
 
 ## The times
-On a slowed processor, five openings to a block. Every round is in model-lab-and-service-desk-times.md beside this file.
+On a slowed processor, five openings to a block. Every round is in _timings.md beside this file.
 
 | First rows, weak signal | Limit | This build | Main 1767cb4a | How |
 |---|---|---|---|---|
@@ -32,10 +33,12 @@ On a slowed processor, five openings to a block. Every round is in model-lab-and
 | Operating model | 5.5 s | **5.6** | **5.7** | one block each, not in turns |
 | Service-Desk | 7 s | 6.88 | 6.87 | eight rounds in turns |
 
-Bold is over the limit. All other rows are within theirs. Service-Desk's whole list on a normal signal is 3.9 s here and 3.95 on main, against 4.
+Bold is over the limit; the owner accepted both rows (L-0282). An earlier five rounds of Model-Lab, before the rule was written, went the other way: 6.12 here, 6.04 on main. All other rows are within theirs. Service-Desk's whole list on a normal signal is 3.9 s here and 3.95 on main, against 4.
 
 ## The server's calls
 On a quiet machine 33 calls took over 10 ms before and 16 after, a fall of 17 where 12 was asked. The board check with an unchanged list takes at most 1.9 ms, against 5. In one of three earlier runs on a busy machine one kind of call, files of over 2 MB, was 3.3 ms slower than before; the other runs didn't show it.
 
 ## Which commit each review read
+The security review is filed as _security-review.md: S-047 names it security-reviewer.md, but the record check allows that name only for a reviewer on the roster in governance/SURFACES.md, and there is none for security.
+
 The security review read d482824d. Two commits of S-047 came after it: b2f2697c (a full phone saves the page's records once more) and a5e096f9 (the kept list is looked for later). The code reviewer read both and found neither needs a new security review; the handover sentence the security review calls wrong has been corrected. The design review read 225809c2.

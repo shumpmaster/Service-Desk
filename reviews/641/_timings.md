@@ -42,3 +42,39 @@ These are one block of five openings per build, not in turns.
 
 Bold marks a miss as the tool judged it, before rounding. The two Service-Desk misses are the ones the turns above contradict: over eight rounds the build keeps both limits. **The operating model on a weak signal misses 5.5 on both main and the build**, and no turns were run for it.
 
+## Each opening of the blocks of five
+In seconds, in order. One build after the other, not in turns; the table above gives their middles.
+
+| Project, signal | Code | First rows | Whole list | Grey gone |
+|---|---|---|---|---|
+| Service-Desk, weak | build | 7.0 7.2 7.4 7.1 7.0 | 9.1 9.7 9.6 9.2 8.9 | 44.0 43.3 43.1 43.3 42.5 |
+| Service-Desk, normal | build | 2.1 2.1 2.1 2.4 2.3 | 4.0 4.2 4.0 4.5 4.4 | 18.2 18.1 18.1 18.4 18.0 |
+| Personal-Org-Operating-Model, weak | build | 5.4 5.6 5.6 5.6 5.6 | 5.4 5.5 5.6 5.6 5.6 | 20.1 20.3 20.0 20.1 20.0 |
+| Personal-Org-Operating-Model, normal | build | 2.4 2.4 2.4 2.4 2.6 | 2.4 2.4 2.4 2.4 2.6 | 9.8 9.2 8.9 9.2 9.5 |
+| Model-Lab, normal | build | 2.6 2.6 2.6 2.7 2.7 | 2.6 2.6 2.6 2.7 2.7 | 9.3 9.3 9.3 9.6 9.8 |
+| Service-Desk, weak | main | 6.9 6.9 6.8 6.9 7.0 | 8.9 8.9 8.8 8.8 9.0 | 41.9 42.1 41.4 42.6 43.3 |
+| Service-Desk, normal | main | 2.1 2.1 2.1 2.2 2.2 | 4.1 3.9 4.0 4.2 4.0 | 18.5 17.6 18.0 18.4 17.5 |
+| Personal-Org-Operating-Model, weak | main | 5.7 5.7 5.5 5.7 5.6 | 5.7 5.7 5.5 5.7 5.6 | 20.1 20.0 20.5 20.0 20.1 |
+
+## Model-Lab weak, the first five rounds: slower than main
+Taken in turns earlier on 28 December, before a5e096f9 and before RULE.md was written. First rows in ms. **Here the build was slower than main at the middle, by 81 ms.** The ten rounds above came after, under a rule written first, and went the other way by 87 ms.
+
+| Code | Openings | Middle |
+|---|---|---|
+| #637's code | 5951 6210 6411 6018 6599 | 6,210 |
+| Main 1767cb4a | 5997 6071 6121 6039 6033 | 6,039 |
+| The build, joined (06f27ee7) | 5998 6237 6120 6059 6220 | 6,120 |
+| The same without S-036's small files | 6015 6121 6419 6128 6127 | 6,127 |
+
+Four blocks of three came before those, two joined copies alternating (old, new, new, old): middles 6.7, 6.2, 6.7 and 6.2 s. The saved file doesn't say which commits they were, so they decide nothing.
+
+## Service-Desk weak, later openings: unfinished
+Stopped after 15 of 18 on the coordinator's word. First rows in ms.
+
+| Code | Openings | Middle |
+|---|---|---|
+| Main | 8423 8453 8717 8880 8403 | 8,453 |
+| The build before a5e096f9 | 7812 7955 8747 8716 | 8,336 |
+| The build a5e096f9 | 8340 7940 8342 8043 7856 7891 | 7,992 |
+
+The spread is too wide to claim a gain.

@@ -76,7 +76,7 @@ The spec leaves these names open, so the checks fix them:
 
 ## The lent opener, and what it costs
 
-The test browser can't open Brotli by itself (its version 158 holds only Inflate and Deflate for this), so it is lent an opener. It should cost the page what a phone's own costs, **no more and no less**. Changed on 28 December 2026, before any time was taken with it:
+The test browser can't open Brotli by itself (its version 158 holds only Inflate and Deflate for this), so it is lent an opener. It should cost the page what a phone's own costs, **no more and no less**. Changed on 28 December 2026, before any time was taken with it, but after three medians had missed with 16 trips, and passed in the Builder's trial with one trip and no unpacking charged:
 
 - **No more:** up to 16 trips a file from page to Node are now one, plus S-033's at the end. A phone makes none. The text still comes no earlier than its bytes and three pieces more.
 - **No less:** Node does the unpacking, on a processor that isn't slowed. So the page is kept busy for the phone's own work: 4 times what Node takes for that file, the median of five on the same machine, each chunk for its share of the file as it comes in. Before, this was left out, in the desk's favour: by the Reviewer's sums at most about 0.5 s on Service-Desk's grey, 0.15 s on its whole list and 0.05 s on first rows.

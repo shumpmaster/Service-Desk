@@ -74,7 +74,7 @@ const inPage = ({ late, slowed, pieces }) => {
       }
     };
   };
-  const to64 = async (b) => (await new Promise((k) => { const r = new FileReader(); r.onload = () => k(r.result); r.readAsDataURL(new Blob([b])); })).split(',')[1] || ''; const from64 = (t) => (Uint8Array.fromBase64 ? Uint8Array.fromBase64(t) : Uint8Array.from(atob(t), (c) => c.charCodeAt(0)));
+  const to64 = async (b) => (await new Promise((k) => { const r = new FileReader(); r.onload = () => k(r.result); r.readAsDataURL(new Blob([b])); })).split(',')[1] || ''; const from64 = (t) => (Uint8Array.fromBase64 && !pieces ? Uint8Array.fromBase64(t) : Uint8Array.from(atob(t), (c) => c.charCodeAt(0)));
   const trips = window.__s037Trips = []; const work = window.__s037Work = [];
   const go = {
     push: async (id, b) => { const x = await window.__s037Push(id, await to64(b)); return x === null ? null : from64(x); },

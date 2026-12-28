@@ -92,7 +92,6 @@ export const PAGE_WORDS = {
   pipeline: 'The pipeline',
   handover: 'Handover needed',
   ahead: 'Ahead',
-  aheadLine: 'What’s planned from here, in your order. No rough finish is estimated yet; when your Chief of Staff makes one, it is an expectation, never a deadline.',
   noPhasesShort: 'No phases',
   checking: 'Checking',
   menuReading: 'Its phases show here once they are read.',
@@ -1749,9 +1748,10 @@ export function pageNode(m, banners = []) {
       n('b', {}, nowW.title), n('span', { class: 's' }, nowW.sub)));
   }
   items.push(atWorkNode(m));
-  // the timeline's key (AC4) where the events it explains end, above what is ahead; a page that keeps no list has none
-  if (!m.noList) items.push(keyNode(keyWords(m.checks, m.checksState, m)));
   items.push(ah.node);
+  // the timeline's key (AC4), last on the page, so what is planned next follows Now (S-041 AC1); no row, so the pointer
+  // never takes it (timeline.js crossed); a page that keeps no list has none
+  if (!m.noList) items.push(keyNode(keyWords(m.checks, m.checksState, m)));
   const ov = overlayOf(m);
   const sheet = ov ? ov.node : null;
   // the floating band (BranchMap, MapFold: "still floating, with the top row"): the top row and the map card

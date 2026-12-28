@@ -3767,3 +3767,33 @@ options_considered: none; a reading
 decided_by: owner (reviews/637/owner.md; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0266 — A script's scroll can no longer be held in place; the mend lands with S-041
+date: 2026-12-28
+type: reading
+supersedes: []
+spec: S-027
+scope: P-005
+expires: never
+extends_scope: src/joined.json
+asked: What made s028-home red about once in 35 runs, and where does its mend go?
+decision: A fault from 23 December (2e632f2a). When the page's height changed while a script scrolled it, the desk took the scroll for the row having moved and pushed back, again and again. With real touch events in Chromium it never happened, in 30 runs; an iPhone wasn't tried. The mend (a964f8ca) is one condition in src/public/timeline.js: while a scroll runs, the row is held only where the page stands as last seen. S-027 AC2 stands. It lands in S-041's pull request, to spare the owner a merge. src/joined.json is the sync's own fingerprint of the page's joined files, so it changes with them. One case is given up: a height change in the same moment as a scroll not yet told to the page is not made up.
+licenses_next: S-041's pull request, with the mend named in its text
+options_considered: a pull request of its own
+decided_by: chief-of-staff
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0267 — The three list jobs are merged and the new lists stand; the preview was already deployed
+date: 2026-12-28
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Are the three list job pull requests merged, and do the new lists stand in all three projects?
+decision: Yes to both. The owner wrote "638, 130 and 75 verdicts applied and merged"; each owner's file says "Verdict: PASS". The merges are bec05564 (Service-Desk), f5a43069 (Model-Lab) and fbd32683 (Personal-Org-Operating-Model), 12:06 to 12:07 UTC. Each project's first run after its merge was green, and at 12:11 UTC the smaller list and the small file of checks and deploys stood in all three. One correction to L-0265: the preview deploy did not wait. The owner approved it at 02:55 UTC, so for about nine hours the new desk ran without its new lists. Production was not touched.
+licenses_next: the owner's look at the preview, with the processor chart (L-0263) and Model-Lab on the iPhone (L-0264); then S-041's pull request
+options_considered: none; a reading
+decided_by: owner (reviews/638/owner.md; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28)
+proposed_by: chief-of-staff
+reversibility: reversible

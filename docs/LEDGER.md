@@ -3896,3 +3896,17 @@ options_considered: map B (the number too) and C (a line down the map); folding 
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes to both")
 proposed_by: builder
 reversibility: reversible
+
+## L-0275 — The owner approves S-049, the map's ring and folding, and 6.0 seconds as Model-Lab's limit on a weak signal
+date: 2026-12-28
+type: ruling
+supersedes: [L-0264]
+scope: P-005
+expires: never
+asked: "Do you approve plan S-049 as written, with A for both questions?" Told with it: "Fold" in the bar is for milestones only; the bar may stay away on a very narrow phone or with large text; folds are remembered; not tried on a real iPhone; the older rules and tests it changes are named in the plan; three exceptions to 5.5 seconds had been asked for, and no plan to make those rows faster is in hand.
+decision: "Yes, approve S-049 with both recommendations". S-049 is frozen as shown (5143ec83) and built after S-047 and before S-038. (1) The changes it names to older rules and locked tests stand; the ring stays blue while the map is grey. (2) Model-Lab's first rows on a weak signal may take up to 6.0 seconds, not 5.5, in this and every later build, S-038 included, until a plan makes them faster. No build may be slower there than the code before it, measured the same day. This takes the place of L-0264 and of L-0273's words that the limit stays 5.5. The owner's look at Model-Lab on the iPhone is still open.
+licenses_next: S-049's freeze, its locked checks, and its build after S-047's
+options_considered: B for either: a grey ring; the limit kept at 5.5
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes, approve S-049 with both recommendations")
+proposed_by: chief-of-staff
+reversibility: reversible

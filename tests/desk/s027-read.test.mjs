@@ -245,6 +245,45 @@ test('AC2: while the owner\'s scroll still runs, a drawing sets no scroll of its
   }
 });
 
+test('AC2: a height that changes under a running scroll never pushes the page back by that scroll; the row is still held through the change itself', async () => {
+  const frames = [];
+  const sized = [];
+  const had = ['requestAnimationFrame', 'ResizeObserver'].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  globalThis.requestAnimationFrame = (f) => frames.push(f);
+  globalThis.ResizeObserver = class { constructor(cb) { sized.push(cb); } observe() {} disconnect() {} };
+  const frame = () => { for (const f of frames.splice(0)) f(0); };
+  try {
+    await live(async ({ dom, q, open, to, scroll }) => {
+      open(PAGE, worldOf(MANY.slice(0, 200), { reading: true }));
+      for (let i = 0; i < 5; i += 1) frame(); // the landing's own
+      to(MANY[185].id);
+      const page = q('[data-k="tl-page"]');
+      page.style = {};
+      const shift = () => parseFloat(page.style.marginTop || '0');
+      const height = (by) => { dom.document.documentElement.scrollHeight += by; for (const cb of sized) cb(); };
+      scroll(3); // theirs has begun, and is told
+      height(20);
+      assert.equal(shift(), 0, 'nothing moved the row: nothing to hold');
+      for (let i = 0; i < 20; i += 1) {
+        dom.window.scrollY += 3; // a step of it the page has not been told of as the height changes
+        height(i ? 3 : 20);
+        assert.equal(shift(), 0, `step ${i + 1} is theirs, and stays`);
+        dom.window.dispatch('scroll');
+        frame();
+      }
+      const mark = q(`[data-event="${MANY[185].id}"]`);
+      const stood = mark.getBoundingClientRect().top;
+      q('.tl-list [data-row]').remove(); // a row above goes, with no step untold
+      const by = stood - mark.getBoundingClientRect().top;
+      assert.ok(by > 0);
+      height(-by);
+      assert.equal(shift(), by, 'the row being read is held where it stood');
+    });
+  } finally {
+    for (const [k, d] of had) if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k];
+  }
+});
+
 test('AC2: on a device that never held the project, a commit that lands while the owner reads leaves the list drawn and the row where it was', async () => {
   const NAME = 'Service-Desk';
   const names = Array.from({ length: 60 }, (_, k) => `c${k}`);

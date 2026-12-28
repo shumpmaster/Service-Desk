@@ -1389,7 +1389,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   };
   let moving = false; // the owner's scroll is still running: a finger on the page, or the glide after it
   let finger = false;
-  let read = null; // the row being read, as last seen on a page at rest: { address, row, off, t }
+  let read = null; // the row being read, as last seen: { address, row, off, t, scrolled: where the page was scrolled to then }
   let lost = null; // the row being read, where a drawing could show neither it nor its nearest: held for the drawing that can, unless the owner moves first
   let drawnAt = -Infinity; // when the page was last drawn, and whether the owner has tapped or typed since
   let pressed = false;
@@ -1429,7 +1429,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const seeRow = () => {
     const at = shownPlace;
     const row = at && at.page && !landing && !lost && restored.get(at.address) === true ? rowRead() : null;
-    read = row ? { address: at.address, ...row } : null;
+    read = row ? { address: at.address, ...row, scrolled: window.scrollY } : null;
   };
   /** The owner's scroll has stopped: a shift made under it becomes the page's own scroll, and nothing moves in sight. */
   const rest = () => {
@@ -1464,7 +1464,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const heldLate = () => {
     if (pressed || landing || !read || !shownPlace || shownPlace.address !== read.address) return;
     if (!(shownPlace.page.state === 'checking' || shownPlace.page.asOf || performance.now() - drawnAt < 2000)) return;
-    hold(read);
+    // a running scroll not told yet has moved the row, not the height: held against, it would be undone, and the shift would change the height again
+    if (!moving || window.scrollY === read.scrolled) hold(read);
     seeRow();
   };
   /**

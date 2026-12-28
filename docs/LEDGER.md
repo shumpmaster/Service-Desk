@@ -3753,3 +3753,17 @@ options_considered: unpack the list before the desk's code is in, which a real p
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes a is approved")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0265 — The gaps plan is merged; its preview deploy waits for the three list jobs
+date: 2026-12-28
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Did the owner accept and merge the gaps plan (#637, S-036 with S-037)?
+decision: Yes: "637 verdict applied and merged". The owner's file says "Verdict: PASS", and #637 was merged at 02:47 UTC as ff28a3ef. The preview deploy isn't approved yet, as asked. First each project's list job moves to that commit, in three small pull requests: this project's own, Model-Lab #130 and Personal-Org-Operating-Model #75. When the new lists stand in all three, the owner approves the preview deploy, then reads the processor chart (L-0263) and looks at Model-Lab on the iPhone (L-0264).
+licenses_next: the three list job merges
+options_considered: none; a reading
+decided_by: owner (reviews/637/owner.md; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28)
+proposed_by: chief-of-staff
+reversibility: reversible

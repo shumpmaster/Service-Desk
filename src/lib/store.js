@@ -55,9 +55,13 @@ export function createStore(backing) {
 // texts (megabytes; localStorage's few would not), one entry a project. Every read and write is guarded: a device whose
 // storage can't be opened, read or written keeps nothing, and that opening reads as a first open (AC4, "a store that
 // refuses writes"), nothing else changing. The scheduler's `pageStore` ({ load(name), save(name, value) }).
+// S-047 AC2: each project's file list stands beside them, under a name of its own, and gives way to them: where a record
+// can't be saved, the kept lists go, it is saved once more, and no list is kept again in this opening.
 
 export const PAGE_DB = 'desk-page-reads';
 const PAGE_STORE = 'reads';
+const treeName = (project) => `${project}#tree-v1`;
+const IS_TREE = /#tree-v\d+$/;
 
 export function createPageStore(idb = typeof indexedDB !== 'undefined' ? indexedDB : null) {
   let dbp = null;
@@ -86,13 +90,23 @@ export function createPageStore(idb = typeof indexedDB !== 'undefined' ? indexed
     tx.onerror = () => reject(tx.error || new Error('IndexedDB transaction failed'));
     tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
   }));
+  const load = (name) => run('readonly', (s) => s.get(String(name))).then((v) => (v && typeof v === 'object' ? v : null), () => null);
+  const put = (name, value) => run('readwrite', (s) => s.put(value, String(name))).then(() => true, () => false);
+  let full = false; // the lists had to go in this opening: none is kept again, from before the first goes
+  const dropTrees = () => run('readwrite', (s) => {
+    const all = s.getAllKeys();
+    all.onsuccess = () => { for (const k of all.result) if (IS_TREE.test(String(k))) s.delete(k); };
+  }).catch(() => {});
   return {
-    load(name) {
-      return run('readonly', (s) => s.get(String(name))).then((v) => (v && typeof v === 'object' ? v : null), () => null);
+    load,
+    save: async (name, value) => {
+      if (await put(name, value)) return true;
+      full = true;
+      await dropTrees();
+      return put(name, value); // whether or not a list was here to go: another tab may have taken them away
     },
-    save(name, value) {
-      return run('readwrite', (s) => s.put(value, String(name))).then(() => true, () => false);
-    },
+    loadTree: (project) => load(treeName(project)),
+    saveTree: async (project, value) => !full && put(treeName(project), value),
     /** Deletes what is kept under a name (AC4: an older form's store name). */
     remove(name) {
       return run('readwrite', (s) => s.delete(String(name))).then(() => true, () => false);

@@ -3882,3 +3882,17 @@ options_considered: B for either: the present reading, with S-048 before product
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes and yes", "A and a")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0274 — A ring marks the step on the map, and milestones fold from a bar that stays; one plan for both, before S-038
+date: 2026-12-28
+type: ruling
+supersedes: [L-0262]
+scope: P-005
+expires: never
+asked: "Do you want A for the map, B for folding, phases folding too, and all of it built before S-038?" Shown with pictures over Service-Desk's real page; then: "A \"yes\" covers all four." Told with it: a tiny arrow marks the step already and milestones already fold, both hard to see; some steps have no dot; the bar covers about 44 px of the list.
+decision: "Yes to both". Read as yes to the whole question; the owner is told of this reading. Map: a blue ring round the very dot, following the scroll; steps folded into it turn blue; a step with no dot gets a dashed line at its time, "Not on this map". Folding: a round button at the left of each heading, and a slim bar under the map with the milestone's name and "Fold"; phases, milestones and sprints fold; a folded line shows name, state, count, dates, and in amber what waits on the owner; the phone remembers it; "Show on timeline" opens a folded part. Order: S-047, this, S-038. The finished plan comes to the owner before it is built. L-0262's three test changes are merged (#637, #639), so this entry takes its place to make room in the digest.
+licenses_next: one plan for both, with the older rules and tests it changes named
+options_considered: map B (the number too) and C (a line down the map); folding A (the button alone); phases not folding
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes to both")
+proposed_by: builder
+reversibility: reversible

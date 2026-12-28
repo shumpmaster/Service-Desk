@@ -786,8 +786,8 @@ export function pagePlaces(m) {
   if (m.parts.main) out['project line'] = projectLineOf(m) || NR;
   walkDrawn(m, (r) => {
     if (r.item !== 'sprint') return;
-    out[`sprint line ${r.number}`] = sprintLineOf(r, m) || (sprintReading(m) ? null : NR);
-    out[`sprint branch ${r.number}`] = sprintBranchOf(r, m) || (sprintReading(m) ? null : NR);
+    out[`sprint line ${r.number}`] = sprintLineOf(r, m) || (levelsReading(m) ? null : NR);
+    out[`sprint branch ${r.number}`] = sprintBranchOf(r, m) || (levelsReading(m) ? null : NR);
   }, (r) => {
     out[`row outcome ${r.event.id}`] = outcomeOf(r.event);
     // ShortCard at the pointer: the row the address opens, or the step rolled into it
@@ -1181,7 +1181,11 @@ function sprintLineOf(r, m) {
   const e = pr ? m.events && m.events.find((x) => x.kind === 'pull request' && x.id.endsWith(`/pull request/${pr[1].slice(1)}`)) : null;
   return e && e.purpose && e.purpose !== NR ? e.purpose : null;
 }
-const sprintReading = (m) => !m.parts.events || m.state === 'checking';
+/**
+ * S-025 AC6: while a part of the events is unread, or the page is greyed for its check, no milestone says a state the unread
+ * records could change, and nothing is "not recorded". The runs at work and the session lines, read later, change neither.
+ */
+const levelsReading = (m) => !m.parts.events || m.line || Boolean(m.asOf);
 /**
  * The lines under a sprint's name (v56 .pw-what): what it is (T12: its pull request's `## Purpose`, from that pull
  * request's event), and its branch. While the project is being read, neither is called "not recorded" for want of a read.
@@ -1189,8 +1193,8 @@ const sprintReading = (m) => !m.parts.events || m.state === 'checking';
 function sprintLines(r, m) {
   const b = sprintBranchOf(r, m);
   const what = sprintLineOf(r, m);
-  return [what || !sprintReading(m) ? n('span', { class: 'tl-what' }, `${PAGE_WORDS.whatIs} ${what || NR}`) : null,
-    b || !sprintReading(m) ? n('span', { class: 'tl-what' }, `${PAGE_WORDS.branch} `, b ? code(b) : NR) : null];
+  return [what || !levelsReading(m) ? n('span', { class: 'tl-what' }, `${PAGE_WORDS.whatIs} ${what || NR}`) : null,
+    b || !levelsReading(m) ? n('span', { class: 'tl-what' }, `${PAGE_WORDS.branch} `, b ? code(b) : NR) : null];
 }
 
 /** A level's heading row (LevelRails): PHASE, MILESTONE or SPRINT with its number, its name and its code in grey. */
@@ -1205,9 +1209,7 @@ function levelNode(r, m) {
   if (!matchOf(r, m).any) return null;
   const hid = hiddenUnder(r, m);
   const label = r.item === 'phase' ? 'Phase' : r.item === 'milestone' ? 'Milestone' : 'Sprint';
-  // S-025 AC6: while a part is unread or the project's own read is unfinished (a kept list drawn greyed), no milestone
-  // says a state the unread records could change
-  const reading = !m.parts.events || m.state === 'checking';
+  const reading = levelsReading(m);
   // NewMark on a fold that holds a new row, beside the row's label as on an event row's number, so the heading's count
   // and the dots agree without opening it (Design 5)
   const fold = r.item !== 'phase' && dotOf(r, m) ? newDotNode() : null;

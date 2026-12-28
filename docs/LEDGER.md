@@ -3924,3 +3924,18 @@ options_considered: none offered
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0277 — The row being read in the plan can jump when a plan row above it goes; its mend comes in the next merge
+date: 2026-12-28
+type: reading
+supersedes: []
+spec: S-041
+scope: P-005
+expires: never
+asked: Why was s041-page red once in #640's run, and whose fault is it?
+decision: A fault of the desk, older than #640; main (99db49d9) and 8f426a02 have it too. The desk holds the plan as one row, by its top. When a newer read takes away a plan row above the pointer, what is being read below it moves, 20 px at the plan's end and 107 px in its middle in the test's world, every time the two met. It breaks S-041 AC2, which was accepted without this case seen. It isn't the case L-0266 gave up. #640 doesn't cause it and doesn't mend it. The Builder mends it under S-041, a Check author adds the case, and both come in the next merge, with S-047's. The other red of that run, s030-names' "never stood still", came from the busy machine: 3 looks fitted where 5 equal ones are needed. That case didn't go red again by itself; another case of the same file did, with the same words. Both files were green three times each on a quieter machine.
+licenses_next: the mend under S-041; the wait in S-030's shared library ends on a number of looks too
+options_considered: the mend inside #640
+decided_by: chief-of-staff
+proposed_by: builder
+reversibility: reversible

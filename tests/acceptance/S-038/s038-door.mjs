@@ -18,7 +18,7 @@ export function rebuilt(whole, re, from) {
   return out.slice(0, 40);
 }
 const ANSWERS = ['records', 'none', 'known, not held'];
-export function sayNotes(re, kinds) { const out = []; for (const x of re.steps) { if (!Array.isArray(x.notes) || !x.notes.length) { out.push(`${short(x.id)}: no notes`); continue; } for (const n of x.notes) if (!kinds.has(n.kind) || typeof n.key !== 'string' || !ANSWERS.includes(n.answer) || !Array.isArray(n.records) || (n.answer === 'records' && !n.records.length) || (n.answer === 'none' && n.records.length)) out.push(`${short(x.id)}: ${show(n)}`); } return out.slice(0, 20); }
+export function sayNotes(re, kinds) { const out = []; for (const x of re.steps) { if (!Array.isArray(x.notes) || !x.notes.length) { out.push(`${short(x.id)}: no notes`); continue; } if (!!x.everything !== x.notes.some((n) => n.kind === '*')) out.push(`${short(x.id)}: "everything" said and not noted, or the other way round`); for (const n of x.notes) if (!kinds.has(n.kind) || typeof n.key !== 'string' || !ANSWERS.includes(n.answer) || !Array.isArray(n.records) || (n.answer === 'records' && !n.records.length) || (n.answer === 'none' && n.records.length)) out.push(`${short(x.id)}: ${show(n)}`); } return out.slice(0, 20); }
 // The confirmed steps that the full reading lacks or has otherwise, and those folded into a step that isn't confirmed.
 export function wrongOf(whole, phone) {
   const by = new Map(whole.steps.map((x) => [x.id, x])); const ok = new Set(phone.steps.filter((x) => x.confirmed).map((x) => x.id)); const out = [];

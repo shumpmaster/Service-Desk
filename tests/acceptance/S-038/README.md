@@ -43,9 +43,9 @@ The plan leaves these names open, so the checks fix them.
 
 | Mode | Gives |
 | --- | --- |
-| `kinds` | `{ kinds }`: every kind of key, "everything" (`*`) apart. They must be those of s038-kinds.mjs |
+| `kinds` | `{ kinds }`: every kind of key, `*` for "everything" among them. They must be those of s038-kinds.mjs |
 | `whole` | `{ steps: [{ id, recorded_at, row }] }`, from all the records |
-| `rebuild` | `{ steps: [{ id, recorded_at, row, failed, everything, notes }] }` for the newest two weeks, each built with a door that answers only its own notes. `failed`: the question that isn't in them, or null. `notes`: `[{ kind, key, answer, records }]`, the answer "records", "none" or "known, not held" |
+| `rebuild` | `{ steps: [{ id, recorded_at, row, failed, everything, notes }] }` for the newest two weeks, each built with a door that answers only its own notes. `failed`: the question that isn't in them, or null. `everything`: whether `*` is among them. `notes`: `[{ kind, key, answer, records }]`, the answer "records", "none" or "known, not held" |
 | `rebuild --leave-out <kind>` | the same with that kind left out of the notes |
 | `rebuild --ask unknown` or `outside` | puts one question of the kind `no-such-kind`, or one outside any step. It must stop, end otherwise than with 0, and name the kind, or say "outside", with no word of a record |
 | `phone --set <folder>` | `{ steps: [{ id, row, in_list, confirmed }], all_grey, asked }`: the phone's own code, given the set's files and GitHub's answers made up from the clone. `all_grey`: the cause, or null. `asked`: `[{ what }]`, each one of main, tree, compare, text, commits of a path, branches, commit, pulls changed, pulls open |
@@ -79,18 +79,20 @@ Run on 28 December 2026, on the desk's code before the build (src/ of f7944b7c):
 | --- | --- | --- |
 | s038-newer | 59 of 59 | `ignore` 24 red; `guards` 9 red; `old` 59 red; `none` red wherever a share is asked |
 | s038-maker | 19 of 20 in one run; the last, mended in the stand-in, passes alone | each of 16 caught |
-| s038-door | all but the two named below | each of 13 caught |
-| s038-page | 21 of 23, not in one run since the last changes | each of 10 caught; `heads` not shown yet |
+| s038-door | all but the two named below | each of 13 caught; `everything` and `numb` again with `*` among the kinds |
+| s038-page | each of 22 green in some run, never all in one; the last, below, stays red | each of 11 caught, `heads` among them, all but three (`heads`, `fold`, `unmarked`) before the stand-in's last change |
 
 In s038-door one check is red for what is owed. The other, "goes wrong: an old pull request renamed", is red only because that stand-in gives a sprint no name.
 
-**Still to run again:** s038-page's "one draw" and "folded in a confirmed row" (a card's heading), s038-door and s038-newer with the last lists, s038-share and s038-measure once, and the older checks changed below.
+**Still to run again:** the whole of s038-page in one run on a machine with little else on it, right and with each fault. The last runs were made at a load of 15 to 21 on four processors. There the page redrew itself and the stand-in put its words back too late; it now does so as soon as the page changes. In the run cut short since, "the old records fail to come" was still red, and not yet looked into. Not run at all: s038-share, s038-measure, S-033/s033d-steady, and s038-real with the stand-ins.
 
-**What no stand-in shows:** s038-early, s038-real, the weekly report's new lines, and in s038-page the step put right with the log's name for it. They need the Builder's own code; that they fail for the right reason is all that is known.
+**Older checks, on the same code:** S-033/s033d-job 6 of 8 red, S-033/s033d-size red for Service-Desk alone, both because nothing is cut and version 3's names aren't known. S-018/d3-j9-device-log is red in all 8 with or without the changed line, so nothing yet shows that line at work.
+
+**What no stand-in shows:** s038-early, s038-real, the weekly report's new lines, and in s038-page the step put right with the log's name for it. They need the Builder's own code; that they fail for the right reason is all that is known. The step put right is s038-page's 23rd check, red by design with this stand-in.
 
 ## Owed
 
-- **The second list of what bites, and the rest of the first** (s038-bites.mjs): from the trial's repeat (first step 2). Until `repeat` names its report one check stays red. So do the kinds of key (s038-kinds.mjs, 40 of them): data, not frozen yet.
+- **The second list of what bites, and the rest of the first** (s038-bites.mjs): from the trial's repeat (first step 2). Until `repeat` names its report one check stays red. The kinds of key (s038-kinds.mjs, 40 of them) are the trial's own, checked by its Builder: data, not frozen yet.
 - **The job's red end** (AC5), after the upload and on each later run: it is a change to the three workflow files, which goes to the owner. The check is written when that change is there.
 - **The four sets of 30 points, the reader's own time, and all cases at 20 points before going live:** the trial's harness runs these; nothing here does.
 

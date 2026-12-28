@@ -1,0 +1,109 @@
+# S-038 locked checks: the newest steps lose their grey first
+
+Written by the check author from specs/S-038.md (frozen 27 December 2026), before any work existed. Locked: only a new spec changes them, but for what "Owed" names. S-037's checks that come here (reviews/S-038/_locked-table.md, kept at a4ca5d15) are taken up in these files, at version 3.
+
+## How to run
+
+`S018_CLONES=<folder> S038_BEFORE_DESK=<folder> node --test tests/acceptance/S-038/` from the repository root: each part in a process of its own, one after the other. One part: `node --test tests/acceptance/S-038/s038-page.test.mjs`. One of J2's cases: `S038_CASE="<name>"` before s038-newer.
+
+- **S018_CLONES** holds the clones of the three projects and the portfolio, with every commit of main up to 27 December 2026.
+- **S038_BEFORE_DESK** is a copy of the desk's code as main has it when S-038's build starts, with S-047 and S-049 in it.
+
+| File | What it proves | Red on today's desk because |
+| --- | --- | --- |
+| s038-maker.test.mjs | AC2, AC5 and `join-test: S-038/J1`: six files, what each holds, the notes and marks in the new records' file, the list the same cut or not, a failed set still goes up and says so | nothing is cut |
+| s038-server.test.mjs | AC6 and J1: which file the server sends, and to a desk of which version | it knows no new records |
+| s038-door.test.mjs | AC2, AC3 and AC5 through the command that only prints; J2's cases again, without a page; the first list of what bites | there is no such command |
+| s038-real.test.mjs | AC2 and AC5 on the three projects' own records; three points of Service-Desk's history; the notes' weight | the same |
+| s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 59 cases, each opened twice | the maker cuts nothing |
+| s038-early.test.mjs | AC3, AC5, AC6 and J1, without a browser: notes that are damaged or of another version, a failed set, something unread, the requests, the log's words | the same |
+| s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files | the same |
+| s038-weekly.test.mjs | AC5: the weekly report | the same |
+
+## What the Builder provides
+
+The plan leaves these names open, so the checks fix them.
+
+1. **The third part** is `new`: `part=new` in the question, `<version>-<commit>-new.json.gz` and `.br` in the set. The version is 3.
+2. **`READY_NEW_RECORDS_MOST`**, in bytes, sets the 1.5 MB for the tests. The checks use it in all three projects: the other two are under the limit, so only so can their cut, their notes and their proof be seen.
+3. **In the new records' file:** `from` (the day it reaches back to), `right` (the ids of the steps it builds right), `notes`, `marks` (Base64, 3 bytes a key), `reader` (which version of the reader wrote the notes; any value, changed when the notes' meaning changes), and, only in a set that failed its proof, `unproved` (the kind of key). A set not cut has none of these.
+4. **What the maker says of a failed set,** printed or in `GITHUB_STEP_SUMMARY`: that it failed its proof, and on which kind of key. It still ends with 0, so the set goes up.
+5. **`READY_LEAVE_OUT=<kind>`**, for the tests alone: the maker leaves that kind out of what the phone gets, and the set must fail its proof. The job never sets it.
+6. **`data-checked`** on a row (`data-event`) that has lost its grey while the rest is still being checked. It goes with the last grey. The browser check holds it against how the row is really drawn.
+7. **The device's log,** in its "list" line: `none_early`, a few words with the cause, where a set was cut and no step was confirmed early; `put_right`, a list of the ids put right. Neither stands otherwise.
+8. **The weekly report:** "N sets failed their proof" ("1 set failed its proof"), with the kinds; and with `--logs <folder of the devices' logs, .jsonl>`, "N of M openings had no step confirmed early", with how often each cause came, and "N steps put right".
+
+**One older test sets a limit here.** S-027/s027-keep.test.mjs:30 allows the log's line today's fields alone, and the plan doesn't name it. Its set isn't cut, so it stays green as long as the two new fields appear only as in 7.
+
+## The command that only prints
+
+`src/tools/ready-prove.mjs` gives the checks a way to the door. It prints facts; every judgement is made in s038-door.mjs. **It must never run in the job or on the server.** It lies inside the plan's areas; the Orchestrator agreed to it and its name.
+
+`node src/tools/ready-prove.mjs <mode> --out <file> [--project <owner/name> --clone <folder> --commit <id> --pulls <file> --now <time>] …`. `--pulls` is what ready-list.mjs takes; without `--commit` it is main. It writes one JSON file, ends with 0, and asks nothing of the network.
+
+| Mode | Gives |
+| --- | --- |
+| `kinds` | `{ kinds }`: every kind of key, "everything" (`*`) apart. They must be those of s038-kinds.mjs |
+| `whole` | `{ steps: [{ id, recorded_at, row }] }`, from all the records |
+| `rebuild` | `{ steps: [{ id, recorded_at, row, failed, everything, notes }] }` for the newest two weeks, each built with a door that answers only its own notes. `failed`: the question that isn't in them, or null. `notes`: `[{ kind, key, answer, records }]`, the answer "records", "none" or "known, not held" |
+| `rebuild --leave-out <kind>` | the same with that kind left out of the notes |
+| `rebuild --ask unknown` or `outside` | puts one question of the kind `no-such-kind`, or one outside any step. It must stop, end otherwise than with 0, and name the kind, or say "outside", with no word of a record |
+| `phone --set <folder>` | `{ steps: [{ id, row, in_list, confirmed }], all_grey, asked }`: the phone's own code, given the set's files and GitHub's answers made up from the clone. `all_grey`: the cause, or null. `asked`: `[{ what }]`, each one of main, tree, compare, text, commits of a path, branches, commit, pulls changed, pulls open |
+| `phone … --ignore notes` | the same phone, taking no heed of its notes or guards |
+| `keys --set <folder>` | `{ answered, untold: [{ kind, key }], read_back: { notes, answers, marks }, marks, packed }`: how many keys the old records answer; those told by no mark, nor the list, nor main's tree; whether each came back as written; how many marks; the bytes that notes and marks add, packed |
+
+**`row`** holds all that AC3 compares: `words` (all the row shows, but its number, main's commit in addresses, the line of what is folded in it, what waits, and the dot), `phase`, `milestone` and `sprint` (by name), `listed`, `session`, `into_main`, `folded_into`, `times`, `state`. Each stands in every row, null where there is none.
+
+## Measured, not tested
+
+Alone on the machine, at the Build gate. All need S018_CLONES.
+
+- **s038-share.mjs:** AC1's share, 1 and 5 pushes after #631's list.
+- **s038-measure.mjs:** AC1's times at 1 push, with 6.0 seconds for Model-Lab's first rows on weak (L-0275). `S038_PUSHES=5` for 5 pushes, reported. `--year` for the year ahead. `S038_KEEP=<file>` with the code before and `S038_BEFORE=<file>` with the new one, the same day, name a build slower than before in the other two projects.
+- The five pushes after that list all exist and none changes a record over 800 KB, so #631 stands (s038-points.mjs).
+
+## How the words are read
+
+- **"In the list, 'Older steps are still being checked' stands at that day":** once, between the last older step and the first newer one of one run of days. S-041's order gives the list more than one run.
+- **"One request more"** is counted on the desk's own server, S-036's small file apart.
+- **The new records missing from the release:** the page says nothing of the newest steps and never that all is checked in the 25 seconds after.
+- **A sprint's heading** is compared by name, as AC3 says, so an old pull request renamed can grey a step.
+
+## The proof
+
+Each check was run against stand-ins, right and faulty: s038-standin.mjs (which steps lose their grey, for s038-newer), s038-standin-maker.mjs, s038-standin-prove.mjs and s038-standin-page.mjs. Their first lines say how.
+
+Run on 28 December 2026, on the desk's code before the build (src/ of f7944b7c):
+
+| Checks | A right stand-in | Faulty ones |
+| --- | --- | --- |
+| s038-newer | 59 of 59 | `ignore` 24 red; `guards` 9 red; `old` 59 red; `none` red wherever a share is asked |
+| s038-maker | 19 of 20 in one run; the last, mended in the stand-in, passes alone | each of 16 caught |
+| s038-door | all but the two named below | each of 13 caught |
+| s038-page | 21 of 23, not in one run since the last changes | each of 10 caught; `heads` not shown yet |
+
+In s038-door one check is red for what is owed. The other, "goes wrong: an old pull request renamed", is red only because that stand-in gives a sprint no name.
+
+**Still to run again:** s038-page's "one draw" and "folded in a confirmed row" (a card's heading), s038-door and s038-newer with the last lists, s038-share and s038-measure once, and the older checks changed below.
+
+**What no stand-in shows:** s038-early, s038-real, the weekly report's new lines, and in s038-page the step put right with the log's name for it. They need the Builder's own code; that they fail for the right reason is all that is known.
+
+## Owed
+
+- **The second list of what bites, and the rest of the first** (s038-bites.mjs): from the trial's repeat (first step 2). Until `repeat` names its report one check stays red. So do the kinds of key (s038-kinds.mjs, 40 of them): data, not frozen yet.
+- **The job's red end** (AC5), after the upload and on each later run: it is a change to the three workflow files, which goes to the owner. The check is written when that change is there.
+- **The four sets of 30 points, the reader's own time, and all cases at 20 points before going live:** the trial's harness runs these; nothing here does.
+
+## Older checks changed, for the owner's approval of the merge
+
+Only those the plan names ("Locked tests that must change"):
+
+| File | What changed |
+| --- | --- |
+| S-033/s033d-job.test.mjs | six files: old records, new records, list |
+| S-033/s033d-size.test.mjs | Service-Desk's records are two files, counted together; the new ones under 1.5 MB |
+| S-033/s033d-steady.test.mjs | ends at the last grey, not the first; one request for the new records |
+| S-027/s027-set.mjs, s027-github.mjs | the sample sets carry the new records where there are any |
+| S-018/d3-j9-device-log.test.mjs:40 | the log's "list" line may hold `none_early` and `put_right` |
+
+tests/desk's check that the version rises is the Builder's.

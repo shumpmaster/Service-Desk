@@ -89,7 +89,7 @@ test('Design 7: the phase pill takes the page\'s own phase (the list\'s), its ri
   assert.deepEqual(m.phase, { current: 'Build', number: 3 });
   const html = toHtml(pageNode(m));
   assert.match(html, /<i class="ring" aria-hidden="true"><span class="pn">3<\/span><\/i><span class="nm">Build<\/span>/);
-  assert.match(textOf(pageNode(m)), /Ahead ?What’s planned from here, in your order\.(?! ?No rough finish)/); // the rest is at the plan's end (S-041 AC1)
+  assert.match(textOf(pageNode(m)), /Ahead ?What’s planned from here, in your order\.(?! ?No rough finish)/); // one line only (S-041 AC1)
   // round 3 (Design B6): "No phases yet" only where the read shows no plan
   const none = pageModel(base([ev(1)], { files: {} }));
   assert.equal(none.phase, null);

@@ -7,6 +7,7 @@ Their choice from the pictures: "Yes to both" (L-0274): the ring on the map (A),
 | Picture | Shows |
 |---|---|
 | map-A-ring-light.webp | The ring round the step at the pointer |
+| map-case-step-with-no-dot-light.webp | A step with no dot: a dashed line at its time (told in words, not shown before the choice) |
 | fold-B-bar-that-stays-light.webp | The bar under the map, inside a long milestone |
 | fold-folded-lines-light.webp | Milestones folded to a line |
 | fold-phases-folded-light.webp | Phases folded |

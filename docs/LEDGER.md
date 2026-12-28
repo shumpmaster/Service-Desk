@@ -3910,3 +3910,17 @@ options_considered: B for either: a grey ring; the limit kept at 5.5
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes, approve S-049 with both recommendations")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0276 — The history of #640's branch may be replaced once
+date: 2026-12-28
+type: ruling
+supersedes: [L-0247]
+scope: P-005
+expires: 2026-12-31
+asked: "May I replace the history of the branch item/P-005 in Service-Desk, once, with the corrected version?" Told with it: the Critic's reviews of S-047 and S-049 were filed after the plans were frozen, the gate looks at every step in the branch, the approved words are unchanged, and the old version stays on the working branch.
+decision: "Yes". Once, for this correction only. L-0247 is closed with this entry, its merge and its runs being done; it still holds that no later pull request may merge with `spec_check frozen` red.
+licenses_next: one forced push of item/P-005
+options_considered: none offered
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes")
+proposed_by: chief-of-staff
+reversibility: reversible

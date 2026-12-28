@@ -4,9 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const PAGES = 3; // J12 reads at most three pages of 100, the newest 300
+const PAGES = 3; // S-036 AC6: what changed since the ready-made list reaches into the third page of 100
+const CHANGED = 250;
 const TOTAL = 850;
-const old = (n) => ({ number: 10_000 - n, title: `Older ${n}`, body: '', state: 'CLOSED', createdAt: new Date(Date.parse('2026-09-01T00:00:00Z') - n * 3.6e6).toISOString(), mergedAt: null, closedAt: '2026-09-02T00:00:00Z',
+const old = (n) => ({ number: 10_000 - n, title: `Older ${n}`, body: '', state: 'CLOSED', createdAt: new Date(Date.parse('2026-09-01T00:00:00Z') - n * 3.6e6).toISOString(), mergedAt: null, closedAt: '2026-09-02T00:00:00Z', updatedAt: n < CHANGED ? new Date(Date.parse('2026-10-06T12:30:00Z') - n * 1e3).toISOString() : '2026-09-02T00:00:00Z',
   headRefName: `build/older-${n}`, mergeCommit: null, changedFiles: 1, files: { nodes: [{ path: 'src/older.js' }] }, commits: { nodes: [] } });
 /** The stand-in's GitHub with `TOTAL` pull requests into main, the given ones the newest; `refuse(page)`: that read is refused. */
 function longList(gh, refuse) {
@@ -107,10 +108,10 @@ test('S-027 AC2: main moves between two pages of the pull requests: the first pa
   assert.ok(most(o.asked) <= 12);
 });
 
-test('S-027 AC1, AC8: only the pull requests are left to ask for, the list\'s second part still coming: they go as calls come free', async () => {
+test('S-027 AC1, AC8: only the pull requests are left to ask for, the list\'s second part still coming: the first page goes as a call comes free, the others with the records', async () => {
   const late = (part, clock) => (part === 'reads' ? new Promise((r) => { clock.setTimeout(() => r(null), 100_000); }) : null);
   const r = await greyFor(60, null, { answer: late });
-  assert.deepEqual(r.pulls.map((c) => c.at < 66), [true, true, true], r.said);
+  assert.deepEqual(r.pulls.map((c) => c.at < 66), [true, false, false], r.said); // how far back to go on, only the records say
   assert.ok(r.secs >= 95 && r.secs <= 106, `grey for ${r.secs} s: ${r.said}`);
   assert.ok(most(r.asked) <= 12);
 });
@@ -152,7 +153,7 @@ test('S-027 AC2: the page is drawn without its grey as the last page lands, not 
   await o.stop();
 });
 
-test('S-027 AC8: main 21 pages of commits past the list, its second part still coming: the comparison\'s call leaves room for the page that rides in it', async () => {
+test('S-027 AC8: main 21 pages of commits past the list: the comparison\'s call leaves room for the page that rides in it', async () => {
   const F = await import('./s027-opening.mjs?waiting=0&newer=0');
   const gh = longList(F.github(F.NEW, F.merged, { pulls: 'answers' }));
   const f = async (url, init) => {
@@ -160,7 +161,7 @@ test('S-027 AC8: main 21 pages of commits past the list, its second part still c
     const res = await gh.f(url, init);
     return /\/compare\//.test(u.pathname) && u.searchParams.get('per_page') === '100' ? new Response(await res.text(), { headers: { link: `<${u.origin}${u.pathname}?per_page=100&page=22>; rel="last"` } }) : res;
   };
-  const o = await F.opening(F.at, { f }, F.phoneOf(), null, (part, clock) => (part === 'reads' ? new Promise((r) => { clock.setTimeout(() => r(null), 100_000); }) : null), { on: true }, true);
+  const o = await F.opening(F.at, { f }, F.phoneOf(), null, null, { on: true }, true);
   await o.look(5);
   await o.stop();
   const said = JSON.stringify(o.asked.map((c) => [units(c.body), c.body.pulls ? 'pulls' : '', (c.body.page || []).length]));

@@ -4,13 +4,21 @@
 import { decodeVapidKey } from './notifyview.js';
 
 export const MAX_PROJECTS = 5;
-const MODELS = new Set(['v3', 'v2.5']);
+const MODELS = new Set(['v3', 'v2.5', 'none']);
+/** Whether an entry is a project that runs an operating model: the portfolio (`"model": "none"`, S-020, S-036 AC7) runs none, so only the timeline reads it. */
+export const runsModel = (p) => p.model !== 'none';
 const DAYS = new Set(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
 const HHMM = /^([01][0-9]|2[0-4]):[0-5][0-9]$/;
 
 export const REPO_RE = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 const BRANCH_OK = (b) => typeof b === 'string' && b !== '' && !/[\s?#&%]|\.\./.test(b);
 export const PORTFOLIO_KEYS = Object.freeze(['repo', 'defaultBranch']);
+
+/** The desk's configuration as its code reads it: the entry that runs no model also stands under `portfolio`, where the reads of its ideas, cards and questions take it. */
+export function withPortfolio(c) {
+  const p = Array.isArray(c.projects) ? c.projects.find((x) => x && !runsModel(x)) : null;
+  return p ? { ...c, portfolio: { repo: p.repo, defaultBranch: p.defaultBranch } } : c;
+}
 
 /**
  * J7's `portfolio` rules (stage 6b, J23): `{ "repo": "<owner>/<name>", "defaultBranch": "<branch>" }` and
@@ -28,7 +36,7 @@ export function portfolioProblems(c) {
   if (typeof pf.repo !== 'string' || !REPO_RE.test(pf.repo)) out.push('portfolio.repo must be owner/name');
   if (!BRANCH_OK(pf.defaultBranch)) out.push('portfolio.defaultBranch must be a branch name');
   const projects = Array.isArray(c.projects) ? c.projects : [];
-  if (typeof pf.repo === 'string' && projects.some((p) => p && typeof p.repo === 'string' && p.repo.toLowerCase() === pf.repo.toLowerCase())) {
+  if (typeof pf.repo === 'string' && projects.some((p) => p && runsModel(p) && typeof p.repo === 'string' && p.repo.toLowerCase() === pf.repo.toLowerCase())) {
     out.push(`portfolio.repo ${pf.repo} is a connected project's repository: the portfolio is never a project`);
   }
   return out;
@@ -107,7 +115,7 @@ export function validateConfig(c) {
     if (typeof p.defaultBranch !== 'string' || p.defaultBranch === '' || /[\s?#&%]|\.\./.test(p.defaultBranch)) {
       errors.push(`${at}.defaultBranch must be a branch name`);
     }
-    if (!MODELS.has(p.model)) errors.push(`${at}.model must be "v3" or "v2.5", not ${JSON.stringify(p.model)}`);
+    if (!MODELS.has(p.model)) errors.push(`${at}.model must be "v3" or "v2.5", or "none" for the portfolio, not ${JSON.stringify(p.model)}`);
     for (const k of ['planning', 'webCommitsToDefault', 'contentPrefill']) {
       if (typeof p[k] !== 'boolean') errors.push(`${at}.${k} must be true or false`);
     }
@@ -124,6 +132,7 @@ export function validateConfig(c) {
       errors.push(`${at}.contentParam must be a parameter name`);
     }
   });
+  if (c.projects.filter((p) => p && p.model === 'none').length > (c.portfolio === undefined ? 1 : 0)) errors.push('the portfolio is named once: one entry with "model": "none", and then no `portfolio` beside the projects');
   // J7 (Work ahead, 2026-10-18): plans, estimates and the later-work list have one home.
   if (c.projects.filter((p) => p && p.planning === true).length > 1) errors.push('only one project may hold "planning": true (plans, estimates and the later-work list have one home)');
   // J7 (stage 3, J23): one project publishes the model, as `planning`'s rule.

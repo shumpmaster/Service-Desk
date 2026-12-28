@@ -157,11 +157,11 @@ test('AC54: nothing waits and every project read: the calm line, its as-of time 
   const m = homeModel({ now: NOW, projects: okAll(), waiting: [], feed: { feed: 'desk-notify', state: 'up', since: ago(9) } });
   assert.ok(m.calm);
   const t = textOf(drawHome(m));
-  assert.match(t, /Nothing needs you\. Nothing waits on you in any of your 3 projects\. Read 1 min ago, as of 11:24 am\./);
-  // home reads no session and no run, so it calls no project quiet; before a read has worked it is not green "Live" either
+  assert.match(t, /Nothing needs you\. Read 1 min ago, as of 11:24 am\./);
+  // nothing is known of any project's work, so none is called quiet (S-036 AC7); before a read has worked it is not green "Live" either
   assert.doesNotMatch(t, /\bquiet\b/);
   const one = homeModel({ now: NOW, projects: projects([{ ok: ago(1), failed: null }]).slice(0, 1), waiting: [], feed: null });
-  assert.match(textOf(drawHome(one)), /Nothing waits on you in your one project\. Read /);
+  assert.match(textOf(drawHome(one)), /Nothing needs you\. Read /);
   for (const x of [t, textOf(drawHome(one))]) assert.doesNotMatch(x, /page says|AI team/, 'no page tells all that is at work');
   const lab = (x) => byTag(drawHome(x), (y) => /^lab\b/.test(y.attrs.class || ''))[0].attrs.class;
   assert.equal(lab(m), 'lab');
@@ -577,7 +577,7 @@ test('AC5: on home\'s strip a stop or a gate that waits on the owner is amber, a
 test('AC54: the calm line names a run at work by its workflow and project, several as a count, from what the desk has read, and calls nothing quiet', () => {
   const line = (...runs) => { const ps = okAll(); runs.forEach((r, i) => { ps[i].runs = r; }); return textOf(drawHome(homeModel({ now: NOW, projects: ps, waiting: [], feed: null }))); };
   const [a, b] = okAll().map((p) => p.project.split('/')[1]);
-  assert.match(line(['Governance']), new RegExp(`any of your 3 projects\\. The pipeline is at work in ${a}: Governance\\. Read `));
+  assert.match(line(['Governance']), new RegExp(`Nothing needs you\\. The pipeline is at work in ${a}: Governance\\. Read `));
   assert.match(line(['Governance', 'Build'], ['Tests']), new RegExp(`at work in ${a}: 2 runs; in ${b}: Tests\\. Read `));
   assert.doesNotMatch(line(), /pipeline|(is|are) quiet/);
   // the runs on main's head, which every poll reads; J15's list only where the newest poll brought it

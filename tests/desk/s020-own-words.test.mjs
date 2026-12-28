@@ -23,9 +23,9 @@ const spec = (l3) => `# Spec S-040 — x\n\nstatus: ${l3}   workstream: P-001\n`
 const added = (day, path = SPEC) => commit(day, { [path]: 'added' });
 const changed = (day, path = SPEC) => commit(day, { [path]: 'modified' });
 
-test('a frozen spec\'s freeze says frozen, and its drafting never takes that word from a later day', () => {
+test('a frozen spec\'s freeze says frozen, and its drafting, on an earlier day, the one word the form has before that (S-036 AC2)', () => {
   assert.deepEqual(words(SPEC, spec('frozen   frozen_at: 2026-11-13'), [added('2026-11-10'), changed('2026-11-13')]),
-    { 'A spec is drafted': 'unknown/Unknown', 'A spec is frozen': 'other/frozen' });
+    { 'A spec is drafted': 'other/draft', 'A spec is frozen': 'other/frozen' });
 });
 
 test('a spec that came in frozen says so at both, changed since or not', () => {

@@ -4,16 +4,17 @@
 //   node src/tools/ready-list.mjs --project <owner/repo> --clone <a full copy> --commit <sha> --pulls <file>
 //       --stop <the stop record's file> --now <RFC 3339> --run <the run's number> --out <folder>
 //       makes <version>-<commit>-reads.json.gz and -list.json.gz, checks both as the phone will, and prints a line of JSON;
-//       and -reads.json.br, the same second part packed tighter (S-033, ready-pack.mjs), opened again and compared. Without
-//       it the set stands: whatever is wrong with it is said, and in the job's summary too. DESK_PACK=no leaves it out unsaid
-//       (the weekly check, which makes each set again only to compare its two parts).
-//       A list of 150 KB or more, as sent, gets a head at its front (S-032, lib/ready-head.js), held against the whole list
+//       and -list.json.br and -reads.json.br, the same two parts packed tighter (S-033, S-037, ready-pack.mjs), each opened
+//       again and compared. Without one of them the set stands: whatever is wrong with it is said, and in the job's summary
+//       too. DESK_PACK=no leaves both out unsaid (the weekly check, which makes each set again only to compare its two parts).
+//       A list of 200 KB or more, as sent, gets a head at its front (S-032, lib/ready-head.js), held against the whole list
 //       first (ready-proof.mjs); without a head the set stands, and it is said, in the job's summary too.
 //       With the stop record missing or unreadable, or naming this project or set, it makes nothing and says so; that is no error
 //   … the same with --against <folder> in the place of --out (AC9's weekly comparison)
 //       makes both parts again and compares everything but `made_at` and `run` with the two files there: ends with 0 when
 //       they are the same, 1 when they are not (saying where), 2 when they could not be compared. It needs no stop record.
-//       A packed file there is held against the second part beside it
+//       A packed file there is held against the part beside it. What the records say that the desk doesn't know is named
+//       (S-036 AC8, ready-unknown.mjs); that is no difference
 //
 // and, for the job (J3), the two reads that need the network:
 //   node src/tools/ready-list.mjs stop --project <owner/repo> --commit <sha> --out <what was found> --record <the record's file>
@@ -30,21 +31,23 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gunzipSync, gzipSync } from 'node:zlib';
+import { brotliCompressSync, constants, gunzipSync, gzipSync } from 'node:zlib';
 import CONFIG from '../lib/config.js';
 import { API, GRAPHQL_URL, MAX_PAGES, PULLS_QUERY, SHA_RE, keptCommit, linkPage, pageUrl, pullsVariables, urlsFor } from '../lib/github.js';
 import { readTimeline } from '../lib/eventreader.js';
 import { parseRecord, recordKind } from '../lib/model.js';
-import { PULLS_MAX_PAGES, judgePulls, mergePulls } from '../lib/pulls.js';
+import { PULLS_ALL_PAGES, judgePulls, timelinePull } from '../lib/pulls.js';
+import { statusWord } from '../lib/recordevents.js';
 import { READY_TAG, READY_VERSION, STOP_PATH, STOP_REPO, checkReady, isRun, isWithdrawn, keptReadOf, packLedger, packedFile, readyFile, sha256Of, stopRecordOf, timeOf } from '../lib/ready.js';
 import { PAGE_LEDGER, PAGE_STORE_VERSION, createPageReader, pageFileClass, undatedPageFile } from '../lib/scheduler.js';
 import { deskWorld, pageForm } from '../public/timeline.js';
 import { headOf } from '../lib/ready-head.js';
-import { firstPiece, opensTo, packRecords } from './ready-pack.mjs';
+import { opensTo, packSetTexts, timeToLeaveOut } from './ready-pack.mjs';
 import { headDiffers } from './ready-proof.mjs';
+import { unknownIn } from './ready-unknown.mjs';
 
 const PAGE = 100;
-export const HEAD_FROM = 150_000; // S-032 AC2: a list of fewer bytes than this, as sent, needs no head
+export const HEAD_FROM = 200_000; // S-032 AC2, S-037: a list of fewer bytes than this, as sent (packed), needs no head
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'; // Git's own name for a tree that holds nothing
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const projectOf = (repo) => {
@@ -98,6 +101,14 @@ function filesOf(git, names) {
     i = nl + 1 + Number(size) + 1;
   }
   return out;
+}
+
+/** Texts by `<commit>:<path>` names, those Git holds: name -> text. */
+function textsAt(git, names) {
+  if (!names.length) return new Map();
+  const there = git(['cat-file', '--batch-check=%(objecttype)'], `${names.join('\n')}\n`).toString('utf8').split('\n');
+  const held = names.filter((_, i) => there[i] === 'blob');
+  return new Map([...filesOf(git, held)].map(([name, f]) => [name, f.text]));
 }
 
 /** What each commit changed against each of its parents, of the paths wanted, in one pass: sha -> [{ parent, paths }]. */
@@ -165,6 +176,7 @@ function gitAnswers(git, head, tree, mainBranch) {
   let changes = null;
   const pages = (all, n) => ({ last: Math.max(1, Math.ceil(all.length / PAGE)), page: all.slice((n - 1) * PAGE, n * PAGE) });
   const histories = new Map();
+  const changed = () => (changes = changes || changesOf(git, head, wanted));
   const odd = new Set();
   const one = {
     list: (it) => { const { last, page } = pages(list, it.page); return { ok: true, last, commits: page }; },
@@ -180,14 +192,41 @@ function gitAnswers(git, head, tree, mainBranch) {
       }) };
     },
     history: (it) => {
-      if (!changes) changes = changesOf(git, head, wanted);
-      if (!histories.has(it.path)) histories.set(it.path, historyOf(head, it.path, light, changes));
+      if (!histories.has(it.path)) histories.set(it.path, historyOf(head, it.path, light, changed()));
       const { last, page } = pages(histories.get(it.path), it.page);
       return { ok: true, last, oldest: page.length ? bySha.get(page[page.length - 1]) : null, ...(it.path === PAGE_LEDGER || pageFileClass(it.path) === 1 ? { shas: page } : {}) };
     },
   };
   return {
     odd,
+    /**
+     * S-036 AC2: what only the records' earlier versions on main's own line say (scheduler.js `facts`): for each spec and
+     * experiment main holds, the word its file held as main first got it, and for a spec the first commit whose text says
+     * frozen.
+     */
+    facts() {
+      const paths = [...tree.keys()].filter((p) => pageFileClass(p) === 1 || (/^experiments\//.test(p) && pageFileClass(p) != null));
+      const mine = new Set(paths);
+      const versions = new Map(paths.map((p) => [p, []]));
+      const line = [];
+      for (let sha = head; sha; sha = light.get(sha).parents[0]) line.unshift(sha);
+      for (const sha of line) for (const p of changed().get(sha)[0].paths) if (mine.has(p)) versions.get(p).push(sha);
+      const texts = textsAt(git, [...versions].flatMap(([p, shas]) => shas.map((sha) => `${sha}:${p}`)));
+      const out = { at: head, frozen: {}, words: {} };
+      for (const [p, shas] of versions) {
+        const words = shas.map((sha) => [sha, statusWord(texts.get(`${sha}:${p}`))]);
+        out.words[p] = words.length ? words[0][1] : null;
+        const first = pageFileClass(p) === 1 && words.find((x) => x[1] === 'frozen');
+        if (first) out.frozen[p] = first[0];
+      }
+      return out;
+    },
+    /** S-036 AC5: each open branch's commits that main doesn't hold, oldest first, as GitHub's comparison gives them. */
+    branchCommits() {
+      const out = {};
+      for (const b of one.branches().list) if (!bySha.has(b.commit.sha)) out[b.name] = { head: b.commit.sha, commits: commitsOf(git, ['--reverse', '--topo-order', b.commit.sha, `^${head}`]) };
+      return out;
+    },
     /** Every request of one round, the files among them read in one go. */
     round(items) {
       const nameOf = (it) => (it.k === 'blob' ? it.sha : it.k === 'ledgerAt' ? `${it.ref}:${PAGE_LEDGER}` : null);
@@ -234,6 +273,8 @@ export function makeSet({ project, dir, commit, pulls: given, at, run }) {
   const reader = createPageReader({ classOf: pageFileClass, now: () => nowMs });
   const answers = gitAnswers(git, head, tree, project.defaultBranch);
   reader.head(head);
+  const every = everyPull(pulls);
+  reader.given({ facts: answers.facts(), branchCommits: answers.branchCommits(), pulls: every });
   for (let cycle = 1; !reader.done(); cycle += 1) {
     const items = reader.plan(Infinity, { cycle, head, tree });
     if (!items.length || cycle > 50) throw new Error('the page reader stopped before its read was whole');
@@ -245,7 +286,7 @@ export function makeSet({ project, dir, commit, pulls: given, at, run }) {
   const texts = filesOf(git, sessions.map(([, e]) => e.sha));
   const records = new Map(sessions.map(([path, e]) => [path, parseRecord('cos-session', texts.get(e.sha).text, path)]));
   const snap = { tree, records, history: new Map(), head, headAt: null, pullPages: pulls.open, checkPages: [], cards: new Map(),
-    pulls: { ...pullsOf(project, pulls), left: [], current: true, unread: false } };
+    pulls: { ...pullsOf(project, every), left: [], current: true, unread: false } };
   const pr = { head: reader.cur, version: reader.version, drawable: reader.drawable(), done: true, lineWhole: true, commits: reader.state.commits, keptAt: null, at: nowMs, built: null,
     form: () => reader.form(project.repo), setBuilt: (b) => reader.setBuilt(b) };
   deskWorld([{ project, model: null, snap }], { states: new Map(), openedAt: nowMs, pageReads: () => pr }, nowMs);
@@ -266,6 +307,7 @@ export function makeSet({ project, dir, commit, pulls: given, at, run }) {
 
   const { built, texts: held, ledger, keptAt, branches, ...keep } = reader.keep(); // keptAt, and the branches' time, are the names' made_at (keptReadOf)
   const { at: read, ...branchList } = branches;
+  if (keep.pulls && !keep.pulls.list) delete keep.pulls; else if (keep.pulls) keep.pulls = { list: keep.pulls.list }; // as GitHub had them once the job began: made_at again (keptReadOf)
   const names = { kind: READY_TAG, project: project.repo, version: READY_VERSION, commit: head, made_at: madeAt, run: String(run) };
   const versions = Object.keys(ledger.texts);
   const ledgerShas = filesOf(git, versions.map((c) => `${c}:${PAGE_LEDGER}`));
@@ -280,12 +322,22 @@ export function makeSet({ project, dir, commit, pulls: given, at, run }) {
 }
 
 /**
+ * A list's bytes as sent: packed (S-037). The slow packing is asked only where it decides: it makes a list no larger than
+ * the gzip does, and some three fifths of it on the real ones, so never taken for under two fifths.
+ */
+function sentBytes(text) {
+  const gz = gzipSync(text, { level: 9 }).length;
+  if (gz < HEAD_FROM || gz * 0.4 >= HEAD_FROM) return gz;
+  return brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_LGWIN]: constants.BROTLI_MAX_WINDOW_BITS } }).length;
+}
+
+/**
  * A list's head (S-032 J1): { head, why, fault }. `head` is null where the list is small, which needs none, and where the
  * head is too large or doesn't draw what the whole list draws (ready-proof.mjs): then `why` is what the job says of it, and
  * `fault` whether it should have had one: AC2 allows a list whose smallest head is too large to have none.
  */
 export function headFor(list) {
-  if (gzipSync(JSON.stringify(list), { level: 9 }).length < HEAD_FROM) return { head: null, why: null, fault: false };
+  if (sentBytes(JSON.stringify(list)) < HEAD_FROM) return { head: null, why: null, fault: false };
   const none = (words, fault = true) => ({ head: null, fault, why: `The list of ${list.project} has no head, so a phone shows its rows once the whole list has come: ${words}.` });
   let head;
   try { head = headOf(list, (text) => gzipSync(text).length); } catch (e) { return none(`making the head failed (${String(e && e.message).slice(0, 200)})`); }
@@ -314,6 +366,7 @@ export async function packSet(set) {
     const r = await checkReady(bytes, named);
     if (!r.ok) throw new Error(`the ${part} part fails the phone's own check: ${r.why}`);
     files[part] = { name: readyFile(v.version, v.commit, part), bytes, sha256: named.sha256, value: r.value };
+    if (head) files[part].headEnds = gunzipSync(bytes).indexOf(10) + 1;
   }
   const again = createPageReader({ classOf: pageFileClass, now: () => Date.parse(set.list.made_at) });
   if (!again.restore(keptReadOf(files.reads.value, files.list.value.built)) || !again.drawable()) throw new Error('the set can\'t be restored as a kept read');
@@ -334,7 +387,6 @@ export function whereDifferent(a, b, most = 20, at = '', out = []) {
 /** The set made again, against the files of it in `folder`, the packed one where it is there: where they differ, none when they are the same. A head that can't be made or proved is told as one (S-032 AC3); one too large, which may be left out, goes to `note`. */
 export function against(set, folder, note = () => {}) {
   const bare = ({ made_at, run, ...rest }) => JSON.parse(JSON.stringify(rest));
-  const packed = packedThere(set, folder);
   return ['list', 'reads'].flatMap((part) => {
     const bytes = readFileSync(join(folder, readyFile(READY_VERSION, set.commit, part)));
     let text;
@@ -344,11 +396,25 @@ export function against(set, folder, note = () => {}) {
     const { head, why, fault } = part === 'list' ? headFor(set.list) : {};
     if (why && !fault) note(why);
     return [...(fault ? [`list: ${why}`] : []), ...whereDifferent(bare(there), bare(head ? { ...set.list, head } : set[part])).map((x) => `${part}: ${x}`),
-      ...(part === 'reads' && packed && !opensTo(packed, text) ? ['the packed records: they do not open to the text of the second part beside them'] : [])];
+      ...(packedThere(set, folder, part) && !opensTo(packedThere(set, folder, part), text) ? [`the packed ${part === 'reads' ? 'records: they do' : 'list: it does'} not open to the text of the file beside ${part === 'reads' ? 'them' : 'it'}`] : [])];
   });
 }
-/** The set's packed file in `folder`, or null: a set may stand without one (S-033 AC5). */
-const packedThere = (set, folder) => { const f = join(folder, packedFile(READY_VERSION, set.commit)); return existsSync(f) ? readFileSync(f) : null; };
+/** The packed file of the set's `part` in `folder`, or null: a set may stand without one (S-033 AC5). */
+const packedThere = (set, folder, part) => { const f = join(folder, packedFile(READY_VERSION, set.commit, part)); return existsSync(f) ? readFileSync(f) : null; };
+
+/** What the project's records at the set's commit say that the desk doesn't know (S-036 AC8). */
+function unknownOf(dir, set) {
+  const git = gitIn(dir);
+  const { files } = set.reads.keep;
+  const sessions = git(['ls-tree', '-r', '-z', '--full-tree', '--name-only', set.commit]).toString('utf8').split('\0').filter((p) => /^sessions\/.+\.jsonl$/.test(p));
+  const texts = textsAt(git, sessions.map((p) => `${set.commit}:${p}`));
+  const all = Object.fromEntries([...Object.entries(files).map(([p, sha]) => [p, set.reads.keep.texts[sha]]), ...sessions.map((p) => [p, texts.get(`${set.commit}:${p}`)])].filter(([, t]) => typeof t === 'string'));
+  const bare = set.list.built.value.events;
+  const told = new Map(bare.filter((e) => e.kind === 'review').map((e) => [String(e.source).replace(/(?::\d+)?@[0-9a-f]{40}$/, ''), Date.parse(e.recorded_at)]));
+  const added = new Map(Object.entries(set.reads.keep.adding).map(([p, a]) => [p, a.sha]));
+  const when = new Map(set.reads.keep.commits.map((c) => [c.sha, Date.parse(c.commit.committer.date)]));
+  return unknownIn(all, (p) => told.get(p) ?? when.get(added.get(p)) ?? null);
+}
 
 // ---------- the pull requests ----------
 /**
@@ -365,21 +431,22 @@ function pullsGiven(project, given) {
   return given;
 }
 
-/** The desk's J12 judgement of the pull requests' pages: { list, reach, tooMany } (scheduler.js applyPulls and snapshot). */
-function pullsOf(project, pulls) {
-  if (project.model !== 'v3') return { list: null, reach: 'never', tooMany: false };
-  let list = [];
-  let tooMany = false;
+/** S-036 AC6: every pull request into main, as the timeline draws them, by number; null where only GitHub's open ones were given, or its list was not read to its end. */
+function everyPull(pulls) {
+  const by = new Map();
+  let more = true;
   for (const raw of pulls.pages) {
     const v = judgePulls(raw);
     if (!v.ok) throw new Error(v.reason);
-    list = mergePulls(list, v.pulls);
-    tooMany = v.hasNext;
+    for (const x of v.pulls) if (!by.has(x.number)) by.set(x.number, timelinePull(x)); // one that moved between two pages: its newer form comes first
+    more = v.hasNext;
   }
-  return { list, reach: 'whole', tooMany };
+  return more ? null : [...by.values()].sort((a, b) => b.number - a.number);
 }
+/** What the page takes of them (scheduler.js snapshot). */
+const pullsOf = (project, every) => ({ list: every ? null : project.model === 'v3' ? [] : null, all: every, reach: every || project.model === 'v3' ? 'whole' : 'never', tooMany: false });
 
-/** The project's pull requests as the desk reads them: GitHub's open list and, in a v3 project, J12's query, as they came. */
+/** The project's pull requests: GitHub's open list, and every one by J12's query, to its end (S-036 AC6), as they came. */
 export async function readPulls(project, { token, fetch: fetchImpl = fetch }) {
   const headers = { Authorization: `Bearer ${token}`, 'User-Agent': 'service-desk-ready-list', 'X-GitHub-Api-Version': '2022-11-28' };
   const ask = async (url, init = {}) => {
@@ -393,9 +460,8 @@ export async function readPulls(project, { token, fetch: fetchImpl = fetch }) {
     out.open.push(raw);
     if (!next) break;
   }
-  if (project.model !== 'v3') return out;
   let after = null;
-  for (let n = 1; n <= PULLS_MAX_PAGES; n += 1) {
+  for (let n = 1; n <= PULLS_ALL_PAGES; n += 1) {
     const { raw } = await ask(GRAPHQL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: PULLS_QUERY, variables: pullsVariables(project, after) }) });
     const v = judgePulls(raw);
     if (!v.ok) throw new Error(v.reason);
@@ -486,8 +552,10 @@ async function main(argv) {
   const set = makeSet({ project, dir: o.clone, commit: o.commit, pulls, at: o.now, run: o.run });
   if (o.against !== undefined) {
     const bad = against(set, o.against, (words) => console.log(`Note: ${words}`));
-    const sign = firstPiece(project.repo, packedThere(set, o.against)?.length ?? 0);
+    const sign = timeToLeaveOut({ list: packedThere(set, o.against, 'list')?.length, reads: packedThere(set, o.against, 'reads')?.length });
     if (sign) console.log(sign);
+    const odd = unknownOf(o.clone, set);
+    if (odd.length) console.log(`The records hold what the desk doesn't know:\n${odd.join('\n')}`);
     console.log(bad.length ? `Different from the set made again, at:\n${bad.join('\n')}` : 'The same as the set made again.');
     return bad.length ? 1 : 0;
   }
@@ -496,13 +564,13 @@ async function main(argv) {
   if (noHead) say(noHead.why);
   mkdirSync(o.out, { recursive: true });
   for (const f of Object.values(files)) writeFileSync(join(o.out, f.name), f.bytes);
-  const packed = process.env.DESK_PACK === 'no' ? null : packRecords(files.reads.bytes);
+  const packed = process.env.DESK_PACK === 'no' ? null : packSetTexts({ list: gunzipSync(files.list.bytes), reads: gunzipSync(files.reads.bytes) }, files.list.headEnds);
   if (packed) {
-    if (packed.bytes) writeFileSync(join(o.out, packedFile(READY_VERSION, set.commit)), packed.bytes);
-    for (const words of [...packed.words, firstPiece(project.repo, packed.bytes?.length ?? 0)].filter(Boolean)) say(words);
+    for (const part of ['list', 'reads']) if (packed[part].bytes) writeFileSync(join(o.out, packedFile(READY_VERSION, set.commit, part)), packed[part].bytes);
+    for (const words of [...packed.words, timeToLeaveOut({ list: packed.list.bytes?.length, reads: packed.reads.bytes?.length })].filter(Boolean)) say(words);
   }
   console.log(JSON.stringify({ version: READY_VERSION, commit: set.commit, events: set.list.built.value.events.length, list: files.list.bytes.length, reads: files.reads.bytes.length,
-    ...(packed ? { packed: packed.bytes?.length ?? null, level: packed.level, packing: packed.seconds } : {}),
+    ...(packed ? { packed: { list: packed.list.bytes?.length ?? null, reads: packed.reads.bytes?.length ?? null }, level: { list: packed.list.level, reads: packed.reads.level }, packing: packed.seconds } : {}),
     ...(noHead ? { noHead } : {}), // read by the weekly comparison
     leftForThePhone: set.left.length, seconds: Math.round(performance.now() - t0) / 1000 }));
   return 0;

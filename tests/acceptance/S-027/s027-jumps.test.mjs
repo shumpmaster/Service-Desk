@@ -8,7 +8,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { history } from './s027-world.mjs';
 import { wrongText, wrongExports } from './s027-steps.mjs';
-import { world, SD, ML, OWNER, P, E, answers, STEPS, own, land, judge, tapShow } from './s027-jumps-lib.mjs';
+import { world, SD, ML, PF, OWNER, P, E, answers, STEPS, own, land, judge, tapShow } from './s027-jumps-lib.mjs';
 
 const NOT_FOUND = /could not be found|can't find that event/i; // the desk's own words for S-020 AC48's line
 
@@ -63,13 +63,12 @@ describe('S-027 AC10', { concurrency: 4 }, () => {
   });
 
   // join-test: S-027/J1
-  test('J1: a step in the portfolio, whose page keeps no list: Show on timeline opens its page at Now, with the line that names the step and says it has no row', async (t) => {
-    const w = await world(t, { speed: 20, pf: { waits: true } }); const ph = await w.phone(); const errs = []; const line = /(has|have) no row|no row (on|of)|isn't on the timeline|not on the timeline/i;
+  test('J1: a step in the portfolio, whose page has its steps too (S-036 AC7): Show on timeline lands on the step\'s own place there, as in the other projects', async (t) => {
+    const w = await world(t, { speed: 20, pf: { waits: true } }); const ph = await w.phone(); const errs = [];
     for (const id of ['Q-026-stop-1', 'question:P-001-pf-question']) {
-      const s = await ph.open('#/t/'); await tapShow(s, id); await s.until(`the portfolio's page, for ${id}`, (o) => o.hash !== '#/t/' && o.project, 6000);
-      await s.until('its line', (o) => line.test(o.text), 3000).catch(() => {}); if ((await s.look()).dialog) await s.page.locator('[role="dialog"] [aria-label="Close"]').filter({ visible: true }).first().tap(); // its own card may open over the page
-      const o = await s.settled(); o.noRow = o.text.split('\n').find((l) => line.test(l)) || null; o.atNow ||= o.scroll === 0 && o.nowY > 0 && o.nowY < o.pointerY; // a page too short to bring Now down to the pointer shows it from its top
-      const bad = o.noRow ? judge(w, id, o) : 'the page says nothing about it'; if (bad) errs.push(`${id}: ${bad}`); await s.page.close();
+      const s = await ph.open('#/t/'); await tapShow(s, id); let o; try { o = await land(s, { gone: '#/t/' }); } catch (e) { errs.push(`${id}: ${String(e.message).split('\n')[0]}`); await s.page.close(); continue; }
+      const u = await ph.open(P(PF)); await u.until('the portfolio\'s rows', (x) => x.ids.length > 0, 20000); const every = await answers(u); await u.page.close();
+      const bad = judge(w, id, o, every); if (bad) errs.push(`${id}: ${bad}`); await s.page.close();
     }
     assert.deepEqual(errs, []);
   });

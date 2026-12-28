@@ -55,6 +55,16 @@ export default {
       "webCommitsToDefault": true,
       "contentPrefill": true,
       "contentParam": "value"
+    },
+    {
+      "name": "portfolio",
+      "repo": "shumpmaster/portfolio",
+      "defaultBranch": "main",
+      "model": "none",
+      "planning": false,
+      "webCommitsToDefault": true,
+      "contentPrefill": true,
+      "contentParam": "value"
     }
   ],
   "portfolio": {

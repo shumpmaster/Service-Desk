@@ -38,7 +38,7 @@ function differences(made, read, nowMs) {
   for (const k of ['sessions', 'levels', 'offMain', 'plans']) if (!same(value[k], his[k])) out.push(k);
   const kept = JSON.parse(JSON.stringify(keptReadOf(made.reads)));
   for (const k of Object.keys(read)) {
-    if (['keptAt', 'version', 'built'].includes(k)) continue;
+    if (['keptAt', 'version', 'built'].includes(k) || (k === 'facts' && read.facts === null)) continue; // what only the full history says is the maker's alone
     if (k === 'branches') { if (!same(kept.branches.list, read.branches.list)) out.push(k); } else if (k === 'texts') {
       // the text of the ledger as it stands, which some of the desk's own reads keep a second time beside its versions, is none of the page's
       for (const [s, t] of Object.entries(read.texts)) if (kept.texts[s] !== t && !made.left.includes(s) && s !== read.ledger.blob) out.push(`text ${s}`);
@@ -50,8 +50,10 @@ function differences(made, read, nowMs) {
 
 test('S-027 J2: the maker\'s list and records are the desk\'s own read of the same records, 0 different', async () => {
   for (const project of [SD, POOM]) {
-    const mine = make(project);
-    const r = await deskRead(project, dir, fixedPulls(project, git), Date.parse(FIXED_AT));
+    // a v2.5 project's pull requests are the maker's alone to read (S-036 AC6: s036-maker): without them both give the merges'
+    const pulls = { ...fixedPulls(project, git), ...(project.model === 'v3' ? {} : { pages: [] }) };
+    const mine = make(project, { pulls });
+    const r = await deskRead(project, dir, pulls, Date.parse(FIXED_AT));
     assert.ok(r.done, 'the desk\'s own read ended');
     assert.deepEqual(differences(mine, r.read, r.nowMs), [], project.name);
   }
@@ -107,7 +109,7 @@ test('S-027 J2: the phone\'s check refuses a changed byte, a wrong name, a file 
   assert.match((await checkReady(flipped, named('list'))).why, /bytes/);
   const cut = files.list.bytes.subarray(0, 900);
   assert.match((await checkReady(cut, { ...named('list'), sha256: await sha256Of(cut) })).why, /open/);
-  for (const [k, v] of Object.entries({ project: POOM.repo, version: 2, commit: 'a'.repeat(40), run: '8', made_at: '2026-10-06T12:00:01Z', part: 'reads' })) assert.match((await checkReady(files.list.bytes, { ...named('list'), [k]: v })).why, new RegExp(k));
+  for (const [k, v] of Object.entries({ project: POOM.repo, version: READY_VERSION + 1, commit: 'a'.repeat(40), run: '8', made_at: '2026-10-06T12:00:01Z', part: 'reads' })) assert.match((await checkReady(files.list.bytes, { ...named('list'), [k]: v })).why, new RegExp(k));
   for (const spoil of [(k) => { const s = Object.keys(k.texts)[0]; k.texts[s] += ' '; }, (k) => { k.ledgerTexts.lines[0] += ' '; }, (k) => { k.ledgerTexts.at[Object.keys(k.ledgerTexts.at)[0]][1][0] = 1e6; }]) {
     const v = structuredClone(set.reads); spoil(v.keep);
     const bytes = gzipSync(JSON.stringify(v));
@@ -138,7 +140,7 @@ test('S-027 J2: names, labels and the ledger go there and back', () => {
   assert.deepEqual(unpackLedger(packLedger(texts)), texts);
 });
 
-test('S-027 J2: the pull requests are read as the desk reads them: the open list and, in a v3 project, J12\'s pages', async () => {
+test('S-027 J2: the pull requests are read as the desk reads them: the open list and, in every project (S-036 AC6), J12\'s query to its end', async () => {
   const asked = [];
   const node = (n) => ({ number: n, title: 't', body: '', state: 'OPEN', createdAt: '2026-10-01T00:00:00Z', files: { nodes: [] }, commits: { nodes: [] } });
   const fetch = async (url, init) => {
@@ -150,15 +152,15 @@ test('S-027 J2: the pull requests are read as the desk reads them: the open list
   const v3 = await readPulls(SD, { token: 'job', fetch });
   assert.deepEqual([v3.open.length, v3.pages.length, asked.map((a) => a[2])], [1, 2, [null, null, 'c1']]);
   assert.ok(asked.every((a) => a[1] === 'Bearer job'));
-  assert.equal((await readPulls(POOM, { token: 'job', fetch })).pages.length, 0);
+  assert.equal((await readPulls(POOM, { token: 'job', fetch })).pages.length, 2);
   await assert.rejects(readPulls(SD, { token: 'job', fetch: async () => new Response('{}', { status: 403 }) }), /403/);
 });
 
 test('S-027 AC9: the stop record: its form, and what the job does and says as the keyless read is answered, limited or lost', async () => {
-  const text = JSON.stringify({ stopped: [POOM.repo], withdrawn: [{ project: SD.repo, version: 1, commit: 'all' }, { project: SD.repo, version: 2, commit: 'e'.repeat(40) }] });
+  const text = JSON.stringify({ stopped: [POOM.repo], withdrawn: [{ project: SD.repo, version: READY_VERSION, commit: 'all' }, { project: SD.repo, version: 3, commit: 'e'.repeat(40) }] });
   const rec = stopRecordOf(text);
-  assert.ok(isWithdrawn(rec, { project: SD.repo, version: 1, commit: 'f'.repeat(40) }));
-  assert.ok(!isWithdrawn(rec, { project: SD.repo, version: 2, commit: 'f'.repeat(40) }));
+  assert.ok(isWithdrawn(rec, { project: SD.repo, version: READY_VERSION, commit: 'f'.repeat(40) }));
+  assert.ok(!isWithdrawn(rec, { project: SD.repo, version: 3, commit: 'f'.repeat(40) }));
   for (const bad of ['', '{}', '[]', '{"stopped":"all","withdrawn":[]}', '{"stopped":[],"withdrawn":[{"project":"x","version":"1","commit":"all"}]}']) assert.equal(stopRecordOf(bad), null, bad);
   const empty = '{"stopped":[],"withdrawn":[]}';
   const limited = () => new Response('{}', { status: 403, headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-limit': '60' } });
@@ -264,16 +266,18 @@ test('S-027 J2, AC9: the command: it makes, is stopped, and compares; its ends s
   assert.match(other.stdout, /list: built\.value\.events\.3\.title/);
   rmSync(f);
   assert.equal(run({ against: at('o2') }).status, 2);
-  // S-033 AC5: with the packed records beside the two, which are held against the second part there
+  // S-033 AC5, S-037 J1: with the two packed files beside them, each held against its own part there
   mkdirSync(at('o4'));
   const made = JSON.parse(run({ out: at('o4') }).stdout);
-  const br = join(at('o4'), packedFile(READY_VERSION, HEAD));
-  assert.deepEqual([readdirSync(at('o4')).length, made.packed, made.level], [3, readFileSync(br).length, 11]);
+  const br = (part) => join(at('o4'), packedFile(READY_VERSION, HEAD, part));
+  assert.deepEqual([readdirSync(at('o4')).length, made.packed, made.level], [4, { list: readFileSync(br('list')).length, reads: readFileSync(br('reads')).length }, { list: 11, reads: 11 }]);
   assert.equal(run({ against: at('o4'), run: '9' }).status, 0);
-  writeFileSync(br, readFileSync(br).subarray(0, 500));
-  const cut = run({ against: at('o4') });
-  assert.equal(cut.status, 1);
-  assert.match(cut.stdout, /the packed records: they do not open/);
+  for (const [part, words] of [['reads', /the packed records: they do not open/], ['list', /the packed list: it does not open/]]) {
+    writeFileSync(br(part), readFileSync(br(part)).subarray(0, 500));
+    const cut = run({ against: at('o4') });
+    assert.equal(cut.status, 1);
+    assert.match(cut.stdout, words);
+  }
   // stopped: nothing is written, no error, and why
   for (const [text, why] of [[null, /missing/], ['{}', /can't be read/], [JSON.stringify({ stopped: [SD.repo], withdrawn: [] }), /stopped by/], [JSON.stringify({ stopped: [], withdrawn: [{ project: SD.repo, version: READY_VERSION, commit: HEAD }] }), /withdrawn/]]) {
     if (text === null) rmSync(at('stop.json')); else writeFileSync(at('stop.json'), text);

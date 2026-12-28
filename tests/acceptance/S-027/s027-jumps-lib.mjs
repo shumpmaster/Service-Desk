@@ -25,11 +25,12 @@ export function own(w, id) {
   }[id];
 }
 // Where it landed: the settled screen, with the line that says the step has no row, when there is one.
-// `held`: something is held back, so the list stays greyed.
+// `held`: something is held back, so the list stays greyed. Otherwise the list is waited for, though the step's own card is open
+// over the page: tapped before the list is read, the card opens at once and the row takes the pointer once the list is in (AC10).
 export async function land(s, { gone = null, held = false } = {}) {
   if (gone) await s.until('the project\'s page, once Show on timeline was tapped', (o) => o.hash !== gone && o.project);
-  await s.until('the project\'s rows or its step\'s own card', (o) => o.project && (o.ids.length > 0 || o.dialog), 20000);
-  if (!held) await s.until('the list no longer greyed', (o) => o.dialog || o.grey === false, 20000);
+  await s.until(held ? 'the project\'s rows or its step\'s own card' : 'the project\'s rows', (o) => o.project && (o.ids.length > 0 || (held && o.dialog)), held ? 20000 : 60000);
+  if (!held) await s.until('the list no longer greyed', (o) => o.ids.length > 0 && o.grey === false, 60000);
   const o = await s.settled();
   o.noRow = (o.text.split('\n').find((l) => /(has|have) no row|no row (on|of)|isn't on the timeline|not on the timeline/i.test(l)) || null);
   return o;

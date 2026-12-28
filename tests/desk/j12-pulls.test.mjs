@@ -33,7 +33,7 @@ test.before(async () => {
 // ---------------------------------------------------------------------------
 // The function
 
-test('J12: the refused cursor — not 1 to 200 of A-Z a-z 0-9 + / = _ -, a field other than `after`, a v2.5 project — is a 400, with no GitHub call', async () => {
+test('J12: the refused cursor — not 1 to 200 of A-Z a-z 0-9 + / = _ -, a field other than `after` — is a 400, with no GitHub call', async () => {
   const bad = [
     { after: '' }, { after: 'a'.repeat(201) }, { after: 'abc def' }, { after: 'abc"}' }, { after: 'é' }, { after: 5 }, { after: ['x'] },
     { after: null, query: 'query { viewer { login } }' }, { query: 'query { viewer { login } }' }, 'x', ['x'], true,
@@ -45,7 +45,7 @@ test('J12: the refused cursor — not 1 to 200 of A-Z a-z 0-9 + / = _ -, a field
     assert.equal(f.calls.filter((c) => c.url.startsWith('https://api.github.com/')).length, 0);
   }
   const f = fakeFetch([certsRoute([key])]);
-  assert.equal((await call({ project: V25.name, blobs: [], history: [], pulls: { after: null } }, f)).status, 400, 'v3 projects only');
+  assert.notEqual((await call({ project: V25.name, blobs: [], history: [], pulls: { after: null } }, f)).status, 400, 'a v2.5 project is read the same way (S-036 AC6)');
   for (const after of [null, 'Y3Vyc29yOnYyOpK5MjAyNi0xMC0wMVQwMTo0NjoxNVo=', 'a'.repeat(200), 'A-z_0+9/='] ) {
     const g = fakeFetch([certsRoute([key]), (url) => (url === GRAPHQL_URL ? { status: 200, body: pullsAnswer() } : undefined)]);
     assert.equal((await call({ project: SDV3.name, blobs: [], history: [], pulls: { after } }, g)).status, 200, String(after));
@@ -79,8 +79,8 @@ test('J12: the function sends the fixed query text only, with the variables from
   assert.equal(sent.query, PULLS_QUERY, 'the fixed text, as the function holds it');
   const [owner, name] = SDV3.repo.split('/');
   assert.deepEqual(sent.variables, { owner, name, base: SDV3.defaultBranch, after: 'Q1VSU09S' });
-  assert.match(PULLS_QUERY, /pullRequests\(baseRefName: \$base, first: 100, after: \$after, orderBy: \{field: CREATED_AT, direction: DESC\}\)/);
-  for (const field of ['number', 'title', 'body', 'state', 'createdAt', 'mergedAt', 'closedAt', 'headRefName', 'mergeCommit { oid message author { name } }', 'statusCheckRollup { state }', 'hasNextPage', 'endCursor']) assert.ok(PULLS_QUERY.includes(field), field);
+  assert.match(PULLS_QUERY, /pullRequests\(baseRefName: \$base, first: 100, after: \$after, orderBy: \{field: UPDATED_AT, direction: DESC\}\)/);
+  for (const field of ['number', 'title', 'body', 'state', 'createdAt', 'updatedAt', 'mergedAt', 'closedAt', 'headRefName', 'mergeCommit { oid message author { name } }', 'statusCheckRollup { state }', 'hasNextPage', 'endCursor']) assert.ok(PULLS_QUERY.includes(field), field);
   assert.equal(json.pulls, pullsAnswer(), 'raw, unparsed');
   assert.equal(json.state, 'ok');
 });

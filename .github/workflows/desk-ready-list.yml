@@ -1,5 +1,5 @@
-# The desk's ready-made list (spec S-027, J2 and J3): makes this project's two files from main, and the second one
-# packed tighter as a third (S-033), and puts them on the
+# The desk's ready-made list (spec S-027, J2 and J3): makes this project's list and its records from main, each also packed
+# tighter (S-033, S-037), and a small file of its checks and deploys (S-036), and puts them on the
 # release `desk-ready-list`, where the desk's server reads them. Two jobs. The first may only read: it runs the desk's own
 # code from Service-Desk at the one reviewed commit named below, and reads the stop record (intake/desk-ready-list.json on
 # Service-Desk's main) with no key. The second may write to this repository: it checks out nothing, runs no project code,
@@ -10,35 +10,63 @@ name: desk-ready-list
 on:
   push:
     branches: [main]
-  # A backstop: asks-merge starts this job after its own merges (governance/checks/asks_merge.py), but nothing does when
-  # that start fails or the Orchestrator pushes to main itself. GitHub may run it late.
+  # A check of main that failed: the small file is made again, though main hasn't moved. The first job's `if` says which of
+  # these starts go on. These are the workflows that build or test this project's code on main.
+  workflow_run:
+    workflows: [governance, desk-build, scrub-proof]
+    types: [completed]
+    branches: [main]
+  # Each hour, for the checks asks-merge starts: GitHub starts nothing when those end. It is also the backstop for a push:
+  # asks-merge starts this job after its own merges (governance/checks/asks_merge.py), but nothing does when that start fails
+  # or the Orchestrator pushes to main itself. GitHub may run it late.
   schedule:
-    - cron: "7 */6 * * *"
+    - cron: "7 * * * *"
   # Started by hand or by asks-merge, it also deletes the files the stop record withdraws.
   workflow_dispatch:
 
 permissions: {}
 
-# One at a time, one waiting, the newest wins; a run under way is never cut short.
+# One at a time, one waiting, the newest wins; a run under way is never cut short. A start that goes no further has a queue
+# of its own, by its run's number, so that it can't push out the one waiting. The condition is the first job's `if`, word
+# for word: change both or neither.
 concurrency:
-  group: desk-ready-list
+  group: >-
+    ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' ||
+    (contains(fromJSON('["failure","timed_out"]'), github.event.workflow_run.conclusion) &&
+    github.event.workflow_run.head_branch == 'main' &&
+    github.event.workflow_run.head_repository.full_name == github.repository &&
+    contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event)))
+    && 'desk-ready-list' || format('desk-ready-list-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
   make:
-    if: github.ref == 'refs/heads/main'
+    # On main only. After a check: only one that failed or ran out of time, of this repository's own main, started by a push,
+    # by the clock or by hand; never a pull request's, and never a fork's.
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' ||
+      (contains(fromJSON('["failure","timed_out"]'), github.event.workflow_run.conclusion) &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event)))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: read
+      checks: read
+      statuses: read
+      deployments: read
+      actions: read
     env:
       # The reviewed commit of Service-Desk whose code makes the list. Moving it is a change the owner approves.
       DESK_COMMIT: "f4de2f75dfda0235f8bd884e8636b5d9fceed067"
     outputs:
       at: ${{ steps.at.outputs.at }}
       made: ${{ steps.make.outputs.made }}
-      withdrawn: ${{ steps.stop.outputs.withdrawn }}
+      small: ${{ steps.small.outputs.made }}
+      # true: clear the withdrawn sets too; false: only the old ones; none: the list failed, so clear nothing
+      withdrawn: ${{ steps.failed.outputs.withdrawn || steps.stop.outputs.withdrawn }}
     steps:
       - name: Note the time, before anything is read
         id: at
@@ -77,9 +105,8 @@ jobs:
           withdrawn=false
           if [ "$EVENT" = workflow_dispatch ] && [ "$(jq length set/withdrawn.json)" -gt 0 ]; then withdrawn=true; fi
           { echo "commit=$commit"; echo "go=$(jq -r .go stop.json)"; echo "withdrawn=$withdrawn"; } >> "$GITHUB_OUTPUT"
-      - name: See whether main's set is already there
+      - name: See what is already there
         id: there
-        if: steps.stop.outputs.go == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           COMMIT: ${{ steps.stop.outputs.commit }}
@@ -87,20 +114,29 @@ jobs:
           set -euo pipefail
           version=$(node --input-type=module -e 'const { READY_VERSION } = await import(process.cwd() + "/desk/src/lib/ready.js"); console.log(READY_VERSION);')
           # no release yet, or no answer: make the set. A set without its packed records is whole (L-0185): it isn't made again for that
-          here=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/desk-ready-list" 2>/dev/null || echo '{}')
+          here=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/desk-ready-list" 2>/dev/null) || here='{}'
           n=$(jq --arg p "$version-$COMMIT-" '[.assets[]? | select(.state == "uploaded" and .uploader.login == "github-actions[bot]") | .name | select(. == $p + "list.json.gz" or . == $p + "reads.json.gz")] | length' <<< "$here")
           if [ "$n" = 2 ]; then
             echo "there=true" >> "$GITHUB_OUTPUT"
-            echo "Main has not moved since its set was made, so nothing was made again." >> "$GITHUB_STEP_SUMMARY"
+            echo "Main has not moved since its set was made, so the list was not made again." >> "$GITHUB_STEP_SUMMARY"
           fi
+          # the newest small file, whose settled lines needn't be read again; without it, or with a bad one, all are
+          small=$(jq -r --arg v "$version" '[.assets[]? | select(.state == "uploaded" and .uploader.login == "github-actions[bot]" and (.name | test("^" + $v + "-checks-[1-9][0-9]{0,19}[.]json[.]gz$")))] | sort_by(.created_at, .id) | last | .id // empty' <<< "$here")
+          if [ -n "$small" ] && ! gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$small" > before.json.gz; then rm -f before.json.gz; fi
+      # When this step or the next fails or hangs, the small file is still made and put up; the job's last step then fails it
       - name: Read the pull requests
+        id: pulls
+        continue-on-error: true
+        timeout-minutes: 2
         if: steps.stop.outputs.go == 'true' && steps.there.outputs.there != 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node desk/src/tools/ready-list.mjs pulls --project "$GITHUB_REPOSITORY" --out pulls.json
       - name: Make the files and check them
         id: make
-        if: steps.stop.outputs.go == 'true' && steps.there.outputs.there != 'true'
+        continue-on-error: true
+        timeout-minutes: 5
+        if: steps.stop.outputs.go == 'true' && steps.there.outputs.there != 'true' && steps.pulls.outcome == 'success'
         env:
           AT: ${{ steps.at.outputs.at }}
           COMMIT: ${{ steps.stop.outputs.commit }}
@@ -112,17 +148,54 @@ jobs:
           if [ ! -s made.json ]; then echo "Nothing was made: the stop record stops it." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           echo "Made: $(cat made.json)" >> "$GITHUB_STEP_SUMMARY"
           echo "made=true" >> "$GITHUB_OUTPUT"
+      # On every start, also where main hasn't moved. The maker makes none for a project the stop record stops. Without a new
+      # one the phones keep the one before, with the time it was read, so its failure never holds up the list
+      - name: Make the small file of checks and deploys
+        id: small
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          AT: ${{ steps.at.outputs.at }}
+        run: |
+          set -euo pipefail
+          before=()
+          if [ -s before.json.gz ]; then before=(--before before.json.gz); fi
+          if ! timeout 300 node desk/src/tools/ready-checks.mjs --project "$GITHUB_REPOSITORY" --clone project --stop desk-ready-list.json \
+            --now "$AT" --run "$GITHUB_RUN_ID" --out small "${before[@]}" > small.json; then
+            echo "::warning title=No small file was made::The checks and deploys could not be read, so the phones keep the ones before."
+            echo "The checks and deploys could not be read, so the phones keep the ones before." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ ! -s small.json ]; then echo "No small file was made: the stop record stops it." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          mv small/*-checks-"$GITHUB_RUN_ID".json.gz set/
+          echo "Checks and deploys: $(cat small.json)" >> "$GITHUB_STEP_SUMMARY"
+          echo "made=true" >> "$GITHUB_OUTPUT"
+      - name: After a failed list, keep nothing of its set
+        id: failed
+        if: steps.pulls.outcome == 'failure' || steps.make.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          rm -f set/*-list.json.* set/*-reads.json.*
+          echo "withdrawn=none" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: steps.make.outputs.made == 'true' || steps.stop.outputs.withdrawn == 'true'
+        if: steps.make.outputs.made == 'true' || steps.small.outputs.made == 'true' || (steps.stop.outputs.withdrawn == 'true' && steps.failed.outcome == 'skipped')
         with:
           name: set
           path: set/
           if-no-files-found: error
           retention-days: 1
+      - name: Fail the job where the list failed
+        if: steps.failed.outputs.withdrawn == 'none'
+        run: |
+          echo "The list could not be made, so none goes up and nothing is cleared. The steps above say why." >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=The list was not made::Reading the pull requests, or making the files, failed. No list goes up and nothing is cleared."
+          exit 1
 
   publish:
     needs: make
-    if: needs.make.outputs.made == 'true' || needs.make.outputs.withdrawn == 'true'
+    # Also after a first job that failed: where only the list failed, the small file it made still goes up
+    if: >-
+      !cancelled() && (needs.make.outputs.made == 'true' || needs.make.outputs.small == 'true' ||
+      needs.make.outputs.withdrawn == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -136,60 +209,98 @@ jobs:
         with:
           name: set
           path: set
+      # Only names go by here; no file is opened. One that isn't in its form stops the run before anything is put up
+      - name: Check the files' names
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          cd set
+          no() { echo "::error::$1"; exit 1; }
+          sets=""
+          for f in *; do
+            if [ "$f" = withdrawn.json ]; then continue; fi
+            if [[ $f =~ ^([1-9][0-9]{0,5}-[0-9a-f]{40})-(list|reads)\.json\.(gz|br)$ ]]; then
+              if [ "${sets:-${BASH_REMATCH[1]}}" != "${BASH_REMATCH[1]}" ]; then no "The files are of more than one set."; fi
+              sets=${BASH_REMATCH[1]}
+            elif [[ $f =~ ^[1-9][0-9]{0,5}-checks-([1-9][0-9]{0,19})\.json\.gz$ ]]; then
+              if [ "${BASH_REMATCH[1]}" != "$GITHUB_RUN_ID" ]; then no "The small file is not this run's."; fi
+            else no "A file's name is not in its form."; fi
+          done
+          if [ -n "$sets" ] && { [ ! -f "$sets-list.json.gz" ] || [ ! -f "$sets-reads.json.gz" ]; }; then no "The set has no list, or no records."; fi
+          small=([1-9]*-checks-*.json.gz)
+          if [ "${#small[@]}" -gt 1 ]; then no "There is more than one small file."; fi
       - name: Put the set up
         if: needs.make.outputs.made == 'true'
         env:
           MADE: ${{ needs.make.outputs.at }} # the time inside the files
         run: |
           set -euo pipefail
-          shopt -s nullglob
           cd set
-          lists=([1-9]*-list.json.gz)
-          reads=([1-9]*-reads.json.gz)
-          packs=([1-9]*-reads.json.br) # none where the maker left it out
-          if [ "${#lists[@]}" != 1 ] || [ "${#reads[@]}" != 1 ]; then echo "::error::The set is not one pair of files."; exit 1; fi
-          list=${lists[0]}; read=${reads[0]}
-          if ! [[ $list =~ ^[1-9][0-9]{0,5}-([0-9a-f]{40})-list\.json\.gz$ ]] || [ "$read" != "${list%-list.json.gz}-reads.json.gz" ]; then echo "::error::The set's names are not in their form."; exit 1; fi
-          commit=${BASH_REMATCH[1]}
-          pack=${read%.gz}.br
-          if [ "${#packs[@]}" -gt 1 ] || [ "${packs[0]:-$pack}" != "$pack" ]; then echo "::error::The packed records' name is not in its form."; exit 1; fi
+          list=$(echo [1-9]*-list.json.gz)
+          name=${list%-list.json.gz}
+          commit=${name#*-}
+          if ! [[ $commit =~ ^[0-9a-f]{40}$ ]]; then echo "::error::There is no one set to put up."; exit 1; fi
           if ! gh release view "$TAG" > /dev/null 2>&1; then
             gh release create "$TAG" --prerelease --latest=false --target "$commit" --title "The desk's ready-made list" \
               --notes "Made by the desk-ready-list job for the desk's timeline. Not a release of this project, so please leave it here."
           fi
-          # what an earlier run left of this very set, its first part first, its packed records too though this one has none
+          # what an earlier run left of this very set, its plain list first, its packed files too though this one has none
           gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '.assets[] | "\(.name) \(.id)"' > ../there.txt
-          for f in "$list" "$read" "$pack"; do
-            while read -r name id; do
-              if [ "$name" = "$f" ]; then gh api -X DELETE "repos/$GH_REPO/releases/assets/$id"; fi
+          for f in "$list" "$name-list.json.br" "$name-reads.json.br" "$name-reads.json.gz"; do
+            while read -r there id; do
+              if [ "$there" = "$f" ]; then gh api -X DELETE "repos/$GH_REPO/releases/assets/$id" < /dev/null; fi
             done < ../there.txt
           done
           # each with its label, <run id> <RFC 3339>, which the desk's server reads for the answer's headers;
-          # the second part first, in both its forms: the desk offers a set by its first part, which must never stand without the
-          # other. One at a time, since gh sends the files of one command side by side. The packed records may fail: phones then
-          # get the others, and the set stands
-          gh release upload "$TAG" "$read#$GITHUB_RUN_ID $MADE"
-          for f in "${packs[@]}"; do
-            if ! gh release upload "$TAG" "$f#$GITHUB_RUN_ID $MADE"; then
-              echo "The packed records could not be put up, so today's two files go up alone." | tee -a "$GITHUB_STEP_SUMMARY"
+          # the records first and the plain list last: the desk offers a set by its plain list, which must never stand without
+          # the records. One at a time, since gh sends the files of one command side by side. A packed file may be missing or
+          # fail: phones then get its plain one, and the set stands
+          gh release upload "$TAG" "$name-reads.json.gz#$GITHUB_RUN_ID $MADE"
+          for f in "$name-reads.json.br" "$name-list.json.br"; do
+            if [ -f "$f" ] && ! gh release upload "$TAG" "$f#$GITHUB_RUN_ID $MADE"; then
+              echo "One packed file could not be put up, so its plain one goes up alone: ${f##*-}." | tee -a "$GITHUB_STEP_SUMMARY"
             fi
           done
           gh release upload "$TAG" "$list#$GITHUB_RUN_ID $MADE"
           echo "Put up the set of ${commit:0:7}." >> "$GITHUB_STEP_SUMMARY"
-      # Kept: the newest three sets of each of the two newest versions. By hand, the withdrawn ones go too.
+      # It may fail, as its making may: the phones keep the one before, and the clearing below still runs
+      - name: Put the small file up
+        if: needs.make.outputs.small == 'true'
+        env:
+          MADE: ${{ needs.make.outputs.at }} # the time inside the file
+        run: |
+          set -euo pipefail
+          cd set
+          f=$(echo [1-9]*-checks-"$GITHUB_RUN_ID".json.gz)
+          if ! gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '.assets[] | "\(.name) \(.id)"' > ../there.txt; then
+            echo "The small file waits for the first list: there is no release yet." >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          # this very run's, where it is run again
+          while read -r there id; do
+            if [ "$there" = "$f" ]; then gh api -X DELETE "repos/$GH_REPO/releases/assets/$id" < /dev/null || true; fi
+          done < ../there.txt
+          if ! gh release upload "$TAG" "$f#$GITHUB_RUN_ID $MADE"; then
+            echo "::warning title=The small file is not up::It could not be put up, so the phones keep the one before."
+            echo "The small file could not be put up, so the phones keep the one before." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      # Kept, of each of the two newest versions: the newest three sets, counted by their plain lists, and the newest two small
+      # files. By hand, the withdrawn sets go too. A file with any other name is left alone. After a failed list nothing goes.
       - name: Clear old files
+        if: needs.make.outputs.withdrawn != 'none'
         env:
           WITHDRAWN: ${{ needs.make.outputs.withdrawn }}
         run: |
           set -euo pipefail
           if ! gh api "repos/$GH_REPO/releases/tags/$TAG" > release.json 2> /dev/null; then echo "There is no release yet, so nothing to clear."; exit 0; fi
           jq -r --argjson hand "${WITHDRAWN:-false}" --slurpfile w set/withdrawn.json '
-            [.assets[] | . as $a | (.name | capture("^(?<v>[1-9][0-9]{0,5})-(?<c>[0-9a-f]{40})-(?<part>list|reads)\\.json\\.(gz|br)$")) | {v: (.v | tonumber), c, part, id: $a.id, name: $a.name, at: $a.created_at}] as $files
+            [.assets[] | . as $a | (.name | capture("^(?<v>[1-9][0-9]{0,5})-(?<c>[0-9a-f]{40})-(?<part>list|reads)\\.json\\.(?<form>gz|br)$")) | {v: (.v | tonumber), c, part, form, id: $a.id, name: $a.name, at: $a.created_at}] as $files
             | ($files | map(select(. as $f | $hand and any($w[0][]; .version == $f.v and (.commit == "all" or .commit == $f.c))))) as $gone
             | ($files - $gone) as $left
-            | ([$left[] | select(.part == "list")] | group_by(.v) | reverse | .[:2] | map(sort_by(.at, .id) | reverse | .[:3][]) | map("\(.v)-\(.c)")) as $keep
-            | ($gone + [$left[] | select("\(.v)-\(.c)" as $s | $keep | index($s) | not)])
-            | sort_by(.part)[] | "\(.id) \(.name)"' release.json > clear.txt
+            | ([$left[] | select(.part == "list" and .form == "gz")] | group_by(.v) | reverse | .[:2] | map(sort_by(.at, .id) | reverse | .[:3][]) | map("\(.v)-\(.c)")) as $keep
+            | [.assets[] | . as $a | (.name | capture("^(?<v>[1-9][0-9]{0,5})-checks-[1-9][0-9]{0,19}\\.json\\.gz$")) | {v: (.v | tonumber), id: $a.id, name: $a.name, at: $a.created_at}] as $small
+            | ($small | group_by(.v) | reverse | .[:2] | map(sort_by(.at, .id) | reverse | .[:2][])) as $new
+            | (($gone + [$left[] | select("\(.v)-\(.c)" as $s | $keep | index($s) | not)]) | sort_by(.part, (.form == "br"))) + ($small - $new)
+            | .[] | "\(.id) \(.name)"' release.json > clear.txt
           while read -r id name; do
             gh api -X DELETE "repos/$GH_REPO/releases/assets/$id" < /dev/null
             echo "Cleared $name." >> "$GITHUB_STEP_SUMMARY"

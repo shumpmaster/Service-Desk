@@ -17,7 +17,7 @@ import {
   figureReqs, minutesOf, doneMinute, lastView, listed, late, sameEvents, srcPath, gitPlaces, branchesOf, namesBranch,
   commitTimes, PROJECT_CHECKING, commitWriters, sameWriter, raisedFloorErrors, addingCommitErrors,
 } from './s025-lib.mjs';
-import { pushFigure, oldestCommits, isLikelyRecord } from './s025-git.mjs';
+import { pushFigure, oldestCommits, isRecordNow } from './s025-git.mjs';
 import { R, FAIL_PATH } from './s025-cases.mjs';
 
 const clone = () => clonePath(SD);
@@ -132,7 +132,7 @@ test('item 2, floor: the key at 2,000 with its reset 30 minutes away: the page\'
 
 test('item 2, a push during a first open: pinned to e88db7f8 from minute 0; moves at minute 10 (ede68a51) and at the reset (131984fa); each adds at most AC7\'s push figure over the baseline; run and baseline held to floorAll and the raised floor\'s bound; nothing made again; every commit-list page sha=e88db7f8…; the list joined with the compares\' commits is git rev-list 131984fa\'s; the compares e88db7f8...ede68a51 and ede68a51...131984fa; every part read within 60 minutes after the reset; then a first open\'s at 131984fa', () => {
   const run = R.pushDuring(); const base = R.pushDuringBase();
-  const figure = pushFigure(clone(), C.e88, C.ede, isLikelyRecord).figure + pushFigure(clone(), C.ede, C.main, isLikelyRecord).figure;
+  const figure = pushFigure(clone(), C.e88, C.ede, isRecordNow).figure + pushFigure(clone(), C.ede, C.main, isRecordNow).figure;
   const errs = [...runChecks(run, { floorAll: true }), ...runChecks(base, { floorAll: true }).map((x) => `baseline: ${x}`)];
   errs.push(...raisedFloorErrors(run.fake).map((x) => `raised floor: ${x}`), ...raisedFloorErrors(base.fake).map((x) => `raised floor (baseline): ${x}`));
   errs.push(...pushDuringLogErrors({ clone: clone(), fake: run.fake, baseFake: base.fake, pinned: C.e88, moves: [{ base: C.e88, head: C.ede }, { base: C.ede, head: C.main }], final: C.main, figure }));
@@ -144,7 +144,7 @@ test('item 2, a push during a first open: pinned to e88db7f8 from minute 0; move
 
 test('item 2, the one-move case: the key used by nothing else, the head moved at minute 10 alone: every part read within 60 minutes; every commit-list page sha=e88db7f8…; the list joined with the compare\'s commits is git rev-list ede68a51\'s; one compare, e88db7f8...ede68a51', () => {
   const run = R.oneMove(); const base = R.oneMoveBase();
-  const figure = pushFigure(clone(), C.e88, C.ede, isLikelyRecord).figure;
+  const figure = pushFigure(clone(), C.e88, C.ede, isRecordNow).figure;
   const errs = [...runChecks(run), ...runChecks(base)];
   errs.push(...pushDuringLogErrors({ clone: clone(), fake: run.fake, baseFake: base.fake, pinned: C.e88, moves: [{ base: C.e88, head: C.ede }], final: C.ede, figure }));
   const done = doneMinute(run.result);
@@ -214,7 +214,7 @@ test('item 2, a later open with the kept read, nothing changed: in minutes 0 to 
 
 test('item 2, a push while the page is shown (b9a001ee to 131984fa, 211 commits, two first-parent versions of docs/LEDGER.md): at most ⌈n/100⌉ + t + 2k + m + ℓ counted requests for the page, from git; no commit-list page; then a first open\'s at 131984fa', () => {
   const run = R.b9aPush();
-  const f = pushFigure(clone(), C.b9a, C.main, isLikelyRecord);
+  const f = pushFigure(clone(), C.b9a, C.main, isRecordNow);
   const errs = [...runChecks(R.b9aFirst()), ...runChecks(run)];
   const n = countedOf(figureReqs(run.fake));
   if (n > f.figure) errs.push(`${n} counted requests for the page; AC7 allows ${f.figure} (n ${f.n}, t ${f.t}, k ${f.k}, m ${f.m}, ℓ ${f.l})`);
@@ -222,13 +222,13 @@ test('item 2, a push while the page is shown (b9a001ee to 131984fa, 211 commits,
   if (lists.length) errs.push(`${lists.length} commit-list page(s) read after a push`);
   if (f.v !== 2) errs.push(`git gives ${f.v} first-parent versions of docs/LEDGER.md in b9a001ee..131984fa, not 2 (case fault)`);
   errs.push(...sameEvents(lastView(run.result), lastView(R.first().result), 'b9a001ee to 131984fa'));
-  console.log(`# b9a001ee -> 131984fa: ${n} counted for the page, figure ${f.figure} (n ${f.n}, t ${f.t}, k ${f.k}, m ${f.m}, ℓ ${f.l}, over the record files S-025's Words and S-020 J1's census name, RECORD_LIKELY)`);
+  console.log(`# b9a001ee -> 131984fa: ${n} counted for the page, figure ${f.figure} (n ${f.n}, t ${f.t}, k ${f.k}, m ${f.m}, ℓ ${f.l}, over the record files S-025's Words and S-020 J1's census name, and the library's since S-036)`);
   assert.deepEqual(errs.slice(0, 30), []);
 });
 
 test('item 2, a push from a kept store at 818df643 to 131984fa (1,862 commits, 1,995 files by git): the compare lists 300 files, so one tree read; the figure holds; no commit-list page; then a first open\'s at 131984fa', () => {
   const run = R.s818Push();
-  const f = pushFigure(clone(), C.s818, C.main, isLikelyRecord);
+  const f = pushFigure(clone(), C.s818, C.main, isRecordNow);
   const errs = [...runChecks(R.s818First()), ...runChecks(run)];
   const n = countedOf(figureReqs(run.fake));
   if (n > f.figure) errs.push(`${n} counted requests for the page; AC7 allows ${f.figure}`);

@@ -50,16 +50,16 @@ test('S-020 AC1: the merges on main\'s first-parent line, each with its head and
 
 test('S-020 AC1, AC2: on the live desk a merged pull request names who, its session, its head commit and its commits, from the commits held, with no read of its own', async () => {
   const { commits } = line();
-  const pulls = [pullNode(1, { title: 'One', merge: 'm1' }), pullNode(2, { title: 'Two', merge: 'm2', head: 'claude/two' })];
+  const pulls = [pullNode(1, { title: 'One', merge: 'm1' }), pullNode(2, { title: 'Two', merge: 'm2', head: 'claude/two', created: '2026-12-01T11:30:00Z' })];
   const d = liveDesk({ [SD]: { commits, pulls: () => pulls } });
   await d.open(SD);
   const ev = d.events(SD);
   const one = eventOf(ev, 'pull request', 1);
   assert.equal(one.who, 'builder');
-  assert.equal(one.session.id, 'session_BBB');
+  assert.equal(one.session.id, 'session_AAA', 'S-036 AC3: of its newest commit when it was opened, not of its last');
   assert.deepEqual(one.links, [urlOf(SD, 'commit', shaOf('b2'))]);
   assert.equal(one.reconstructed, true);
-  assert.deepEqual(one.supported_by, [urlOf(SD, 'commit', shaOf('b2'))]);
+  assert.deepEqual(one.supported_by, [urlOf(SD, 'commit', shaOf('b1'))]);
   const two = eventOf(ev, 'pull request', 2);
   assert.deepEqual([two.who, two.session.id], ['orchestrator', 'session_CCC']);
   const pullsOf = (k) => eventOf(ev, 'commit', shaOf(k)).links;
@@ -298,6 +298,8 @@ test('S-023 AC3: the function reads a status file at a commit, and no other path
   assert.deepEqual(pageItemOf({ k: 'fileAt', path: 'status/P-009.toml', ref: at }), { k: 'fileAt', path: 'status/P-009.toml', ref: at });
   for (const path of ['status/../x.toml', 'src/config/projects.json', 'status/P-009.toml.bak']) assert.equal(pageItemOf({ k: 'fileAt', path, ref: at }), null, path);
   assert.equal(pageItemOf({ k: 'fileAt', path: 'status/P-009.toml', ref: 'main' }), null);
+  // S-036: a record whose name holds a space is asked for as any other; never one that begins or ends with one
+  assert.deepEqual(['library/facts/F a b.md', ' a.md', 'a.md ', 'a/../b c.md', 'a\nb.md'].map((path) => pageItemOf({ k: 'history', path, sha: at, page: 1 }) !== null), [true, false, false, false, false]);
   const seen = [];
   const fetchOf = async (url) => { seen.push(String(url)); return /\/commits\?/.test(url) ? response({ body: JSON.stringify([commit('w2', ['w1m'])]) }) : response({ body: 'state = "running"\n' }); };
   const r = await readBlobs({ project: projectOf(SD), blobs: [], history: [], compare: [], page: [{ k: 'fileAt', path: 'status/P-009.toml', ref: at }, { k: 'history', path: 'status/P-009.toml', sha: at, page: 1 }] },
@@ -367,7 +369,7 @@ test('S-020 AC13, AC16: an old question file opens in the reader; one GitHub doe
   f.stop();
 });
 
-test('S-020 AC4: the timeline\'s key has its two rows, the seven GitHub kinds then the four of the records, each with its own mark and name, opens the Words sheet in one tap, and says that checks and deploys are not shown yet', async () => {
+test('S-020 AC4: the timeline\'s key has its two rows, the seven GitHub kinds then the four of the records, each with its own mark and name, and opens the Words sheet in one tap; with no word yet of the checks and deploys it says none (S-036 AC5)', async () => {
   const { commits } = line();
   const d = liveDesk({ [SD]: { commits, pulls: () => [] } });
   await d.open(SD);
@@ -379,7 +381,7 @@ test('S-020 AC4: the timeline\'s key has its two rows, the seven GitHub kinds th
   assert.deepEqual(rows, [['branch', 'commit', 'pull request', 'check', 'review', 'merge', 'deploy'], ['gate', 'decision', 'research', 'stop']]);
   const marks = key.split('data-kind="').slice(1).map((k) => k.slice(k.indexOf('<svg'), k.indexOf('</svg>')));
   assert.equal(new Set(marks).size, 11, 'eleven different marks');
-  assert.match(d.drawn(SD), /Checks and deploys are not shown yet\./);
+  assert.doesNotMatch(d.drawn(SD), /Checks and deploys/);
   // where the events it explains end: after At work now, above Ahead, in the list's own column
   const at = (k) => html.indexOf(`data-k="${k}"`);
   assert.ok(at('tl-list') < at('tl-at-work') && at('tl-at-work') < at('tl-key') && at('tl-key') < at('tl-ahead'), 'after At work now, above Ahead');
@@ -515,15 +517,15 @@ test('S-020 AC4, AC53 (DOM): the Words sheet opened from the key closes back to 
   }
 });
 
-test('S-020:553: a pull request\'s sheet says the desk does not read its checks one by one, open or merged, and "not read yet" only before the first read of the runs', async () => {
+test('S-036 AC5: with no small file held, a pull request\'s sheet says its checks are not read yet, open or merged', async () => {
   const { commits } = line();
   for (const name of [OM, SD]) {
     const d = liveDesk({ [name]: { commits, pulls: () => [pullNode(1, { title: 'One', merge: 'm1' })], open: () => [restOf(5, shaOf('z'))] } });
     await d.open(name);
     for (const n of [1, 5]) {
       const said = d.drawn(name, { kind: 'event', id: eventOf(d.events(name), 'pull request', n).id });
-      assert.match(said, /The desk does not read its checks one by one, so they are not listed here\. They are one tap away on GitHub\./, `${name} #${n}`);
-      assert.doesNotMatch(said, /not read yet/);
+      assert.match(said, /Its checks are not read yet\./, `${name} #${n}`);
+      assert.doesNotMatch(said, /one by one/);
     }
     d.stop();
   }

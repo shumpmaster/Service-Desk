@@ -370,7 +370,7 @@ test('J17, AC55, AC51 (missing): a session whose lines hold none of batch 1\'s k
   check(card, 'outlook mark', NONE, errs, 'the handover card');
   check(card, 'read the handover', readerOf(ho.project, 'docs/handoff/2026-11-09-chief-of-staff-p002-27.md'), errs, 'the handover card');
   // an open session placed in its project's list (AC51): its SessionItem, At work and its commit's bubble
-  const ev = readOf(atWork);
+  const atWork = ((d) => { const f = Object.keys(d.projects[0].files).find((x) => x.startsWith('sessions/chief-of-staff/')); const at = (h) => new Date(Date.parse(d.now) - h * 3600000).toISOString().replace(/\.\d+Z$/, 'Z'); d.projects[0].files[f] = `${d.projects[0].files[f].trimEnd()}\n${JSON.stringify({ event: 'helper', session: f.split('/').pop().replace('.jsonl', ''), role: 'critic', started: at(3), ended: at(2), reported: {} })}\n`; return d; })(JSON.parse(JSON.stringify(loadD2('S018-D2-at-work').data))); const ev = readOf(atWork); // S-036 AC1: at work while it recorded something in the last 24 hours, so a helper's line of two hours before the read is added to the real sample, silent for 30 days: altered
   const s = ev.find((e) => e.kind === 'session start');
   const c = view(atWork, { address: eventAddress(s) });
   check(c, 'it took', NR, errs, `${s.id} at the pointer`);

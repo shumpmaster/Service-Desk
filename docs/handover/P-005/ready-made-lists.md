@@ -20,15 +20,20 @@ For S-027 AC9 (specs/S-027.md). The rest of the timeline's notes (S-020 AC45) co
 
 **How long the grey lasts.** On a normal signal it should go within about 20 seconds. The desk makes at most 12 calls a minute while a page fills, and the pull requests' pages ride in the same calls as the check of main and its branches. If those calls run out, the rest goes about a minute later, as calls come free. On a very slow connection it takes as long as the files take to arrive: up to 4 minutes for Service-Desk at 0.4 Mbit/s. The desk gives a download up, and asks again, only once 30 seconds have passed with nothing of it arriving; time with the page hidden doesn't count. On an ordinary connection, grey for about two minutes, with no line saying why, is a fault: tell your Chief of Staff. The one exception is a project where very much waits on you, since that is read first: with 200 questions waiting in a trial, the grey lasted about two minutes.
 
-**A known limit.** The desk reads the newest 300 pull requests in full (S-001 J12). Of an older one it sees whether it is open, and its merge on main. If an older one was renamed after its merge, or closed without merging, the page does not say so.
+**Known limits.**
+- **With a ready-made list of version 2 or later** (S-036) every pull request is in it. **Without one** the phone reads the newest 300 in full (S-001 J12). Of an older one it sees whether it is open, and its merge on main. If an older one was renamed after its merge, or closed without merging, the page does not say so.
+- **A phone that reads every record itself, with no list, shows less than one with a list,** because reading the rest would take tens of requests more. An open branch's row holds its newest commit alone. A spec's "frozen" step is dated by GitHub's shortened history of the file, so it may be missing or late. In Personal-Org-Operating-Model a pull request closed without merging has no row. The page does not say this.
+- **The first freeze counts.** A spec frozen, reworded and frozen again has one "A spec is frozen" step, at the first commit on main whose text says frozen.
+- **One step for each deploy run.** A run that made two deployments to a place shows the newest of them.
 
 ## Where the lists are
-Each project's repository has a job, `desk-ready-list`, and a release of the same name that holds two or three files a set:
+Each project's repository has a job, `desk-ready-list`, and a release of the same name that holds two to four files a set:
 - `<version>-<commit>-list.json.gz`, the list;
 - `<version>-<commit>-reads.json.gz`, the records;
+- `<version>-<commit>-list.json.br`, the list packed tighter (S-037), for the phones that take the packed records;
 - `<version>-<commit>-reads.json.br`, the same records packed tighter (S-033). An iPhone from iOS 18.4 on gets this one, about 56% of the size for Service-Desk; any other phone gets the one above. A project has it once its job's change for S-033 is merged.
 
-**A long list starts with a head** (S-032): its newest 300 steps, and what else the page needs to draw them right. A phone draws it, grey, while the rest of the same file arrives. If the rest has not come and passed its checks after 90 seconds, the phone takes those rows away and reads every record itself. A list under 150 KB has no head, and needs none. Service-Desk's job has made one since 21375b97, on main since 25 December 2026; it now runs the desk's code at f4de2f75, the merge of #630 (L-0216). The other two projects' jobs make none yet.
+**A long list starts with a head** (S-032): its newest 300 steps, and what else the page needs to draw them right. A phone draws it, grey, while the rest of the same file arrives. If the rest has not come and passed its checks after 90 seconds, the phone takes those rows away and reads every record itself. A list under 150 KB has no head, and needs none; from S-037 the limit is 200 KB as sent, packed. Service-Desk's job has made one since 21375b97, on main since 25 December 2026; it now runs the desk's code at f4de2f75, the merge of #630 (L-0216). The other two projects' jobs make none yet.
 
 **"Unknown" on a frozen plan or a registered experiment.** Service-Desk's list, made by that code, carries each record's own word. Model-Lab's and Personal-Org-Operating-Model's don't yet: their jobs stay on older code until the next list version (L-0216). There a phone may show "Unknown" on such a step until it has built its own list, and again after it fetches a new one. This is known, not a new fault.
 
@@ -37,14 +42,18 @@ Each project's repository has a job, `desk-ready-list`, and a release of the sam
 - **Personal-Org-Operating-Model:** the same rule holds for its job.
 - **Either job may move** once its first rows with a head are inside the limit, or the owner changes the 150 KB from which a list gets a head.
 
-**A set without the third file is a good one:** phones get the second. It is not made again for that (L-0185).
+**A set without its packed files is a good one:** phones get the others. It is not made again for that (L-0185).
 
 The newest three sets of each of the two newest versions are kept. Making one is expected to take about a minute, and packing Service-Desk's records tighter about another. The job runs after a push to main. The agents' own merges are no such push, so:
 - **Service-Desk:** the agents' merge starts the job itself. It also runs by itself every six hours, as a backstop.
 - **Model-Lab:** it also runs by itself every 15 minutes.
 - **Personal-Org-Operating-Model:** a push to main or a run by hand only.
 
-When main has not moved since its set was made, the job makes nothing.
+When main has not moved since its set was made, the job makes no new set.
+
+**The small file of checks and deploys** (S-036) stands on the same release: `<version>-checks-<run>.json.gz`. It holds each pull request's last checks, main's failed checks, and the deploys that have been decided. A phone asks for it when a project's page opens, at most once in 10 minutes for a project and 150 times a day in all. The key's line on the page says when it was read. If GitHub refuses the job one answer, no file is made and phones keep the one before. An answer that takes GitHub too long is asked for again in halves. It never says that something waits on you: that is always read live.
+
+**The portfolio has no list.** Its page reads GitHub straight, only while it is open: every 5 minutes once it is read, or while a read of it fails. The first opening on a device can take 5 minutes, and says so. In `src/config/projects.json` it is the entry whose `model` is `none`, and it counts toward the 5 projects. If its repository's name changes, `src/public/early.js` names it too, and a test holds the two together.
 
 ## For the Chief of Staff
 
@@ -59,13 +68,26 @@ On the project's Actions page: `desk-ready-list`, then Run workflow, on main. A 
    `{ "stopped": [], "withdrawn": [ { "project": "<owner>/<repo>", "version": <n>, "commit": "<sha>" } ] }`
    Keep what the record already holds, and its form: one mistake in it counts as a record that can't be read.
 3. Phones stop using it once they have read the record: the desk checks Service-Desk's main every minute while it is open.
-4. Run the project's job by hand, to delete the files, unless a merge by the agents has already done it. GitHub keeps only one run waiting, and a newer one replaces it. So look afterwards that the files are gone, and run it again if they are not.
+4. Run the project's job by hand, to delete the files, unless a merge by the agents has already done it.
+   - **Then check that this run finished.** GitHub keeps only one run waiting, and an hourly run or one started by a failed check can push yours out of the queue. Those don't delete withdrawn files.
+   - If your run shows as cancelled, or the files are still on the release, run it again. Phones obey the record meanwhile, so nothing wrong is shown.
 5. Tell the owner the same day what was wrong and which rows it touched.
 
 **Never take an entry out of `withdrawn`.** A phone closed for months must still meet it.
 
+### Replace a wrong small file
+A wrong small file tells a wrong word on every phone that holds it, and the job carries its lines for old pull requests into the next one. So a new run alone doesn't mend it.
+1. Save a copy of the wrong file, and note which lines differ.
+2. On the project's `desk-ready-list` release, delete every file named `<version>-checks-….json.gz`. There are two at most. Leave the lists and their records: they are not at fault.
+3. Run the project's job by hand. With no small file before it, it reads everything again. In Service-Desk that is close to the 40 requests a run may make, so a few of the oldest pull requests may be left for the next run, and the page says how many.
+4. Run the weekly check for that project again. Phones take the new file within the hour, or when the project's page is next opened.
+5. **If the new file is wrong too, the fault is in the desk's code.** Put the project under `stopped` (below): its lists go grey and its checks go from every phone, which is better than a wrong word. Give the Builder the lines that differ.
+6. Tell the owner the same day what was wrong.
+
+**Deleting the files alone is not enough.** A phone keeps the one it holds until a newer one lands or the project is stopped.
+
 ### Stop and restart a project's lists
-- **Stop:** put the project's `<owner>/<repo>` under `stopped`. Its job makes nothing, and no list that came from a set loses its grey, except on a page that had already confirmed it since the desk was opened. The page does not give this reason: it goes on saying "checking for anything newer".
+- **Stop:** put the project's `<owner>/<repo>` under `stopped`. Its job makes nothing, phones drop its small file of checks, and no list that came from a set loses its grey, except on a page that had already confirmed it since the desk was opened. The page does not give this reason: it goes on saying "checking for anything newer".
 - **Restart:** take the name out of `stopped`, then run the job by hand.
 - **`"commit": "all"` is for good.** It withdraws every list of that version, and that version can never be used again. To restart, the desk needs a new version number in its code, and each project's job must point at that code: three workflow changes, each with the owner's approval.
 
@@ -108,7 +130,9 @@ Once a week, every set on the three releases is made again as things stood when 
 
 It also opens each set's packed records and holds them against the records beside them. One that differs or won't open is a difference like any other.
 
-It only reads GitHub, and leaves both copies as they were. On 23 December 2026 it took 7 to 29 seconds and 10 to 15 calls a project.
+**Last, it reads the newest small file of checks again from GitHub** (S-036), every pull request's line of it, and says how many lines differ. A check run again since the file was made is counted as changed, not as a difference. A difference there alone withdraws no set, but the file must not stay up: replace it the same day (below). The job's own workflow file must name any extra workflow it counts as `--also <file>`, since the weekly check takes it from there.
+
+It only reads GitHub, and leaves both copies as they were. On 23 December 2026 the sets took 7 to 29 seconds and 10 to 15 calls a project. The small file takes a call or two for each pull request and about three for each deploy, so expect several hundred calls for Service-Desk, of the 5,000 an hour. That part has not been run against GitHub yet.
 
 **Personal-Org-Operating-Model is private.** What the check prints and its `--report` file hold that project's own words, so never put either in Service-Desk or Model-Lab, which are public. File there only how it ended and the counts.
 
@@ -116,7 +140,7 @@ The last line says how it ended:
 
 | It ends with | What to do |
 |---|---|
-| **PASSED** (0) | Every set is the same. Write down the date: this is the project's last clean check. |
+| **PASSED** (0) | Every set is the same, and the small file. Write down the date: this is the project's last clean check. |
 | **NOT PASSED YET** (3) | The only differences rest on pull requests that changed after the set was made. Check each `CHECK` line by hand, as below. |
 | **DIFFERENT** (1) | Withdraw every set made since the last clean check, unless you can show which are right. Check any `CHECK` lines too. |
 | **NOT DONE** (2) | The check did not finish. The line gives the reason, such as GitHub's hourly limit, a copy of the wrong repository, or a job still putting its files up. It is not a pass, so run it again. **A difference listed above that line still stands:** act on it the same day. |

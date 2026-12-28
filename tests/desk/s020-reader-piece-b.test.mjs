@@ -119,8 +119,8 @@ test('table rule (x): a spec drafted and frozen, a library entry and an experime
   assert.equal(by('A fact is filed in the library')[0].rolls_into, null);
   assert.deepEqual(by('An experiment is registered').map((e) => e.source), [`experiments/EXP-009-thing.md@${reg.sha}`]);
   for (const e of other) {
-    // the freeze is the spec's own word; the draft's version isn't read, and the other two hold no state (s020-own-words)
-    assert.deepEqual([e.state, e.state_word], e.kind_name === 'A spec is frozen' ? ['other', 'frozen'] : ['unknown', 'Unknown']);
+    // the freeze is the spec's own word; the draft came before it; and the other two hold no state (s020-own-words)
+    assert.deepEqual([e.state, e.state_word], { 'A spec is frozen': ['other', 'frozen'], 'A spec is drafted': ['other', 'draft'] }[e.kind_name] || ['unknown', 'Unknown']);
     assert.equal(e.who === 'definer' || e.who === 'source-checker', true);
     assert.ok(e.links.includes(`https://github.com/${REPO}/commit/${e.source.split('@')[1]}`));
   }
@@ -245,14 +245,14 @@ test('table rule (x): where the main-line commit is the owner\'s merge with no t
   assert.equal(m.rolls_into, null, 'a merge that dates an (x) event keeps its own row (L-0107)');
 });
 
-test('table rule (x): a merge naming `Merged-By:` gives that agent as `who`; a file with no heading of its own is titled `not recorded`', () => {
+test('table rule (x): a merge naming `Merged-By:` gives that agent as `who`; a file with no heading or `id:` of its own is titled `not recorded`', () => {
   const base = 'c'.repeat(40);
   const work = commit('source-checker', '2026-11-12T10:00:00Z', { 'library/facts/F-z-01.md': 'added' });
   work.parents = [{ sha: base }];
   const merge = commit('shumpmaster', '2026-11-12T11:00:00Z', { 'library/facts/F-z-01.md': 'added' }, 'Merge pull request #8\n\nMerged-By: orchestrator');
   merge.parents = [{ sha: base }, { sha: work.sha }];
   const { events } = readTimeline({ now: '2026-12-07T00:00:00Z', projects: [{
-    project: REPO, main: merge.sha, files: { 'library/facts/F-z-01.md': '---\nid: F-z-01\n---\n' }, commits: [merge, work],
+    project: REPO, main: merge.sha, files: { 'library/facts/F-z-01.md': '---\ngrade: A\n---\n' }, commits: [merge, work],
   }] });
   const x = events.find((e) => e.kind === 'other');
   assert.equal(x.who, 'orchestrator');

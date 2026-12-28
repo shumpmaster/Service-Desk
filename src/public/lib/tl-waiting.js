@@ -50,7 +50,7 @@ const iso = (d) => (d instanceof Date && !Number.isNaN(d.getTime()) ? d.toISOStr
 export function projectConfigOf(repo) {
   const r = repoName(repo).toLowerCase();
   const p = (config.projects || []).find((x) => repoName(x.repo).toLowerCase() === r);
-  if (p) return p;
+  if (p && p.model !== 'none') return p;
   const portfolio = Boolean(config.portfolio && repoName(config.portfolio.repo).toLowerCase() === r);
   return { name: repoName(repo), repo, defaultBranch: (portfolio && config.portfolio.defaultBranch) || 'main', model: 'v3', portfolio };
 }
@@ -255,10 +255,10 @@ const short = (sha) => String(sha || '').slice(0, 8);
  * The event a step stands at on its project's list (S-027 J1), or null where the list has none for it. A decision or gate
  * card and a pull request have an event of their own; a question, a hold card, a merge card and a missing card have none,
  * and stand at the commit that filed them (`sha`), so two filed by one commit share its event. The page's list holds no
- * event for a run that waits (its read asks for no runs), so a deploy has none; nor has any step of the portfolio, whose
- * page keeps no list.
+ * event for a run that waits (its read asks for no runs), so a deploy has none. The portfolio's steps have theirs as the
+ * other projects' do, since its page has a list too (S-036 AC7).
  */
-const eventId = (repo, kind, source) => (source == null || projectConfigOf(repo).portfolio ? null : `${repo}/${kind}/${source}`);
+const eventId = (repo, kind, source) => (source == null ? null : `${repo}/${kind}/${source}`);
 const filedAt = (repo, sha) => eventId(repo, 'commit', sha);
 /** The commit that added a file, as the read's history of it names it, or null. */
 const addedShaOf = (history, path) => { const h = hOf(history, path); return (h && ('added' in h ? h.addedSha : h.oldestSha)) || null; };
@@ -616,12 +616,14 @@ export function portfolioEntries(repo, paths, { files = {}, records = new Map(),
     if (!m) continue;
     const c = parseCardPath(path);
     const gate = c ? c.gate : null;
-    const title = stepTitle(textAt(path, files, records), m[1]);
+    const text = textAt(path, files, records);
+    const own = cardEventKind(path, text);
+    const title = stepTitle(text, m[1]);
     // its `name` by S-009's form, or not recorded ("Words used throughout")
     out.push(withDue({ id: m[1], project: repo, kind: gate && GATE_KINDS.includes(gate) ? 'gate' : 'card', name: (gate && GATE_NAMES[gate]) || NR,
       title, open_key: waitKey(repo, 'card', path),
       // its own `Milestone:` line, its first one (a portfolio card has no `answer:` line for it to follow, portfolio.js)
-      holds_up: holdsUpOf({ gate, file: path }, { files, records }), event: null }, byAdding(history, path), [path], history));
+      holds_up: holdsUpOf({ gate, file: path }, { files, records }), event: own ? eventId(repo, own, path) : filedAt(repo, addedShaOf(history, path)) }, byAdding(history, path), [path], history));
   }
   return out;
 }

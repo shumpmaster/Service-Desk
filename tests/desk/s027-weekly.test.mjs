@@ -36,18 +36,18 @@ const variant = (m, edits) => {
   return sha;
 };
 // S-032: these take the fixed records' small list for one that needs a head, but the last, which gives no list one, as a job not moved yet
-const NEEDS = ['src/tools/ready-list.mjs', 'const HEAD_FROM = 150_000;', 'const HEAD_FROM = 1;'];
+const NEEDS = ['src/tools/ready-list.mjs', 'const HEAD_FROM = 200_000;', 'const HEAD_FROM = 1;'];
 const HEADS = {
   good: variant('a head for every list', [NEEDS]),
   fails: variant('no head can be made', [NEEDS, ['src/lib/ready-head.js', 'export function headOf(list, sizeOf = null) {', 'export function headOf(list, sizeOf = null) {\n  throw new Error(\'a planted fault\');']]),
   differs: variant('no head can be proved', [NEEDS, ['src/tools/ready-proof.mjs', 'export function headDiffers(list, head) {', 'export function headDiffers(list, head) {\n  return \'a planted difference\';']]),
   large: variant('every head is too large', [NEEDS, ['src/lib/ready-head.js', 'const HEAD_MOST = 200_000;', 'const HEAD_MOST = 1;']]),
-  old: variant('no list has a head', [['src/tools/ready-list.mjs', 'const HEAD_FROM = 150_000;', 'const HEAD_FROM = Infinity;']]),
+  old: variant('no list has a head', [['src/tools/ready-list.mjs', 'const HEAD_FROM = 200_000;', 'const HEAD_FROM = Infinity;']]),
 };
 for (const f of ['src/lib/ready.js', 'src/public/lib/ready.js']) {
   const s = readFileSync(join(DESK, f), 'utf8');
-  assert.match(s, /export const READY_VERSION = 1;/);
-  writeFileSync(join(DESK, f), s.replace('export const READY_VERSION = 1;', 'export const READY_VERSION = 2;'));
+  assert.match(s, /export const READY_VERSION = 2;/);
+  writeFileSync(join(DESK, f), s.replace('export const READY_VERSION = 2;', 'export const READY_VERSION = 3;'));
 }
 const V2 = commitDesk('two');
 writeFileSync(join(DESK, 'src/tools/ready-list.mjs'), 'process.exit(1);\n'); // the code as it stands now makes nothing at all
@@ -119,7 +119,7 @@ const codeOf = (pin) => {
   return deskAt.get(pin);
 };
 /** The job runs: a set of the branches in `w.dir`'s copy of GitHub as they stand, put up on the release. `spoil(part, value)` plants a fault; `packed(text)` gives its packed records, else it has none. */
-function job(w, { pin = V1, version = 1, run = '7', made = MADE, up = UP, spoil = null, packed = null, pulls = w.given } = {}) {
+function job(w, { pin = V1, version = 2, run = '7', made = MADE, up = UP, spoil = null, packed = null, pulls = w.given } = {}) {
   const dir = join(root, `job${n += 1}`);
   execFileSync('git', ['clone', '-q', '-b', 'main', w.hub, dir], { stdio: 'pipe' });
   const head = sh(dir, ['rev-parse', 'HEAD']);
@@ -165,7 +165,7 @@ test('AC9, points 1 to 3: a true set is the same made again, though main, its br
     const set = join(now, 'set'); mkdirSync(set);
     for (const a of w.assets) writeFileSync(join(set, a.name), w.files.get(a.id));
     writeFileSync(join(now, 'p.json'), JSON.stringify(w.given));
-    const old = spawnSync(process.execPath, [join(codeOf(V1), 'src/tools/ready-list.mjs'), '--project', project.repo, '--clone', now, '--commit', /1-(\w+)-/.exec(w.assets[0].name)[1], '--pulls', join(now, 'p.json'), '--now', MADE, '--run', '7', '--against', set]);
+    const old = spawnSync(process.execPath, [join(codeOf(V1), 'src/tools/ready-list.mjs'), '--project', project.repo, '--clone', now, '--commit', /2-(\w+)-/.exec(w.assets[0].name)[1], '--pulls', join(now, 'p.json'), '--now', MADE, '--run', '7', '--against', set]);
     assert.equal(old.status, 1, `${project.name}: ${old.stdout}`);
   }
 });
@@ -249,7 +249,7 @@ test('AC9, point 6: each set is made again by the desk\'s code its own run used,
   const w = world();
   job(w);
   w.push('main', w.commit('main', 'The job, at newer code', { [WORKFLOW]: yml(V2) }, '2026-10-06T13:00:00Z'), '2026-10-06T13:00:00Z');
-  job(w, { pin: V2, version: 2, run: '8', made: '2026-10-06T13:01:00Z', up: '2026-10-06T13:02:00Z' });
+  job(w, { pin: V2, version: 3, run: '8', made: '2026-10-06T13:01:00Z', up: '2026-10-06T13:02:00Z' });
   const r = await check(w);
   assert.equal(r.code, 0, r.said);
   assert.match(r.said, /2 sets compared/);
@@ -360,7 +360,7 @@ test('the parts: the heads at a moment, older pull requests in the place of newe
   const all = Array.from({ length: 400 }, (_, i) => pr(400 - i));
   const nodes = (o) => o.pages.flatMap((x) => JSON.parse(x).data.repository.pullRequests.nodes.map((y) => y.number));
   const held = nodes(pullsFor(SD, { all, open: [] }, (x) => x.number <= 350));
-  assert.deepEqual([held.length, held[0], held[299]], [300, 350, 51]);
+  assert.deepEqual([held.length, held[0], held[299]], [350, 350, 51]);
 
   const list = (...ids) => ids.map((id) => ({ id, v: 1 }));
   assert.deepEqual(differences(list('a', 'b', 'c'), list('a', 'c')).map((d) => d.at.join('.')), ['b']);

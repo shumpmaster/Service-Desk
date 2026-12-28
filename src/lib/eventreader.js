@@ -105,10 +105,10 @@ function rollCommitsIntoMerges(p, events, line) {
 }
 
 /**
- * A branch and its commit told once (AC4): the commit GitHub's list names as an open branch's head rolls into that branch's
- * row. One main holds is not the branch's to tell: a merge brought it in and it belongs there, or it was made on main. One
- * two branches both stand at rolls into neither: no record says which it serves. A branch's other commits are not read
- * (L-0123), so only its head is rolled.
+ * A branch and its commits told once (AC4; S-036 AC5): each commit of an open branch rolls into that branch's row. One main
+ * holds is not the branch's to tell: a merge brought it in and it belongs there, or it was made on main. A head two
+ * branches both stand at rolls into neither: no record says which it serves. Any other commit two branches hold rolls into
+ * the one whose head is the fewest commits on, the first by name where two are alike.
  */
 function rollTipsIntoBranches(p, events) {
   const list = (v) => (Array.isArray(v) ? v : []);
@@ -116,6 +116,12 @@ function rollTipsIntoBranches(p, events) {
   for (const b of list(p.branches)) if (b && b.name && b.commit && b.commit.sha) at.set(b.commit.sha, at.has(b.commit.sha) ? null : b.name);
   if (!at.size) return;
   const bySha = new Map(list(p.commits).filter((c) => c && c.sha).map((c) => [c.sha, c]));
+  const holds = new Map(); // a commit's sha -> the open branch it is folded into
+  const near = new Map();
+  for (const b of list(p.branches).filter((x) => x && x.name).sort((x, y) => (x.name < y.name ? -1 : 1))) {
+    const cs = list((p.branch_commits || {})[b.name]);
+    cs.forEach((c, i) => { const n = cs.length - i; if (c && !(near.get(c.sha) <= n)) { near.set(c.sha, n); holds.set(c.sha, b.name); } });
+  }
   const stack = [p.main];
   const onMain = new Set();
   while (stack.length) {
@@ -130,7 +136,7 @@ function rollTipsIntoBranches(p, events) {
   for (const e of mine) {
     if (e.kind !== 'commit' || e.rolls_into !== null) continue;
     const sha = e.id.slice(e.id.lastIndexOf('/') + 1);
-    const name = at.get(sha);
+    const name = at.has(sha) ? at.get(sha) : holds.get(sha);
     if (name && !onMain.has(sha) && branches.has(`${p.project}/branch/${name}`)) e.rolls_into = `${p.project}/branch/${name}`;
   }
 }

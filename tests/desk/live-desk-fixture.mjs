@@ -28,7 +28,7 @@ export const pullNode = (n, { title = `Pull request ${n}`, body = '', merge = nu
  * A desk on `repos`: { <project name>: { commits (newest first), files: { path: text }, histories: { path: [commits,
  * newest first] }, pulls: (after) => J12 nodes (or 'fails'), open: () => [], fails: (item) => bool, down: () => bool } }.
  */
-export function liveDesk(repos, { start = '2026-12-10T18:00:00Z', local = new Map(), pageStore = memoryPageStore({}) } = {}) {
+export function liveDesk(repos, { start = '2026-12-10T18:00:00Z', local = new Map(), pageStore = memoryPageStore({}), small = null } = {}) {
   const clock = fakeClock(Date.parse(start));
   const asked = []; // one line a request, as "<project> <kind> <what>"
   const texts = new Map();
@@ -85,7 +85,7 @@ export function liveDesk(repos, { start = '2026-12-10T18:00:00Z', local = new Ma
   const storage = { getItem: (k) => (local.has(k) ? local.get(k) : null), setItem: (k, v) => local.set(k, String(v)), removeItem: (k) => local.delete(k) };
   const store = createStore(storage);
   const projects = Object.keys(repos).map(projectOf);
-  const desk = createDesk({ config: { ...CONFIG, projects }, call, clock, store, pullsStore: store, pageStore, isVisible: () => true, onChange: () => {}, j11: true });
+  const desk = createDesk({ config: { ...CONFIG, projects }, call, clock, store, pullsStore: store, pageStore, isVisible: () => true, onChange: () => {}, j11: true, ...(small ? { small } : {}) });
   const world = () => deskWorld(projects.map((p) => ({ project: p, model: desk.states.get(p.name).tree ? desk.model(p.name) : null, snap: desk.snapshot(p.name) })), desk, clock.now());
   // as createTimeline draws a record's address: the world is told which record is open, then the page is made
   const reader = (name, path, w = world()) => { w.opened(projectOf(name).repo, path); return path && textOf(pageNode(pageOf(place('project', { project: projectOf(name).repo, reader: path }), w, homeModel(w.home), { open: 'all', closed: new Set(), pages: 9, reach: null }))); };

@@ -35,7 +35,9 @@ function cleanRepos({ badRecord = false } = {}) {
 const polls = (app) => app.server.calls.filter((c) => c.path === '/api/poll' && c.target !== 'portfolio').length;
 // The entry reads the committed config, which names the portfolio (J7); the fake function is given the same
 // (this file tests the entry itself, so it is the one place beside J7's own test that reads the live list).
+// The portfolio's entry runs no model (S-036 AC7): it is polled as a project only while its page is shown.
 const CONFIG = LIVE_FILE;
+const POLLED = CONFIG.projects.filter((p) => p.model !== 'none').length;
 const open = (o) => loadSandbox({ config: withPortfolio(CONFIG), now: Date.now(), search: '', entry: true, ...o });
 
 test('Page (review N6): opened at #/p/%E0, the desk shows Home with every project, starts polling and reaches Quiet', async () => {
@@ -47,10 +49,10 @@ test('Page (review N6): opened at #/p/%E0, the desk shows Home with every projec
     // The accepted page's "one poll scheduled per project" (its timers): the desk has made no call before its first cycle.
     assert.equal(polls(app), 0, 'no poll before the first cycle');
     await app.advance(1000);
-    assert.equal(polls(app), CONFIG.projects.length, 'desk.start() polled each project');
+    assert.equal(polls(app), POLLED, 'desk.start() polled each project');
     assert.equal(app.els['screen-state'].textContent, 'Quiet');
     await app.advance(60_000);
-    assert.equal(polls(app), 2 * CONFIG.projects.length, 'and keeps polling');
+    assert.equal(polls(app), 2 * POLLED, 'and keeps polling');
   } finally {
     app.restore();
   }
@@ -73,7 +75,7 @@ test('Page (review N4) + AC30: a record makes one project\'s box throw; that til
     assert.equal(byClass(app.view, 'v2-mdetail').length, 1, 'Home is drawn to its foot');
     const first = polls(app);
     await app.advance(2 * 60_000);
-    assert.equal(polls(app), first + 2 * CONFIG.projects.length, 'polled every 60 s after the throw');
+    assert.equal(polls(app), first + 2 * POLLED, 'polled every 60 s after the throw');
     assert.notEqual(app.els['screen-state'].textContent, 'Quiet');
   } finally {
     app.restore();
@@ -86,7 +88,7 @@ test('Page (review N6): when even the first render\'s error state can\'t be draw
     assert.match(app.els['screen-state'].textContent, /^Can't show the desk: view is broken/);
     assert.equal(polls(app), 0, 'its first cycle still to come');
     await app.advance(1000);
-    assert.equal(polls(app), CONFIG.projects.length, 'desk.start() ran');
+    assert.equal(polls(app), POLLED, 'desk.start() ran');
     assert.notEqual(app.els['screen-state'].textContent, 'Quiet');
   } finally {
     app.restore();

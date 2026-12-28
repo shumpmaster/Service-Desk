@@ -3662,3 +3662,94 @@ options_considered: none
 decided_by: orchestrator (a record put right; the ruling is L-0251's)
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0259 — #636 is merged: a push greys an open page once, and home has no side bar
+date: 2026-12-27
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: "Will you give your verdict on #636 and merge it into main?" Told with it: both reviews passed; what falls short; two older tests are red on main too (s033d-steady, 263 s here and 276 s on main against 240; s027-set, which comes and goes on a busy machine); preview only, never production.
+decision: "Verdict applied and merged". Verdict PASS on 2e010e84, merged as 8a94ebbd at 17:34 UTC. S-039 and S-040 are on main. The deploy of the preview waits for the owner's own approval.
+licenses_next: the preview deploy, by the owner; then the gaps plan, S-036 with S-037
+options_considered: none
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27; words above)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0260 — The gaps plan's pull request also changes the list job's file and the desk's operating notes
+date: 2026-12-27
+type: reading
+supersedes: []
+spec: S-036
+scope: P-005
+expires: never
+extends_scope: .github/workflows/desk-ready-list.yml, docs/handover/desk-operations.md
+asked: The scope check refuses two files that S-036's areas don't list as the Builder's: the job that makes the ready-made list, and the operating notes. Do they belong to the plan?
+decision: Yes. S-036 names the job's file as "outside the Builder's lane" and as one to put to the owner (specs/S-036.md:179), and what it asks of the job can't be done without it. The notes say how the new small file is made, read and cleared. Nothing of the job runs before the owner's verdict on that pull request.
+licenses_next: the gaps plan's pull request
+options_considered: none
+decided_by: orchestrator (the plan's own words; the owner decides on the job's file with the verdict)
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0261 — The words for checks that aren't read; a phone without a ready-made list; one more older test file for the gaps plan
+date: 2026-12-27
+type: ruling
+supersedes: [L-0240]
+spec: S-036
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-035/s035-cards.test.mjs
+asked: "Do you approve (1) the three lines of text for checks that aren't read or recorded, (2) leaving some steps out on a phone without a ready-made list, and (3) changing the older card test so that one row may differ?" The texts: "Checks and deploys aren't read yet."; "The checks of 20 pull requests aren't read yet. Their rows don't say so."; "No checks are recorded for it, as read at 18 Dec, 11:56 am." Told with 2: such a phone sees only the newest commit of each branch, so it can miss "A spec is frozen" or date it late, and can miss pull requests closed without a merge in the operating model; showing all takes 58 more requests to GitHub for Service-Desk alone. Told with 3: the test still counts a session as at work after 24 quiet hours, and the plan says it isn't; only that one row may differ, and only when the records hold no session within 24 hours.
+decision: "Yes to all". The three texts stand. The full steps come back with the next ready-made list. The test changes as in 7e08583f. S-039 is done and on main (#636), so L-0240 is closed here; its words stand in it.
+licenses_next: the gaps plan's pull request
+options_considered: 2: reading every branch too, which makes that opening slower
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes to all")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0262 — Three more older tests change: the request count, the keyboard's order and the jump's wait
+date: 2026-12-27
+type: ruling
+supersedes: [L-0251]
+spec: S-036
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-025/s025-git.mjs, tests/acceptance/S-025/s025-reads.test.mjs, tests/acceptance/S-027/s027-jumps-lib.mjs
+asked: "do you approve changing the three older tests: (1) requests, (2) keyboard and (3) jump?" Told with 1: the timeline now shows each library fact as a step, and the test counts those files too; the limit for each file stays the same, one request too many still fails, and Service-Desk's first opening without a list asks for 5,080 requests instead of 4,622. Told with 2: the "What the words mean" link comes last, because the icons move to the page's end; all other stops stay. Told with 3: the test waits for the list, up to 60 seconds instead of 20, before it judges where a tap landed; the wrong row, or none, still fails.
+decision: "Yes". 1 changes as in b8a41aed and 3 as in acb5578c, with the gaps plan. 2 changes as in 419d51b3 (tests/acceptance/S-035/s035-look.test.mjs), with S-041. S-040 is done and on main (#636), so L-0251 is closed here; its words stand in it, S-041's approval in L-0255 and the third button's in L-0253.
+licenses_next: the gaps plan's pull request; S-041's after it
+options_considered: 1: leaving the library facts out on a phone without a ready-made list
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0263 — The processor chart is read on the new preview, not before the other two projects' list jobs
+date: 2026-12-27
+type: ruling
+supersedes: [L-0192]
+scope: P-005
+expires: never
+asked: "do you approve moving the processor chart reading to right after the new preview is deployed, so that Model-Lab's and Personal-Org-Operating-Model's list jobs can merge before it?" Told with it: the server passes the lists on without opening them, so a reading now says little about these two merges; the new desk makes more calls, so there the chart tells something; the stop stays.
+decision: "Yes I approve". Both list jobs may go to the owner after the gaps plan's merge, before the preview deploy. The owner's chart is read right after that deploy. Still in force from L-0192: an occasional call over 10 ms is accepted; calls that go over regularly, or one that Cloudflare refuses, are a stop; the desk's other calls over 10 ms are settled before anything goes live (L-0157); the plain map's recording is owed; L-0188's measured times and dates.
+licenses_next: the three list job merges after the gaps plan's; then the preview deploy; then the chart
+options_considered: the reading first, with both merges and the deploy waiting for it
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-27: "Yes I approve")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0264 — The owner accepts Model-Lab's first rows at 6.0 seconds on a weak signal for the gaps plan's build
+date: 2026-12-28
+type: ruling
+supersedes: [L-0203, L-0241]
+spec: S-036
+scope: P-005
+expires: never
+asked: "do you approve A, accepting Model-Lab's first rows at 6.0 seconds on a weak signal for this build only?" S-036 AC8 and S-037 AC1 allow 5.5, and AC8 lets nothing go to the owner for merging while a row misses. Told with it: today's desk takes 5.6 and misses too; at most 0.7 seconds is the test tool's own; every other row is within its limit, three of them narrowly; Service-Desk gets a little slower but for its whole list on a weak signal, 2.2 seconds sooner; the measuring tool was changed after the first times missed, with both sets shown; the grey is no shorter until S-038. A: accept it for this build; the limit stays 5.5; the owner checks Model-Lab on the iPhone after the preview is deployed. B: change the desk's code first.
+decision: "Yes a is approved". The gaps plan's pull request may go to the owner and be merged with this row at 6.0. The limit stays 5.5 seconds for every later build. From L-0203: its own acceptance was for S-032's build alone, and its test change is made. L-0241 is done: its 24 saves stand by name in governance/SURFACES.md.
+licenses_next: the gaps plan's pull request put to the owner; the look at Model-Lab on the iPhone after the preview's deploy
+options_considered: unpack the list before the desk's code is in, which a real phone would hardly notice
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Yes a is approved")
+proposed_by: chief-of-staff
+reversibility: reversible

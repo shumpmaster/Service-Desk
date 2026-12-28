@@ -105,6 +105,30 @@ test('S-041 J1: left beside the icons, the page is put back there by a reload: a
   }, { fresh: false });
 });
 
+test('S-041 AC2: a redraw that takes a plan row away above the pointer, or the row at the pointer itself, moves nothing the owner is reading; one below it, or a new one above, no more', async () => {
+  const plan = (ids) => world({ 'docs/projects/P-001.md': `# P-001\n\n## 3. The plan\n${ids.map((id) => `- The thing ${id} (${id}) · done when it is · phase: Build`).join('\n')}\n\n## 4. Next\n` });
+  const row = (id) => `[data-ahk="ms:${id}"]`;
+  for (const [what, first, then, at, holds] of [
+    ['a row above it goes', ['M1', 'M2', 'M3', 'M4'], ['M2', 'M3', 'M4'], 'M3', 'M3'],
+    ['two above it go', ['M1', 'M2', 'M3', 'M4'], ['M3', 'M4'], 'M4', 'M4'],
+    ['one comes above it', ['M2', 'M3'], ['M1', 'M2', 'M3'], 'M3', 'M3'],
+    ['one below it goes', ['M1', 'M2', 'M3', 'M4'], ['M1', 'M2', 'M3'], 'M2', 'M2'],
+    ['its own row goes: the nearest that stands, here the one below', ['M1', 'M2', 'M3', 'M4'], ['M1', 'M2', 'M4'], 'M3', 'M4'],
+    ['its own row and the one above it go', ['M1', 'M2', 'M3', 'M4'], ['M1', 'M4'], 'M3', 'M4'],
+  ]) {
+    await live(memoryStore(), ({ dom, open, q, scroll, set, marked }) => {
+      Object.defineProperty(set, 'plan', { get: () => 60 + 100 * dom.document.querySelectorAll('.tl-ahead [data-ahk]').length }); // each of its rows 100 px, as many as it draws
+      const top = (id) => Math.round(q(row(id)).getBoundingClientRect().top - centreY(dom.window, dom.document));
+      open(plan(first));
+      scroll(top(at) + 70); // the pointer 70 px down the row: nearer the one below it
+      assert.deepEqual(marked(), [`ms:${at}`], what);
+      const was = top(holds);
+      open(plan(then));
+      assert.equal(top(holds), was, `${what}: what the owner reads moved`);
+    });
+  }
+});
+
 const CHECKS = { checks: { value: null, first: null, state: 'waiting', tipOf: () => null } }; // so the icons' line is there
 /** `live`, with the icons' line measured: 18 px for each line its words take (`draw`), or the least its own style says. `go` opens an address as the desk does. */
 async function measured(run) {

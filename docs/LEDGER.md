@@ -3825,3 +3825,17 @@ options_considered: Cloudflare's paid plan, which allows more time a call but co
 decided_by: chief-of-staff
 proposed_by: builder
 reversibility: reversible
+
+## L-0270 — Cloudflare refused none of the preview's calls that morning
+date: 2026-12-28
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Did Cloudflare refuse any of the new preview's calls (left open in L-0268 and L-0269)?
+decision: None in the range shown. The owner's two screenshots (6:55 their time) show 47 calls that succeeded, 0 errors and 0 over the processor limit, though the slowest call took 52.0 ms. Over the whole range half took 5.0 ms or less and three in four 5.3 or less. A later moment, the last on the chart, has every line near 5 ms. So the slow calls are let through today; that isn't a promise, since Cloudflare says it stops a server that goes over consistently (L-0191). L-0269 stands: production waits for the mend. The preview goes on.
+licenses_next: the mend's plan, S-047, to the owner after the Critic's reading
+options_considered: none; a reading
+decided_by: chief-of-staff
+proposed_by: chief-of-staff
+reversibility: reversible

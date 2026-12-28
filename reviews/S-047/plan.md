@@ -1,7 +1,7 @@
 Verdict: PASS
 Outcome: The frozen plan is right for its size, can be tested as written, and says plainly what it won't mend. The owner approved it on 28 December 2026 with A for both questions (L-0273).
 
-File: specs/S-047.md, the text at 3286967b, which the owner approved; the freeze follows this review
+File: specs/S-047.md, the text at 3286967b (kept on the working branch claude/happy-hypatia-m52noj), which the owner approved. I wrote this PASS after its first freeze, cd2a0f02, which is the text I read. The freeze was made again at d607526f, after this review was filed, because the gate wants the review first; `git diff` shows the text unchanged.
 
 **Must-fix points:** none left.
 

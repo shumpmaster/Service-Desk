@@ -1,7 +1,7 @@
 Verdict: PASS
 Outcome: The plan matches what the owner chose from pictures (L-0274), can be tested as written, and names the older rules and locked tests it changes.
 
-File: specs/S-049.md, draft 2 at 6caaf652, with two small additions of mine at 5143ec83, the text the owner approved (kept on the working branch claude/happy-hypatia-m52noj); the freeze follows this review. The owner's approval: L-0275.
+File: specs/S-049.md, draft 2 at 6caaf652, which I passed, with two small additions of mine at 5143ec83, the text the owner approved (kept on the working branch claude/happy-hypatia-m52noj). The owner's approval: L-0275. The freeze was made again at 239850bc, after this review was filed, because the gate wants the review first; between the first freeze, 88d077f3, and this one `git diff` shows the text unchanged.
 
 **Must-fix points:** none left.
 

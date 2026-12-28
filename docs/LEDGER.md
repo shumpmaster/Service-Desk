@@ -3939,3 +3939,17 @@ options_considered: the mend inside #640
 decided_by: chief-of-staff
 proposed_by: builder
 reversibility: reversible
+
+## L-0278 — #640 is merged; no pull request may merge with the locked-plan check red
+date: 2026-12-28
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner's verdict on #640 (the plan's end says it once; an older test repaired; plans S-047 and S-049 frozen).
+decision: "Verdict applied and merged". PASS, merged at 15:35 UTC as 1767cb4a. L-0276 is used up: no other forced push rests on it. A rule it repeats from L-0247 has no end date and stands here so that it isn't lost with it: no pull request may merge while `spec_check frozen` is red.
+licenses_next: S-047's build and the plan row's mend, in one pull request
+options_considered: none; a reading
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Verdict applied and merged")
+proposed_by: chief-of-staff
+reversibility: reversible

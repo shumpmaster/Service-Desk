@@ -92,17 +92,18 @@ export function createPageStore(idb = typeof indexedDB !== 'undefined' ? indexed
   }));
   const load = (name) => run('readonly', (s) => s.get(String(name))).then((v) => (v && typeof v === 'object' ? v : null), () => null);
   const put = (name, value) => run('readwrite', (s) => s.put(value, String(name))).then(() => true, () => false);
-  let full = false; // the lists had to go in this opening
+  let full = false; // the lists had to go in this opening: none is kept again, from before the first goes
   const dropTrees = () => run('readwrite', (s) => {
     const all = s.getAllKeys();
-    all.onsuccess = () => { for (const k of all.result) if (IS_TREE.test(String(k))) { full = true; s.delete(k); } };
+    all.onsuccess = () => { for (const k of all.result) if (IS_TREE.test(String(k))) s.delete(k); };
   }).catch(() => {});
   return {
     load,
     save: async (name, value) => {
       if (await put(name, value)) return true;
+      full = true;
       await dropTrees();
-      return full ? put(name, value) : false;
+      return put(name, value); // whether or not a list was here to go: another tab may have taken them away
     },
     loadTree: (project) => load(treeName(project)),
     saveTree: async (project, value) => !full && put(treeName(project), value),

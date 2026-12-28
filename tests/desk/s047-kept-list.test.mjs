@@ -102,12 +102,19 @@ test('a list that comes after half a second stands aside: the check asks as on a
   o.desk.stop();
 });
 
-/** A phone's store with room for `room.n` entries, enough of a browser's for createPageStore. */
-function phone(rows, room) {
+/** A phone's store with room for `room.n` entries, enough of a browser's for createPageStore. `on(op)` is told of each look at the names, as it is asked. */
+function phone(rows, room, on = () => {}) {
+  let last = Promise.resolve(); // one transaction after another, as a browser does with those that write
   const db = { createObjectStore() {}, transaction() {
-    const undo = new Map(rows); const tx = { error: null }; let left = 0; let bad = false;
-    const ask = (f) => { left += 1; const r = {}; setImmediate(() => { if (bad) return; r.result = f(); if (r.onsuccess) r.onsuccess(); left -= 1; if (rows.size > room.n) { bad = true; rows.clear(); for (const [k, v] of undo) rows.set(k, v); tx.error = new Error('no room'); tx.onabort(); } else if (!left) tx.oncomplete(); }); return r; };
-    tx.objectStore = () => ({ get: (k) => ask(() => rows.get(k)), put: (v, k) => ask(() => { rows.set(k, v); }), delete: (k) => ask(() => { rows.delete(k); }), getAllKeys: () => ask(() => [...rows.keys()]) });
+    const before = last; let end; last = new Promise((k) => { end = k; });
+    const tx = { error: null }; let undo = null; let left = 0; let over = false;
+    const finish = (how) => { over = true; end(); tx[how](); };
+    const ask = (f) => { left += 1; const r = {}; before.then(() => setImmediate(() => {
+      if (over) return;
+      undo ||= new Map(rows); r.result = f(); if (r.onsuccess) r.onsuccess(); left -= 1;
+      if (rows.size > room.n) { rows.clear(); for (const [k, v] of undo) rows.set(k, v); tx.error = new Error('no room'); finish('onabort'); } else if (!left) finish('oncomplete');
+    })); return r; };
+    tx.objectStore = () => ({ get: (k) => ask(() => rows.get(k)), put: (v, k) => ask(() => { rows.set(k, v); }), delete: (k) => ask(() => { rows.delete(k); }), getAllKeys: () => { on('getAllKeys'); return ask(() => [...rows.keys()]); } });
     return tx;
   } };
   return { open() { const r = {}; setImmediate(() => { r.result = db; r.onsuccess(); }); return r; } };
@@ -124,4 +131,20 @@ test('no room: the kept lists go, the record is saved, and no list is kept again
   assert.equal(await s.saveTree('One', {}), false);
   const t = createPageStore(phone(new Map([['One#page-v4', {}]]), { n: 1 }));
   assert.equal(await t.save('Two#page-v4', {}), false);
+});
+
+test('no room, one tab: a list another project saves while the lists go doesn\'t take the room back before the record is saved', async () => {
+  const rows = new Map([['One#tree-v1', {}]]); let late = null; let s;
+  s = createPageStore(phone(rows, { n: 1 }, (op) => { if (op === 'getAllKeys') late ||= s.saveTree('Two', {}); }));
+  assert.equal(await s.save('One#page-v4', {}), true);
+  assert.ok(late, 'the setting: no list was saved meanwhile');
+  assert.equal(await late, false);
+  assert.deepEqual([...rows.keys()], ['One#page-v4']);
+});
+
+test('no room, two tabs: the other tab takes the lists away first; this one finds none and saves its record once more all the same', async () => {
+  const rows = new Map([['One#tree-v1', {}]]);
+  const s = createPageStore(phone(rows, { n: 1 }, (op) => { if (op === 'getAllKeys') rows.delete('One#tree-v1'); }));
+  assert.equal(await s.save('One#page-v4', {}), true);
+  assert.deepEqual([...rows.keys()], ['One#page-v4']);
 });

@@ -179,9 +179,10 @@ Cloudflare's free plan allows 10 ms a call. While someone opens a project's page
 ### The file list each phone keeps
 Since S-047 a phone keeps each project's list of files from GitHub, so opening the desk doesn't fetch it again while main stands still. It is no ready-made list: the phone makes it itself, and nothing is drawn from it until that opening's check says that main is where the list was made.
 
-- **Where it is:** in the phone's `desk-page-reads` store, beside the page's records, under `<project>#tree-v1`. There is one for each project, never for the portfolio.
+- **Where it is:** in the phone's `desk-page-reads` store, beside the page's records, under `<project>#tree-v1`. There is one for each project, and one for the portfolio (`portfolio#tree-v1`) once its page has been opened. Home's own read of the portfolio keeps none.
+- **Signing out doesn't clear what a phone keeps,** these lists included. That is as before S-047.
 - **When the phone is short of room**, the kept lists are deleted so that the page's records can be saved. No message shows; the next opening fetches the lists again.
 - **When a list is damaged, or takes more than half a second to read,** the phone fetches it again.
 - **Every time main moves, the whole list is fetched again.**
-- **To undo it,** put the desk's earlier code back. The older code ignores the kept lists, so nothing has to be cleared from a phone.
+- **To undo it,** put the desk's earlier code back. The older code ignores the kept lists, so nothing has to be cleared from a phone, but for a phone with no room left: the older code can't delete the lists, so it can't save the page's records there and reads them again at each opening. Clearing the site's data on that phone mends it.
 - **If the kept form ever changes,** give it a new number in `src/lib/store.js` and `src/lib/records.js`, and delete the old name.

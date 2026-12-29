@@ -78,3 +78,9 @@ On the desk as it was before this work (7fad378a; the folded line, the folds kep
 | `opensold`, `asks` | s049-fold-quick |
 
 `forget` means the page keeps no folds, `hoards` that it keeps those of a part that is gone, `whole` that a tab saves all it holds and undoes the other tab's folds. What the others break is in the stand-ins, at `F('<fault>')`.
+
+**Two checks mended on 29 December 2026,** after the build (83bf14ef) showed them wrong; the plan's words are unchanged, and the build was right in both.
+- **s049-fold-kept, "numbers that moved since":** the numbers never moved. The desk numbers a milestone by when its work began, and one not begun after those (S-020 AC47), while `partsOf` in s049-fold.mjs went by the plan's order, so the setting's own check passed all the same. `partsOf` now takes the numbers from the desk's own list, and the new milestone M9 has work from before M1's, so M9 is 3.1, M1 is 3.2 and M2 is 3.3. In the sample as it stands the two ways give the same numbers, so no other check was misled.
+- **s049-fold-bar, "the bar comes and goes":** it took the page's scroll for the list's place, so earlier rows coming in above, which the scroll makes up for, read as a jump of 400 px. It now follows the row at the pointer from picture to picture on the screen, less the finger's own way.
+
+Planted on the build: folds kept by number, and by name, red; a jump of 44 or of 3 px as the bar comes and goes, by the scroll, by the page's height or by the list's own place, red; a load that leaves the row read 60 px off, red. The stand-in's own `barmoves` now moves the list itself: before, the page's scroll made up for it, and no eye saw it.

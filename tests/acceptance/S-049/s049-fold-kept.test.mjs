@@ -3,7 +3,7 @@
 // 2026-12-28), before any work exists. The folds are taken to be kept in the phone's own store (localStorage).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, slow, phone, remake, newer, planDoc, P, SD } from './s049-fold.mjs';
+import { world, slow, phone, remake, newer, before, planDoc, P, SD } from './s049-fold.mjs';
 import { few } from './s049-ring.mjs';
 
 const FIRST = ['1', '3', '3.2', '4']; const id = (w, n) => w.steps.find((x) => x.n === n).id; const opens = async (s) => (await s.opens()).sort();
@@ -44,9 +44,9 @@ test('S-049 AC7, J2: the folds kept', { concurrency: 1 }, async (t) => {
   });
 
   await t.test('AC7, J2: numbers that moved since, and two milestones of one name: the folds go with the part\'s own id; a part that is gone is forgotten', async () => {
-    const s = await p.at(P(SD)); await s.choose('3.2', false); await s.choose('3.1', true); await s.choose('4.1', true); const doc = planDoc(w); const m1 = doc.match(/^- The first sample milestone .*$/m)[0]; const last = 'docs/projects/P-004.md'; const launch = planDoc(w, last); const m5 = launch.match(/^- The launch sample milestone .*$/m)[0]; const more = m1.replace('(M1)', '(M9)').replace(/ · reached:.*$/, ''); await remake(w, { 'docs/projects/P-001.md': doc.replace(m1, `${more}\n${m1}`), [last]: launch.replace(m5, m5.replace('(M5)', '(M12)').replace('The launch', 'Another launch')) });
+    const s = await p.at(P(SD)); await s.choose('3.2', false); await s.choose('3.1', true); await s.choose('4.1', true); const doc = planDoc(w); const m1 = doc.match(/^- The first sample milestone .*$/m)[0]; const last = 'docs/projects/P-004.md'; const launch = planDoc(w, last); const m5 = launch.match(/^- The launch sample milestone .*$/m)[0]; const more = m1.replace('(M1)', '(M9)').replace(/ · reached:.*$/, ''); const moved = doc.replace(m1, `${more}\n${m1}`); await before(w, moved, { [last]: launch.replace(m5, m5.replace('(M5)', '(M12)').replace('The launch', 'Another launch')) });
     assert.deepEqual([w.part('M1').n, w.part('M2').n, w.part('M9').n, !!w.part('M5')], ['3.2', '3.3', '3.1', false], 'the setting: the numbers have not moved'); const z = await s.reopen(P(SD)); const o = await opens(z); assert.ok(o.includes('3.2'), `M1, opened as 3.1, is 3.2 now and is folded: ${o}`); assert.ok(!o.includes('3.3') && !o.includes('3.1'), `M2, folded as 3.2, or the new M9, which has M1's name and was never touched, stands open: ${o}`);
-    await remake(w, { 'docs/projects/P-001.md': doc, [last]: launch }, 'Change the sample plan back'); const y = await z.reopen(P(SD)); assert.deepEqual(await opens(y), ['1', '3', '3.1', '4'], 'M5, gone and come back, must stand as the first time, and M1 and M2 as the owner left them'); await y.page.close();
+    await remake(w, { [last]: launch }, 'Bring the launch milestone back'); const y = await z.reopen(P(SD)); assert.deepEqual(await opens(y), ['1', '3', '3.2', '4'], 'M5, gone and come back, must stand as the first time, and M1 and M2 as the owner left them'); await y.page.close();
   });
   assert.deepEqual(p.errors, []);
 });

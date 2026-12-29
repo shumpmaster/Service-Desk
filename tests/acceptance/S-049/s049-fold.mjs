@@ -2,7 +2,8 @@
 // of the headings and the bar as drawn; and the owner's taps. Apart from the ring's (s049-lib.mjs), which may land alone.
 // Check author, from specs/S-049.md (frozen 2026-12-28), before any work exists. Not a test file.
 import assert from 'node:assert/strict';
-import { makeSet } from '../S-027/s027-set.mjs';
+import { makeSet, read } from '../S-027/s027-set.mjs';
+import { spec as specDoc } from '../S-027/s027-projects.mjs';
 import { startLine } from '../S-032/s032-line.mjs';
 import { bytesToHead } from '../S-032/s032-file.mjs';
 import { lengthen } from '../S-032/s032-samples.mjs';
@@ -13,20 +14,26 @@ export * from './s049-lib.mjs';
 const STATES = /^(Reached|In progress|Not begun|Planned|Gate passed)/;
 const DAY = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Chicago', day: 'numeric', month: 'short' });
 export function days(at) { if (!at.length) return ''; const [a, b] = [Math.min(...at), Math.max(...at)].map((d) => DAY.format(new Date(d))); if (a === b) return a; return a.split(' ')[1] === b.split(' ')[1] ? `${a.split(' ')[0]} to ${b}` : `${a} to ${b}`; }
-// The parts as the plan's file has them, numbered as the desk numbers them: phases one to four, milestones in their order.
+// The parts as the plan's file has them, with the numbers the desk's own list gives them: phases one to four, a milestone by
+// when its work began, and one not begun after those, in the plan's order (S-020 AC47).
 const PHASES = ['Discovery', 'Design', 'Build', 'Launch'];
 export function partsOf(w) {
+  let levels = []; const walk = (y) => { if (!y || typeof y !== 'object') return; if (Array.isArray(y) && y.length > levels.length && y[0] && typeof y[0] === 'object' && 'item' in y[0] && 'code' in y[0]) levels = y; Object.values(y).forEach(walk); }; walk(read(w.set.list)); const numberOf = (code) => (levels.find((l) => l.code === code) || {}).number;
   const doc = git(w.sd.dir, ['ls-tree', '--name-only', 'main', 'docs/projects/']).trim().split('\n').map((f) => git(w.sd.dir, ['show', `main:${f}`])).join('\n'); const l = []; const open = new Set(['701', ...Object.entries(w.x.pulls).filter(([, p]) => p.how === 'open').map(([n]) => n)].map((n) => `${REPO}/pull request/${n}`));
   const add = (n, kind, id, name, state) => { const own = w.steps.filter((s) => inside(s.n, n)); l.push({ n, kind, id, name, state, own: own.length, waits: own.filter((s) => open.has(s.id)).length, days: days(own.map((s) => s.at).filter(Boolean)) }); };
-  for (const [i, phase] of PHASES.entries()) { const ms = [...doc.matchAll(/^- (.+?) \((M\d+)\) · .*?phase: (\w+)(.*)$/gm)].filter((m) => m[3] === phase); if (!ms.length || !w.steps.some((s) => inside(s.n, String(i + 1)))) continue; add(String(i + 1), 'phase', phase, phase, i === 0 ? 'Gate passed' : null); l.at(-1).count = ms.length;
-    for (const [k, m] of ms.entries()) { const n = `${i + 1}.${k + 1}`; const own = w.steps.some((s) => inside(s.n, n)); add(n, 'milestone', m[2], m[1], / · reached: /.test(m[4]) ? 'Reached' : !own ? 'Not begun' : m[2] === 'M2' ? 'In progress' : null); } }
-  if (l.some((q) => q.n === '3.2') && w.steps.some((s) => s.n.startsWith('3.2.1.'))) add('3.2.1', 'sprint', 'PR #710', w.x.pulls[710].title, null); return l; // null: no state is asked of it, and one of the desk's own may stand there
+  for (const [i, phase] of PHASES.entries()) { const ms = [...doc.matchAll(/^- (.+?) \((M\d+)\) · .*?phase: (\w+)(.*)$/gm)].filter((m) => m[3] === phase); const begun = ms.filter((m) => numberOf(m[2])); let last = begun.length; if (!ms.length || !w.steps.some((s) => inside(s.n, String(i + 1)))) continue; add(String(i + 1), 'phase', phase, phase, i === 0 ? 'Gate passed' : null); l.at(-1).count = ms.length;
+    for (const m of ms) { const n = numberOf(m[2]) || `${i + 1}.${last += 1}`; const own = w.steps.some((s) => inside(s.n, n)); add(n, 'milestone', m[2], m[1], / · reached: /.test(m[4]) ? 'Reached' : !own ? 'Not begun' : m[2] === 'M2' ? 'In progress' : null); } }
+  const sprint = numberOf('PR #710'); if (sprint) add(sprint, 'sprint', 'PR #710', w.x.pulls[710].title, null); return l; // null: no state is asked of it, and one of the desk's own may stand there
 }
 export async function world(t, o = {}) { const w = await base(t, { fold: true, ...o }); w.parts = partsOf(w); w.part = (id) => w.parts.find((q) => q.id === id); return w; }
 // The sample's records changed on main and the ready list made again, as the job does.
 export async function remake(w, files, words = 'Change the sample plan') { if (files) w.commit(SD, files, words); w.set = await makeSet(w.sd, { pulls: pullsFor(w.gh, SD) }); w.ready(); w.steps = stepsOf(w.set); w.parts = partsOf(w); for (const p of w.told || []) await p.tellSteps().catch(() => {}); /* a phone put away by now */ }
 // A newer step inside the milestone Discovery began with, just now, as the agents commit one.
 export function newer(w) { const m = maker(w.sd, w.gh, SD, 950); const h = (w.now() - 120000 - FIRST) / HOUR; m.record(h, { 'research/s049-1-memo.md': '# A newer memo\n\nMilestone: M6\n\nNewer.\n' }, 'Discovery sample work, later', { spec: 'S-006' }); m.done(); w.moved(SD); }
+// A milestone whose work began before any other's in Build, though its records come only now: it is 3.1, and M1 and M2 move on.
+export async function before(w, plan, files) {
+  const at = (Math.min(...w.steps.filter((s) => s.n.startsWith('3.')).map((s) => s.at)) - FIRST) / HOUR; const m = maker(w.sd, w.gh, SD, 960); m.record(at - 5, { 'specs/S-009.md': specDoc('S-009', 'An early sample').replace('milestones: M1', 'milestones: M9') }, 'File the early sample', { spec: 'S-009' }); m.record(at - 4, { 'research/s049-9-memo.md': '# An early memo\n\nMilestone: M9\n\nEarly.\n' }, 'Early sample work', { spec: 'S-009' }); m.done(); w.moved(SD); await remake(w, { 'docs/projects/P-001.md': plan, ...files });
+}
 export const planDoc = (w, f = 'docs/projects/P-001.md') => git(w.sd.dir, ['show', `main:${f}`]);
 // The same desk with a longer list, whose file stops right after its head until `w.line.go()` (S-032's line).
 export async function slow(t) {
@@ -59,7 +66,10 @@ const reader = () => {
     y: (n) => { const e = F.part(n); return e ? (e.matches('details') ? control(e) : e.querySelector('.hd') || e).getBoundingClientRect().y : null; },
     fits: (n) => { const e = F.part(n); const r = (e.matches('details') ? control(e) : e).getBoundingClientRect(); return { y: r.y, b: r.bottom, pointer: B.pointer() }; },
   };
-  let on = null; const port = new MessageChannel(); port.port1.onmessage = () => { if (on) on.l.push(on.f()); }; F.watch = (n) => { on = { l: [], f: () => ({ y: F.y(n), at: (window.__r.at() || {}).n, scroll: scrollY, bar: !!F.bar(), open: F.part(n) ? F.read(F.part(n)).open : null }) }; const f = () => { if (!on) return; port.port2.postMessage(0); requestAnimationFrame(f); }; requestAnimationFrame(f); }; F.watched = () => { const l = on ? on.l : []; on = null; return l; };
+  // What the eye sees: how far the row at the pointer has moved on the screen since the picture before, but for the finger's
+  // own way (the drag's wheel). Rows that come in above, and the scroll that makes up for them, are no move.
+  let way = 0; addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) <= 60) way += e.deltaY; /* a drag tells its whole length first, then its steps */ }, { capture: true, passive: true }); let held = null; const slid = () => { const c = document.querySelector('.is-centre'); const e = c && (c.closest('[data-event]') || c.closest('.tl-lv')); const find = (h) => (h.id ? document.querySelector(`[data-k="tl-list"] [data-event="${CSS.escape(h.id)}"]`) : F.part(h.n)); const top = (x) => (x.matches('.tl-lv') ? x.querySelector('.hd') || x : x).getBoundingClientRect().y; let d = 0; if (held) { const x = find(held); d = x && vis(x) ? top(x) - held.y + way - held.way : null; } held = e ? { id: e.dataset.event || null, n: e.dataset.row, y: top(e), way } : null; return d; };
+  let on = null; const port = new MessageChannel(); port.port1.onmessage = () => { if (on) on.l.push(on.f()); }; F.watch = (n) => { held = null; on = { l: [], f: () => ({ slid: slid(), tall: document.documentElement.scrollHeight, y: F.y(n), at: (window.__r.at() || {}).n, scroll: scrollY, bar: !!F.bar(), open: F.part(n) ? F.read(F.part(n)).open : null }) }; const f = () => { if (!on) return; port.port2.postMessage(0); requestAnimationFrame(f); }; requestAnimationFrame(f); }; F.watched = () => { const l = on ? on.l : []; on = null; return l; };
 };
 
 // What is wrong with a folded line, for a part as the records have it. `o`: how the page is: `grey` while it checks, `whole` once the list is all in.

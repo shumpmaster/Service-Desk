@@ -44,13 +44,16 @@ The plan leaves these open. The orchestrator agreed all seven on 28 December 202
 ## Measured, not tested
 AC10's times, on a machine doing nothing else, once, for the finished work:
 
-`S018_CLONES=<folder> S037_SMALL=<folder> node tests/acceptance/S-049/s049-measure.mjs`
+`S018_CLONES=<folder> S037_SMALL=<folder> S029_TOOL=<folder> node tests/acceptance/S-049/s049-measure.mjs`
 
-`S018_CLONES` holds the clones of the three projects and the portfolio, `S037_SMALL` S-036's small files (S-037's README). The code before is main at 7366e81e; `S049_BASE` names another, for a later build. `--only limits`, `unfolded` or `turns` runs a part, and `--project`, `--signal`, `--runs` and `--rounds` narrow it. The turns keep three desks ready at once and need about 2 GB in TMPDIR, whose path must be short (Chromium's own limit). It ends with 1 when something is missed, and with 2 when the turns can't tell.
+`S018_CLONES` holds the clones of the three projects and the portfolio, `S037_SMALL` S-036's small files (S-037's README), and `S029_TOOL` the joining tool, esbuild, in the version the deploy pins (S-029's README; not needed where `.github/deploy-tools` is installed). The code before is main at 7366e81e; `S049_BASE` names another, for a later build. `--only weight`, `limits`, `unfolded` or `turns` runs a part, and `--project`, `--signal`, `--runs` and `--rounds` narrow it. The turns keep three desks ready at once and need about 2 GB in TMPDIR, whose path must be short (Chromium's own limit). It ends with 1 when something is missed, and with 2 when the turns can't tell.
 
+**Everything is measured as the deploy sends it.** The desk's sources never go to a phone: the deploy first joins them, by `node src/tools/join.mjs --write --tool <esbuild>` (.github/workflows/desk-deploy.yml). So this script lays a fresh copy of this work's commit and one of the code before in one folder, and joins each by its own commit's join, before it opens or weighs anything. If a join doesn't say PASS, it stops and measures nothing. `src` must be committed.
+
+- **weight:** the page's own files that went out in one opening of each copy, as Cloudflare compresses them (brotli, level 4: S-027/s027-edge.mjs). This work's may be 4,096 bytes larger. Weighed before joining, the sources give a larger figure that no phone ever meets.
 - **limits:** S-036 AC8's, medians of five, but for two rows: the first rows of Model-Lab and of the operating model on a weak signal have no seconds of their own any more (the owner's rule, L-0282). All others stay.
-- **unfolded:** the same limits on a phone that remembers every part unfolded and holds nothing else. It opens each part by its own control, then finds what in the phone's store remembers it.
-- **turns:** those two rows, **no slower than the code before, timed in turns on one day.** Each round opens this work, the code before, and this work on the phone that remembers every part unfolded, as AC10 holds it to the same. The first to go changes each round, and one opening of each goes before, uncounted. Both codes are fresh copies in one folder; `src` must be committed. The page's code, as Cloudflare compresses it, may be 4,096 bytes larger than before.
+- **unfolded:** the same limits on a phone that remembers every part unfolded and holds nothing else. It opens each part by its own control, then finds what in the phone's store remembers it. The operating model's list has no parts to fold today, so there it is the same page once more.
+- **turns:** those two rows, **no slower than the code before, timed in turns on one day.** Each round opens this work, the code before, and this work on the phone that remembers every part unfolded, as AC10 holds it to the same. The first to go changes each round, and one opening of each goes before, uncounted.
 
 **How "no slower" is judged. Settled on 29 December 2026, before any timing of this build:**
 - **16 rounds** for each project. Each gives one difference, now less before, so what slows the machine for a while falls on both.

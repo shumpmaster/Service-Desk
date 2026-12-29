@@ -64,11 +64,14 @@ if (ONLY.includes('turns')) {
   // falls on all alike. One opening of each goes first and isn't counted.
   const SIDES = { now: (q) => side(here, q), before: (q) => side(was, q, clean), unfolded: (q) => side(here, q, { S049_UNFOLDED: '1' }) }; const names = Object.keys(SIDES); const t0 = Date.now();
   for (const repo of TURNS.filter((x) => PROJECTS.includes(x))) {
-    const got = { now: [], before: [], unfolded: [] }; const run = {}; for (const n of names) { run[n] = SIDES[n](repo); await run[n].open(600); /* one side is made at a time, and opened once, uncounted */ } let left = ['now', 'unfolded'];
+    const got = { now: [], before: [], unfolded: [] }; const run = {}; let left = ['now', 'unfolded'];
+    // Rows that never show are no time to reckon with. In this work that is a miss, and that side's turns end; in the code before, the setting is broken.
+    const turn = async (n, most) => { const { rows } = await run[n].open(most); if (rows !== Infinity) return rows; if (n === 'before') throw new Error(`the setting is broken: the code before never showed ${repo}'s first rows, so there is nothing to compare with`); bad = 1; left = left.filter((x) => x !== n); console.log(`MISSED: ${repo}'s first rows${n === 'unfolded' ? ', every part unfolded,' : ''} never showed, in opening ${got[n].length + 2} of this work`); return rows; };
+    for (const n of names) { run[n] = SIDES[n](repo); await turn(n, 600); /* one side is made at a time, and opened once, uncounted */ }
     for (let look = 1; look <= LOOKS && left.length; look += 1) { // more turns while it can't tell, up to the last look
-      for (let i = 0; i < ROUNDS; i += 1) { const order = names.map((_, x) => names[(x + i) % 3]); if (i % 2) order.reverse(); const who = order.filter((n) => n === 'before' || left.includes(n)); for (const n of who) got[n].push((await run[n].open()).rows); console.log(`${repo}, round ${got.before.length}: ${who.map((n) => `${n} ${s1(got[n].at(-1))}`).join(', ')}`); }
-      const sec = (x) => (x === Infinity ? 1e3 : x); left = left.filter((n) => {
-        const l = got[n]; const b = got.before.slice(0, l.length); const v = judge(l.map((x, i) => sec(x) - sec(b[i]))); const last = look === LOOKS; if (v.is === 'slower') bad = 1;
+      for (let q = 0; q < ROUNDS && left.length; q += 1) { const i = got.before.length; /* the order goes on over the looks */ const order = names.map((_, x) => names[(x + i) % 3]); if (i % 2) order.reverse(); const who = order.filter((n) => n === 'before' || left.includes(n)); for (const n of who) got[n].push(await turn(n)); console.log(`${repo}, round ${got.before.length}: ${who.map((n) => `${n} ${s1(got[n].at(-1))}`).join(', ')}`); }
+      left = left.filter((n) => {
+        const l = got[n]; const b = got.before.slice(0, l.length); const v = judge(l.map((x, i) => x - b[i])); const last = look === LOOKS; if (v.is === 'slower') bad = 1;
         console.log(`${v.is === 'slower' ? 'SLOWER' : v.is === 'no slower' ? 'no slower' : last ? 'CAN\'T TELL, which is no pass' : 'can\'t tell yet, more turns'}: ${repo}'s first rows on a weak signal${n === 'unfolded' ? ', every part unfolded' : ''}, ${l.length} rounds. Now: median ${s1(mid(l))} s, from ${span(l)}. Before: median ${s1(mid(b))}, from ${span(b)}. By turns ${v.by >= 0 ? '+' : ''}${v.by.toFixed(2)}, the truth between ${v.low.toFixed(2)} and ${v.high.toFixed(2)}`); return v.is === 'unsure';
       });
     } if (left.length) unsure = 1; for (const n of names) run[n].stop(); await new Promise((r) => { setTimeout(r, 3000); }); for (const n of names) run[n].clear();

@@ -60,6 +60,8 @@ AC10's times, on a machine doing nothing else, once, for the finished work:
 - **Slower,** whatever the size, when the differences put the truth above nothing (wrong 1 time in 200 at each look). That is a miss.
 - **No slower** when they rule out a slowdown of more than **0.15 seconds** (wrong 1 time in 40 at each look).
 - **Otherwise more turns:** it looks again at 32, 48 and 64 rounds, always at all of them, and **64 is the end.** Then it says "can't tell", ends with 2, and that is **told as such and is no pass.**
+- **What a "can't tell" leads to:** the printed figures go to the owner as they are, and the owner decides. The run isn't repeated for a better answer.
+- **First rows that never show** in an opening of this work are a miss, whatever the other rounds say. If the code before never shows them, the setting is broken: the script stops and says so.
 - No round is left out, and a run isn't repeated because its answer is unwelcome. Every look prints both medians, both ranges, the difference and the bounds round it.
 - **Why 0.15:** no timing can show that two codes are exactly as fast, so some figure must be ruled out. On 28 December single openings of one code ranged over half a second, a spread of about 0.24 seconds. At that spread 0.15 is about the least that 64 rounds rule out dependably; with 0.1, the same code would end in "can't tell" about 1 time in 3. The 0.4 used before passed too much.
 - **What it catches,** worked out on made-up times of that spread:

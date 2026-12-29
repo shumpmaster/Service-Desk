@@ -14,8 +14,8 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-maker.test.mjs | AC2, AC5 and `join-test: S-038/J1`: six files, what each holds, the notes and marks in the new records' file, the list the same cut or not, a failed set still goes up and says so | nothing is cut |
 | s038-server.test.mjs | AC6 and J1: which file the server sends, and to a desk of which version | it knows no new records |
 | s038-door.test.mjs | AC2, AC3 and AC5 through the command that only prints; J2's cases again, without a page; 8 of them must go wrong with notes and guards left out | there is no such command |
-| s038-real.test.mjs | AC2 and AC5 on the three projects' own records; three points of Service-Desk's history; the notes' weight | the same |
-| s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 62 cases, each opened twice | the maker cuts nothing |
+| s038-real.test.mjs | AC2 and AC5 on the three projects' own records; three points of Service-Desk's history; Model-Lab at 40, a spec frozen since; the notes' weight | the same |
+| s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 63 cases, each opened twice | the maker cuts nothing |
 | s038-early.test.mjs | AC3, AC5, AC6 and J1, without a browser: notes that are damaged or of another version, a failed set, something unread, the requests, the log's words | the same |
 | s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files | the same |
 | s038-trial.test.mjs | AC5: the trial's own 137 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
@@ -51,9 +51,28 @@ The plan leaves these names open, so the checks fix them.
 | `rebuild --ask unknown` or `outside` | puts one question of the kind `no-such-kind`, or one outside any step. It must stop, end otherwise than with 0, and name the kind, or say "outside", with no word of a record |
 | `phone --set <folder>` | `{ steps: [{ id, row, in_list, confirmed }], all_grey, asked }`: the phone's own code, given the set's files and GitHub's answers made up from the clone. `all_grey`: the cause, or null. `asked`: `[{ what }]`, each one of main, tree, compare, text, commits of a path, branches, commit, pulls changed, pulls open |
 | `phone … --ignore notes` | the same phone with every guard off and its notes ignored |
+| `rebuild --forget steps` or `ahead` | a fault planted: a step doesn't take on the notes of another step it read, or of what was worked out ahead |
+| `phone … --forget former` or `freeze` | a fault planted: the words a changed file held before are forgotten; or the versions since the list of a spec frozen with its day not given aren't read |
 | `keys --set <folder>` | `{ answered, untold: [{ kind, key }], read_back: { notes, answers, marks }, marks, packed }`: how many keys the old records answer; those told by no mark, nor the list, nor main's tree; whether each came back as written; how many marks; the bytes that notes and marks add, packed |
 
+**In `rebuild` each step is built alone.** Nothing kept from another step's building, or worked out ahead, may be used: what a step takes from there is asked again through the door, and its own notes must answer it. Otherwise this check sees nothing.
+
+**`--forget` plants a fault in the reader or the door for the checks alone,** in the command's own process. Neither the job nor the page may be able to set it.
+
 **`row`** holds all that AC3 compares: `words` (all the row shows, but its number, main's commit in addresses, the line of what is folded in it, what waits, and the dot), `phase`, `milestone` and `sprint` (by name), `listed`, `session`, `into_main`, `folded_into`, `times`, `state`. Each stands in every row, null where there is none.
+
+## Six of S-037's cases that stopped biting
+
+They went wrong without the rule in S-037's trial, and not in the repeated one. What can be said from the plan's words alone:
+
+| Case | From the plan |
+| --- | --- |
+| a recent spec frozen, its day not given | Explained in part. The changed record is itself here, and a step whose own record changed is built afresh (AC3, point 3), so its row comes out right without the notes. The case isn't idle: at Model-Lab 40 it goes wrong when the versions since aren't read, so s038-real locks it there. |
+| third 1a, 1b, 1c: a spec frozen, changed and changed back | Not explained. AC3 keeps a newer commit grey when dated no later than the last freeze, for just this, so they ought to bite with that guard off. |
+| opener: an open pull request, its head unsigned, that names an old session | Not explained: the plan says nothing of it. |
+| a branch rewritten, one deleted, new ones at an old and a new commit | Not explained. The plan says a deleted or rewritten branch keeps grey the steps that asked for it, not that nothing goes wrong otherwise. |
+
+The reasons for those five are the Builder's to write and a reviewer's to pass. All six are among the 48 that never bit, so none counts as proof.
 
 ## The trial's cases
 
@@ -90,12 +109,12 @@ Run on 28 and 29 December 2026, on the desk's code before the build (src/ of f79
 
 | Checks | A right stand-in | Faulty ones |
 | --- | --- | --- |
-| s038-newer | 59 of 59, and the 3 new ones | `ignore` 24 red, and 2 of the 3; `guards` 9 red; `old` 59 red; `none` red wherever a share is asked |
+| s038-newer | 59 of 59, and the 4 new ones | `ignore` 24 red, and 3 of the 4; `guards` 9 red; `old` 59 red; `none` red wherever a share is asked |
 | s038-maker | 19 of 20 in one run; the last, mended in the stand-in, passes alone | each of 16 caught |
-| s038-door | 80 of 80 | each of 13 caught |
+| s038-door | 84 of 84, `forgetful` caught (the plants show nothing) | each of 13 caught |
 | s038-page | 22 of 23, twice, each in one run | each of 11 caught, and nothing else red |
 | s038-trial | all, on real history too | each of 5 caught |
-| s038-real | all three checks in the two smaller projects, and the first in Service-Desk; the rest runs out of time, as the stand-in is slow on its size | not tried |
+| s038-real | all three checks in the two smaller projects, and the first in Service-Desk; the rest runs out of time, as the stand-in is slow on its size. Model-Lab at 40, both cases | `forgetful` caught in both; the others not tried |
 
 s038-page's 23rd, the step put right, is red by design with this stand-in. **"The old records fail to come"** was red for a while: the stand-in took a refusal for the records' arrival and stopped drawing the words. The check was right.
 
@@ -108,6 +127,8 @@ s038-share ends at once today, as it should: "the maker cut nothing". s038-measu
 ## Owed
 
 - **That our own cases bite.** The 8 in s038-bites.mjs are each like one that bit in the trial, but on our small project only the Builder's code can show it. One that doesn't bite on the first run comes back to the Check author. The first list held 16; those the trial shows not to bite, or has no like of, are out.
+- **That the planted faults show.** The trial's audit planted three and its cases saw none. The checks now plant them on every run, with `--forget`, and must go red. For the first two that is AC5's own test, each step from its notes alone. For the third, a changed file's former words, it is one case: a finished plan, not here, drops a pull request as its sprint. The full reading does change a recent step's row there. That each plant shows is seen only with the Builder's code; one that doesn't comes back to the Check author, and its rule is unguarded till then.
+- **The third project breaks AC2's 1 in 20.** The trial's audit counted 12.2% of its newest steps resting on everything, in the middle, and 47.2% at most. s038-real asks the limit in all three projects, as AC2 is written, so it will be red there until the decisions' read has a key or a decision says otherwise.
 - **`*`, the kind for "everything", is unproven:** the trial left it out alone in every case and nothing went wrong, and it has no written reason. It needs a case or a reviewed reason. Six more are shown by no case and have their reason in KEYS-20.md: `l`, `ph`, `bh`, `in`, `be`, `has`.
 - **The job's red end** (AC5), after the upload and on each later run: it is a change to the three workflow files, which goes to the owner. The check is written when that change is there.
 - **The four sets of 30 points and the reader's own time:** the trial's harness runs these; nothing here does.

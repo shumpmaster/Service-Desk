@@ -5,6 +5,7 @@
 //   frees            false: too much is touched for a share to be asked; else at least half of the newest two weeks' steps
 //                    are confirmed, so that nobody passes by keeping all of it grey
 //   all              true: every step stays grey
+//   former           true: only the former words of a file that isn't here say that a recent step is touched
 import { push, onBranch, mergeNow, opened, pullOf, show, add, drop, move, git, say, specDoc, memo, verdict, lines, line, sessionFile, handover, question, answer, card, planDoc, SID, T, iso, NOW, HOUR, DAY, LARGE, SD, OWNER } from './s038-story.mjs';
 import { words } from '../S-032/s032-samples.mjs';
 
@@ -86,6 +87,8 @@ export const CASES = [
   { name: 'a frozen spec that is here, changed since the list', frees: false, newer: (s) => { change(s, 'specs/S-105.md', (t) => `${t}\nOne criterion more.\n`, { m: 12 }); change(s, 'specs/S-105.md', swap('milestones: M2', 'milestones: M1'), { m: 7 }); } },
   { name: 'a spec that is here thawed, frozen again with its day not given, and changed once more', frees: false, newer: (s) => { change(s, 'specs/S-105.md', swap('status: frozen   frozen_at: 2026-12-12', 'status: draft'), { m: 14 }); change(s, 'specs/S-105.md', swap('status: draft', 'status: frozen'), { m: 10 }); change(s, 'specs/S-105.md', (t) => `${t}\nOne criterion more.\n`, { m: 6 }); } },
   { name: 'an old spec changed, then frozen by newer commits, its day not given', newer: (s) => [change(s, 'specs/S-103.md', swap('status: frozen   frozen_at: 2026-11-05', 'status: draft'), { m: 12 }), change(s, 'specs/S-103.md', swap('status: draft', 'status: frozen'), { m: 7 })], stays: (s, x) => (id) => x.some((sha) => commitRow(sha)(id)) },
+  // ---- an old file, not here, stops telling something a recent step rests on: only its former words say so
+  { name: 'the finished plan no longer names a pull request as its sprint', former: true, newer: (s) => change(s, 'docs/projects/P-002.md', swap('sprints: PR #602', 'sprints: PR #601')) },
   // ---- many at once
   { name: 'many of them in one push after another', frees: false, newer: (s) => { for (const n of ['an old spec given another milestone', 'an old verdict changed', 'a third round of an old spec, two weeks after the second', 'a question asked in November answered now', 'a pull request opened in November merged now', 'an open branch deleted', 'today\'s session ends', 'a ledger entry put in the middle', 'a recent pull request renamed']) CASES.find((c) => c.name === n).newer(s); } },
 ];

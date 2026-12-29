@@ -37,6 +37,13 @@ describe('S-038, the door', { concurrency: 2 }, () => {
   test('AC5: with any one kind of key left out of the notes, building from the notes fails', { timeout: 1200000 }, async (t) => {
     const { s } = await given(); const { whole, re } = await noted(); const asked = [...new Set(re.steps.flatMap((x) => x.notes.map((n) => n.kind)))]; const quiet = []; for (const k of asked) { const r = await prove('rebuild', { ...moment(s), 'leave-out': k }); if (!rebuilt(whole, r, CUT).length) quiet.push(k); } const kinds = await kindsOfKey(); assert.ok(REASONED.every((k) => KINDS.includes(k))); t.diagnostic(`left out one at a time: ${asked.join(', ')}; never asked on the sample: ${kinds.filter((k) => !asked.includes(k)).join(', ') || 'none'}`); assert.deepEqual(quiet, []);
   });
+  // The trial's audit planted these three and its cases saw none (reviews/S-038/repeated-trial/_audit-round1.md, point 3).
+  for (const [what, says] of [['steps', 'the notes of another step it read'], ['ahead', 'the notes of what was worked out ahead']]) test(`AC2 and AC5: a step that doesn't take on ${says} can't be built from its own: the check sees it`, async () => {
+    const { s } = await given(); const { whole } = await noted(); assert.ok(rebuilt(whole, await prove('rebuild', { ...moment(s), forget: what }), CUT).length, 'planted, and every step still comes out of its notes: nothing guards this rule (README.md, "The command that only prints")');
+  });
+  test('AC3: a phone that forgets the words a changed file held before goes wrong: the check sees it', async () => {
+    const l = CASES.filter((c) => c.former); assert.ok(l.length); for (const c of l) { const { whole, phone } = await phoneOn(c, { forget: 'former' }); assert.ok(wrongOf(whole, phone).length, `${c.name}: planted, and nothing goes wrong: this rule is unguarded`); }
+  });
   test('AC5: every key the old records answer is told by a mark, by the list or by main\'s tree; notes and marks read back lose nothing; 3 bytes a mark', async () => {
     const { s, set, dir } = await given(); const k = await prove('keys', { ...moment(s), set: dir }); assert.ok(k.answered > 100, `the setting: the old records answer ${k.answered} keys`); assert.deepEqual(k.untold, []); assert.deepEqual(k.read_back, { notes: true, answers: true, marks: true }); assert.equal(Buffer.from(set.open('new').marks, 'base64').length, k.marks * 3); assert.ok(k.packed <= 90e3, `${k.packed} bytes`);
   });

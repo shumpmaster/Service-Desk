@@ -9,12 +9,13 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { scratch } from '../S-027/s027-projects.mjs';
+import { add } from '../S-036/s036-repo.mjs';
 import { makeGitHub, SD, ML, PO } from '../S-027/s027-github.mjs';
 import { ofMain, put, forMaker } from '../S-027/s027-pulls.mjs';
 import { make, cutLimit } from './s038-set.mjs';
 import { prove, at } from './s038-prove.mjs';
 import { filesOf, rebuilt, wrongOf, shareOf } from './s038-door.mjs';
-import { LIST, POINTS, PINS } from './s038-points.mjs';
+import { LIST, POINTS, PINS, FREEZE } from './s038-points.mjs';
 import { real as biting } from './s038-bites.mjs';
 
 const clones = process.env.S018_CLONES; const DAY = 864e5; const need = () => assert.ok(clones, 'set S018_CLONES to the folder that holds the clones of the three projects: without them this goes unseen (README.md)');
@@ -34,6 +35,12 @@ describe('S-038, the real records', { concurrency: 1 }, () => {
       const mine = await make(r, o); const old = await make(r, { ...o, maker: path.join(before, 'src/tools/ready-list.mjs') }); assert.equal(mine.code, 0, mine.said.slice(-600)); assert.equal(old.code, 0, old.said.slice(-600)); assert.notEqual(old.version, mine.version, 'both sets are of one version: that is not the code before'); const words = (s) => JSON.stringify({ ...s.open('list'), version: 0 }); assert.equal(words(mine).length, words(old).length); assert.ok(words(mine) === words(old), 'the list differs');
     });
   }
+  for (const again of [false, true]) test(`AC3 and AC5: Model-Lab at 40, a recent spec frozen, its day not given${again ? ', and changed once more' : ''}: no step confirmed wrongly; and with its versions since unread it goes wrong`, { timeout: 1200000 }, async (t) => {
+    need(); const F = FREEZE; const line = g(path.join(clones, F.name), 'rev-list', '--first-parent', '--reverse', 'origin/main').split('\n'); assert.equal(line[F.i], F.commit, 'the setting: main\'s line'); const r = { ...copyAt(F.name, F.commit), of: {} }; const made = timeOf(r.dir, F.commit) + 6e5; const o = { pulls: pullsAt(r), at: new Date(made).toISOString() }; const set = await make(r, { ...o, limit: await cutLimit(r, o, 0.9999) }); assert.equal(set.code, 0, set.said.slice(-600)); assert.ok(set.cut, 'the maker cut nothing');
+    const text = `${g(r.dir, 'show', `${F.commit}:${F.file}`)}\n`; assert.ok(text.includes(F.draft), 'the setting: a draft'); const ice = text.replace(F.draft, F.frozen); const push = (id, min, files) => add(r, [{ id, at: made + min * 6e4, who: 'chief-of-staff', message: `Change the spec, ${id}\n\nOutcome: a sample`, files }]); push('one', 10, { [F.file]: ice }); if (again) push('two', 15, { [F.file]: `${ice}\nOne line more.\n` });
+    const next = g(r.dir, 'rev-parse', 'refs/heads/main'); assert.equal(g(r.dir, 'rev-list', '--count', `${F.commit}..${next}`), again ? '2' : '1', 'the setting: the pushes'); g(r.dir, 'update-ref', 'refs/remotes/origin/main', next); r.head = next; const m = at({ r, pulls: pullsAt(r), now: made + 25 * 6e4 }); const whole = await prove('whole', m); const dir = filesOf(set);
+    const phone = await prove('phone', { ...m, set: dir }); assert.deepEqual(wrongOf(whole, phone), []); t.diagnostic(`${phone.steps.filter((x) => x.confirmed).length} of ${whole.steps.length} confirmed`); assert.ok(wrongOf(whole, await prove('phone', { ...m, set: dir, forget: 'freeze' })).length, 'planted, and nothing goes wrong: the freeze mend\'s first half is unguarded');
+  });
   for (const p of POINTS) test(`AC5: Service-Desk at ${p.i}, ${p.ahead} push${p.ahead > 1 ? 'es' : ''} on: no step confirmed wrongly${p.least ? ', and half confirmed at least' : ''}${p.bites ? `; and without ${p.bites} it goes wrong` : ''}`, { timeout: 1800000 }, async (t) => {
     need(); const line = g(path.join(clones, SD), 'rev-list', '--first-parent', '--reverse', 'origin/main').split('\n'); assert.equal(line[p.i], p.commit, 'the setting: main\'s line'); const r = copyAt(SD, p.commit); const made = timeOf(r.dir, p.commit) + 6e5; const o = { pulls: pullsAt(r), at: new Date(made).toISOString() }; const set = await make(r, o); assert.equal(set.code, 0, set.said.slice(-600)); const cut = set.cut ? set : await make(r, { ...o, limit: await cutLimit(r, o) }); assert.ok(cut.cut, 'the maker cut nothing');
     const next = line[p.i + p.ahead]; for (const x of ['refs/heads/main', 'refs/remotes/origin/main']) g(r.dir, 'update-ref', x, next); r.head = next; const m = at({ r, pulls: pullsAt(r), now: Math.max(made, timeOf(r.dir, next)) + 6e5 }); const whole = await prove('whole', m); const dir = filesOf(cut); const phone = await prove('phone', { ...m, set: dir }); assert.deepEqual(wrongOf(whole, phone), []); const share = shareOf(phone, whole, made - 14 * DAY); t.diagnostic(`${(share * 100).toFixed(1)}% confirmed${phone.all_grey ? `; all grey: ${phone.all_grey}` : ''}`); if (p.least) assert.ok(share >= p.least, `${(share * 100).toFixed(1)}%`);

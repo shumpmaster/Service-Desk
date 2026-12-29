@@ -50,3 +50,10 @@ Counted before this was written, on eight of the third project's lists. Three re
 - **`fz`:** a frozen spec thawed and frozen again; a draft frozen and thawed; an old frozen spec, not here, changed; a spec taken away and brought back frozen.
 
 Each new key's case should go wrong without that key alone. If none can, the report says why.
+
+## 5. After the first run's end, before one more
+**The first run ended at a miss, on the 14th of the third project's lists.** At point 22, 1 push ahead, two steps counted as "untouched, yet otherwise in the whole reading". No step was confirmed wrongly.
+
+**The miss was the measuring's, not the notes'.** To compare two readings, the trial blots out main's commit in every address. A spec that main's head commit itself brought has that commit in its own name. So it was blotted out in the list and not in the later reading, where main's head is another. Word for word the two steps are the same. With the old keys these steps counted as touched, so nobody saw it.
+
+**The mend:** this one measure also takes the list's own commit for main's. What confirms a step, and what counts as wrong, are as they were. **The run starts again from its beginning, as one more run.**

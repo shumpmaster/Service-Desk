@@ -114,6 +114,19 @@
    for (const p of P.changedPulls) { changed.add(`p ${p.number}`); keys.add(`p ${p.number}`); put(phone.records.get(`p ${p.number}`)); }
    for (const p of P.sessionDiff) { changed.add(`f ${p}`); put([`f ${p}`]); put(phone.records.get(`f ${p}`)); if (p in N.sessions) put(textKeys(p, N.sessions[p])); }
    // GitHub's list of branches: each name with its head
+@@ -248,9 +249,11 @@
+   return decide;
+ }
+ 
++/** Whether two steps differ in nothing but main's commit in their addresses, also where a step's own commit was main's when the list was made. */
++const sameButMain = (e, f, m0, m1) => { const of = (x, ms_) => { const { number, ...y } = x; let s = JSON.stringify(y); for (const m of ms_) s = s.split(`@${m}`).join('@MAIN').split(`/blob/${m}/`).join('/blob/MAIN/'); return s; }; return of(e, [m0]) === of(f, [m0, m1]); };
+ /** Report only: the list's newest steps no newer thing touched by their notes, and which the whole reading has otherwise. */
+ export function silent(w0, w1, N, list, C, F) {
+   const out = []; let n = 0;
+-  for (const [id, e] of C.L) { if (timeOf(e) < N.cut || C.touchedBy(id)) continue; n += 1; const f = F.get(id); if (!f || sameOf(f, w1.commit) !== sameOf(e, w0.commit)) out.push([e.kind, f ? Object.keys(f).filter((k) => k !== 'number' && JSON.stringify(f[k]) !== JSON.stringify(e[k])).join('+') : 'gone', id]); }
++  for (const [id, e] of C.L) { if (timeOf(e) < N.cut || C.touchedBy(id)) continue; n += 1; const f = F.get(id); if (!f || (sameOf(f, w1.commit) !== sameOf(e, w0.commit) && !sameButMain(e, f, w0.commit, w1.commit))) out.push([e.kind, f ? Object.keys(f).filter((k) => k !== 'number' && JSON.stringify(f[k]) !== JSON.stringify(e[k])).join('+') : 'gone', id]); }
+   return { n, out };
+ }
 --- a/engine.mjs
 +++ b/engine.mjs
 @@ -15,10 +15,11 @@

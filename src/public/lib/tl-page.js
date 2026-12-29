@@ -579,7 +579,9 @@ export function pageModel(input) {
   // scroll up past it, shows more rows than before, from the first tap
   let timed = seen();
   let win = windowSorted(timed, view.pages || 1);
-  if (hold && hold.to === Infinity) win = windowKept(timed, win, hold);
+  // no step drawn beside the parts the owner opened leaves the list because one was folded or opened (S-049 AC6)
+  const beside = (x) => hold.ids.has(x.row.event.id) && !x.holders.some((h) => opened.has(h));
+  if (hold && hold.to === Infinity) win = windowKept(timed, win, { from: Math.min(hold.from, ...timed.filter(beside).map((x) => x.row.time)), to: hold.to });
   // J13, AC11: an event's address before the newest page opens a page of rows around it, with earlier and later ones
   // loading from there
   const back = target && target.row.time != null && target.row.time < win.from;
@@ -597,10 +599,9 @@ export function pageModel(input) {
   // AC11 ("opening a fold … loads earlier events in pages, … never all at once"): a fold the owner opened shows its own
   // newest page, and `view.foldPages` pages of it as they ask for more, wherever the window is; the list between is not
   // drawn for it. `window.foldHidden` is each such fold's own rows not drawn yet.
-  // no step drawn leaves the list because a part was folded or opened (`hold`; S-049 AC6)
-  const kept = new Set(hold ? timed.filter((x) => hold.ids.has(x.row.event.id)).map((x) => x.row) : []);
+  const kept = new Set();
   const foldHidden = new Map();
-  if (opened.size || kept.size) {
+  if (opened.size) {
     const pagesOf = view.foldPages instanceof Map ? view.foldPages : new Map();
     const own = new Map();
     for (const x of timed) {

@@ -87,13 +87,23 @@ function told(w) {
 export async function tell(s, list) {
   if (process.env.S030_DESK) await s.x((l) => { for (const p of l) { window.__s030.pulls[p.number] = { number: p.number, title: p.title, branch: p.branch, word: 'open', sprint: null }; for (const id of [`/pull request/${p.number}`, `/branch/${p.branch}`, ...p.commits.map((c) => `/commit/${c}`)]) window.__s030.truth[id] = { pr: p.number }; } }, list);
 }
+// A map standing still: five equal readings with nothing in its card on the way to anywhere. Its names are placed for where it
+// is going at once, and a busy machine starts the slide late. A pulse without an end is no slide; the readings would show one.
+// It gives up only when both the 15 seconds and the 40 looks are over: a machine that gives a look every few seconds is slow,
+// not the map restless. A map that never gives five equal looks is never still, however long that took.
+export async function standing({ look, wait, now = Date.now, ms = 15000, looks = 40 }) {
+  let was = null; let same = 0; let plan = 0; let none = 0; const end = now() + ms;
+  for (let n = 0; n < looks || now() < end; n += 1) { const o = await look(); same = o.key && o.key === was && !o.slides ? same + 1 : 0; was = o.key; plan = o.plan ? plan + 1 : 0; none = o.key ? 0 : none + 1; if (same >= 4) return o.m; if (plan >= 5) return null; await wait(); }
+  assert.ok(none >= 5, `the map never stood still in ${ms / 1000} seconds and ${looks} looks`); return null;
+}
 function add(s) {
   s.x = (f, a) => s.page.evaluate(f, a); s.map = (which) => s.x((k) => window.__m.map(k), which);
   // The page at one event, its map drawn and still.
   s.atEvent = async (id) => { await s.go(E(SD, REPO + id)); await s.listed(60000); return s.stillMap(); };
-  // The map standing still: five equal readings with nothing in its card on the way to anywhere. Its names are placed for
-  // where it is going at once, and a busy machine starts the slide late. A pulse without an end is no slide; the readings would show one.
-  s.stillMap = async () => { let k = ''; let same = 0; let m = null; for (const end = Date.now() + 15000; Date.now() < end;) { m = await s.map(); const n = m && JSON.stringify([m.w, m.h, m.view, m.marks.length, m.names.map((y) => [y.t, y.box.x]), m.arrow]); const slides = await s.x(() => { const c = document.querySelector('[data-k="tl-map"]'); return c ? c.getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished' && a.playState !== 'idle' && Number.isFinite(a.effect.getComputedTiming().endTime)).length : 0; }); same = n && n === k && !slides ? same + 1 : 0; k = n; if (same >= 4) return m; await s.page.waitForTimeout(100); } assert.ok(!m, 'the map never stood still in 15 seconds'); return m; };
+  // The branches' map standing still (`standing`, above). It waits for that map, also while the card shows the plan's: the page
+  // may be on its way to a row of the list. `orPlan`: only for a check that goes on without it where the pointer is in the plan:
+  // null, once the plan's own map has shown for five looks.
+  s.stillMap = ({ orPlan = false } = {}) => standing({ wait: () => s.page.waitForTimeout(100), look: async () => { const m = await s.map(); const o = await s.x(() => { const c = document.querySelector('[data-k="tl-map"]'); const plan = document.querySelector('[data-k="tl-plan-map"]'); return { slides: c ? c.getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished' && a.playState !== 'idle' && Number.isFinite(a.effect.getComputedTiming().endTime)).length : 0, plan: window.__m.shown(plan) && !!document.querySelector('[data-k="tl-ahead"] .is-centre') }; }); return { m, key: m && JSON.stringify([m.w, m.h, m.view, m.marks.length, m.names.map((y) => [y.t, y.box.x]), m.arrow]), slides: o.slides, plan: orPlan && !m && o.plan }; } });
   // The row at the pointer; a page drawn anew marks it a moment later.
   s.pointed = async () => { let c = null; for (const end = Date.now() + 8000; Date.now() < end && !c;) { c = await s.x(() => window.__m.centre()); if (!c) await s.page.waitForTimeout(100); } assert.ok(c, `no row at the pointer: ${c ? '' : await s.x(() => `${document.querySelectorAll('.is-centre').length} marked, ${(document.querySelector('.is-centre') || {}).outerHTML || ''}`.slice(0, 200) + ` ${scrollY} of ${document.documentElement.scrollHeight}, ${document.querySelectorAll('[data-event]').length} rows, ${document.visibilityState}`)}`); return c; };
   // Every milestone open and every earlier row asked for, so the whole list is there to read.

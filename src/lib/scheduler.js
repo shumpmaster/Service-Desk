@@ -7,7 +7,7 @@ import { LATER_WORK_PATH } from './workahead.js';
 import { versionsNeeded, waitBegan, waitsOnCard } from './tl-waiting.js';
 import { GATE_CASE_RE } from './j11.js';
 import { DECISION_GATES, missingCards, neededReads, newestHold, openCards, parseRecord, recordKind, buildModel, canRecord, recordingAnswers } from './model.js';
-import { parseTree, parseHistory, parseCardPath, compareStatus, parsePulls, questionName, questionAnswerName, classifyPull } from './records.js';
+import { parseTree, treeToKeep, treeFromKept, parseHistory, parseCardPath, compareStatus, parsePulls, questionName, questionAnswerName, classifyPull } from './records.js';
 import { parseFilePages, splitChanges, recordedAnswers, closedCanEnd, verdictFiles, parseCommitPages } from './prfiles.js';
 import { judgePulls, mergePulls, openList, pullsBackoffMs, PULLS_KEY, OLD_PULLS_KEYS, PULLS_MAX_PAGES, PULLS_RATE_MS, PULLS_FAR, timelinePull } from './pulls.js';
 import { dayKey } from './timefmt.js';
@@ -71,6 +71,7 @@ const STATUSES_PER_CALL = 8; // the most deployment statuses one call asks (api.
 const ACTIVE_PRICE = 3;
 // S-025 AC4: the page's read is kept on the device when it is whole, and at most this often while it is being read.
 const PAGE_SAVE_MS = 5 * 60_000;
+const TREE_WAIT_MS = 500; // S-047 AC2: a kept file list not here by then stands aside, and the check asks as on a new phone
 /**
  * Round 3 (Reviewer B3, Design B1): whether a path is a record file the event reader needs for a project's page, and in
  * which order it is read: 0 the plans, 1 the specs (their headers give the levels), 2 the cards, rulings, the dispatch
@@ -844,6 +845,24 @@ export function createDesk(opts) {
       if (k && k.first && k.first.set && usable(k.first.value)) st.keptFirst = { ...k.first.set, value: k.first.value };
     }, () => {}).then(() => { st.pageLoaded = true; if (homeLists) homeLists.turn(); });
     return st.pageLoad;
+  }
+  /**
+   * S-047 AC2: the project's file list as this phone keeps it (st.keptTree), looked for once an opening. It is waited for
+   * TREE_WAIT_MS at most, and does nothing by itself: a check sends its commit, and applyPoll uses it where main still stands there.
+   */
+  function loadTree(st) {
+    if (!pageStore || !pageStore.loadTree) return null;
+    return (st.treeLoad ||= new Promise((done) => {
+      const timer = clock.setTimeout(done, TREE_WAIT_MS);
+      Promise.resolve().then(() => pageStore.loadTree(st.project.name)).then((v) => { if (!st.head) st.keptTree = treeFromKept(v); }).catch(() => {})
+        .then(() => { clock.clearTimeout(timer); done(); });
+    }));
+  }
+  /** Keeps the file list just read, in the place of the one before it. */
+  function keepTree(st) {
+    if (!pageStore || !pageStore.saveTree) return;
+    const v = treeToKeep({ commit: st.head, at: st.headAt, blobs: st.tree, truncated: st.partialTree });
+    if (v) Promise.resolve(pageStore.saveTree(st.project.name, v)).catch(() => {});
   }
   /** Keeps the page's read on the device: when it is whole, and at most every PAGE_SAVE_MS while it is being read. */
   function savePage(st, force = false) {
@@ -2203,7 +2222,7 @@ export function createDesk(opts) {
     st.failure = { reason, words: text, since: st.failure ? st.failure.since : now };
   }
 
-  function applyPoll(st, r) {
+  function applyPoll(st, r, kept = null) {
     st.pageActive.newest = false; // until this answer's own runs at work are taken (applyActive): a re-read brings none
     for (const [url, tag] of Object.entries(r.etags || {})) st.etags[url] = tag;
     const takeList = (pages, urls, next) => {
@@ -2242,9 +2261,11 @@ export function createDesk(opts) {
     // S-014 (J8): a poll that fails, or a moved head whose tree is not read, has not got queue/.
     st.treeGot = false;
     if (r.head && r.head.sha !== st.head) {
-      if (r.tree == null) return { ok: false, reason: 'github' };
-      const tree = parseTree(r.tree);
-      if (!tree.ok) return { ok: false, reason: 'github' };
+      // S-047 AC2: the phone's own list, once this check has said that main still stands at its commit
+      const own = r.tree == null && kept && kept.commit === r.head.sha;
+      if (r.tree == null && !own) return { ok: false, reason: 'github' };
+      const tree = own ? kept : parseTree(r.tree);
+      if (!own && !tree.ok) return { ok: false, reason: 'github' };
       if (st.tree) {
         for (const path of st.tree.keys()) {
           const card = parseCardPath(path);
@@ -2257,6 +2278,7 @@ export function createDesk(opts) {
       st.partialTree = tree.truncated;
       st.head = r.head.sha;
       st.headAt = r.head.committedAt || null; // AC71: the head commit's time, a movement
+      if (!own) keepTree(st);
     }
     st.treeGot = true;
     if (lost) {
@@ -3081,6 +3103,7 @@ export function createDesk(opts) {
     st.pending = true;
     st.polling = true;
     if (opts.ready) await held();
+    const treeHere = st.head ? null : loadTree(st); // after held(): what a shown page keeps is taken in first
     const gen = st.closedGen;
     const start = clock.now();
     st.lastPollStart = start;
@@ -3101,6 +3124,9 @@ export function createDesk(opts) {
       // S-020 piece 10 (J15): the runs at work, read last, at each poll; S-026 AC1: only with room for their 3 above the
       // raised floor (a poll's part has no room before GitHub has reported the hour)
       await loadPage(st);
+      if (treeHere) await treeHere;
+      const keptTree = st.head ? null : st.keptTree;
+      if (keptTree) pollBody.head = keptTree.commit;
       if (st.pageWanted && room() >= ACTIVE_PRICE) pollBody.active = activePart(st);
       res = await call('/api/poll', pollBody);
       st.polling = false;
@@ -3112,7 +3138,8 @@ export function createDesk(opts) {
         outcome = { ok: false, reason: res.json.reason || 'github', retryAfter: res.json.retryAfter, words: res.json.words };
       } else {
         if (jobsSent) applyPollAnswer(st.jobs, new Set(pollBody.jobs.heads.map((x) => x.sha)), res.json.jobs);
-        outcome = applyPoll(st, res.json);
+        outcome = applyPoll(st, res.json, keptTree);
+        if (st.head) st.keptTree = null;
         st.pollOk = outcome.ok;
         if (outcome.ok) pruneWaits(st);
         if (pollBody.ownerChecks) applyOwnerChecks(st, pollBody.ownerChecks, res.json.ownerChecks, res.json.ownerCheckEtags);

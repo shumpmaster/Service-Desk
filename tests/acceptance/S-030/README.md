@@ -9,6 +9,7 @@ Written by the Check author from specs/S-030.md (frozen 2026-12-23), before any 
 | s030-names.test.mjs | AC3 |
 | s030-room.test.mjs | AC4 |
 | s030-switches.test.mjs | AC5 |
+| s030-still.test.mjs | how these checks wait for a map to stand still; nothing of the desk's |
 | checks/S-030/review-rubric.md | what a person looks at: AC6's times, AC7, the library, a real list |
 
 AC6's "no new read of GitHub" and the list's version also stand in S-025's and S-027's locked checks, which run with these.
@@ -29,6 +30,7 @@ The Needs you bar is S-028's own, found by its accessible name as S-028's checks
 - What a mark belongs to is the sample's own making, never the desk's answer.
 - Every word of a lane's name, with its number and "open", "draft" or "closed", reads at 4.5 to 1 or more. AC3's own 3 to 1 is for the lines; for words S-020 AC17 stands: "text has at least 4.5:1 contrast" (specs/S-020.md:443). It is measured on the screen as painted, the names hidden for the second picture, so against what truly lies there: the card, the reader's window, the milestone's tint and the two together. Each piece of a name, its title, its number and its word, is measured over its own place. **The names' own 3 px outline in the card's colour is not counted as ground:** it goes with the letters in the second picture. So a grey that reads at 4.5 to 1 on the outline alone, and not on the tint around it, is red. Also left out: lines, marks, the arrow and the milestone's dashed outline where they pass behind a name, and the worst tenth of what is left. No rounding: 4.39 is red.
 - **A picture counts only if the page stood still while it was taken** (L-0272). Where it stands, its scroll, its height and the map's place, is read before the first picture and after the last. If any of it changed, they are taken again, five tries at most, and then it is red with "the page never stood still". Only places decide this, never the contrast. So for the words, and for the lines as painted.
+- **A map stands still after five equal looks** (`stillMap`; 28 December 2026). The wait gives up only when both 15 seconds and 40 looks are over, so a machine that gives a look every few seconds isn't taken for a restless map. A map that keeps changing is red however long it is watched: s030-still plants one. It waits for the branches' map also while the card shows the plan's, as the page may be on its way to a row of the list. Only a check that asks for it (`orPlan`: s030-names, down the whole page) moves on from the plan's map, after five looks.
 - No name stands on the map for a lane whose line, curve and all, is out of the map's sight (AC1, AC3): looked at from 60 places down the list, 360 px wide, on a project with no plan whose branches are short and their names long.
 - Main's switch hides a pull request's merge, which sits on main; the pull request's own switch may hide it or not.
 

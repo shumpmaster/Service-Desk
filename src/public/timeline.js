@@ -1357,7 +1357,10 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const still = [...document.querySelectorAll('.tl-list .tl-still')].find((x) => { const r = x.getBoundingClientRect(); return r.height && r.top <= y && r.bottom >= y; });
     return still ? els.findIndex((x) => x.getAttribute('data-event') && (still.compareDocumentPosition(x) & 4) && x.getBoundingClientRect().height) : -1;
   };
-  /** The row at the pointer, or the nearest in sight where it stands between two: { row, off, y, t } (`y` the pointer's line), or null with none in sight. */
+  // The plan is one row of the list, and its own rows come and go inside it (S-041 AC2): each in sight or not, the nearest to the line `y` first
+  const planRows = (y) => [...document.querySelectorAll('.tl-ahead [data-ahk]')].map((el) => ({ el, r: el.getBoundingClientRect() })).filter(({ r }) => r.height > 0)
+    .map(({ el, r }) => ({ el, key: el.getAttribute('data-ahk'), off: r.top - y, far: Math.max(r.top - y, y - r.bottom, 0), h: r.height })).sort((a, b) => a.far - b.far || a.h - b.h);
+  /** The row at the pointer, or the nearest in sight where it stands between two: { row, off, y, t } (`y` the pointer's line), in the plan with its own rows ({ key, off }, the nearest first), or null with none in sight. */
   const rowRead = () => {
     const y = centreY(window, document);
     const els = listRows();
@@ -1375,7 +1378,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const near = els.slice(best.i).find(id) || els.slice(0, best.i).reverse().find(id);
     const e = near && shownPlace.page.events.find((x) => x.id === id(near));
     const t = e ? timeOf(e) : null;
-    return { row: best.row, off: best.off, y: best.y, ...(t == null ? {} : { t }) };
+    return { row: best.row, off: best.off, y: best.y, ...(best.row === 'row ahead' ? { plan: planRows(y).map(({ key, off }) => ({ key, off })) } : {}), ...(t == null ? {} : { t }) };
   };
   // Home or Needs you while it, or a sheet opened from it, is on the screen (L-0217): the times its cards were first shown with; and, through a drawing,
   // the card a finger is on, or on a page scrolled down the first in sight, which stays where it is
@@ -1414,14 +1417,19 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const to = () => heldOf(page, was);
     const el = find(was.row) || (/^row (now|checking)$/.test(was.row) ? nowLine() : (to() && find(`event ${to().id}`)) || null);
     if (!el) return false;
+    // in the plan, the row at the pointer; where that is gone, the nearest that still stands
+    const now = was.plan ? new Map(planRows(0).map((x) => [x.key, x.el])) : new Map();
+    const own = (was.plan || []).find((x) => now.has(x.key));
+    const top = () => (own ? now.get(own.key).getBoundingClientRect() : boxOf(el)).top;
+    const off = own ? own.off : was.off;
     if (was.y !== null && Math.abs(was.y - centreY(window, document)) >= 1) { keepCentre(was.y); placeMark(); }
     // moving the page moves the floating band, and with it the pointer: measured again until the two agree
     for (let i = 0; i < 6; i++) {
-      const r = boxOf(el);
-      const by = Math.round(r.top - centreY(window, document) - was.off);
+      const from = top();
+      const by = Math.round(from - centreY(window, document) - off);
       if (!by) break;
       moveBy(by);
-      if (Math.round(boxOf(el).top - r.top) === 0) break; // the page's end stops it
+      if (Math.round(top() - from) === 0) break; // the page's end stops it
     }
     if (!moving) landedY = deskY = movedY = window.scrollY;
     return true;

@@ -3939,3 +3939,75 @@ options_considered: the mend inside #640
 decided_by: chief-of-staff
 proposed_by: builder
 reversibility: reversible
+
+## L-0278 — #640 is merged; no pull request may merge with the locked-plan check red
+date: 2026-12-28
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner's verdict on #640 (the plan's end says it once; an older test repaired; plans S-047 and S-049 frozen).
+decision: "Verdict applied and merged". PASS, merged at 15:35 UTC as 1767cb4a. L-0276 is used up: no other forced push rests on it. A rule it repeats from L-0247 has no end date and stands here so that it isn't lost with it: no pull request may merge while `spec_check frozen` is red.
+licenses_next: S-047's build and the plan row's mend, in one pull request
+options_considered: none; a reading
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Verdict applied and merged")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0279 — A place kept in the plan can be one row off after a reload when a milestone went meanwhile; left for later
+date: 2026-12-28
+type: reading
+supersedes: []
+spec: S-041
+scope: P-005
+expires: never
+asked: Does the plan row's mend (c5f9e35f, L-0277) also cover coming back to a kept place?
+decision: No. In 3 of 3 reloads with the mend and 3 of 3 without, the page came back 107 px off, one row further on, after a milestone above had gone. Nothing jumps on the screen. The phone keeps only the plan's top, so a mend changes what is stored, which S-041 doesn't allow. It is left for later, with the Chief of Staff as its owner, to be put into the next plan that changes what the phone keeps. Left with it, rarer still: a project's very first plan arriving while its empty card is being read can land the reader at the plan's end.
+licenses_next: nothing now
+options_considered: mending it in the same pull request
+decided_by: chief-of-staff
+proposed_by: builder
+reversibility: reversible
+
+## L-0280 — Two older locked tests change with the plan row's mend: S-041's end of the plan, and S-030's wait for the map
+date: 2026-12-28
+type: ruling
+supersedes: [L-0276]
+scope: P-005
+expires: never
+asked: "Do you approve these two changes to the older tests in S-041 and S-030?" Told with it: at the page's end S-041's test holds the row being read, not "Now", which rightly moves there out of sight, and has two new cases in mid-plan; the wait in the map tests takes at least 40 looks before it gives up, and a map that never settles still fails. The desk itself isn't changed by either.
+decision: "Approved". Both changes (0fc19513, cc873f86) may land with the plan row's mend. L-0276 is used up (L-0278).
+licenses_next: the next pull request, with S-047's build and the plan row's mend
+options_considered: none offered
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "Approved")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0281 — S-038's first step 1 is met: about 1,109 of the desk's 10,000 daily calls stay free
+date: 2026-12-28
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: Do at least 1,000 of 10,000 calls a day stay free with S-038, on the worst day as S-036 counted it?
+decision: Yes, 1,109 (8,891 used); 1,029 if every move of main falls on one project. 8,525 of it was measured again today on f7944b7c, the rest worked out. It assumes three devices sharing 16 open hours; no record says how many the owner uses. Harsher days leave less, two of them under 1,000 without S-038 already: flipping through three projects' pages all day (949, then about 889) and two screens open for 24 hours (654). With the owner's three real projects over 2,200 stay free. 10,000 is the desk's own limit; Cloudflare's free one is 100,000 a day.
+licenses_next: S-038's first step 2, the trial repeated off the product code
+options_considered: counting a harsher day as the worst day
+decided_by: chief-of-staff
+proposed_by: builder
+reversibility: reversible
+
+## L-0282 — For Model-Lab's and the operating model's first rows on a weak signal, "no slower than the build before" replaces the fixed seconds
+date: 2026-12-28
+type: ruling
+supersedes: [L-0275]
+scope: P-005
+expires: never
+asked: "Do you approve A for Model-Lab's and the operating model's first rows on a weak signal, for this merge and later ones?" A, as told: Model-Lab may merge at about 6.1 seconds and the operating model at about 5.6; from then on no build may be slower on these two rows than the one before it, timed in turns on the same day, until a plan makes them faster; until then no fixed number protects them. Told with it: today's desk misses both limits too (6.20 and 5.7), and the operating model's figures weren't timed in turns.
+decision: "All recommendations proceed", so A. This merge may go in with Model-Lab at about 6.1 s and the operating model at about 5.6 s. From then on, for both rows and every later build, S-038 and S-049 included: no slower than the code before it, timed in turns on the same day. This takes the place of L-0275's 6.0 seconds and, for the operating model, of S-036's 5.5. It holds until a plan makes these rows faster and names new seconds. All other limits stay. The rest of L-0275 stands: S-049 is approved as frozen, with its changes to older rules and tests, and the ring stays blue while the map is grey.
+licenses_next: the merge of S-047 and the plan row's mend; the draft plan for faster first rows
+options_considered: B, the limits stay at 6.0 and 5.5 and the merge waits until both rows are faster
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "All recommendations proceed")
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -49,7 +49,7 @@ export { writerWords };
 import { GATE_NAMES, GATE_KINDS, projectConfigOf } from './tl-waiting.js';
 import { stateWord } from './states.js';
 import { HOLD_RE, parseCardPath, parseMergeCardPath, parseCard, parseQuestion } from './records.js';
-import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryShown, brokenCard, downOf } from './tl-map.js';
+import { mapBase, mapState, mapModel, mapNode, cutCounts, summaryShown, brokenCard, downOf, placeInTime } from './tl-map.js';
 import { aheadHeadId, GATE_AFTER } from './tl-ahead.js';
 
 export const NR = 'not recorded';
@@ -747,6 +747,21 @@ export function overlayOf(m) {
   }
   const r = waitSheet(entry, ctx);
   return { kind: 'wait', node: r.node, places: r.places, card: r.card };
+}
+
+const onMap = new WeakMap(); // a page's model -> the step last asked for on its map
+/**
+ * S-049 AC1: what the map's drawing doesn't hold of the step read: { folded: the numbers of the steps folded into it, x: where
+ * its time stands on the map of the phase `look` (tl-map.js placeInTime) }. Null for a step the list doesn't hold.
+ */
+export function readOnMap(m, id, look) {
+  const was = onMap.get(m);
+  if (was && was.id === id && was.look === look) return was.v;
+  const host = m.mm ? m.lpRows.find((x) => x.row.event.id === id || x.row.rolled.some((y) => y.id === id)) : null;
+  const own = host && host.row.event.id === id;
+  const v = host ? { folded: own ? host.row.rolled.map((y) => y.number || y.id) : [], x: placeInTime(m.mm.base, look, own ? host.row.time : timeOf(host.row.rolled.find((y) => y.id === id))) } : null;
+  onMap.set(m, { id, look, v });
+  return v;
 }
 
 const stepCtx = (m) => ({ project: m.project, paths: m.paths, files: m.files, events: m.parts.events ? m.events : null });

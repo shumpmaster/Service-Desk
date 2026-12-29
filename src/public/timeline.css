@@ -767,7 +767,7 @@ html.tl-page .tl a.tl-bllink { display: inline-flex; align-items: center; gap: 2
 .tl-blacts { margin-top: 14px; }
 .tl .tl-blmain { display: inline-flex; align-items: center; min-height: var(--size-hit); padding: 0 18px; border-radius: 22px; background: var(--ink-button); color: var(--ink-button-text); font: 600 15px/20px var(--font-sans); }
 /* Piece 11: the map card (MapCard v39 to v56, ProjectSummary, BranchMap v37 to v56, MilestoneSelect, MapFilter,
-   BranchToggle, MapFold, FixedCentre's arrow on the map), as S-031 AC3 and AC4 have it: the one glass from the page's top
+   BranchToggle, MapFold, FixedCentre's ring on the map), as S-031 AC3 and AC4 have it: the one glass from the page's top
    edge, the top row of buttons over it, the list 20 under it. The band takes no taps of its own: where a button is away, or
    beside the slim card, what lies under it does. Tokens only. */
 .tl-band { position: sticky; top: 0; z-index: 15; margin: 0 calc(-1 * var(--space-16)); padding: var(--safe-top) 0 0; pointer-events: none; }
@@ -823,12 +823,13 @@ html.tl-page .tl .tl-mrow > a.tl-sum { flex: 1; min-width: 0; min-height: 44px; 
 .tl-bm-vp { position: relative; overflow: hidden; }
 .tl-bm-in { position: relative; width: max-content; }
 /* the casings (S-031 AC4): each line's and mark's own shape in the card's solid colour, 2.5 px wider all round, 3 the dashed
-   edge's and the arrow's, in a drawing of their own under the map's, so that no line is cut where two cross */
+   edge's and the ring's, in a drawing of their own under the map's, so that no line is cut where two cross */
 .tl-cs { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .tl-cs .g, .tl-cs .gl, .tl-cs .sel { fill: none; stroke: var(--surface); stroke-width: 7px; stroke-linecap: round; }
 .tl-cs .g.main { stroke-width: 8px; }
 .tl-cs .sel { stroke-width: 7.2px; }
 .tl-cs circle { fill: var(--surface); }
+.tl-cs .rl, .tl-bm .rl { fill: none; stroke: var(--surface); stroke-width: 8px; } .tl-cs .rl { stroke-linecap: square; }
 .tl-cs .arw { fill: var(--surface); stroke: var(--surface); stroke-width: 6px; stroke-linejoin: round; }
 .tl-cs .off { opacity: .14; } .tl-cs .c.out { opacity: .14; } .tl-cs .c.off { opacity: .08; }
 .tl-cs.plan { min-width: 100%; }
@@ -866,7 +867,13 @@ html.tl-page .tl .tl-mrow > a.tl-sum { flex: 1; min-width: 0; min-height: 44px; 
 .tl-bm-main { position: absolute; left: 8px; bottom: 0; font: 400 11px/14px var(--font-sans); color: var(--map-card-word); -webkit-text-stroke: 6px var(--surface); paint-order: stroke fill; stroke-linejoin: round; pointer-events: none; }
 .tl-bm .fl { font: 400 10px var(--font-sans); fill: var(--map-card-word); text-anchor: middle; }
 .tl-bm .fl .no { font-weight: 600; }
-.tl-bm .arw { fill: var(--accent-text); }
+/* S-049 AC1, AC3: the ring round the step read, the line and words that stand for a step with no dot, and the dots of the steps
+   folded into the one read. They mark the reader's place, so they are blue on the greyed map too, and nothing of them moves or fades */
+.tl-bm .rg circle { fill: none; stroke: var(--accent-text); stroke-width: 3; }
+.tl-bm .rl { stroke: var(--accent-text); stroke-width: 2px; stroke-dasharray: 4 3; }
+.tl-bm .rw rect { fill: var(--surface); stroke: var(--accent-text); stroke-width: 1.5; }
+.tl-bm .rw text { font: 600 11px var(--font-sans); fill: var(--accent-text); stroke: var(--surface); stroke-width: 6px; paint-order: stroke; text-anchor: middle; }
+.tl-bm .st.in:not(.wait, .bad, .now) .dot { fill: var(--accent-text); }
 /* MapFilter's button in the card's row, 44 square, and its panel with BranchToggle's switches. With a filter on, its words and
    the cross take the line's place, unless the desk is checking: then the row says that */
 .tl-mf { flex: none; display: flex; align-items: center; }
@@ -937,8 +944,8 @@ html.tl-page .tl .tl-mhd { position: absolute; z-index: 1; left: 50%; bottom: -2
 /* the greyed map (S-031 AC6, AC7): while the desk checks, the same drawing in greys, by colour alone, never see-through; what
    waits or failed on a lane keeps its colour, as its own row in the list does, and the words at the foot and on the folded
    card their ink. The plan's map stays grey after failed reads too. All of it is here, and nowhere else */
-.tl-pp.reading :is(.tl-bm .lb, .tl-bm .lb .cd, .tl-bm .fl, .tl-bm .arw) { fill: var(--map-line); }
-.tl-pp.reading .tl-bm .st:not(.wait, .bad) .dot { fill: var(--map-line); stroke: none; }
+.tl-pp.reading :is(.tl-bm .lb, .tl-bm .lb .cd, .tl-bm .fl) { fill: var(--map-line); }
+.tl-pp.reading .tl-bm .st:not(.wait, .bad, .in) .dot { fill: var(--map-line); stroke: none; }
 .tl-pp.reading .tl-bm .disc { fill: var(--fill); }
 .tl-pp.reading .tl-bm .st.now .disc { stroke: var(--map-line); }
 .tl-pp.reading .tl-bm .st .k { color: var(--map-line); }
@@ -956,7 +963,7 @@ html.tl-page .tl .tl-mhd { position: absolute; z-index: 1; left: 50%; bottom: -2
 /* the map card's motion, only where reduced motion is not asked for */
 @media (prefers-reduced-motion: no-preference) {
   .tl-bm-in[data-placed] { transition: transform 450ms cubic-bezier(.2, .8, .2, 1); } .tl-bm-in[data-placed] .tl-bm .win { transition: x 450ms cubic-bezier(.2, .8, .2, 1), width 450ms cubic-bezier(.2, .8, .2, 1), opacity 200ms; }
-  .tl-bm .arw, .tl-pm .arw, .tl-cs .arw { transition: transform 200ms ease-out; }
+  .tl-pm-in .arw { transition: transform 200ms ease-out; }
 }
 
 /* ---------- piece 14 (S-020 AC52): ProjectSummary's line, About this project, Ahead and its sheets (AheadSection,

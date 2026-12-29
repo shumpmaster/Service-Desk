@@ -16,6 +16,7 @@ Written by the Check author from specs/S-049.md (frozen 28 December 2026, L-0275
 | s049-fold-voice | AC9: one control a heading and its name; by the keyboard alone; focus; reduced motion |
 | s049-fold-kept | AC7, J2: every awkward case of J2's sheet but the one under "Not tested" |
 | s049-fold-quick | AC10, as far as a test holds it: opened with every part remembered unfolded, the page is at Now and doesn't move as the rest comes; folding asks for nothing over the network |
+| s049-held | J2, the row held as new rows arrive: going up a long list, as first opened, all open, phase 3 folded and every phase folded; from Now, from phase 3's heading, and by the button for earlier steps. The row read moves on the screen by the finger's own way only |
 
 ## What the Builder provides
 Three names, settled by the orchestrator:
@@ -90,3 +91,5 @@ Planted on the build: folds kept by number, and by name, red; a jump of 44 or of
 - **S-032's s032-front, every heading before and after the whole list:** it read the milestones folded before and open after, and S-049 AC5 gives those different words. It now reads both states each time. An open heading must stay exactly the same; a folded line may gain its days.
 
 Planted on the build: a ring at a phase's or a part's heading, or at the page's top; no outline; another phase's dots, there or at the top; a word or a count changed when the whole list lands, folded and open, on a milestone and on the phase; days on an open heading. All red.
+
+**One added the same day, s049-held:** earlier steps come in under the list's headings, and the page scrolls down by their height all the same. A heading being read is thrown 3,920 px in this sample, on 5fa6abd7 and before S-049. A step being read is held rightly today, and must stay so. `S049_DESK` has no part in it: it went green with a script laid over 5fa6abd7 that put the row back, and red again with that script 3 px off, in all four settings.

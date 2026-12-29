@@ -1,0 +1,39 @@
+// S-049 J2, "the row held as new rows arrive": the owner scrolls up, earlier steps load, and the row they read stays under
+// their finger, whatever is folded. The list's headings stand above its loose steps, so earlier steps come in below a
+// heading being read as well as above a step being read. Both are followed on the screen, picture by picture.
+// join-test: S-049/J2 (a part's folds -> the page as it stands)
+// Check author, from specs/S-049.md (frozen 2026-12-28), on 29 December 2026, after the Design review saw the page thrown
+// thousands of pixels down the list. Red on 5fa6abd7, and on main before it.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { world, phone, SD, P } from './s049-fold.mjs';
+import { lengthen } from '../S-032/s032-samples.mjs';
+
+const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+// What moved on the screen beyond the finger's own way, and how often earlier rows came in: with a heading at the pointer,
+// and with a step there.
+function thrown(l) {
+  const bad = []; let sum = 0; const n = { heading: 0, step: 0 };
+  for (const [i, x] of l.entries()) {
+    const was = l[i - 1]; if (!was) continue; const came = x.steps - was.steps; if (came > 0) n[was.is === 'step' ? 'step' : 'heading'] += 1; sum += x.slid || 0; const how = came > 0 ? `as ${came} earlier steps came in` : 'with nothing coming in';
+    if (x.slid === null) bad.push(`${was.at}, the row read, is gone ${how}; the pointer is on ${x.at}`); else if (Math.abs(x.slid) > 2) bad.push(`${was.at}, the row read, moved ${Math.round(x.slid)} px ${how}; the pointer is on ${x.at}`);
+  }
+  if (!bad.length && Math.abs(sum) > 4) bad.push(`the rows read crept ${Math.round(sum)} px in all`); return { bad: [...new Set(bad)].slice(0, 6), n };
+}
+// Up the list by a finger, `most` pulls of 240 px or to the page's top; it never pulls further than the page goes.
+async function up(s, most) { for (let i = 0; i < most; i += 1) { const y = await s.x(() => scrollY); if (y <= 61) { await wait(500); if (await s.x(() => scrollY) <= 61) return; continue; } await s.drag(-Math.min(240, y), 10); await wait(60); } }
+
+test('S-049 J2: the row read is held as earlier rows arrive', { concurrency: 1 }, async (t) => {
+  const w = await world(t, { more: (y) => { lengthen(y.sd); y.gh.move(SD); } }); const p = await phone(w); const phases = w.parts.filter((q) => q.kind === 'phase').map((q) => q.n); const all = w.parts.map((q) => q.n);
+  const settings = [['as the page first opens', {}], ['with every part open', { open: all }], ['with phase 3 folded', { shut: ['3'] }], ['with every phase folded', { shut: phases }]];
+  for (const [how, { open = [], shut = [] }] of settings) await t.test(`going up the list ${how}, from Now and from phase 3's heading: through every loading of earlier steps, the row at the pointer moves by the finger's own way and no more`, async () => {
+    let s = await p.at(P(SD)); /* folded by the headings' own controls, not by scrolling to them: that is what is looked at below */ const turn = async (n, to) => { for (let i = 0; i < 40; i += 1) { const h = await s.head(n); if (h && h.open === to) return; if (h && i % 10 === 0) await s.x((k) => window.__f.control(window.__f.part(k)).click(), n); await wait(100); } assert.fail(`the setting: ${n} did not ${to ? 'open' : 'fold'}`); }; for (const n of open) await turn(n, true); for (const n of shut) await turn(n, false); await wait(300);
+    const errs = []; const n = { heading: 0, step: 0 }; const watched = async (what, act) => { await s.seen(); await s.x(() => window.__f.watch('3')); await act(); const a = thrown(await s.x(() => window.__f.watched())); n.heading += a.n.heading; n.step += a.n.step; errs.push(...a.bad.map((x) => `${what}: ${x}`)); };
+    // Each time a fresh opening, with only its newest steps there.
+    s = await s.reopen(P(SD)); for (const k of shut) assert.equal((await s.head(k)).open, false, `the setting: ${k} is open`); for (const k of open) assert.equal((await s.head(k)).open, true, `the setting: ${k} is folded`); await watched('from Now', () => up(s, 30));
+    s = await s.reopen(P(SD)); await s.menu('3'); await watched('from phase 3\'s heading', () => up(s, 12));
+    // The button for earlier steps, at the list's top: they come in, and what the owner reads stays.
+    s = await s.reopen(P(SD)); await s.x(() => scrollTo(0, 0)); await s.seen(); const c = await s.page.locator('[data-k="tl-earlier"]').boundingBox(); assert.ok(c, 'the setting: no button for earlier steps'); await watched('the button for earlier steps tapped', async () => { await s.page.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2); await wait(1500); });
+    assert.deepEqual(errs, []); assert.ok(n.heading >= 1 && n.heading + n.step >= 2, `the setting: earlier steps came in ${n.heading} times with a heading at the pointer, ${n.step} with a step there`); await s.page.close();
+  });
+});

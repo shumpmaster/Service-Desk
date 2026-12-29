@@ -1,0 +1,2 @@
+J=/dev/shm/bu47; S=/tmp/claude-0/s/833008158648/scratchpad; export S018_CLONES=$S/frozen TMPDIR=$J NODE_OPTIONS=--max-old-space-size=2500 PROBE_OUT=$J/later.jsonl S037_SMALL=$S/b52/small
+for r in 1 2 3; do o="b was c"; [ $r = 2 ] && o="was c b"; [ $r = 3 ] && o="c b was"; for n in $o; do cd $J/$n; PROBE_TREE=$n timeout 400 node --import $J/later.mjs tests/acceptance/S-037/s037-measure.mjs --project Service-Desk --signal weak --runs 1 > $J/later.last 2>&1; done; done

@@ -1,0 +1,3 @@
+import fs from 'node:fs'; const by = {}; for (const o of fs.readFileSync('/dev/shm/bu47/probe.jsonl','utf8').trim().split('\n').map(JSON.parse)) (by[o.tree] ||= []).push(o);
+const mid = (l) => { const s=[...l].sort((a,b)=>a-b); const n=s.length; return n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2; };
+for (const [t,l] of Object.entries(by)) { const f=(re)=>l.map((o)=>(o.res.filter((r)=>re.test(r.n)).slice(-1)[0]||{}).e ?? NaN); const rows=l.map((o)=>Math.round(o.first*1000)); console.log(t,'rows ms',rows.join(' '),'middle',mid(rows),'| grey',mid(l.map((o)=>Math.round(o.gone*1000))),l.map((o)=>Math.round(o.gone*1000)).join(' '),'| app.js in',mid(f(/app\.js/)),'| tl-build.js in',mid(f(/tl-build/)),'| list in',mid(f(/part=list/)), '| reads in', mid(f(/part=reads/))); }

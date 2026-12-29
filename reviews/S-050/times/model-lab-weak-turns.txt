@@ -1,0 +1,21 @@
+1 a load 1.71   weak Model-Lab: rows 6.0 s; whole list 6.0; all confirmed 21.4. Asked for: list packed, reads packed, checks not packed
+1 b load 1.63   weak Model-Lab: rows 6.0 s; whole list 6.0; all confirmed 21.5. Asked for: list packed, reads packed, checks not packed
+1 c load 1.46   weak Model-Lab: rows 6.0 s; whole list 6.0; all confirmed 21.3. Asked for: list packed, reads packed, checks not packed
+1 c-nosmall load 2.16   weak Model-Lab: rows 6.0 s; whole list 6.0; all confirmed 21.6. Asked for: list packed, reads packed, checks 404
+2 c-nosmall load 2.42   weak Model-Lab: rows 6.1 s; whole list 6.1; all confirmed 21.4. Asked for: list packed, reads packed, checks 404
+2 c load 1.94   weak Model-Lab: rows 6.2 s; whole list 6.2; all confirmed 21.3. Asked for: list packed, reads packed
+2 b load 2.00   weak Model-Lab: rows 6.1 s; whole list 6.1; all confirmed 21.3. Asked for: list packed, reads packed
+2 a load 1.53   weak Model-Lab: rows 6.2 s; whole list 6.2; all confirmed 22.2. Asked for: list packed, reads packed
+3 a load 1.48   weak Model-Lab: rows 6.4 s; whole list 6.4; all confirmed 21.9. Asked for: list packed, reads packed
+3 b load 1.34   weak Model-Lab: rows 6.1 s; whole list 6.1; all confirmed 21.3. Asked for: list packed, reads packed
+3 c load 1.36   weak Model-Lab: rows 6.1 s; whole list 6.1; all confirmed 21.2. Asked for: list packed, reads packed
+3 c-nosmall load 1.32   weak Model-Lab: rows 6.4 s; whole list 6.4; all confirmed 21.8. Asked for: list packed, reads packed, checks 404
+4 c-nosmall load 1.20   weak Model-Lab: rows 6.1 s; whole list 6.1; all confirmed 21.2. Asked for: list packed, reads packed, checks 404
+4 c load 1.33   weak Model-Lab: rows 6.1 s; whole list 6.1; all confirmed 21.3. Asked for: list packed, reads packed
+4 b load 1.34   weak Model-Lab: rows 6.0 s; whole list 6.0; all confirmed 21.7. Asked for: list packed, reads packed
+4 a load 1.22   weak Model-Lab: rows 6.0 s; whole list 6.0; all confirmed 21.6. Asked for: list packed, reads packed, checks not packed
+5 a load 1.10   weak Model-Lab: rows 6.6 s; whole list 6.6; all confirmed 21.6. Asked for: list packed, reads packed
+5 b load 0.98   weak Model-Lab: rows 6.0 s; whole list 6.0; all confirmed 21.5. Asked for: list packed, reads packed, checks not packed
+5 c load 1.14   weak Model-Lab: rows 6.2 s; whole list 6.2; all confirmed 21.7. Asked for: list packed, reads packed
+5 c-nosmall load 1.34   weak Model-Lab: rows 6.1 s; whole list 6.1; all confirmed 21.5. Asked for: list packed, reads packed, checks 404
+DONE

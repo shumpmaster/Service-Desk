@@ -1,0 +1,211 @@
+## Service-Desk weak  20:13:15 up  7:50,  0 user,  load average: 1.24, 1.43, 2.89
+Service-Desk: list.br 530, list.gz 1009, reads.br 3828, reads.gz 7160 KB
+Service-Desk: 541 pull requests, the merged ones alone
+  weak Service-Desk: rows 7.0 s, from a head; whole list 9.1; all confirmed 44.0. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.77 s in all; 0.34 before the first rows, 0.65 before the whole list, 0.77 before all was confirmed. Each, ms: 335 315 120. Whole files: 530 KB 0.10 s, 3828 KB 0.25 s
+    the phone's own unpacking, charged in those times: 0.35 s in all; 0.01 before the first rows, 0.06 before the whole list, 0.35 before all was confirmed
+  weak Service-Desk: rows 7.2 s, from a head; whole list 9.7; all confirmed 43.3. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.98 s in all; 0.44 before the first rows, 0.81 before the whole list, 0.98 before all was confirmed. Each, ms: 444 364 170. Whole files: 530 KB 0.11 s, 3828 KB 0.27 s
+    the phone's own unpacking, charged in those times: 0.36 s in all; 0.01 before the first rows, 0.06 before the whole list, 0.36 before all was confirmed
+  weak Service-Desk: rows 7.4 s, from a head; whole list 9.6; all confirmed 43.1. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.98 s in all; 0.48 before the first rows, 0.83 before the whole list, 0.98 before all was confirmed. Each, ms: 476 351 151. Whole files: 530 KB 0.12 s, 3828 KB 0.23 s
+    the phone's own unpacking, charged in those times: 0.35 s in all; 0.01 before the first rows, 0.06 before the whole list, 0.35 before all was confirmed
+  weak Service-Desk: rows 7.1 s, from a head; whole list 9.2; all confirmed 43.3. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.97 s in all; 0.42 before the first rows, 0.76 before the whole list, 0.97 before all was confirmed. Each, ms: 425 330 215. Whole files: 530 KB 0.13 s, 3828 KB 0.27 s
+    the phone's own unpacking, charged in those times: 0.35 s in all; 0.01 before the first rows, 0.06 before the whole list, 0.35 before all was confirmed
+  weak Service-Desk: rows 7.0 s, from a head; whole list 8.9; all confirmed 42.5. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.91 s in all; 0.41 before the first rows, 0.79 before the whole list, 0.91 before all was confirmed. Each, ms: 407 385 117. Whole files: 530 KB 0.08 s, 3828 KB 0.22 s
+    the phone's own unpacking, charged in those times: 0.35 s in all; 0.01 before the first rows, 0.06 before the whole list, 0.35 before all was confirmed
+{"signal":"weak","project":"Service-Desk","pull requests":541,"rows, s":"7.1","limit":8,"spread":"7.0 7.0 7.1 7.2 7.4","grey gone, s":"43.3","its limit":60,"its spread":"42.5 43.1 43.3 43.3 44.0","slowing reached the worker":"no worker","met":"yes","sent":"files 9: 0.53 MB (1.71); ready-made 3: 4.37 MB (4.37); other 23: 1.17 MB (6.54)"}
+┌─────────┬────────┬────────────────┬───────────────┬─────────┬───────┬───────────────────────┬──────────────┬───────────┬────────────────────────────┬────────────────────────────┬───────┬───────────────────────────────────────────────────────────────────────────────────┐
+│ (index) │ signal │ project        │ pull requests │ rows, s │ limit │ spread                │ grey gone, s │ its limit │ its spread                 │ slowing reached the worker │ met   │ sent                                                                              │
+├─────────┼────────┼────────────────┼───────────────┼─────────┼───────┼───────────────────────┼──────────────┼───────────┼────────────────────────────┼────────────────────────────┼───────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ 0       │ 'weak' │ 'Service-Desk' │ 541           │ '7.1'   │ 8     │ '7.0 7.0 7.1 7.2 7.4' │ '43.3'       │ 60        │ '42.5 43.1 43.3 43.3 44.0' │ 'no worker'                │ 'yes' │ 'files 9: 0.53 MB (1.71); ready-made 3: 4.37 MB (4.37); other 23: 1.17 MB (6.54)' │
+└─────────┴────────┴────────────────┴───────────────┴─────────┴───────┴───────────────────────┴──────────────┴───────────┴────────────────────────────┴────────────────────────────┴───────┴───────────────────────────────────────────────────────────────────────────────────┘
+S-037 AC1, with S-036 AC8's room: medians, in seconds, of each limit
+┌─────────┬─────────────────────┬──────┬────────────────┬───────────────────┬─────────────┬──────────────┐
+│ (index) │ opening             │ runs │ without a head │ rows              │ whole       │ all          │
+├─────────┼─────────────────────┼──────┼────────────────┼───────────────────┼─────────────┼──────────────┤
+│ 0       │ 'weak Service-Desk' │ 5    │ 0              │ '7.1 of 7 MISSED' │ '9.2 of 12' │ '43.3 of 60' │
+└─────────┴─────────────────────┴──────┴────────────────┴───────────────────┴─────────────┴──────────────┘
+The opener's trips between page and Node, which no phone makes: medians, in seconds, a record only. They are in the times above
+┌─────────┬─────────────────────┬───────┬────────┬───────────────────┬───────────────────┬──────────────────┐
+│ (index) │ opening             │ trips │ in all │ before first rows │ before whole list │ before grey gone │
+├─────────┼─────────────────────┼───────┼────────┼───────────────────┼───────────────────┼──────────────────┤
+│ 0       │ 'weak Service-Desk' │ 3     │ '0.97' │ '0.42'            │ '0.79'            │ '0.97'           │
+└─────────┴─────────────────────┴───────┴────────┴───────────────────┴───────────────────┴──────────────────┘
+The phone's own unpacking, charged to the page (s037-opener.mjs): medians, in seconds, a record only. They are in the times above
+┌─────────┬─────────────────────┬────────┬───────────────────┬───────────────────┬──────────────────┐
+│ (index) │ opening             │ in all │ before first rows │ before whole list │ before grey gone │
+├─────────┼─────────────────────┼────────┼───────────────────┼───────────────────┼──────────────────┤
+│ 0       │ 'weak Service-Desk' │ '0.35' │ '0.01'            │ '0.06'            │ '0.35'           │
+└─────────┴─────────────────────┴────────┴───────────────────┴───────────────────┴──────────────────┘
+## Service-Desk normal  20:18:18 up  7:55,  0 user,  load average: 1.86, 1.71, 2.59
+Service-Desk: list.br 530, list.gz 1009, reads.br 3828, reads.gz 7160 KB
+Service-Desk: 541 pull requests, the merged ones alone
+  normal Service-Desk: rows 2.1 s, from a head; whole list 4.0; all confirmed 18.2. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.81 s in all; 0.34 before the first rows, 0.66 before the whole list, 0.81 before all was confirmed. Each, ms: 342 322 141. Whole files: 530 KB 0.15 s, 3828 KB 0.31 s
+    the phone's own unpacking, charged in those times: 0.32 s in all; 0.01 before the first rows, 0.05 before the whole list, 0.32 before all was confirmed
+  normal Service-Desk: rows 2.1 s, from a head; whole list 4.2; all confirmed 18.1. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.88 s in all; 0.35 before the first rows, 0.75 before the whole list, 0.88 before all was confirmed. Each, ms: 349 399 135. Whole files: 530 KB 0.10 s, 3828 KB 0.28 s
+    the phone's own unpacking, charged in those times: 0.33 s in all; 0.01 before the first rows, 0.06 before the whole list, 0.33 before all was confirmed
+  normal Service-Desk: rows 2.1 s, from a head; whole list 4.0; all confirmed 18.1. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 1.03 s in all; 0.32 before the first rows, 0.69 before the whole list, 1.03 before all was confirmed. Each, ms: 319 366 345. Whole files: 530 KB 0.09 s, 3828 KB 0.52 s
+    the phone's own unpacking, charged in those times: 0.32 s in all; 0.01 before the first rows, 0.05 before the whole list, 0.32 before all was confirmed
+  normal Service-Desk: rows 2.4 s, from a head; whole list 4.5; all confirmed 18.4. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.98 s in all; 0.35 before the first rows, 0.71 before the whole list, 0.98 before all was confirmed. Each, ms: 351 362 265. Whole files: 530 KB 0.11 s, 3828 KB 0.27 s
+    the phone's own unpacking, charged in those times: 0.33 s in all; 0.01 before the first rows, 0.06 before the whole list, 0.33 before all was confirmed
+  normal Service-Desk: rows 2.3 s, from a head; whole list 4.4; all confirmed 18.0. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.89 s in all; 0.37 before the first rows, 0.80 before the whole list, 0.89 before all was confirmed. Each, ms: 372 432 86. Whole files: 530 KB 0.11 s, 3828 KB 0.28 s
+    the phone's own unpacking, charged in those times: 0.32 s in all; 0.01 before the first rows, 0.06 before the whole list, 0.32 before all was confirmed
+{"signal":"normal","project":"Service-Desk","pull requests":541,"rows, s":"2.1","limit":3.5,"spread":"2.1 2.1 2.1 2.3 2.4","grey gone, s":"18.1","its limit":20,"its spread":"18.0 18.1 18.1 18.2 18.4","slowing reached the worker":"no worker","met":"yes","sent":"files 9: 0.53 MB (1.71); ready-made 3: 4.37 MB (4.37); other 24: 1.21 MB (6.70)"}
+┌─────────┬──────────┬────────────────┬───────────────┬─────────┬───────┬───────────────────────┬──────────────┬───────────┬────────────────────────────┬────────────────────────────┬───────┬───────────────────────────────────────────────────────────────────────────────────┐
+│ (index) │ signal   │ project        │ pull requests │ rows, s │ limit │ spread                │ grey gone, s │ its limit │ its spread                 │ slowing reached the worker │ met   │ sent                                                                              │
+├─────────┼──────────┼────────────────┼───────────────┼─────────┼───────┼───────────────────────┼──────────────┼───────────┼────────────────────────────┼────────────────────────────┼───────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ 0       │ 'normal' │ 'Service-Desk' │ 541           │ '2.1'   │ 3.5   │ '2.1 2.1 2.1 2.3 2.4' │ '18.1'       │ 20        │ '18.0 18.1 18.1 18.2 18.4' │ 'no worker'                │ 'yes' │ 'files 9: 0.53 MB (1.71); ready-made 3: 4.37 MB (4.37); other 24: 1.21 MB (6.70)' │
+└─────────┴──────────┴────────────────┴───────────────┴─────────┴───────┴───────────────────────┴──────────────┴───────────┴────────────────────────────┴────────────────────────────┴───────┴───────────────────────────────────────────────────────────────────────────────────┘
+S-037 AC1, with S-036 AC8's room: medians, in seconds, of each limit
+┌─────────┬───────────────────────┬──────┬────────────────┬──────────────┬───────────────────┬───────────────────────────┐
+│ (index) │ opening               │ runs │ without a head │ rows         │ whole             │ all                       │
+├─────────┼───────────────────────┼──────┼────────────────┼──────────────┼───────────────────┼───────────────────────────┤
+│ 0       │ 'normal Service-Desk' │ 5    │ 0              │ '2.1 of 3.5' │ '4.2 of 4 MISSED' │ '18.1 of 20 NO ROOM (18)' │
+└─────────┴───────────────────────┴──────┴────────────────┴──────────────┴───────────────────┴───────────────────────────┘
+The opener's trips between page and Node, which no phone makes: medians, in seconds, a record only. They are in the times above
+┌─────────┬───────────────────────┬───────┬────────┬───────────────────┬───────────────────┬──────────────────┐
+│ (index) │ opening               │ trips │ in all │ before first rows │ before whole list │ before grey gone │
+├─────────┼───────────────────────┼───────┼────────┼───────────────────┼───────────────────┼──────────────────┤
+│ 0       │ 'normal Service-Desk' │ 3     │ '0.89' │ '0.35'            │ '0.71'            │ '0.89'           │
+└─────────┴───────────────────────┴───────┴────────┴───────────────────┴───────────────────┴──────────────────┘
+The phone's own unpacking, charged to the page (s037-opener.mjs): medians, in seconds, a record only. They are in the times above
+┌─────────┬───────────────────────┬────────┬───────────────────┬───────────────────┬──────────────────┐
+│ (index) │ opening               │ in all │ before first rows │ before whole list │ before grey gone │
+├─────────┼───────────────────────┼────────┼───────────────────┼───────────────────┼──────────────────┤
+│ 0       │ 'normal Service-Desk' │ '0.32' │ '0.01'            │ '0.06'            │ '0.32'           │
+└─────────┴───────────────────────┴────────┴───────────────────┴───────────────────┴──────────────────┘
+## Personal-Org-Operating-Model weak  20:21:33 up  7:58,  0 user,  load average: 1.93, 1.70, 2.40
+Personal-Org-Operating-Model: list.br 91, list.gz 149, reads.br 900, reads.gz 1379 KB
+Personal-Org-Operating-Model: 66 pull requests, the merged ones alone
+  weak Personal-Org-Operating-Model: rows 5.4 s; whole list 5.4; all confirmed 20.1. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.95 s in all; 0.52 before the first rows, 0.52 before the whole list, 0.95 before all was confirmed. Each, ms: 273 514 429. Whole files: 91 KB 0.03 s, 900 KB 0.09 s
+    the phone's own unpacking, charged in those times: 0.07 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.07 before all was confirmed
+  weak Personal-Org-Operating-Model: rows 5.6 s; whole list 5.5; all confirmed 20.3. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.70 s in all; 0.56 before the first rows, 0.56 before the whole list, 0.70 before all was confirmed. Each, ms: 318 565 132. Whole files: 91 KB 0.03 s, 900 KB 0.05 s
+    the phone's own unpacking, charged in those times: 0.07 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.07 before all was confirmed
+  weak Personal-Org-Operating-Model: rows 5.6 s; whole list 5.6; all confirmed 20.0. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.66 s in all; 0.55 before the first rows, 0.55 before the whole list, 0.66 before all was confirmed. Each, ms: 302 546 115. Whole files: 91 KB 0.04 s, 900 KB 0.05 s
+    the phone's own unpacking, charged in those times: 0.07 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.07 before all was confirmed
+  weak Personal-Org-Operating-Model: rows 5.6 s; whole list 5.6; all confirmed 20.1. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.72 s in all; 0.56 before the first rows, 0.56 before the whole list, 0.72 before all was confirmed. Each, ms: 314 564 159. Whole files: 91 KB 0.03 s, 900 KB 0.04 s
+    the phone's own unpacking, charged in those times: 0.07 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.07 before all was confirmed
+  weak Personal-Org-Operating-Model: rows 5.6 s; whole list 5.6; all confirmed 20.0. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 0.64 s in all; 0.54 before the first rows, 0.54 before the whole list, 0.64 before all was confirmed. Each, ms: 292 535 104. Whole files: 91 KB 0.03 s, 900 KB 0.08 s
+    the phone's own unpacking, charged in those times: 0.07 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.07 before all was confirmed
+{"signal":"weak","project":"Personal-Org-Operating-Model","pull requests":66,"rows, s":"5.6","limit":5.5,"spread":"5.4 5.6 5.6 5.6 5.6","grey gone, s":"20.1","its limit":40,"its spread":"20.0 20.0 20.1 20.1 20.3","slowing reached the worker":"no worker","met":"NO","sent":"files 9: 0.53 MB (1.71); ready-made 3: 0.99 MB (0.99); other 22: 1.04 MB (5.83)"}
+┌─────────┬────────┬────────────────────────────────┬───────────────┬─────────┬───────┬───────────────────────┬──────────────┬───────────┬────────────────────────────┬────────────────────────────┬──────┬───────────────────────────────────────────────────────────────────────────────────┐
+│ (index) │ signal │ project                        │ pull requests │ rows, s │ limit │ spread                │ grey gone, s │ its limit │ its spread                 │ slowing reached the worker │ met  │ sent                                                                              │
+├─────────┼────────┼────────────────────────────────┼───────────────┼─────────┼───────┼───────────────────────┼──────────────┼───────────┼────────────────────────────┼────────────────────────────┼──────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ 0       │ 'weak' │ 'Personal-Org-Operating-Model' │ 66            │ '5.6'   │ 5.5   │ '5.4 5.6 5.6 5.6 5.6' │ '20.1'       │ 40        │ '20.0 20.0 20.1 20.1 20.3' │ 'no worker'                │ 'NO' │ 'files 9: 0.53 MB (1.71); ready-made 3: 0.99 MB (0.99); other 22: 1.04 MB (5.83)' │
+└─────────┴────────┴────────────────────────────────┴───────────────┴─────────┴───────┴───────────────────────┴──────────────┴───────────┴────────────────────────────┴────────────────────────────┴──────┴───────────────────────────────────────────────────────────────────────────────────┘
+S-037 AC1, with S-036 AC8's room: medians, in seconds, of each limit
+┌─────────┬─────────────────────────────────────┬──────┬────────────────┬─────────────────────┬──────────────┐
+│ (index) │ opening                             │ runs │ without a head │ rows                │ all          │
+├─────────┼─────────────────────────────────────┼──────┼────────────────┼─────────────────────┼──────────────┤
+│ 0       │ 'weak Personal-Org-Operating-Model' │ 5    │ 5              │ '5.6 of 5.5 MISSED' │ '20.1 of 40' │
+└─────────┴─────────────────────────────────────┴──────┴────────────────┴─────────────────────┴──────────────┘
+The opener's trips between page and Node, which no phone makes: medians, in seconds, a record only. They are in the times above
+┌─────────┬─────────────────────────────────────┬───────┬────────┬───────────────────┬───────────────────┬──────────────────┐
+│ (index) │ opening                             │ trips │ in all │ before first rows │ before whole list │ before grey gone │
+├─────────┼─────────────────────────────────────┼───────┼────────┼───────────────────┼───────────────────┼──────────────────┤
+│ 0       │ 'weak Personal-Org-Operating-Model' │ 3     │ '0.70' │ '0.55'            │ '0.55'            │ '0.70'           │
+└─────────┴─────────────────────────────────────┴───────┴────────┴───────────────────┴───────────────────┴──────────────────┘
+The phone's own unpacking, charged to the page (s037-opener.mjs): medians, in seconds, a record only. They are in the times above
+┌─────────┬─────────────────────────────────────┬────────┬───────────────────┬───────────────────┬──────────────────┐
+│ (index) │ opening                             │ in all │ before first rows │ before whole list │ before grey gone │
+├─────────┼─────────────────────────────────────┼────────┼───────────────────┼───────────────────┼──────────────────┤
+│ 0       │ 'weak Personal-Org-Operating-Model' │ '0.07' │ '0.01'            │ '0.01'            │ '0.07'           │
+└─────────┴─────────────────────────────────────┴────────┴───────────────────┴───────────────────┴──────────────────┘
+## Personal-Org-Operating-Model normal  20:23:34 up  8:00,  0 user,  load average: 1.72, 1.68, 2.31
+Personal-Org-Operating-Model: list.br 91, list.gz 149, reads.br 900, reads.gz 1379 KB
+Personal-Org-Operating-Model: 66 pull requests, the merged ones alone
+  normal Personal-Org-Operating-Model: rows 2.4 s; whole list 2.4; all confirmed 9.8. Asked for: list packed, reads packed
+    the opener's trips, in those times: 3, 0.88 s in all; 0.53 before the first rows, 0.53 before the whole list, 0.88 before all was confirmed. Each, ms: 293 529 349. Whole files: 91 KB 0.03 s, 900 KB 0.96 s
+    the phone's own unpacking, charged in those times: 0.07 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.07 before all was confirmed
+  normal Personal-Org-Operating-Model: rows 2.4 s; whole list 2.4; all confirmed 9.2. Asked for: list packed, reads packed
+    the opener's trips, in those times: 3, 0.83 s in all; 0.57 before the first rows, 0.57 before the whole list, 0.83 before all was confirmed. Each, ms: 288 562 264. Whole files: 91 KB 0.02 s, 900 KB 0.07 s
+    the phone's own unpacking, charged in those times: 0.07 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.07 before all was confirmed
+  normal Personal-Org-Operating-Model: rows 2.4 s; whole list 2.4; all confirmed 8.9. Asked for: list packed, reads packed
+    the opener's trips, in those times: 3, 0.87 s in all; 0.54 before the first rows, 0.54 before the whole list, 0.87 before all was confirmed. Each, ms: 290 530 330. Whole files: 91 KB 0.03 s, 900 KB 0.10 s
+    the phone's own unpacking, charged in those times: 0.07 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.07 before all was confirmed
+  normal Personal-Org-Operating-Model: rows 2.4 s; whole list 2.4; all confirmed 9.2. Asked for: list packed, reads packed
+    the opener's trips, in those times: 3, 0.86 s in all; 0.56 before the first rows, 0.56 before the whole list, 0.86 before all was confirmed. Each, ms: 318 558 294. Whole files: 91 KB 0.02 s, 900 KB 0.63 s
+    the phone's own unpacking, charged in those times: 0.07 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.07 before all was confirmed
+  normal Personal-Org-Operating-Model: rows 2.6 s; whole list 2.6; all confirmed 9.5. Asked for: list packed, reads packed, checks not packed
+    the opener's trips, in those times: 3, 1.02 s in all; 0.63 before the first rows, 0.63 before the whole list, 1.02 before all was confirmed. Each, ms: 387 623 394. Whole files: 91 KB 0.03 s, 900 KB 0.11 s
+    the phone's own unpacking, charged in those times: 0.07 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.07 before all was confirmed
+{"signal":"normal","project":"Personal-Org-Operating-Model","pull requests":66,"rows, s":"2.4","limit":3.5,"spread":"2.4 2.4 2.4 2.4 2.6","grey gone, s":"9.2","its limit":20,"its spread":"8.9 9.2 9.2 9.5 9.8","slowing reached the worker":"no worker","met":"yes","sent":"files 9: 0.53 MB (1.71); ready-made 3: 0.99 MB (0.99); other 22: 1.04 MB (5.83)"}
+┌─────────┬──────────┬────────────────────────────────┬───────────────┬─────────┬───────┬───────────────────────┬──────────────┬───────────┬───────────────────────┬────────────────────────────┬───────┬───────────────────────────────────────────────────────────────────────────────────┐
+│ (index) │ signal   │ project                        │ pull requests │ rows, s │ limit │ spread                │ grey gone, s │ its limit │ its spread            │ slowing reached the worker │ met   │ sent                                                                              │
+├─────────┼──────────┼────────────────────────────────┼───────────────┼─────────┼───────┼───────────────────────┼──────────────┼───────────┼───────────────────────┼────────────────────────────┼───────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ 0       │ 'normal' │ 'Personal-Org-Operating-Model' │ 66            │ '2.4'   │ 3.5   │ '2.4 2.4 2.4 2.4 2.6' │ '9.2'        │ 20        │ '8.9 9.2 9.2 9.5 9.8' │ 'no worker'                │ 'yes' │ 'files 9: 0.53 MB (1.71); ready-made 3: 0.99 MB (0.99); other 22: 1.04 MB (5.83)' │
+└─────────┴──────────┴────────────────────────────────┴───────────────┴─────────┴───────┴───────────────────────┴──────────────┴───────────┴───────────────────────┴────────────────────────────┴───────┴───────────────────────────────────────────────────────────────────────────────────┘
+S-037 AC1, with S-036 AC8's room: medians, in seconds, of each limit
+┌─────────┬───────────────────────────────────────┬──────┬────────────────┬──────────────┬─────────────┐
+│ (index) │ opening                               │ runs │ without a head │ rows         │ all         │
+├─────────┼───────────────────────────────────────┼──────┼────────────────┼──────────────┼─────────────┤
+│ 0       │ 'normal Personal-Org-Operating-Model' │ 5    │ 5              │ '2.4 of 3.5' │ '9.2 of 20' │
+└─────────┴───────────────────────────────────────┴──────┴────────────────┴──────────────┴─────────────┘
+The opener's trips between page and Node, which no phone makes: medians, in seconds, a record only. They are in the times above
+┌─────────┬───────────────────────────────────────┬───────┬────────┬───────────────────┬───────────────────┬──────────────────┐
+│ (index) │ opening                               │ trips │ in all │ before first rows │ before whole list │ before grey gone │
+├─────────┼───────────────────────────────────────┼───────┼────────┼───────────────────┼───────────────────┼──────────────────┤
+│ 0       │ 'normal Personal-Org-Operating-Model' │ 3     │ '0.87' │ '0.56'            │ '0.56'            │ '0.87'           │
+└─────────┴───────────────────────────────────────┴───────┴────────┴───────────────────┴───────────────────┴──────────────────┘
+The phone's own unpacking, charged to the page (s037-opener.mjs): medians, in seconds, a record only. They are in the times above
+┌─────────┬───────────────────────────────────────┬────────┬───────────────────┬───────────────────┬──────────────────┐
+│ (index) │ opening                               │ in all │ before first rows │ before whole list │ before grey gone │
+├─────────┼───────────────────────────────────────┼────────┼───────────────────┼───────────────────┼──────────────────┤
+│ 0       │ 'normal Personal-Org-Operating-Model' │ '0.07' │ '0.01'            │ '0.01'            │ '0.07'           │
+└─────────┴───────────────────────────────────────┴────────┴───────────────────┴───────────────────┴──────────────────┘
+## Model-Lab normal  20:24:45 up  8:01,  0 user,  load average: 1.93, 1.76, 2.29
+Model-Lab: list.br 141, list.gz 223, reads.br 1176, reads.gz 1728 KB
+Model-Lab: 125 pull requests, the merged ones alone
+  normal Model-Lab: rows 2.6 s; whole list 2.6; all confirmed 9.3. Asked for: list packed, reads packed
+    the opener's trips, in those times: 3, 0.95 s in all; 0.67 before the first rows, 0.67 before the whole list, 0.95 before all was confirmed. Each, ms: 359 659 287. Whole files: 141 KB 0.03 s, 1176 KB 0.91 s
+    the phone's own unpacking, charged in those times: 0.09 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.09 before all was confirmed
+  normal Model-Lab: rows 2.6 s; whole list 2.6; all confirmed 9.3. Asked for: list packed, reads packed
+    the opener's trips, in those times: 3, 1.02 s in all; 0.64 before the first rows, 0.64 before the whole list, 1.02 before all was confirmed. Each, ms: 350 629 389. Whole files: 141 KB 0.02 s, 1176 KB 1.32 s
+    the phone's own unpacking, charged in those times: 0.09 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.09 before all was confirmed
+  normal Model-Lab: rows 2.6 s; whole list 2.6; all confirmed 9.3. Asked for: list packed, reads packed
+    the opener's trips, in those times: 3, 1.00 s in all; 0.71 before the first rows, 0.71 before the whole list, 1.00 before all was confirmed. Each, ms: 419 706 286. Whole files: 141 KB 0.03 s, 1176 KB 1.25 s
+    the phone's own unpacking, charged in those times: 0.09 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.09 before all was confirmed
+  normal Model-Lab: rows 2.7 s; whole list 2.7; all confirmed 9.6. Asked for: list packed, reads packed
+    the opener's trips, in those times: 3, 1.04 s in all; 0.70 before the first rows, 0.70 before the whole list, 1.04 before all was confirmed. Each, ms: 414 697 341. Whole files: 141 KB 0.02 s, 1176 KB 1.25 s
+    the phone's own unpacking, charged in those times: 0.09 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.09 before all was confirmed
+  normal Model-Lab: rows 2.7 s; whole list 2.7; all confirmed 9.8. Asked for: list packed, reads packed
+    the opener's trips, in those times: 3, 1.04 s in all; 0.69 before the first rows, 0.69 before the whole list, 1.04 before all was confirmed. Each, ms: 386 686 344. Whole files: 141 KB 0.03 s, 1176 KB 1.44 s
+    the phone's own unpacking, charged in those times: 0.09 s in all; 0.01 before the first rows, 0.01 before the whole list, 0.09 before all was confirmed
+{"signal":"normal","project":"Model-Lab","pull requests":125,"rows, s":"2.6","limit":3.5,"spread":"2.6 2.6 2.6 2.7 2.7","grey gone, s":"9.3","its limit":20,"its spread":"9.3 9.3 9.3 9.6 9.8","slowing reached the worker":"no worker","met":"yes","sent":"files 9: 0.53 MB (1.71); ready-made 2: 1.32 MB (1.32); other 20: 0.95 MB (5.36)"}
+┌─────────┬──────────┬─────────────┬───────────────┬─────────┬───────┬───────────────────────┬──────────────┬───────────┬───────────────────────┬────────────────────────────┬───────┬───────────────────────────────────────────────────────────────────────────────────┐
+│ (index) │ signal   │ project     │ pull requests │ rows, s │ limit │ spread                │ grey gone, s │ its limit │ its spread            │ slowing reached the worker │ met   │ sent                                                                              │
+├─────────┼──────────┼─────────────┼───────────────┼─────────┼───────┼───────────────────────┼──────────────┼───────────┼───────────────────────┼────────────────────────────┼───────┼───────────────────────────────────────────────────────────────────────────────────┤
+│ 0       │ 'normal' │ 'Model-Lab' │ 125           │ '2.6'   │ 3.5   │ '2.6 2.6 2.6 2.7 2.7' │ '9.3'        │ 20        │ '9.3 9.3 9.3 9.6 9.8' │ 'no worker'                │ 'yes' │ 'files 9: 0.53 MB (1.71); ready-made 2: 1.32 MB (1.32); other 20: 0.95 MB (5.36)' │
+└─────────┴──────────┴─────────────┴───────────────┴─────────┴───────┴───────────────────────┴──────────────┴───────────┴───────────────────────┴────────────────────────────┴───────┴───────────────────────────────────────────────────────────────────────────────────┘
+S-037 AC1, with S-036 AC8's room: medians, in seconds, of each limit
+┌─────────┬────────────────────┬──────┬────────────────┬──────────────┬─────────────┐
+│ (index) │ opening            │ runs │ without a head │ rows         │ all         │
+├─────────┼────────────────────┼──────┼────────────────┼──────────────┼─────────────┤
+│ 0       │ 'normal Model-Lab' │ 5    │ 5              │ '2.6 of 3.5' │ '9.3 of 20' │
+└─────────┴────────────────────┴──────┴────────────────┴──────────────┴─────────────┘
+The opener's trips between page and Node, which no phone makes: medians, in seconds, a record only. They are in the times above
+┌─────────┬────────────────────┬───────┬────────┬───────────────────┬───────────────────┬──────────────────┐
+│ (index) │ opening            │ trips │ in all │ before first rows │ before whole list │ before grey gone │
+├─────────┼────────────────────┼───────┼────────┼───────────────────┼───────────────────┼──────────────────┤
+│ 0       │ 'normal Model-Lab' │ 3     │ '1.02' │ '0.69'            │ '0.69'            │ '1.02'           │
+└─────────┴────────────────────┴───────┴────────┴───────────────────┴───────────────────┴──────────────────┘
+The phone's own unpacking, charged to the page (s037-opener.mjs): medians, in seconds, a record only. They are in the times above
+┌─────────┬────────────────────┬────────┬───────────────────┬───────────────────┬──────────────────┐
+│ (index) │ opening            │ in all │ before first rows │ before whole list │ before grey gone │
+├─────────┼────────────────────┼────────┼───────────────────┼───────────────────┼──────────────────┤
+│ 0       │ 'normal Model-Lab' │ '0.09' │ '0.01'            │ '0.01'            │ '0.09'           │
+└─────────┴────────────────────┴────────┴───────────────────┴───────────────────┴──────────────────┘
+ROWSDONE

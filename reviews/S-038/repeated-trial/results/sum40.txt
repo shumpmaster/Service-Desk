@@ -1,0 +1,176 @@
+ended at no stop
+lists 267 the same word for word 267
+largest records 1393814 at 1160
+largest notes 29502 at 1160
+largest marks 19218 at 1158
+largest today 48720 at 1160
+largest together 1442534 at 1160
+fewer than 14 days at []
+most "everything" 24 of 900 at 1129
+sd list 417 {'days': 14, 'records': 908655, 'notes': 24388, 'marks': 2097, 'today': 26485, 'together': 935140, 'five': {'days': 14, 'grows': 37036, 'records': 1056799, 'notes': 24969, 'marks': 10485, 'all': 1092253}, 'everything': 0, 'newest': 2193, 'named': 2017}
+sd list 1144 {'days': 14, 'records': 1132952, 'notes': 21700, 'marks': 19125, 'today': 40825, 'together': 1173777, 'five': None, 'everything': 32, 'newest': 1457, 'named': 1457}
+sd list 1151 {'days': 14, 'records': 1235065, 'notes': 25762, 'marks': 19125, 'today': 44887, 'together': 1279952, 'five': None, 'everything': 38, 'newest': 1711, 'named': 1711}
+sd list 1158 {'days': 14, 'records': 1296679, 'notes': 27999, 'marks': 19218, 'today': 47217, 'together': 1343896, 'five': {'days': 3, 'grows': 53096, 'records': 825866, 'notes': 13488, 'marks': 113745, 'all': 953099}, 'everything': 40, 'newest': 1930, 'named': 1930}
+1 ahead: judged 179 confirmed 169717 of 179219 wrong 0 lines placed 143829 wrongly 0 newer confirmed 2338 of 2985 requests [7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 13, 13, 13, 14, 14, 14, 14, 14, 14, 15, 16, 16, 16, 16, 16, 16, 17, 17, 19, 20, 20, 21, 21, 21, 22, 22, 22, 24, 25, 26, 26, 26, 28, 28, 30, 31, 32, 34, 35, 37, 39, 40, 40, 45, 48, 50, 51, 56, 59, 61, 73, 76, 86, 117, 316]
+5 ahead: judged 179 confirmed 161091 of 190781 wrong 0 lines placed 136492 wrongly 0 newer confirmed 11133 of 14391 requests [10, 11, 11, 11, 12, 12, 13, 13, 13, 13, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 16, 17, 17, 17, 17, 17, 18, 18, 18, 18, 19, 19, 20, 20, 21, 21, 22, 23, 23, 23, 25, 26, 28, 28, 29, 29, 30, 30, 30, 32, 32, 32, 32, 36, 37, 38, 38, 38, 38, 42, 42, 42, 44, 44, 46, 46, 47, 47, 50, 52, 52, 58, 58, 58, 59, 61, 62, 62, 63, 66, 66, 66, 67, 67, 68, 69, 84, 88, 91, 91, 102, 102, 102, 104, 107, 108, 112, 115, 119, 126, 127, 144, 144, 149, 151, 153, 157, 161, 320, 320, 323, 325, 359]
+17 ahead: judged 116 confirmed 140978 of 178384 wrong 0 lines placed 118108 wrongly 0 newer confirmed 17216 of 26383 requests [21, 22, 23, 23, 24, 25, 28, 28, 29, 29, 31, 33, 33, 34, 34, 35, 36, 37, 38, 39, 40, 40, 40, 40, 41, 44, 44, 44, 44, 46, 46, 47, 50, 54, 57, 58, 58, 60, 63, 67, 69, 70, 71, 74, 75, 75, 75, 77, 77, 87, 89, 90, 90, 91, 93, 94, 95, 97, 97, 97, 97, 98, 98, 98, 100, 103, 106, 111, 113, 114, 119, 121, 123, 135, 148, 150, 154, 156, 156, 160, 161, 166, 174, 191, 195, 198, 201, 205, 209, 221, 225, 227, 229, 236, 250, 253, 253, 259, 272, 272, 288, 309, 310, 353, 372, 374, 374, 374, 390, 402, 448, 510, 541, 567, 585, 596]
+50 ahead: judged 77 confirmed 104333 of 156071 wrong 0 lines placed 89935 wrongly 0 newer confirmed 23211 of 42981 requests [55, 62, 78, 78, 82, 84, 94, 96, 98, 102, 109, 112, 115, 117, 121, 122, 126, 128, 131, 134, 135, 137, 139, 143, 144, 151, 156, 161, 161, 180, 190, 197, 199, 199, 209, 220, 229, 232, 236, 239, 241, 251, 255, 290, 296, 297, 305, 309, 327, 346, 349, 372, 404, 413, 448, 491, 494, 499, 503, 507, 514, 518, 528, 531, 532, 536, 553, 554, 582, 633, 729, 770, 782, 849, 850, 852, 1022]
+real points: wrong without guards and notes [('ml', 89, 5, 1), ('ml', 94, 5, 1), ('ml', 96, 5, 1), ('ml', 98, 1, 1), ('ml', 98, 5, 1), ('ml', 103, 5, 1), ('ml', 105, 5, 1), ('ml', 112, 5, 1), ('ml', 114, 5, 1), ('ml', 125, 5, 4), ('sd', 242, 5, 1), ('sd', 337, 1, 4), ('sd', 337, 5, 18), ('sd', 1124, 5, 5), ('sd', 1125, 5, 5), ('sd', 1126, 5, 5), ('sd', 1127, 5, 5), ('sd', 1128, 1, 5), ('sd', 1128, 5, 5)] notes ignored [('ml', 125, 5, 4), ('sd', 242, 5, 1), ('sd', 337, 1, 4), ('sd', 337, 5, 18)]
+real points groups {'spec': 3, 'pull request': 2, 'session': 1}
+real points single {'sp': 3, 'p': 2, 's': 1}
+real points guards {}
+sd point 1144 1 ['december', '24 december'] 95.2% 
+sd point 1151 1 ['december', '24 december'] 94.4% 
+sd point 337 1 ['rule-3', 'told'] 94.4% 
+sd point 337 5 ['rule-3', 'told'] 92.7% 
+sd point 357 1 ['old', 'told'] 93.3% 
+sd point 357 5 ['old', 'told'] 0% a record over 800 KB is new or changed
+sd point 1127 1 ['told'] 97.4% 
+sd point 1127 5 ['december', 'told'] 52.2% 
+cases 137 results 2484 wrong 0 steps confirmed 1506390 of 1803887 lines placed 1303756
+BITE: 89 on real history 86 on the made-up project 75
+   an old verdict changed | made up 
+   an old spec moved to another piece and milestone | made up {'po': 4, 'sd': 2}
+   an old spec frozen today | made up {'ml': 2, 'po': 4, 'sd': 2}
+   an old spec frozen, its day not given | made up {'ml': 2, 'po': 4, 'sd': 8}
+   an old ruling changed | made up 
+   a commit that names an old spec | made up {'ml': 3, 'sd': 2}
+   a new round for an old spec, in its folder | made up {'ml': 1, 'po': 4, 'sd': 9}
+   a round of an old spec, kept elsewhere | made up {'po': 4, 'sd': 9}
+   a verdict on an old pull request, in its folder | made up {'ml': 1, 'po': 4, 'sd': 6}
+   a verdict on an old pull request with no folder yet | made up {'po': 1, 'sd': 2}
+   a verdict that tells earlier rounds of old and recent specs | made up {'ml': 4, 'po': 4, 'sd': 9}
+   an old question answered today | made up {'ml': 4, 'sd': 1}
+   a cold reading filed today of an old question | made up {'ml': 5, 'sd': 9}
+   an old card ruled today | made up {'sd': 9}
+   a file with the same words as an old one | {'ml': 1, 'po': 3, 'sd': 2}
+   an old file deleted long ago added again | {'po': 1}
+   an old file renamed | made up {'po': 3, 'sd': 6}
+   a recent file renamed | {'sd': 1}
+   a pull request opened at an old commit, its session old | made up {'ml': 4, 'po': 4, 'sd': 8}
+   a session ended, one opened again, one begun long ago | {'ml': 1, 'sd': 5}
+   a review in the folder of an old experiment | {'sd': 8}
+   a critic's view of an old gate | {'sd': 2}
+   new lines in the dispatch log | made up {'sd': 2}
+   a review file that gains a round | {'po': 2, 'sd': 5}
+   opener: a pull request closed unmerged that names an old session | made up {'ml': 5, 'po': 3, 'sd': 7}
+   opener: a pull request merged by squash that names an old session | made up {'ml': 5, 'po': 3, 'sd': 7}
+   opener: a branch new since at an old commit no record here holds, made by the session a pull request names | made up {'ml': 5, 'po': 5, 'sd': 10}
+   head: an open pull request moved back to an old commit | made up {'ml': 1, 'po': 2, 'sd': 6}
+   session: an old session commits again, starts again and writes a handover | made up {'ml': 5, 'sd': 6}
+   spec: a verdict on a new pull request whose commits name an old spec | made up {'ml': 3, 'po': 4, 'sd': 9}
+   spec: a recent verdict's pull request, merged since with commits naming an old spec | {'po': 1}
+   spec: recent review files changed to name an old spec | {'sd': 4}
+   spec: recent rounds filed under an old spec by the number in their name | {'po': 4}
+   spec: a round an older file already told in one line | {'po': 3}
+   card: a card whose own first line names an older ruling's | made up {'sd': 9}
+   words of the owner: the same as an older file's, and new | {'po': 3}
+   size: S-001 changed | made up {'po': 4}
+   size: S-001 changed, header too, with steps that name it | made up {'ml': 1, 'po': 4, 'sd': 2}
+   size: one commit touches S-001 and other records | made up {'po': 4}
+   branch: known only through a new pull request, its head a little older than the list | made up {'ml': 5, 'po': 5, 'sd': 10}
+   branch: the same, its pull request closed since | made up {'ml': 5, 'po': 5, 'sd': 10}
+   branch: the branch of a recent merged pull request put back at an older commit | made up {'ml': 5, 'po': 5, 'sd': 10}
+   size: S-001 says frozen, its day not given | made up {'ml': 3, 'po': 4, 'sd': 6}
+   spec: a message with two Spec: lines, the last naming an old spec | made up {'ml': 3, 'sd': 2}
+   spec: a round behind a byte-order mark that names an old spec | made up {'po': 4, 'sd': 9}
+   card: a ruled card's own file changed to name another ruling | {'sd': 2}
+   merge: an old commit of main merged again by a pull request | made up {'ml': 5, 'po': 4, 'sd': 10}
+   all of them in one push after another | made up {'ml': 5, 'po': 5, 'sd': 10}
+   all of them but those that grey everything | made up {'ml': 5, 'po': 5, 'sd': 10}
+   the edge: cut exactly at a commit | made up {'ml': 1, 'po': 5, 'sd': 8}
+   the edge: cut just after it | made up {'ml': 1, 'po': 5, 'sd': 8}
+   by hand: a verdict on main while its pull request is open, merged since with commits naming an old spec | made up {'po': 4, 'sd': 9}
+   by hand: a round that an older file already told in one line | made up {'ml': 5, 'po': 5, 'sd': 10}
+   third 2: an old verdict file tells a round whose own file is here with no verdict yet | made up {'ml': 5, 'po': 5, 'sd': 10}
+   third 3: two files of one spec number, the one here deleted | made up {'ml': 5, 'po': 5, 'sd': 10}
+   third 3b: the same, the one here renamed behind the old one | made up {'ml': 5, 'po': 5, 'sd': 10}
+   third 4: a branch not here, of the session a pull request's opener is told by | made up {'ml': 5, 'po': 5, 'sd': 10}
+   third 5: a merge whose pull request loses all its words, its spec too large to be here | made up {'ml': 5, 'po': 5, 'sd': 10}
+   plans: a finished project's plan is not here, and new steps name its milestone and its sprint | made up {'ml': 5, 'po': 5, 'sd': 10}
+   plans: another plan changed to name a finished project's milestone | made up {'ml': 5, 'po': 5, 'sd': 10}
+   new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record | made up {'ml': 5, 'po': 5, 'sd': 10}
+   new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote | made up {'ml': 5, 'po': 5, 'sd': 10}
+   new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now | made up {'ml': 5, 'po': 5, 'sd': 10}
+   new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list | made up {'ml': 5, 'po': 5, 'sd': 10}
+   new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded | made up {'ml': 5, 'po': 5, 'sd': 10}
+   new 7b: a pull request names a session with no commit, and its first is on a branch older than the list | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key a: a step of the log goes on by a file that is here, its adding commit not here and dated later | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key i: a step of the log goes on by a file of its piece that isn't here | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key li: a step of the log goes on by a later line of its piece, in a month that isn't here | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key ls: a step of the log has ended by a line in a month that isn't here | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key lc: a card whose line in the log came long before it, in a month that isn't here | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key lr: a piece of research whose record a line names, in a month that isn't here | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key d: a check filed in a folder whose earlier round isn't here | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key t: a copy of a round that isn't here, in a project that keeps no log | {'ml': 5, 'po': 5}
+   key case: a critic's view of a gate's case that a graduation ruling not here names | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key spr: a verdict on a pull request that a finished plan, not here, names as a sprint | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key hs: a new handover that an old session's lines, not here, name as the one it wrote | made up {'ml': 5, 'po': 5, 'sd': 10}
+   the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key bc (new): a branch's commit is nearer to the head of another branch, put at a commit older than the list | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key fw (new): an experiment's file, gone when the list was made, comes back, and main had its first form before | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key vw (new): a file with the very words of a verdict that isn't here | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key rx: an old spec is changed and then frozen by newer commits, its day not given | made up {'ml': 5, 'po': 5, 'sd': 10}
+   a fact filed in the library names a research memo that isn't here | made up {'ml': 5, 'po': 5, 'sd': 10}
+   a round of S-036's own kind, filed in a folder whose final verdict isn't here | made up {'ml': 5, 'po': 5, 'sd': 10}
+   a session's last work is a commit on a branch put at a commit older than the list | made up {'ml': 5, 'po': 5, 'sd': 10}
+   key up: a ruling by proxy, after the ledger and the model's version put the mark in force | made up 
+NEVER BIT: 48
+   a revert of an old commit 20 times
+   a revert of a recent commit 21 times
+   an old verdict deleted 20 times
+   a recent spec frozen, its day not given 13 times
+   an old spec deleted 17 times
+   a commit that names the spec left out for its size 9 times
+   an old card ruled today, its ruling absent before 10 times
+   a ruling by proxy 21 times
+   a deleted file added again 21 times
+   a ledger entry put in the middle 21 times
+   a ledger entry about last week, at the end 21 times
+   a long branch of old commits merged today 21 times
+   a long branch merged inside a build branch, by hand 21 times
+   a pull request opened, merged, closed and renamed since 21 times
+   an old merged pull request renamed 20 times
+   an old closed pull request opened again 9 times
+   a branch rewritten, one deleted, new ones at an old and a new commit 21 times
+   a new month's dispatch log 11 times
+   a new piece of research on an old question 14 times
+   the plan's milestones changed 11 times
+   a recent spec moved to another milestone 13 times
+   a second spec file with an old one's number 21 times
+   opener: an open pull request, its head unsigned, that names an old session 20 times
+   opener: words of recent pull requests changed to name an old session 20 times
+   session: the lines of a recent session name an old one's work 20 times
+   card and research told by an older log 3 times
+   gate: a view of the case an older graduation ruling names 2 times
+   who decided: the operating model's version and the ledger change 21 times
+   size: a new record over 800 KB 21 times
+   size: a record over 800 KB changed 9 times
+   log: a line dated long ago 11 times
+   sprint: a plan names an old pull request as a sprint 10 times
+   an experiment’s check in a folder of its id, the experiment changed 13 times
+   size: a new record over 800 KB, with steps that name it 21 times
+   branch: a new pull request from a branch at an old commit of main 20 times
+   days: a new branch with commits far older than the days here, merged today 21 times
+   third 1a: a spec frozen with no day given, changed and changed back 21 times
+   third 1b: a spec frozen on this very day, changed and changed back 21 times
+   third 1c: an old spec frozen on a day still to come, changed and changed back 21 times
+   sessions: a session of these days whose handover is written since, and one whose lines grow 21 times
+   new 2a: a handover on record, and its session's end line lands later, with its times and snapshot 21 times
+   new 3a: a pull request merged into another branch than main, and that branch merged to main later 21 times
+   new 4: a merge takes a commit out of a branch's fold 21 times
+   new 5a: a branch deleted and one rewritten, their commits held by nothing else 21 times
+   new 7a: a round names a spec no file was here for, and the spec arrives 21 times
+   new 8: a session at work passes 24 hours between the list and the opening 21 times
+   the clock: a line of the log dated ahead, in the month of a step then an hour old 21 times
+   a recent spec frozen, its day not given, and changed once more 21 times
+NEVER MADE:
+groups {'files': 533, 'spec': 216, 'session': 168, 'branch': 105, 'pull request': 70, 'commit': 54, 'rest': 43}
+single {'sp': 216, 's': 147, 'b': 84, 'f': 80, 'p': 49, 'tl': 42, 'ms': 42, 'i': 42, 'spr': 42, 'm': 33, 'vw': 24, 'card': 24, 'pm': 21, 'a': 21, 'li': 21, 'ls': 21, 'lc': 21, 'lr': 21, 'd': 21, 'case': 21, 'br': 21, 'head': 21, 'hs': 21, 'now': 21, 'kc': 21, 'bc': 21, 'fw': 21, 'rx': 21, 't': 10, 'x': 8, 'kr': 2, 'gk': 1, 'up': 1}
+guards {}
+all grey {'reverts a commit that is not here': 20, 'a record over 800 KB is new or changed': 157}
+back 1144 {'list': 723273, 'records': 2049753, 'notes': 21700, 'marks': 19116} as judged before True {'notes': 0, 'answers': 0, 'marks': 0, 'asked': 0, 'untold': {}}
+back 1151 {'list': 741879, 'records': 2259085, 'notes': 25762, 'marks': 19116} as judged before True {'notes': 0, 'answers': 0, 'marks': 0, 'asked': 0, 'untold': {}}

@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '../../..');
 export const EARLY = 'early.js';                                       // the early request's file, as S-027 built it
-export const FOUR = ['app.js', EARLY, 'index.html', 'tl-build.js'];    // all the join writes (AC3), sorted
+export const FOUR = ['app.js', EARLY, 'index.html', 'sandbox.css', 'style.css', 'timeline.css', 'tl-build.js'];    // all the join writes (AC3), sorted; seven since S-051
 export const CODE = FOUR.filter((f) => f.endsWith('.js'));             // the joined code files (AC1)
 export const JOIN = 'src/tools/join.mjs';
 export const TOOL_ARG = '.github/deploy-tools/node_modules/esbuild';   // as the deploy names it (AC3)

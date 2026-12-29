@@ -10,6 +10,8 @@ For S-029 (specs/S-029.md). The repository keeps the separate files: they are wh
 ### After any change under `src/`
 Run `npm --prefix src ci --ignore-scripts` once, then `npm --prefix src run sync`, and commit what it changes. `src/joined.json` holds the joined files' fingerprints, so it changes with nearly every change to the page. The joined files themselves are never committed.
 
+The three style files go out without their notes (S-051). **Each of them must keep at least one note in the repository,** or a locked check of S-029 goes red.
+
 `.github/scripts/desk_config_check.py` fails while `src/node_modules` exists. That is meant: desk-build runs it before anything is installed. On your own machine, take the folder away before you run it.
 
 ### When something stops
@@ -19,6 +21,8 @@ Run `npm --prefix src ci --ignore-scripts` once, then `npm --prefix src run sync
 | A Git conflict in `src/joined.json` | Two pull requests changed the page | Merge main in, run sync, commit |
 | "src/joined.json was made with esbuild …" | wrangler brought another version of the joining tool | Run `npm --prefix src ci --ignore-scripts`, then sync, in the same pull request |
 | "still asks for …", "from outside src/public/" or "the joining tool warns" | The new code can't be joined as it is written | Change the code, not the check |
+| "put a space beside it", or another line that names a style file's note | A note in sandbox.css, style.css or timeline.css can't be taken out safely | Move the note to a line of its own, then sync |
+| "the joining tool can't read it", with a style file's name | That style file holds something that is no style | Mend the style file, then sync |
 | "the browser is at fault, not the page" | Chrome on GitHub's machine is missing, or didn't start or answer | Run it again. If it lasts, tell the owner the same day |
 | "… reads otherwise once joined" | A screen differs between the joined page and the separate files | A real fault until shown otherwise |
 

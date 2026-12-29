@@ -1255,8 +1255,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     atEarlier = repo;
     // the row being read stays where it is (S-049 J2): earlier steps come in under a heading as well as above a step
     markCentre(); // the mark is the last scroll's until it is
-    const at = centreRow();
-    const anchor = at && at.getAttribute('data-row');
+    const anchor = centreRow()?.getAttribute('data-row');
     const v = pageView(repo);
     const around = grow('earlier');
     // the rows hidden before the window are drawn first; once none is, the desk reads the main line's next page. Each

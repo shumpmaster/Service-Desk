@@ -51,7 +51,13 @@ test('AC5, AC9: a folded milestone says its number, name, state, count and days,
 });
 
 test('AC5: while the page is checked a folded line says no state, and before the whole list is in no days', () => {
-  const line = part(model({ asOf: { at: '2026-12-10T17:00:00Z' }, ...folds({ M1: false }) }), '3.1');
+  const asked = { asOf: { at: '2026-12-10T17:00:00Z' }, ...folds({ M1: false }) };
+  const under = (p) => all(p, (a) => a.class === 'fb gh').flatMap((x) => all(x, (y) => y['data-w'])).map((y) => y.attrs['data-w']).join(' ');
+  // a state that comes with the list while the page is greyed has not been said, so it makes no line higher yet (S-032 AC5)
+  part(model({ files: {}, ...folds({ M1: false }) }), '3.1');
+  assert.ok(!/Reached/.test(under(part(model(asked), '3.1'))));
+  part(model(folds({ M1: false })), '3.1');
+  const line = part(model(asked), '3.1');
   const grey = all(line, (a) => a.class === 'fb').map(textOf).join();
   assert.equal(grey, '60 events 28 Nov to 1 Dec');
   assert.ok(!/Reached/.test(all(line, (a) => a['aria-label'])[0].attrs['aria-label']), 'nor is it said');

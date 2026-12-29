@@ -4025,3 +4025,18 @@ options_considered: none; a reading
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "641 verdict applied and merged")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0284 — S-038's first steps 1 and 2 are met, and AC2's "every step carries its notes" means every step the job names
+date: 2026-12-29
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: Did the repeated trial on the joined code pass, and does AC2's opening line hold where the job can't name a step?
+decision: Yes: 0 steps confirmed wrongly at every point and in every case, all bounds held, and the audit repeated it (reviews/S-038/repeated-trial/). AC2's 1 in 20 with "everything" holds for all three projects, and the job's notes meet it. AC2's "every step carries its notes" is read as every step the job names; one it can't name, such as the third project's rulings, gets none and stays grey until the full check, as AC5 already asks and as today. The product's door must read the versions of a spec changed since the list. With larger openings about 989 of 10,000 calls stay free, not 1,109.
+licenses_next: S-038's first step 3, after S-049 is merged
+options_considered: letting a step the phone can't build stand once nothing newer touches it; that is a new rule and needs its own trial
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible

@@ -2,8 +2,9 @@
 // in, and the round button at each heading. Check author, from specs/S-049.md (frozen 2026-12-28), before any work exists.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, slow, phone, line, P, SD } from './s049-fold.mjs';
+import { world, slow, phone, line, maker, P, SD } from './s049-fold.mjs';
 import { few } from './s049-ring.mjs';
+import { question, answer } from '../S-027/s027-projects.mjs';
 
 test('S-049 AC4, AC5: folded lines and their buttons', { concurrency: 1 }, async (t) => {
   const w = await world(t); const p = await phone(w); const part = (n) => w.parts.find((q) => q.n === n);
@@ -38,4 +39,13 @@ test('S-049 AC5: before the whole list is in, a folded line has its count and no
   const w = await slow(t); const free = w.gh.hold((e) => e.repo === SD && /\/(commits\?|compare\/|git\/blobs)|graphql/.test(e.url)); const p = await phone(w, { kept: false }); const s = await p.at(P(SD), { wait: false }); await s.until('the head\'s rows', (o) => o.ids.length > 0, 30000); await s.pace(1); await s.x(() => new Promise((k) => { requestAnimationFrame(() => requestAnimationFrame(k)); })); const part = (n) => w.parts.find((q) => q.n === n); const errs = []; const none = [];
   const look = async (o) => { const l = (await s.heads()).filter((h) => h.open === false); assert.ok(l.length >= 4, `the setting: ${l.length} folded lines`); for (const h of l) if (part(h.n)) errs.push(...line(h, part(h.n), o)); else none.push(h.n); }; assert.equal(await s.x(() => document.querySelector('[data-k="tl-page"]').hasAttribute('data-head')), true, 'the setting: the whole list is in'); await look({ grey: true, whole: false });
   w.line.go(); await s.until('the whole list', async () => !(await s.x(() => document.querySelector('[data-k="tl-page"]').hasAttribute('data-head'))), 30000); await s.page.waitForTimeout(400); const grey = await s.x(() => !!document.querySelector('.tl-page.reading,[data-k="tl-page"].reading')); assert.ok(grey, 'the setting: the check has ended already'); await look({ grey: true, whole: true }); free(); await s.pace(20); await s.ready(); await s.pace(1); await s.page.waitForTimeout(400); await look({}); assert.deepEqual(few(errs), []); assert.deepEqual([...new Set(none)].filter((n) => n.split('.').length < 3), []); assert.deepEqual(p.errors, []);
+});
+
+// AC5: "What waits on the owner inside comes first": what waits, not the steps that filed it. One commit may ask several
+// things, and one of them may be answered since.
+test('S-049 AC5, AC9: three questions asked by one commit are three that wait, on the folded line and in its name for VoiceOver, of the milestone and of its phase; one answered since is not', async (t) => {
+  const ask = (k, ms) => [`questions/P-001-one-${k}.md`, question(`Sample question ${k}: may the sample do that?`, ms)]; const w = await world(t, { more: (y) => { const m = maker(y.sd, y.gh, SD, 970); m.record(-100, Object.fromEntries(['a', 'b', 'c'].map((k) => ask(k, 'M6'))), 'Ask three sample questions at once', { spec: 'S-006', who: 'chief-of-staff' }); m.record(-80, Object.fromEntries(['d', 'e'].map((k) => ask(k, 'M7'))), 'Ask two sample questions at once', { spec: 'S-007', who: 'chief-of-staff' }); m.record(-70, { 'questions/P-001-one-e.md': null, 'decisions/questions/P-001-one-e.md': answer('Sample question e: may the sample do that?', 'Yes') }, 'Record the answer to one of them', { spec: 'S-007', who: 'chief-of-staff' }); m.done(); } });
+  const want = { 1.1: 3, 1.2: 1, 1: 4 }; const p = await phone(w, { kept: false }); const s = await p.at(P(SD)); await s.openPanel(); const cards = (await s.panel()).waits.map((c) => c.id); assert.equal(cards.filter((c) => /P-001-one-[abcd]/.test(c)).length, 4, `the setting: the panel holds ${cards}`); assert.ok(!cards.some((c) => /one-e/.test(c)), 'the setting: the answered one waits'); await s.tapBar(); await s.shut();
+  const errs = []; const look = async (n) => { const h = await s.head(n); const q = { ...w.parts.find((x) => x.n === n), waits: want[n] }; errs.push(...line(h, q)); const said = (await s.tree()).filter((x) => typeof x.expanded === 'boolean' && !/go to a phase$/.test(x.name) && x.name.toLowerCase().startsWith(`${q.kind} ${n}`) && !/^[\d.]/.test(x.name.slice(`${q.kind} ${n}`.length))); const words = `${want[n]} ${want[n] === 1 ? 'waits' : 'wait'} on you`; if (said.length !== 1) errs.push(`${n}: ${said.length} controls are called by it`); else if (!said[0].name.toLowerCase().includes(words)) errs.push(`${n}: its name for VoiceOver, "${said[0].name}", lacks "${words}"`); };
+  for (const n of ['1.1', '1.2']) { assert.equal((await s.head(n)).open, false, `the setting: ${n} is open`); await look(n); } await s.set('1', false); await look('1'); assert.deepEqual(few(errs), []); assert.deepEqual(p.errors, []); await p.close();
 });

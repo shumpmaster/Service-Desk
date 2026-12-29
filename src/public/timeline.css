@@ -402,25 +402,29 @@ html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min
 .tl-lv .hd .tl-what { flex-basis: 100%; }
 .tl-what .code { font-size: 12px; }
 .tl-lv .cnt { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
-/* S-049 AC4: the round button at a heading's left */
+/* S-049 AC4 */
 .tl-lv > .hd { position: relative; padding-left: 38px; }
 .tl .tl-lv .rb { position: absolute; left: 0; top: calc(50% - 14px); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fill); color: var(--text-1); }
 .tl-lv button.rb::after { content: ""; position: absolute; inset: -8px; }
 .tl-lv .rb .i, .tl-fbar .i { width: 13px; height: 13px; }
 .tl-lv.phase > .hd > .ph { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-/* AC5: a folded part's line */
+/* AC5 */
 .tl-lv.fd > .hd { flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: stretch; min-height: 58px; border-bottom: 1px solid var(--separator); }
 .tl-lv:not(.fd) + .tl-lv.fd > .hd, .tl-phw + .tl-lv.fd > .hd { border-top: 1px solid var(--separator); }
 .tl-lv.phase.fd > .hd > .ph { display: block; }
 .tl-lv .fa, .tl-fbar b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tl-lv .t .code { font: inherit; font-weight: 400; white-space: inherit; }
 .tl-lv .fb { position: relative; display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; overflow: hidden; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-lv .fw { display: grid; align-items: start; }
+.tl-lv .fw > * { grid-area: 1 / 1; }
+.tl-lv .gh { visibility: hidden; }
+.tl-lv .gh > ::after { content: attr(data-w); }
 .tl-lv .fb > :not(.w, .w + *)::before { content: "·"; position: absolute; margin-left: -9px; font-weight: 400; color: var(--text-2); }
 .tl-lv .fb b { font-weight: 600; color: var(--text-1); }
 .tl-lv .fb b.ok { color: var(--status-ok-tag); }
 .tl-lv .fb .w { margin-right: -9px; padding: 1px 8px; border-radius: 9px; font-weight: 600; color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
 .tl-lv .fb .w::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: var(--status-wait-dot); }
-/* AC8: the bar under the map; its last 52 px are the Needs you bar's */
+/* AC8; its last 52 px are the Needs you bar's */
 .tl-fbar { position: absolute; top: 100%; left: 0; right: 0; display: flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 44px; padding: 0 52px 0 30px; background: var(--surface); border-bottom: 1px solid var(--separator); font: 400 16px/21px var(--font-sans); color: var(--text-1); }
 .tl-fbar.off { visibility: hidden; }
 .tl-fbar b { flex: 1; font-weight: 600; }
@@ -875,8 +879,7 @@ html.tl-page .tl .tl-mrow > a.tl-sum { flex: 1; min-width: 0; min-height: 44px; 
 .tl-bm-main { position: absolute; left: 8px; bottom: 0; font: 400 11px/14px var(--font-sans); color: var(--map-card-word); -webkit-text-stroke: 6px var(--surface); paint-order: stroke fill; stroke-linejoin: round; pointer-events: none; }
 .tl-bm .fl { font: 400 10px var(--font-sans); fill: var(--map-card-word); text-anchor: middle; }
 .tl-bm .fl .no { font-weight: 600; }
-/* S-049 AC1, AC3: the ring, the line and words for a step with no dot, and the dots folded into the one read: blue on the greyed map
-   too, and nothing of them moves or fades */
+/* S-049 AC1, AC3: blue on the greyed map too; nothing of it moves or fades */
 .tl-bm .rg circle { fill: none; stroke: var(--accent-text); stroke-width: 3; }
 .tl-bm .rl { stroke: var(--accent-text); stroke-width: 2px; stroke-dasharray: 4 3; }
 .tl-bm .rw rect { fill: var(--surface); stroke: var(--accent-text); stroke-width: 1.5; }

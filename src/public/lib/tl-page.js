@@ -580,11 +580,16 @@ export function pageModel(input) {
   let timed = seen();
   let win = windowSorted(timed, view.pages || 1);
   // no step drawn beside the parts the owner opened leaves the list because one was folded or opened (S-049 AC6)
-  const beside = (x) => hold.ids.has(x.row.event.id) && !x.holders.some((h) => opened.has(h));
-  if (hold && hold.to === Infinity) win = windowKept(timed, win, { from: Math.min(hold.from, ...timed.filter(beside).map((x) => x.row.time)), to: hold.to });
+  const reach = (w) => {
+    if (!hold) return w;
+    const drawn = timed.filter((x) => hold.ids.has(x.row.event.id) && !x.holders.some((h) => opened.has(h))).map((x) => x.row.time);
+    return windowKept(timed, w, { from: Math.min(hold.from, ...drawn), to: Math.max(hold.to, ...drawn) });
+  };
+  const toNow = hold && hold.to === Infinity; // the list drawn before reached Now, and goes on doing so
+  if (toNow) win = reach(win);
   // J13, AC11: an event's address before the newest page opens a page of rows around it, with earlier and later ones
   // loading from there
-  const back = target && target.row.time != null && target.row.time < win.from;
+  const back = target && target.row.time != null && !toNow && target.row.time < win.from;
   if (back) {
     // the newest event's fold is left shut there, unless it holds the event or the owner opened it
     if (open !== 'all') for (const h of auto) if (!target.holders.includes(h) && !opened.has(h)) open.delete(h);
@@ -593,8 +598,8 @@ export function pageModel(input) {
     timed = seen();
     const a = view.around && view.around.id === aim ? view.around : {};
     win = windowAround(timed, timed.indexOf(target), { earlier: a.earlier || 0, later: a.later || 0 });
-    if (hold && hold.to !== Infinity) win = windowKept(timed, win, hold);
   }
+  if (!toNow) win = reach(win);
   win.first = timed.length ? Math.max(win.from, timed[timed.length - 1].row.time) : null; // the earliest it reaches
   // AC11 ("opening a fold … loads earlier events in pages, … never all at once"): a fold the owner opened shows its own
   // newest page, and `view.foldPages` pages of it as they ask for more, wherever the window is; the list between is not
@@ -1270,22 +1275,28 @@ function levelNode(r, m) {
   const [evs, hid, w] = [countEvents(r), hiddenUnder(r, m), waitsIn(r, m)];
   const ms_ = phase ? r.children.filter((c) => c.item === 'milestone').length : 0;
   const waits = w ? `${w} ${w === 1 ? 'waits' : 'wait'} on you` : null;
-  const state = reading ? null : partState(r, m);
-  const count = ms_ ? plural(ms_, 'milestone', 'milestones') : evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet';
+  const known = partState(r, m);
+  const state = reading ? null : known;
+  const count = ms_ ? plural(ms_, 'milestone', 'milestones') : evs ? plural(evs, 'event', 'events') : null;
+  const told = count || (reading ? PAGE_WORDS.checking : 'No events yet');
   const ts = open || m.head || m.more ? [] : timesIn(r); // the days, once the whole list is in
   const days = ts.length ? daysWords(Math.min(...ts), Math.max(...ts), m.tz) : null;
   // NewMark on a fold that holds a new row, beside the row's label as on an event row's number, so the heading's count
   // and the dots agree without opening it (Design 5)
   const fresh = foldDot(r, m) ? newDotNode() : null;
   const num = n('span', { class: 'code' }, r.number);
-  const hidden = hid ? n('span', { class: 'tl-hid' }, `${hid} hidden`) : null;
+  const hides = hid ? `${hid} hidden` : null;
+  const hidden = hides && n('span', { class: 'tl-hid' }, hides);
   const lines = open && r.item === 'sprint' ? sprintLines(r, m) : null;
+  // a folded line's facts. While the page is checked the line with its state stands under the one without, its words drawn by the
+  // stylesheet alone, unseen and unread: greyed the line is as high as it was (AC5)
+  const line = (st, c) => [waits && n('span', { class: 'w' }, waits), st && n('b', { class: /d$/.test(st) ? 'ok' : null }, st), n('span', { class: 'cnt' }, c), days && n('span', {}, days), hidden];
   const words = open ? [n('span', { class: 'lv' }, fresh, `${kind} `, num), n('span', { class: 't' }, r.title), code(r.code),
     // a milestone with no work of its own on record: "Not begun", or "Reached" where its plan says so (Ahead agrees)
-    r.planned && state ? n('span', { class: 'tl-ktag' }, state) : null, hidden, phase ? null : n('span', { class: 'cnt' }, count), lines]
+    r.planned && state ? n('span', { class: 'tl-ktag' }, state) : null, hidden, phase ? null : n('span', { class: 'cnt' }, told), lines]
     : [n('span', { class: 'fa' }, phase ? n('span', { class: 'lv' }, fresh, 'Phase ', num) : fresh, ' ', n('span', { class: 't' }, phase ? null : [num, ' '], r.title)),
-      n('span', { class: 'fb' }, waits ? n('span', { class: 'w' }, waits) : null, state ? n('b', { class: /d$/.test(state) ? 'ok' : null }, state) : null, n('span', { class: 'cnt' }, count), days ? n('span', {}, days) : null, hidden)];
-  const says = [`${kind} ${r.number}`, r.title, waits, state, count, days, hidden && textOf(hidden), fresh && 'new', ...list(lines).map((x) => x && textOf(x))].filter(Boolean).join(', ');
+      n('span', { class: 'fw' }, n('span', { class: 'fb' }, line(state, told)), reading ? n('span', { class: 'fb gh' }, line(known, count || 'No events yet').map((x) => x && n(x.tag, { ...x.attrs, 'data-w': textOf(x) }))) : null)];
+  const says = [`${kind} ${r.number}`, r.title, waits, state, told, days, hides, fresh && 'new', ...list(lines).map((x) => x && textOf(x))].filter(Boolean).join(', ');
   const sign = icon(open ? 'down' : 'chev');
   const own = { class: `tl-lv ${r.item}${open ? '' : ' fd'}`, 'data-row': r.number, id: `row-${r.number}`, 'data-part': partId(r) };
   if (phase) {

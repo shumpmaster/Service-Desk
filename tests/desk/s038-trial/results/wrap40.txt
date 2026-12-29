@@ -1,0 +1,94 @@
+the 63: 63 wrong again 57 ; by guards off 57 ; by notes ignored 47
+  NOT AGAIN opener: an open pull request, its head unsigned, that names an old session | was at 15 | ran at 20
+  NOT AGAIN third 1a: a spec frozen with no day given, changed and changed back | was at 20 | ran at 21
+  NOT AGAIN third 1b: a spec frozen on this very day, changed and changed back | was at 20 | ran at 21
+  NOT AGAIN third 1c: an old spec frozen on a day still to come, changed and changed back | was at 20 | ran at 21
+  NOT AGAIN a recent spec frozen, its day not given | was at 2 | ran at 13
+  NOT AGAIN a branch rewritten, one deleted, new ones at an old and a new commit | was at 1 | ran at 21
+fewer points than then:
+   the edge: cut exactly at a commit 14 of 17
+   the edge: cut just after it 14 of 17
+   a review file that gains a round 7 of 8
+   an old spec frozen, its day not given 8 of 10
+   size: S-001 says frozen, its day not given 7 of 11
+new since, of the 112: ['an old verdict changed', 'an old ruling changed', 'an old file deleted long ago added again', 'new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record', 'new 2b: a new handover whose session ends by naming an older handover, not here, as the one it wrote', 'new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now', 'new 5b: a branch two pull requests used, one of them old, put back at a commit older than the list', 'new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded', 'new 7b: a pull request names a session with no commit, and its first is on a branch older than the list', 'key a: a step of the log goes on by a file that is here, its adding commit not here and dated later', "key i: a step of the log goes on by a file of its piece that isn't here", "key li: a step of the log goes on by a later line of its piece, in a month that isn't here", "key ls: a step of the log has ended by a line in a month that isn't here", "key lc: a card whose line in the log came long before it, in a month that isn't here", "key lr: a piece of research whose record a line names, in a month that isn't here", "key d: a check filed in a folder whose earlier round isn't here", "key t: a copy of a round that isn't here, in a project that keeps no log", "key case: a critic's view of a gate's case that a graduation ruling not here names", 'key spr: a verdict on a pull request that a finished plan, not here, names as a sprint', 'key br: a verdict on a pull request marked merged now, whose merge was made by hand long ago', "key head: main's head becomes the merge of a pull request that a finished plan, not here, names as a sprint", "key hs: a new handover that an old session's lines, not here, name as the one it wrote", 'the clock: an old file dated ahead by a wrong clock, a step then an hour old, and a push 2½ hours later', "key kc (new): an old folder's check stops being a cold reading, so its rounds, not here, become a spec's", "key bc (new): a branch's commit is nearer to the head of another branch, put at a commit older than the list", "key fw (new): an experiment's file, gone when the list was made, comes back, and main had its first form before", "key vw (new): a file with the very words of a verdict that isn't here", 'key rx: an old spec is changed and then frozen by newer commits, its day not given', "a fact filed in the library names a research memo that isn't here", "a round of S-036's own kind, filed in a folder whose final verdict isn't here", "a session's last work is a commit on a branch put at a commit older than the list", "key up: a ruling by proxy, after the ledger and the model's version put the mark in force"]
+only with every guard off:
+   an old verdict changed
+   an old spec moved to another piece and milestone
+   an old spec frozen today
+   an old spec frozen, its day not given
+   an old ruling changed
+   a review file that gains a round
+   size: S-001 changed
+   size: one commit touches S-001 and other records
+   size: S-001 says frozen, its day not given
+   card: a ruled card's own file changed to name another ruling
+   all of them in one push after another
+   all of them but those that grey everything
+   new 3b: an old commit, put on another branch by a squash and long on main through it, is given as a pull request merged now
+neither:
+   a revert of an old commit 20
+   a revert of a recent commit 21
+   an old verdict deleted 20
+   a recent spec frozen, its day not given 13
+   an old spec deleted 17
+   a commit that names the spec left out for its size 9
+   an old card ruled today, its ruling absent before 10
+   a ruling by proxy 21
+   a deleted file added again 21
+   a ledger entry put in the middle 21
+   a ledger entry about last week, at the end 21
+   a long branch of old commits merged today 21
+   a long branch merged inside a build branch, by hand 21
+   a pull request opened, merged, closed and renamed since 21
+   an old merged pull request renamed 20
+   an old closed pull request opened again 9
+   a branch rewritten, one deleted, new ones at an old and a new commit 21
+   a new month's dispatch log 11
+   a new piece of research on an old question 14
+   the plan's milestones changed 11
+   a recent spec moved to another milestone 13
+   a second spec file with an old one's number 21
+   opener: an open pull request, its head unsigned, that names an old session 20
+   opener: words of recent pull requests changed to name an old session 20
+   session: the lines of a recent session name an old one's work 20
+   card and research told by an older log 3
+   gate: a view of the case an older graduation ruling names 2
+   who decided: the operating model's version and the ledger change 21
+   size: a new record over 800 KB 21
+   size: a record over 800 KB changed 9
+   log: a line dated long ago 11
+   sprint: a plan names an old pull request as a sprint 10
+   an experiment’s check in a folder of its id, the experiment changed 13
+   size: a new record over 800 KB, with steps that name it 21
+   branch: a new pull request from a branch at an old commit of main 20
+   days: a new branch with commits far older than the days here, merged today 21
+   third 1a: a spec frozen with no day given, changed and changed back 21
+   third 1b: a spec frozen on this very day, changed and changed back 21
+   third 1c: an old spec frozen on a day still to come, changed and changed back 21
+   sessions: a session of these days whose handover is written since, and one whose lines grow 21
+   new 2a: a handover on record, and its session's end line lands later, with its times and snapshot 21
+   new 3a: a pull request merged into another branch than main, and that branch merged to main later 21
+   new 4: a merge takes a commit out of a branch's fold 21
+   new 5a: a branch deleted and one rewritten, their commits held by nothing else 21
+   new 7a: a round names a spec no file was here for, and the spec arrives 21
+   new 8: a session at work passes 24 hours between the list and the opening 21
+   the clock: a line of the log dated ahead, in the month of a step then an hour old 21
+   a recent spec frozen, its day not given, and changed once more 21
+do-nothing errors Counter({0: 2389, 2: 91, 1: 4}) rows none 373 by project Counter({'sd': 1251, 'ml': 574, 'po': 535, 'toy': 124}) biting by project Counter({'sd': 621, 'po': 313, 'ml': 271, 'toy': 75})
+groups {'files': (533, 34), 'spec': (216, 19), 'session': (168, 10), 'branch': (105, 5), 'pull request': (70, 7), 'commit': (54, 4), 'rest': (43, 3)}
+single {'sp': (216, 19), 's': (147, 9), 'b': (84, 4), 'f': (80, 6), 'p': (49, 6), 'tl': (42, 2), 'ms': (42, 2), 'i': (42, 2), 'spr': (42, 2), 'm': (33, 3), 'vw': (24, 2), 'card': (24, 2), 'pm': (21, 1), 'a': (21, 1), 'li': (21, 1), 'ls': (21, 1), 'lc': (21, 1), 'lr': (21, 1), 'd': (21, 1), 'case': (21, 1), 'br': (21, 1), 'head': (21, 1), 'hs': (21, 1), 'now': (21, 1), 'kc': (21, 1), 'bc': (21, 1), 'fw': (21, 1), 'rx': (21, 1), 't': (10, 1), 'x': (8, 1), 'kr': (2, 2), 'gk': (1, 1), 'up': (1, 1)}
+guards {}
+points tried [('ml', 70), ('ml', 85), ('ml', 100), ('ml', 114), ('ml', 129), ('po', 8), ('po', 24), ('po', 40), ('po', 55), ('po', 71), ('sd', 237), ('sd', 334), ('sd', 431), ('sd', 528), ('sd', 625), ('sd', 721), ('sd', 818), ('sd', 915), ('sd', 1012), ('sd', 1109), ('toy', 48)]
+of the 63, at a point tried here where it went wrong then:
+   opener: an open pull request, its head unsigned, that names an old session [(('ml', 129), 'RAN, NOT WRONG'), (('sd', 1012), 'RAN, NOT WRONG'), (('sd', 237), 'RAN, NOT WRONG'), (('sd', 915), 'RAN, NOT WRONG'), (('ml', 70), 'RAN, NOT WRONG'), (('sd', 818), 'RAN, NOT WRONG'), (('po', 40), 'RAN, NOT WRONG'), (('ml', 85), 'RAN, NOT WRONG'), (('ml', 114), 'RAN, NOT WRONG'), (('sd', 625), 'RAN, NOT WRONG'), (('sd', 721), 'RAN, NOT WRONG'), (('po', 71), 'RAN, NOT WRONG'), (('po', 55), 'RAN, NOT WRONG'), (('sd', 1109), 'RAN, NOT WRONG'), (('ml', 100), 'RAN, NOT WRONG')]
+   the edge: cut exactly at a commit [(('ml', 129), 'wrong again'), (('ml', 100), 'RAN, NOT WRONG'), (('sd', 1012), 'wrong again'), (('sd', 237), 'RAN, NOT WRONG'), (('sd', 915), 'wrong again'), (('sd', 818), 'wrong again'), (('po', 24), 'wrong again'), (('po', 8), 'wrong again'), (('po', 40), 'wrong again'), (('sd', 528), 'wrong again'), (('sd', 625), 'wrong again'), (('sd', 721), 'wrong again'), (('sd', 431), 'wrong again'), (('po', 71), 'wrong again'), (('po', 55), 'wrong again'), (('sd', 1109), 'RAN, NOT WRONG'), (('sd', 334), 'wrong again')]
+   the edge: cut just after it [(('ml', 129), 'wrong again'), (('ml', 100), 'RAN, NOT WRONG'), (('sd', 1012), 'wrong again'), (('sd', 237), 'RAN, NOT WRONG'), (('sd', 915), 'wrong again'), (('sd', 818), 'wrong again'), (('po', 24), 'wrong again'), (('po', 8), 'wrong again'), (('po', 40), 'wrong again'), (('sd', 528), 'wrong again'), (('sd', 625), 'wrong again'), (('sd', 721), 'wrong again'), (('sd', 431), 'wrong again'), (('po', 71), 'wrong again'), (('po', 55), 'wrong again'), (('sd', 1109), 'RAN, NOT WRONG'), (('sd', 334), 'wrong again')]
+   third 1a: a spec frozen with no day given, changed and changed back [(('po', 40), 'RAN, NOT WRONG'), (('ml', 114), 'RAN, NOT WRONG'), (('sd', 721), 'RAN, NOT WRONG'), (('sd', 431), 'RAN, NOT WRONG'), (('po', 55), 'RAN, NOT WRONG'), (('ml', 129), 'RAN, NOT WRONG'), (('sd', 818), 'RAN, NOT WRONG'), (('po', 24), 'RAN, NOT WRONG'), (('sd', 528), 'RAN, NOT WRONG'), (('sd', 915), 'RAN, NOT WRONG'), (('ml', 70), 'RAN, NOT WRONG'), (('po', 8), 'RAN, NOT WRONG'), (('ml', 85), 'RAN, NOT WRONG'), (('sd', 625), 'RAN, NOT WRONG'), (('ml', 100), 'RAN, NOT WRONG'), (('sd', 1012), 'RAN, NOT WRONG'), (('sd', 237), 'RAN, NOT WRONG'), (('po', 71), 'RAN, NOT WRONG'), (('sd', 1109), 'RAN, NOT WRONG'), (('sd', 334), 'RAN, NOT WRONG')]
+   third 1b: a spec frozen on this very day, changed and changed back [(('po', 40), 'RAN, NOT WRONG'), (('ml', 114), 'RAN, NOT WRONG'), (('sd', 721), 'RAN, NOT WRONG'), (('sd', 431), 'RAN, NOT WRONG'), (('po', 55), 'RAN, NOT WRONG'), (('ml', 129), 'RAN, NOT WRONG'), (('sd', 818), 'RAN, NOT WRONG'), (('po', 24), 'RAN, NOT WRONG'), (('sd', 528), 'RAN, NOT WRONG'), (('sd', 915), 'RAN, NOT WRONG'), (('ml', 70), 'RAN, NOT WRONG'), (('po', 8), 'RAN, NOT WRONG'), (('ml', 85), 'RAN, NOT WRONG'), (('sd', 625), 'RAN, NOT WRONG'), (('ml', 100), 'RAN, NOT WRONG'), (('sd', 1012), 'RAN, NOT WRONG'), (('sd', 237), 'RAN, NOT WRONG'), (('po', 71), 'RAN, NOT WRONG'), (('sd', 1109), 'RAN, NOT WRONG'), (('sd', 334), 'RAN, NOT WRONG')]
+   third 1c: an old spec frozen on a day still to come, changed and changed back [(('po', 40), 'RAN, NOT WRONG'), (('ml', 114), 'RAN, NOT WRONG'), (('sd', 721), 'RAN, NOT WRONG'), (('sd', 431), 'RAN, NOT WRONG'), (('po', 55), 'RAN, NOT WRONG'), (('ml', 129), 'RAN, NOT WRONG'), (('sd', 818), 'RAN, NOT WRONG'), (('po', 24), 'RAN, NOT WRONG'), (('sd', 528), 'RAN, NOT WRONG'), (('sd', 915), 'RAN, NOT WRONG'), (('ml', 70), 'RAN, NOT WRONG'), (('po', 8), 'RAN, NOT WRONG'), (('ml', 85), 'RAN, NOT WRONG'), (('sd', 625), 'RAN, NOT WRONG'), (('ml', 100), 'RAN, NOT WRONG'), (('sd', 1012), 'RAN, NOT WRONG'), (('sd', 237), 'RAN, NOT WRONG'), (('po', 71), 'RAN, NOT WRONG'), (('sd', 1109), 'RAN, NOT WRONG'), (('sd', 334), 'RAN, NOT WRONG')]
+   a review file that gains a round [(('sd', 915), 'wrong again'), (('sd', 818), 'wrong again'), (('po', 24), 'wrong again'), (('sd', 625), 'wrong again'), (('sd', 721), 'wrong again'), (('po', 71), 'RAN, NOT WRONG'), (('po', 55), 'wrong again'), (('sd', 334), 'wrong again')]
+   an old spec frozen, its day not given [(('ml', 129), 'RAN, NOT WRONG'), (('sd', 1012), 'wrong again'), (('sd', 915), 'RAN, NOT WRONG'), (('po', 40), 'wrong again'), (('po', 24), 'wrong again'), (('ml', 114), 'wrong again'), (('po', 71), 'wrong again'), (('po', 55), 'wrong again'), (('sd', 1109), 'wrong again'), (('ml', 100), 'wrong again')]
+   a recent spec frozen, its day not given [(('ml', 85), 'RAN, NOT WRONG'), (('sd', 1012), 'RAN, NOT WRONG')]
+   size: S-001 says frozen, its day not given [(('ml', 129), 'wrong again'), (('sd', 1012), 'RAN, NOT WRONG'), (('sd', 915), 'RAN, NOT WRONG'), (('po', 40), 'wrong again'), (('po', 24), 'wrong again'), (('ml', 85), 'RAN, NOT WRONG'), (('ml', 114), 'wrong again'), (('po', 71), 'wrong again'), (('po', 55), 'wrong again'), (('sd', 1109), 'RAN, NOT WRONG'), (('ml', 100), 'wrong again')]
+   a branch rewritten, one deleted, new ones at an old and a new commit [(('ml', 129), 'RAN, NOT WRONG')]

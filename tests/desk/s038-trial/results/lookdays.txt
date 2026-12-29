@@ -1,0 +1,8 @@
+14 days: today 1296679; five times: records 1509447, notes 28084, marks 96090, together 1633621; largest record specs/S-020.md 726331, specs/S-019.md 697522
+11 days: today 1296327; five times: records 1509095, notes 27312, marks 96090, together 1632497; largest record specs/S-020.md 726331, specs/S-019.md 697522
+8 days: today 1296355; five times: records 1509123, notes 27312, marks 96090, together 1632525; largest record specs/S-020.md 726331, specs/S-019.md 697522
+7 days: today 1249684; five times: records 1462452, notes 26958, marks 97425, together 1586835; largest record specs/S-020.md 726331, specs/S-019.md 697522
+6 days: today 1210299; five times: records 1423347, notes 24406, marks 98175, together 1545928; largest record specs/S-020.md 726331, specs/S-019.md 697522
+5 days: today 1194698; five times: records 1407334, notes 21516, marks 99195, together 1528045; largest record specs/S-020.md 726331, specs/S-019.md 697522
+4 days: today 1184178; five times: records 1396814, notes 18211, marks 99930, together 1514955; largest record specs/S-020.md 726331, specs/S-019.md 697522
+3 days: today 613482; five times: records 825866, notes 13488, marks 113745, together 953099; largest record specs/S-020.md 726331, specs/S-025.md 72049

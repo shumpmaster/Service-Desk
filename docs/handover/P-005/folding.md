@@ -25,6 +25,6 @@ A folded line says what waits on you, its state, how much is in it, and the days
 ## For the Builder who changes the folding
 - **What is kept:** `desk-tl-folds-v1` in the phone's local storage, by project and then by `partId` (src/lib/tl-page.js). `changeFolds` (src/lib/tl-place.js) reads it afresh before each write, so two tabs don't undo each other's choices.
 - **What is not kept from one opening to the next:** the folds a link opened (`over` in `pageView`, src/public/timeline.js).
-- **A part remembered open** draws its rows that lie outside the first page only after the whole list is in (`late`, `fillLate`), so the first rows are not held up.
+- **A part remembered open** draws its rows that lie outside the first page only after the whole list is in, and once the check is over or the owner moves (`late`, `fillLate`). So the first rows are not held up, and the page doesn't redraw those rows each time while it checks.
 - **The page folds at the tap itself** (the click handler in src/public/timeline.js). The browser's own "toggle" is heard too, for a fold made any other way.
 - **The page's code has a limit:** S-049 may add at most 4,096 bytes as sent.

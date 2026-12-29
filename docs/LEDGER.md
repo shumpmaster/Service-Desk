@@ -4040,3 +4040,18 @@ options_considered: letting a step the phone can't build stand once nothing newe
 decided_by: chief-of-staff (L-0070)
 proposed_by: reviewer
 reversibility: reversible
+
+## L-0285 — One set-up line of the older check of the step's panel (S-028) may change
+date: 2026-12-29
+type: ruling
+supersedes: [L-0280]
+spec: S-049
+scope: P-005
+expires: never
+asked: "Do you approve the one-line change to the older test of the step's panel (S-028)?" As told: the desk now remembers what was opened, so the check must tap the first milestone only when it is closed; everything it checks stays the same.
+decision: "Yes I do". tests/acceptance/S-028/s028-panel.test.mjs may take the one set-up line of 13406117, and nothing else. L-0280 is done: both its changes landed with #641.
+licenses_next: that line, in S-049's merge
+options_considered: No, and S-049 can't be merged as it is
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "Yes I do")
+proposed_by: check-author
+reversibility: reversible

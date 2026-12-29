@@ -22,7 +22,8 @@ const ev = (k, over = {}) => {
     waits_on_owner: false, follows: [], rolls_into: null, ...over };
 };
 
-test('J2: earlier steps load as the owner scrolls up or taps "Earlier": the heading being read stays where it was, and the focus is never lost', async () => {
+/** The page of the first of `repos`, opened afresh, with what the checks look at and do. */
+async function opened(repos) {
   const listOf = (repo, l) => {
     const events = l.map((e) => ({ ...e, id: e.id.replace(REPO, repo), project: repo }));
     const levels = [];
@@ -30,23 +31,29 @@ test('J2: earlier steps load as the owner scrolls up or taps "Earlier": the head
     return { events, levels, files: PLAN, sessions: [], runsActive: [] };
   };
   const long = [...Array.from({ length: 30 }, (_, k) => ev(k + 1, { milestones: ['M1'] })), ...Array.from({ length: 150 }, (_, k) => ev(100 + k))];
-  const lists = { [REPO]: listOf(REPO, long), [OTHER]: listOf(OTHER, long.slice(30, 120)), [THIRD]: listOf(THIRD, long) };
+  const lists = Object.fromEntries(repos.map((repo) => [repo, listOf(repo, repo === OTHER ? long.slice(30, 120) : long)]));
   const address = addressOf(place('project', { project: REPO }));
   const dom = installDom(address);
+  const { createTimeline } = await import(`../../src/public/timeline.js?earlier=${Math.random()}`);
+  const world = { projects: Object.keys(lists), pages: lists,
+    home: { now: NOW, openedAt: NOW, projects: Object.keys(lists).map((project) => ({ project, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null })), waiting: [], feed: null } };
+  const tl = createTimeline(memoryStore(), { fresh: true });
+  dom.document.body.append(tl.view(address, world).node);
+  tl.restorePlace(address);
+  const { document, window } = dom;
+  const drawn = () => document.querySelectorAll('.tl-list [data-event]').length;
+  const headings = () => [...document.querySelectorAll('.tl-list .tl-lv')];
+  const reads = () => { const e = document.querySelector('.tl-list .is-centre'); return { row: e && e.getAttribute('data-row'), top: e && Math.round(e.getBoundingClientRect().top) }; };
+  const scroll = (by) => { document.dispatch('pointerdown', { target: document.body }); window.dispatch('wheel', { deltaY: by }); window.scrollY += by; window.dispatch('scroll'); };
+  const topOf = (row) => { const e = document.querySelector(`.tl-list [data-row="${row}"]`); return e && Math.round(e.getBoundingClientRect().top); };
+  assert.ok(headings().length > 1 && headings().every((e) => !e.querySelector('[data-event]')), 'the setting: every step drawn stands below the headings');
+  return { dom, world, tl, drawn, headings, reads, scroll, topOf };
+}
+
+test('J2: earlier steps load as the owner scrolls up or taps "Earlier": the heading being read stays where it was, and the focus is never lost', async () => {
+  const { dom, world, tl, drawn, headings, reads, scroll, topOf } = await opened([REPO, OTHER, THIRD]);
+  const { document, window } = dom;
   try {
-    const { createTimeline } = await import(`../../src/public/timeline.js?earlier=${Date.now()}`);
-    const world = { projects: Object.keys(lists), pages: lists,
-      home: { now: NOW, openedAt: NOW, projects: Object.keys(lists).map((project) => ({ project, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null })), waiting: [], feed: null } };
-    const tl = createTimeline(memoryStore(), { fresh: true });
-    dom.document.body.append(tl.view(address, world).node);
-    tl.restorePlace(address);
-    const { document, window } = dom;
-    const drawn = () => document.querySelectorAll('.tl-list [data-event]').length;
-    const headings = () => [...document.querySelectorAll('.tl-list .tl-lv')];
-    const reads = () => { const e = document.querySelector('.tl-list .is-centre'); return { row: e && e.getAttribute('data-row'), top: e && Math.round(e.getBoundingClientRect().top) }; };
-    const scroll = (by) => { document.dispatch('pointerdown', { target: document.body }); window.dispatch('wheel', { deltaY: by }); window.scrollY += by; window.dispatch('scroll'); };
-    const topOf = (row) => { const e = document.querySelector(`.tl-list [data-row="${row}"]`); return e && Math.round(e.getBoundingClientRect().top); };
-    assert.ok(headings().length > 1 && headings().every((e) => !e.querySelector('[data-event]')), 'the setting: every step drawn stands below the headings');
     // up the list by the owner's own scrolling, to the headings, until earlier steps load
     let loads = 0;
     for (let i = 0; i < 2000 && loads === 0; i += 1) {
@@ -63,6 +70,16 @@ test('J2: earlier steps load as the owner scrolls up or taps "Earlier": the head
     assert.equal(drawn(), batch, 'more steps came in with every scroll');
     for (const by of [600, -600]) scroll(by);
     assert.ok(drawn() > batch, 'back at the top, no more came in');
+    for (const how of ['a tap', 'the next tap']) {
+      const button = document.querySelector('[data-earlier]');
+      if (!button) break;
+      const [was, n] = [reads(), drawn()];
+      assert.ok(was.row, 'the setting: a row is at the pointer');
+      button.click();
+      assert.ok(drawn() > n, `the setting: ${how} loads earlier steps`);
+      assert.deepEqual(reads(), was, `after ${how}`);
+      assert.ok(document.activeElement !== document.body, `after ${how} the focus is on the page's body`);
+    }
     // another project's page, opened while this one's button is in view, brings its own at the first scroll up
     const page = (repo) => { const at = addressOf(place('project', { project: repo })); dom.location.hash = at; document.querySelector('section.tl').replaceWith(tl.view(at, world).node); tl.restorePlace(at); };
     const near = () => { window.scrollY += Math.round(document.querySelector('[data-earlier]').getBoundingClientRect().top) - 60; };
@@ -75,16 +92,25 @@ test('J2: earlier steps load as the owner scrolls up or taps "Earlier": the head
     const had = drawn();
     scroll(-4);
     assert.ok(drawn() > had, 'the first scroll up on the other page brought none');
-    page(REPO);
-    for (const how of ['a tap', 'the next tap']) {
-      const button = document.querySelector('[data-earlier]');
-      if (!button) break;
-      const [was, n] = [reads(), drawn()];
-      button.click();
-      assert.ok(drawn() > n, `the setting: ${how} loads earlier steps`);
-      assert.deepEqual(reads(), was, `after ${how}`);
-      assert.ok(document.activeElement !== document.body, `after ${how} the focus is on the page's body`);
-    }
+  } finally {
+    dom.restore();
+  }
+});
+
+test('J2: one scroll that carries the page from the loose steps into the headings holds the heading it comes to, not the step it left', async () => {
+  const { dom, drawn, headings, reads, scroll, topOf } = await opened([REPO]);
+  const { document } = dom;
+  try {
+    const first = () => document.querySelector('.tl-list [data-event]').getAttribute('data-row');
+    for (let i = 0; i < 2000 && !(parseInt(reads().row, 10) <= Number(first()) + 1); i += 1) scroll(topOf(first()) < -200 ? -200 : -20);
+    assert.ok(document.querySelector('.is-centre[data-event]'), `the setting: a step is at the pointer, not ${reads().row}`);
+    const far = 60 - Math.round(document.querySelector('[data-earlier]').getBoundingClientRect().top); // to where the button stands near the screen's top
+    const [rows, stood] = [drawn(), new Map(headings().map((e) => [e.getAttribute('data-row'), Math.round(e.getBoundingClientRect().top)]))];
+    scroll(-far);
+    const { row, top } = reads();
+    assert.ok(drawn() > rows, `the setting: ${far} px in one scroll loads none`);
+    assert.ok(stood.has(row), `${far} px in one scroll: a heading is where the pointer came to, not ${row}`);
+    assert.equal(top, stood.get(row) + far, `${far} px in one scroll: heading ${row} moved by more than the scroll`);
   } finally {
     dom.restore();
   }

@@ -4085,3 +4085,18 @@ options_considered: No, and S-049 can't be merged as it is
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "I approve")
 proposed_by: check-author
 reversibility: reversible
+
+## L-0288 — S-049 may merge with the operating model 0.07 seconds slower; the style files' notes come out next
+date: 2026-12-29
+type: ruling
+supersedes: [L-0274]
+spec: S-049
+scope: P-005
+expires: never
+asked: "Do you accept the 0.07-second slowdown for this merge, with the saving as the very next build (A)?" As told: on a weak signal the operating model's first rows come at about 5.56 seconds instead of 5.53; by turns +0.07, anywhere from almost nothing to 0.16. The style files are sent with their written notes; leaving them out saves about 26 KB, an estimated 0.14 seconds on a weak signal.
+decision: "A". For S-049's merge alone, L-0282's "no slower" gives way for the operating model's first rows, by the measured 0.07 s. The very next small build, before S-038, sends the style files without their notes. L-0282 stands for every later build. L-0274 is done: its ring and folding are S-049 as frozen.
+licenses_next: S-049's merge as timed on b010edf4; a small plan for the style files
+options_considered: B, the saving first and then the merge, with a plan change, another review and every timing again
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "A")
+proposed_by: chief-of-staff
+reversibility: reversible

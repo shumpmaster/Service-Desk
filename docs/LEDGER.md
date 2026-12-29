@@ -4055,3 +4055,18 @@ options_considered: No, and S-049 can't be merged as it is
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "Yes I do")
 proposed_by: check-author
 reversibility: reversible
+
+## L-0286 — "No slower" on the two slow rows is read as: the turns rule out a slowdown of more than 0.15 seconds
+date: 2026-12-29
+type: reading
+supersedes: []
+spec: S-049
+scope: P-005
+expires: never
+asked: How is L-0282's "no slower than the code before it, timed in turns on the same day" judged, when no timing can prove two codes equal?
+decision: Settled before S-049 was timed. Any slowdown the turns can show is a miss, however small. A pass needs the turns to rule out more than 0.15 s; anything else after 64 rounds is "can't tell", which is no pass, goes to the owner with its figures, and isn't run again for a better answer. A smaller slowdown could go unseen and add up, so each build's report and pull request gives the measured difference. The owner was told on 29 December and rules on it with the merge's verdict.
+licenses_next: S-049's timed run
+options_considered: 0.4 s, as the script first had it, which would have passed a build 0.3 s slower
+decided_by: chief-of-staff (L-0070)
+proposed_by: check-author
+reversibility: reversible

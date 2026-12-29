@@ -58,7 +58,7 @@ AC10's times, on a machine doing nothing else, once, for the finished work:
 ## Older checks changed for this plan
 The plan names them ("Locked tests that change"), and the owner's approval covers them (L-0275).
 - **Ring for arrow:** S-030's s030-names and the map reader in s030-lib; S-031's s031-glass-lanes, s031-glass-grey, s031-ink, and a comment in s031-glass-casings.
-- **Folding:** S-032's s032-front allows a folded line its days once the whole list is in, at both places where that file compares headings before and after. S-035's s035-look leaves the phase's and the bar's buttons out of the keyboard's stops, and knows a milestone's or sprint's heading by its number, not by its words. Its sample has a phase but no milestone, so the second is unproven there.
+- **Folding:** S-032's s032-front allows a folded line its days once the whole list is in, and nothing else. It reads every part open and folded, before and after, and compares each only with itself in the same state. S-035's s035-look leaves the phase's and the bar's buttons out of the keyboard's stops, and knows a milestone's or sprint's heading by its number, not by its words. Its sample has a phase but no milestone, so the second is unproven there.
 - **Named but not changed:** s030-standin.mjs and s031-standin.mjs. They were laid over the desk as it stood before S-030 and S-031 were built.
 
 ## Proof
@@ -84,3 +84,9 @@ On the desk as it was before this work (7fad378a; the folded line, the folds kep
 - **s049-fold-bar, "the bar comes and goes":** it took the page's scroll for the list's place, so earlier rows coming in above, which the scroll makes up for, read as a jump of 400 px. It now follows the row at the pointer from picture to picture on the screen, less the finger's own way.
 
 Planted on the build: folds kept by number, and by name, red; a jump of 44 or of 3 px as the bar comes and goes, by the scroll, by the page's height or by the list's own place, red; a load that leaves the row read 60 px off, red. The stand-in's own `barmoves` now moves the list itself: before, the page's scroll made up for it, and no eye saw it.
+
+**Two more mended the same day,** on 5fa6abd7. Again the build was right.
+- **s049-ring-place, a phase's heading:** it wanted phase 1's heading at the pointer. Once every step is loaded and the page is at its top, that heading ends 67 px above the pointer, before this build too, and no plan promises more. The check now takes what is at the pointer there, which must be phase 1's, with phase 1's map and no ring. The headings of 3 and 4 must still reach the pointer.
+- **S-032's s032-front, every heading before and after the whole list:** it read the milestones folded before and open after, and S-049 AC5 gives those different words. It now reads both states each time. An open heading must stay exactly the same; a folded line may gain its days.
+
+Planted on the build: a ring at a phase's or a part's heading, or at the page's top; no outline; another phase's dots, there or at the top; a word or a count changed when the whole list lands, folded and open, on a milestone and on the phase; days on an open heading. All red.

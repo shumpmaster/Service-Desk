@@ -4100,3 +4100,17 @@ options_considered: B, the saving first and then the merge, with a plan change, 
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "A")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0289 — The deploy's joining step may take the notes out of the style files (S-051)
+date: 2026-12-29
+type: ruling
+supersedes: [L-0149]
+scope: P-005
+expires: never
+asked: "Do you approve letting the deploy step take the notes out of the style files, with the changes to those two lines of the S-029 plan and the one line of its test (A)?" As told: the notes stay in the desk's own files; the step checks itself and stops the deploy if anything but the notes would change; it may then write seven files, not four; the gain may be only about half of the 0.14 seconds first named.
+decision: "Yes I do", so A. S-051 (draft 2, 0b195579) is frozen and built right after S-049's merge, before S-038. S-029 AC1, AC3 and J1 change as S-051 lists, and so does tests/acceptance/S-029/s029-copy.mjs:17. L-0149 is done: S-029 and S-046 are on main and stay frozen; each project's workflow change still comes to the owner.
+licenses_next: S-051's freeze, locked checks and build
+options_considered: B, the notes come out of the repository's own files
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "Yes I do")
+proposed_by: definer
+reversibility: reversible

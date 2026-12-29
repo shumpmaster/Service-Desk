@@ -100,6 +100,29 @@ export function keepTyped(store, address, words) {
   return write(store, kept);
 }
 
+// S-049 AC7: what the owner folded or opened on each project's page: { <project>: { <the part's own name or id>: open or not } }
+export const FOLDS_KEY = 'desk-tl-folds-v1';
+/** Each project's kept folds, as they were written; {} where none can be read. */
+export function keptFolds(store) {
+  try {
+    const v = store ? store.getJSON(FOLDS_KEY, null) : null;
+    return isObj(v) ? v : {};
+  } catch {
+    return {};
+  }
+}
+/** Changes one project's kept folds by `change({ part: open })`, read afresh: another tab may have written since. */
+export function changeFolds(store, project, change) {
+  const all = keptFolds(store);
+  const own = isObj(all[project]) ? all[project] : {};
+  change(own);
+  try {
+    store.setJSON(FOLDS_KEY, { ...all, [project]: own });
+  } catch {
+    // the device can't keep it: it lasts this opening
+  }
+}
+
 /** A store held in memory, with the device's storage seeded as given (the adapter's `device`; tests). */
 export function memoryStore(seed = {}) {
   const m = new Map(Object.entries(seed).map(([k, v]) => [k, JSON.parse(JSON.stringify(v))]));

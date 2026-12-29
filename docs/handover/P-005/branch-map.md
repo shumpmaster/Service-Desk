@@ -16,6 +16,13 @@ There is nothing to run or switch on. It draws what the desk has already read, a
 | A dot on main's line | A merge into main, or a step that no record ties to one pull request, such as a decision. The desk doesn't guess. |
 | A dot moving from main's line to another as the grey goes | A merge into another branch. Which pull request it belongs to is known only once main's commits are here. |
 
+| A blue ring round a dot | The step at the pointer in the list. The map moves so that the whole ring shows. It stays blue while the page is greyed. |
+| Other dots turned blue | Steps folded into the one at the pointer. One that waits on you or failed keeps its amber or red. |
+| A dashed blue line and "Not on this map" | The step at the pointer has no dot here. The line stands at its place in time. A step with no time recorded has the words alone. |
+| A dashed outline round some dots | The milestone or sprint whose heading is at the pointer, or the milestone you chose. |
+
+(The ring and its line: S-049, specs/S-049.md. Before it, an arrow.)
+
 ## What it leaves out
 - **Pull requests that belong to no milestone.** They are in no phase, so they are on no phase's map.
 - **An agent's own branch, merged inside a pull request.** Its work shows on that pull request's line, not on one of its own.
@@ -35,3 +42,7 @@ There is nothing to run or switch on. It draws what the desk has already read, a
 - **Clear it wherever you move the frame yourself:** a slide, a fade that changes the height, a fold. If you don't, the pointer stays at the old line until the owner's next scroll.
 - **Where it is cleared today,** all in src/public/timeline.js: the owner's scroll, a change of the window's size, a tap that draws the page again, a landing, and another page.
 - **The row held has its own copy of the line,** `y` in `read` and `lost`. After a change of the window's size it is null, so that `hold` keeps the row and lets the pointer move. Do the same where you clear the line outside a drawing.
+
+## For the Builder who changes the ring (S-049)
+- **The drawing holds the ring and the line, unplaced;** `installMap` in src/lib/tl-map.js puts them where the pointer is. What a step's dot can't tell, such as a step with no dot, comes from `readOnMap` in src/lib/tl-page.js.
+- **At a phase's heading the map goes to that phase's first dot,** as before S-049.

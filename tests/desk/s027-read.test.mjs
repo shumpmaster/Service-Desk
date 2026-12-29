@@ -278,6 +278,15 @@ test('AC2: a height that changes under a running scroll never pushes the page ba
       assert.ok(by > 0);
       height(-by);
       assert.equal(shift(), by, 'the row being read is held where it stood');
+      // theirs has stopped; the first step of the next, not told yet as a height changes, stays too (S-049 J2)
+      for (let i = 0; i < 12; i += 1) frame();
+      assert.equal(shift(), 0, 'the setting: the page is at rest');
+      dom.window.dispatch('scroll');
+      for (let i = 0; i < 12; i += 1) frame();
+      dom.window.scrollY -= 10;
+      const at = dom.window.scrollY;
+      height(20);
+      assert.deepEqual([dom.window.scrollY, shift()], [at, 0], 'the first step after a rest is theirs, and stays');
     });
   } finally {
     for (const [k, d] of had) if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k];

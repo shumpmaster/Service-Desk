@@ -667,9 +667,9 @@ test('AC50 (NewMark): on a planned project the count sits on the current phase\'
   assert.match(CSS, /\.tl-newc \{ flex-basis: 100%; display: block;/, 'a line of its own under the heading\'s line');
   // Design 5: a fold holding a new row carries the new mark on its heading, so the count and the dots agree
   // beside the row's label, inside it, as on an event row's number: never a line of its own above "MILESTONE 2.1" (round 3)
-  assert.match(pg.html, /<details class="tl-lv (milestone|piece)"[^>]*><summary class="hd"><span class="lv"><span class="tl-newdot" role="img" aria-label="New since you last looked"><\/span>Milestone <span class="code">/);
-  assert.ok(!/<summary class="hd"><span class="tl-newdot"/.test(pg.html), 'no dot as a flex item of its own in the wrapping heading row');
-  assert.match(CSS, /\.tl-lv \.lv > \.tl-newdot \{ display: inline-block;/);
+  assert.match(pg.html, /<summary class="hd" aria-label="Milestone [^>]*, new"><span class="rb"[^>]*>.*?<\/span>(<span class="lv">|<span class="fa">)<span class="tl-newdot" role="img" aria-label="New since you last looked"><\/span>(Milestone | <span class="t">)<span class="code">/);
+  assert.ok(!/<\/svg><\/span><span class="tl-newdot"/.test(pg.html), 'no dot as a flex item of its own in the wrapping heading row');
+  assert.match(CSS, /\.tl-lv :is\(\.lv, \.fa\) > \.tl-newdot \{ display: inline-block;/);
   assert.ok(!/summary\.hd > \.tl-newdot/.test(CSS));
   const seen = viewOf({ ...c, kind: 'view', address: `#/t/p/${encodeURIComponent(p)}`, device: { last_look: new Date(ts[ts.length - 1] + 60000).toISOString() } });
   assert.ok(!seen.html.includes('tl-newdot'), 'no fold marked once nothing is new');

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { addressOf, place } from '../../src/lib/tl-address.js';
 import { numberEvents } from '../../src/lib/eventnumbers.js';
 import { VIEW_KEY } from '../../src/public/timeline.js';
-import { memoryStore } from '../../src/lib/tl-place.js';
+import { memoryStore, keptFolds } from '../../src/lib/tl-place.js';
 import { installDom } from './fake-dom.mjs';
 
 const REPO = 'acme/Desk';
@@ -81,7 +81,8 @@ async function live(run, hash = PAGE) {
     /** A tap: the fold opens or shuts at once; `word()` is the browser telling of it, which only a fold still on the page can do. */
     const tap = (num) => { const d = fold(num); d.open = !d.open; return () => { for (let x = d; x !== dom.document.body; x = x.parentNode) if (!x) return; dom.window.dispatch('toggle', { target: d }); dom.document.dispatch('toggle', { target: d }); }; };
     const rows = (num) => fold(num).querySelectorAll('[data-event]').length;
-    const says = () => { const v = (store.getJSON(VIEW_KEY, null) || { pages: {} }).pages[REPO] || { open: [], closed: [], shut: [] }; return { open: [...v.open].sort(), closed: [...v.closed].sort(), shut: [...v.shut].sort() }; };
+    // the owner's own folds, kept by each part's id (S-049 AC7), and those closed on a step's address alone, by number
+    const says = () => { const own = Object.entries(keptFolds(store)[REPO] || {}); const v = (store.getJSON(VIEW_KEY, null) || { pages: {} }).pages[REPO] || { shut: [] }; const of = (on) => own.filter(([, x]) => x === on).map(([k]) => k).sort(); return { open: of(true), closed: of(false), shut: [...v.shut].sort() }; };
     const chip = () => { const c = dom.document.querySelector('.tl-mchip'); return c ? c.textContent.split(' ')[0] : null; };
     draw();
     await run({ dom, draw, own, fold, tap, rows, says, chip });
@@ -131,9 +132,10 @@ test('J2: a fold closed just before a drawing, the desk\'s or the page\'s own, s
       const close = closes(x);
       close(sprint, M1);
       close(M2, M1);
-      assert.deepEqual(x.says(), { open: [], closed: [], shut: [] });
+      const says = () => { const v = x.says(); return { ...v, closed: v.closed.filter((k) => k !== 'M1') }; }; // M1 is the other one tapped
+      assert.deepEqual(says(), { open: [], closed: ['M2', 'PR #10'], shut: [] });
       close(M3, M1);
-      assert.deepEqual(x.says().closed, [M3], 'the page\'s own is kept closed');
+      assert.deepEqual(says().closed, ['M2', 'M3', 'PR #10'], 'the page\'s own is kept closed');
     });
     await live(async (x) => {
       x.draw(stepOf(EVENTS[10]));
@@ -167,7 +169,8 @@ test('J2: what the page opens itself is never taken as the owner\'s tap: the new
     assert.ok(fold(M1).open, 'the setting: its fold is open');
     assert.deepEqual(says(), none, 'the address\'s fold');
     draw(PAGE); draw();
-    assert.equal(fold(M1).open, false, 'on the project\'s own page the fold is as the owner had it');
+    assert.ok(fold(M1).open, 'on the project\'s own page too, for this visit (S-049 AC7)');
+    assert.deepEqual(says(), none, 'and still not the owner\'s own');
     // a finger on a step's Show on timeline
     const a = dom.document.createElement('a');
     a.setAttribute('href', stepOf(old));
@@ -179,6 +182,27 @@ test('J2: what the page opens itself is never taken as the owner\'s tap: the new
     assert.ok(fold(M1).open);
     assert.deepEqual(says(), none, 'the jump\'s fold');
     draw(PAGE); draw();
+    assert.ok(fold(M1).open);
+    assert.deepEqual(says(), none);
+  });
+});
+
+test('S-049 AC4, J2: a tap folds and opens at once, with no word from the browser: a milestone by its heading, a phase by its button; each is kept', async () => {
+  await live(async ({ dom, draw, fold, rows, says }) => {
+    const tap = (at) => dom.document.querySelector(at).click();
+    tap(`.tl-list details[data-row="${M1}"] > summary`);
+    assert.ok(fold(M1).open && rows(M1) > 3, `open with ${rows(M1)} rows`);
+    tap(`.tl-list details[data-row="${M1}"] > summary`);
     assert.equal(fold(M1).open, false);
+    const phase = () => dom.document.querySelector('[data-fold-phase="3"]');
+    phase().click();
+    assert.equal(phase().getAttribute('aria-expanded'), 'false');
+    assert.equal(fold(M1), null, 'nothing of the phase is drawn');
+    draw();
+    assert.equal(phase().getAttribute('aria-expanded'), 'false', 'after a drawing of the desk\'s');
+    assert.deepEqual(says(), { open: [], closed: ['M1', 'phase Build'], shut: [] });
+    phase().click();
+    assert.equal(fold(M1).open, false);
+    assert.ok(fold(M3).open, 'as it was left');
   });
 });

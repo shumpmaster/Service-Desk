@@ -74,7 +74,7 @@ test('sweep (Ahead): "Passed its gate" says "as last read" while the desk can\'t
 test('sweep (the list): a milestone with no work on record says "Reached" where its plan says so, "Not begun" otherwise', () => {
   const m = model();
   const tags = [];
-  const walk = (x) => { if (!x || typeof x !== 'object') return; if (x.attrs && x.attrs.class === 'tl-ktag') tags.push(textOf(x)); (x.children || []).forEach(walk); };
+  const walk = (x) => { if (!x || typeof x !== 'object') return; if (x.attrs && (x.attrs.class === 'tl-ktag' || (x.tag === 'b' && /Reached|Not begun/.test(textOf(x))))) tags.push(textOf(x)); (x.children || []).forEach(walk); };
   walk(pageNode(m));
   assert.ok(tags.includes('Reached'), tags.join(', '));
   assert.ok(!tags.includes('Not begun') || tags.filter((t) => t === 'Not begun').length < tags.length);
@@ -101,7 +101,8 @@ test('sweep (timeline.js): only the Earlier read clears its own flag, and the fo
   assert.ok(!/loadingEarlier\s*=\s*false/.test(redraw), 'redrawHere leaves the Earlier read\'s flag alone');
   assert.ok(/refocus/.test(redraw) && /\.focus\(/.test(redraw), 'the redraw puts the focus back');
   const load = src.slice(src.indexOf('const loadEarlier = '), src.indexOf('/** FixedCentre'));
-  assert.equal((load.match(/loadingEarlier = false/g) || []).length, 2, 'cleared where its read ends, on both paths');
+  assert.equal((load.match(/loadingEarlier = false/g) || []).length, 1, 'cleared where its read ends');
+  assert.equal((load.match(/drawEarlier\(\);|finally\(drawEarlier\)/g) || []).length, 2, 'on both paths');
   assert.ok(/redrawHere\(anchor, refocus\)/.test(load));
 });
 

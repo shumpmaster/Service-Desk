@@ -351,14 +351,19 @@ function sessionLevels(evs) {
   };
 }
 
-/** Every event row of a tree, in reading order, with the folds (milestone and sprint numbers) that hold it. */
-function eventRows(tree, holders = [], out = []) {
+/** Every event row of a tree, in reading order, with the folds (milestone and sprint numbers) that hold it, and its phase's number. */
+function eventRows(tree, holders = [], out = [], phase = null) {
   for (const r of tree) {
-    if (r.children) eventRows(r.children, r.item === 'phase' ? holders : [...holders, r.number], out);
-    else out.push({ row: r, holders });
+    if (r.children) eventRows(r.children, r.item === 'phase' ? holders : [...holders, r.number], out, r.item === 'phase' ? r.number : phase);
+    else out.push({ row: r, holders, phase });
   }
   return out;
 }
+/** S-049 AC7: what a part's fold is kept by: its own name or id, never its number, which can move; a part with none has its number, for this opening alone. */
+export const partId = (r) => (r.item === 'phase' ? `phase ${r.title}` : (r.item === 'milestone' ? r.id : r.code) || `#${r.number}`);
+const levelsOf = (tree) => tree.flatMap((r) => (r.children ? [r, ...levelsOf(r.children)] : []));
+/** The headings round a row, its phase's first. */
+const roundIt = (x) => (x.phase ? [x.phase, ...x.holders] : x.holders);
 
 /**
  * The window of the list drawn (AC11): the newest `pages` pages of PAGE_SIZE event rows (a rolled-up line counts with its
@@ -440,10 +445,11 @@ export function listParts(input, project = input.project) {
   const facts = input.facts || null;
   const tree = listTree({ events, levels: list(input.levels).filter((l) => !l.project || l.project === project), plans, sessions: input.sessions, facts });
   const rows = eventRows(tree);
+  const levels = levelsOf(tree);
   const timed = rows.filter((x) => x.row.time != null).sort((a, b) => b.row.time - a.row.time);
   // RolledUp: a rolled step leaves the list and keeps its station on the branch map, in the folds of the row holding it
   const stations = rows.flatMap((x) => (x.row.rolled.length ? [x, ...x.row.rolled.map((e) => ({ row: { item: 'event', event: e, number: e.number ?? null, time: timeOf(e), rolled: [] }, holders: x.holders }))] : [x]));
-  const v = { project, levelsIn: input.levels, filesIn: input.files, texts: texts || planTexts(input.files), sessionsIn: input.sessions, plans, plan: planOf(input.files), events, tree, rows, stations, timed, facts,
+  const v = { project, levelsIn: input.levels, filesIn: input.files, texts: texts || planTexts(input.files), sessionsIn: input.sessions, plans, plan: planOf(input.files), events, tree, rows, levels, stations, timed, facts,
     mine: facts ? newestFirst(list(input.sessions).filter((s) => s && list(facts.here).includes(s.session))) : sessionsHere(input.sessions, events) };
   if (key) listMemo.set(key, v);
   return v;
@@ -534,16 +540,25 @@ export function pageModel(input) {
   // the folds open: every one ("open folds"), the ones the owner opened, and the one holding the newest event, unless
   // the owner closed it (`view.closed`)
   const newest = lp.timed[0];
-  const closed = view.closed instanceof Set ? view.closed : new Set();
+  // S-049 AC7: the owner's own folds, kept by each part's name or id (`view.folds`), as the numbers those parts have now;
+  // `view.over`: folded ones the page opened for this visit; `late`: those kept open, whose own rows come once the list is in
+  const setOf = (v) => new Set(v instanceof Set ? v : []);
+  const [opened, closed, late, over] = [setOf(view.open), setOf(view.closed), new Set(), setOf(view.over)];
+  if (view.folds) for (const r of lp.levels) {
+    const id = partId(r);
+    if (view.folds.get(id) === false && !over.has(r.number)) closed.add(r.number);
+    if (view.folds.get(id)) opened.add(r.number);
+    if (view.late.has(id)) late.add(r.number);
+  }
   let auto = new Set((newest ? newest.holders : []).filter((h) => !closed.has(h)));
   // S-027 AC2: what the page was drawing around the row being read (`view.hold`, timeline.js): its folds stay open, and
   // the window never loses a row it showed, however many newer ones join
   const hold = view.hold && typeof view.hold === 'object' ? view.hold : null;
   const holdFolds = () => { if (hold && open !== 'all') for (const h of hold.folds) { if (!open.has(h)) auto.add(h); open.add(h); } };
-  const open = view.open === 'all' ? 'all' : new Set([...(view.open instanceof Set ? view.open : []), ...auto]);
+  const open = view.open === 'all' ? 'all' : new Set([...opened, ...auto, ...lp.levels.filter((r) => r.item === 'phase' && !closed.has(r.number)).map((r) => r.number)]);
   holdFolds();
   const isOpen = (num) => open === 'all' || open.has(num);
-  const seen = () => lp.timed.filter((x) => x.holders.every(isOpen));
+  const seen = () => lp.timed.filter((x) => roundIt(x).every(isOpen));
   // the event the list is drawn around: the one an address names, else the row the owner was left at where the newest
   // page no longer draws it (`view.near`; AC10, AC48), which is no step at the pointer
   // a landing the owner ended before its row was here: the page is theirs, and its row draws no list round itself (S-032 AC4)
@@ -555,9 +570,11 @@ export function pageModel(input) {
   const shut = !named ? closed : view.shut instanceof Set ? view.shut : new Set();
   const held = target ? target.holders.filter((h) => !shut.has(h)) : [];
   if (target && open !== 'all') {
-    for (const h of target.holders) open.add(h);
+    for (const h of roundIt(target)) open.add(h);
     auto = new Set([...held, ...auto]);
   }
+  // S-049 AC7: what an address opened stays open for this visit, as the owner's own openings do
+  if (open !== 'all') for (const h of over) if (!target || !roundIt(target).includes(h)) { opened.add(h); open.add(h); }
   // AC11, Design B3: the window counts the rows the owner can see (those in open folds), so each tap on "Earlier", or
   // scroll up past it, shows more rows than before, from the first tap
   let timed = seen();
@@ -568,7 +585,7 @@ export function pageModel(input) {
   const back = target && target.row.time != null && target.row.time < win.from;
   if (back) {
     // the newest event's fold is left shut there, unless it holds the event or the owner opened it
-    if (open !== 'all') for (const h of auto) if (!target.holders.includes(h) && !(view.open instanceof Set && view.open.has(h))) open.delete(h);
+    if (open !== 'all') for (const h of auto) if (!target.holders.includes(h) && !opened.has(h)) open.delete(h);
     auto = new Set(held);
     holdFolds();
     timed = seen();
@@ -582,20 +599,21 @@ export function pageModel(input) {
   // drawn for it. `window.foldHidden` is each such fold's own rows not drawn yet.
   const kept = new Set();
   const foldHidden = new Map();
-  if (view.open instanceof Set && view.open.size) {
+  if (opened.size) {
     const pagesOf = view.foldPages instanceof Map ? view.foldPages : new Map();
     const own = new Map();
     for (const x of timed) {
       const h = x.holders[x.holders.length - 1];
-      if (h === undefined || !view.open.has(h)) continue;
+      if (h === undefined || !opened.has(h)) continue;
       if (!own.has(h)) own.set(h, []);
       own.get(h).push(x);
     }
     const inFolds = new Set();
     for (const [h, xs] of own) {
-      for (const x of xs.slice(0, PAGE_SIZE)) kept.add(x.row);
+      const first = late.has(h) ? 0 : PAGE_SIZE;
+      for (const x of xs.slice(0, first)) kept.add(x.row);
       // the pages after the first are counted from the rows the list does not draw already, so each tap shows more
-      const left = xs.slice(PAGE_SIZE).filter((x) => x.row.time < win.from || x.row.time > win.to);
+      const left = xs.slice(first).filter((x) => x.row.time < win.from || x.row.time > win.to);
       // the rows of the fold the page was showing stay with it too (`hold`)
       const k = Math.max(((pagesOf.get(h) || 1) - 1) * PAGE_SIZE, hold ? 1 + left.findLastIndex((x) => hold.ids.has(x.row.event.id)) : 0);
       for (const x of left.slice(0, k)) kept.add(x.row);
@@ -606,8 +624,8 @@ export function pageModel(input) {
     const out = (x) => !kept.has(x.row) && !inFolds.has(x.row);
     win = { ...win, foldHidden, hidden: win.hidden.filter(out), later: win.later.filter(out) };
   }
-  if (target && open !== 'all') for (const h of target.holders) if (shut.has(h)) open.delete(h);
-  const visible = rows.filter((x) => x.holders.every(isOpen));
+  if (target && open !== 'all') for (const h of roundIt(target)) if (shut.has(h)) open.delete(h);
+  const visible = rows.filter((x) => roundIt(x).every(isOpen));
   const inWindow = (r) => r.time == null || (r.time >= win.from && r.time <= win.to) || kept.has(r);
   // what waits on the owner here (J4's rows, as home ranks and words them)
   const waiting = list(input.waiting).filter((e) => e.project === project).map((e) => ({ ...e, holds: e.holds || holdsUpWords(e.holds_up) }));
@@ -638,7 +656,7 @@ export function pageModel(input) {
   }
   return { now, tz, project, view, mapFailed, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, asOf, net: input.net || null, readsAll: input.readsAll === true, mapless: noList || (input.direct === true && !main), mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
-    read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
+    read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, levels: lp.levels, closed, late: [...late].some((h) => foldHidden.has(h)), window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
     waiting, stepsAt: new Set(waiting.map((x) => heldEvent(events, x.event)).filter(Boolean)), soFar, offMain, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null, fileState: typeof input.fileState === 'function' ? input.fileState : () => null,
     rolls: view.rolls instanceof Map ? view.rolls : new Map(),
@@ -820,7 +838,7 @@ function walkDrawn(m, level, event) {
       if (r.children) {
         if (!shown || !matchOf(r, m).any) continue;
         level(r);
-        walk(r.children, r.item === 'phase' ? shown : m.isOpen(r.number));
+        walk(r.children, m.isOpen(r.number));
       } else if (shown && m.inWindow(r) && keeps(m, r.event)) event(r);
     }
   };
@@ -837,14 +855,14 @@ export function heldRow(m, { id = null, t = null } = {}) {
     hit = null;
     for (const x of m.lpRows) if (x.row.time != null && keeps(m, x.row.event) && (!hit || Math.abs(x.row.time - t) < Math.abs(hit.row.time - t))) hit = x;
   }
-  return hit ? { id: hit.row.event.id, drawn: hit.holders.every(m.isOpen) && m.inWindow(hit.row) && keeps(m, hit.row.event), holders: hit.holders } : null;
+  return hit ? { id: hit.row.event.id, drawn: roundIt(hit).every(m.isOpen) && m.inWindow(hit.row) && keeps(m, hit.row.event), holders: roundIt(hit) } : null;
 }
 /** The list's rows as the page draws them, top down: { item, event, number, title, kind, state_word, writer, time, marks, rolled_up, code }. */
 export function drawnRows(m) {
   const out = [];
   const row = (x) => out.push({ event: null, number: null, title: '', marks: [], rolled_up: [], code: null, ...x });
   if (m.window.hidden.length || m.more) row({ item: 'earlier', title: earlierWords(m) });
-  walkDrawn(m, (r) => row({ item: r.item, number: r.number, title: r.title, code: r.code || null, marks: r.item !== 'phase' && dotOf(r, m) ? ['new'] : [] }), (r) => {
+  walkDrawn(m, (r) => row({ item: r.item, number: r.number, title: r.title, code: r.code || null, marks: foldDot(r, m) ? ['new'] : [] }), (r) => {
     const e = r.event;
     row({ item: r.item, event: e.id, number: e.number ?? null, title: titleOf(e), kind: e.kind, state_word: asListed(e, m).state_word, writer: e.writer,
       time: r.time == null ? NR : clockWords(r.time, m.now, m.tz), marks: isNew(m.bell, m.project, e.id) ? [...marksOf(e), 'new'] : marksOf(e),
@@ -872,10 +890,12 @@ export function drawnCodes(tree) {
 }
 
 // ---------- words ----------
+const dayIn = new Map(); // a time zone -> what writes a day in it
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function dayOf(t, tz) {
   const o = {};
-  for (const p of new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date(t))) o[p.type] = p.value;
+  if (!dayIn.has(tz)) dayIn.set(tz, new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric' }));
+  for (const p of dayIn.get(tz).formatToParts(new Date(t))) o[p.type] = p.value;
   return { y: Number(o.year), mo: Number(o.month), d: Number(o.day) };
 }
 
@@ -905,12 +925,16 @@ function foldMoreWords(rows, m) {
 function spanWords(rows, m) {
   const h = rows.map((x) => x.row.time);
   const k = rows.reduce((a, x) => a + 1 + x.row.rolled.length, 0);
-  const a = dayOf(Math.min(...h), m.tz);
-  const b = dayOf(Math.max(...h), m.tz);
+  const first = Math.min(...h);
+  const a = dayOf(first, m.tz);
   const nowD = Number.isFinite(ms(m.now)) ? dayOf(ms(m.now), m.tz) : null;
-  const span = a.y === b.y && a.mo === b.mo ? (a.d === b.d ? `${a.d} ${MONTHS[a.mo - 1]}` : `${a.d} to ${b.d} ${MONTHS[b.mo - 1]}`)
-    : `${a.d} ${MONTHS[a.mo - 1]} to ${b.d} ${MONTHS[b.mo - 1]}`;
-  return { k, span, thisMonth: nowD && a.y === nowD.y && a.mo === nowD.mo };
+  return { k, span: daysWords(first, Math.max(...h), m.tz), thisMonth: nowD && a.y === nowD.y && a.mo === nowD.mo };
+}
+/** The days from one time to another: "8 Nov", "7 to 22 Nov", "12 Nov to 26 Dec". */
+function daysWords(from, to, tz) {
+  const [a, b] = [dayOf(from, tz), dayOf(to, tz)];
+  const same = a.y === b.y && a.mo === b.mo;
+  return `${same && a.d === b.d ? '' : `${a.d}${same ? '' : ` ${MONTHS[a.mo - 1]}`} to `}${b.d} ${MONTHS[b.mo - 1]}`;
 }
 
 /** The checking can't finish as things stand, so nothing on the page says or shows that it goes on (S-027 AC2, AC3): no stop record, no pull requests, or no connection. */
@@ -1129,7 +1153,7 @@ function hiddenUnder(r, m) {
 }
 /** Whether any event row the list draws is kept (MapFilter v41: else one line says nothing open matches). */
 function anyKeptDrawn(m) {
-  const walk = (nodes, shown) => nodes.some((r) => (r.children ? shown && matchOf(r, m).any && walk(r.children, r.item === 'phase' ? shown : m.isOpen(r.number))
+  const walk = (nodes, shown) => nodes.some((r) => (r.children ? shown && matchOf(r, m).any && walk(r.children, m.isOpen(r.number))
     : shown && m.inWindow(r) && keeps(m, r.event)));
   return walk(m.tree, true);
 }
@@ -1139,7 +1163,7 @@ function anyKeptDrawn(m) {
  * a folded heading the list draws holds a kept row; else earlier than the list draws; else nowhere in what was read.
  */
 function emptyWhere(m) {
-  const folded = (nodes) => nodes.some((r) => r.children && matchOf(r, m).any && (r.item !== 'phase' && !m.isOpen(r.number) ? true : folded(r.children)));
+  const folded = (nodes) => nodes.some((r) => r.children && matchOf(r, m).any && (!m.isOpen(r.number) || folded(r.children)));
   if (folded(m.tree)) return 'What it would show sits in folded milestones: open one, or clear the cut to see everything.';
   if (m.lpRows.some((x) => keeps(m, x.row.event))) return 'What it would show is earlier than the list shows: tap the earlier row, or clear the cut to see everything.';
   return `Nothing in ${m.name}’s records read matches it; clear the cut to see everything.`;
@@ -1158,6 +1182,8 @@ function dotOf(r, m) {
   if (!m.isOpen(r.number)) return anyKept(r);
   return r.children.some((c) => (c.children ? matchOf(c, m).any && dotOf(c, m) : m.inWindow(c) && kept(c)));
 }
+/** Whether its line draws the dot: an open phase's never does, as its milestones' own do. */
+const foldDot = (r, m) => (r.item !== 'phase' || !m.isOpen(r.number)) && dotOf(r, m);
 /** The new rows the window leaves out, that the cut keeps (N7-3: the Earlier row says how many). */
 function newHidden(m) {
   if (!m.bell || m.bell.first) return 0;
@@ -1185,7 +1211,7 @@ function sprintLineOf(r, m) {
  * S-025 AC6: while a part of the events is unread, or the page is greyed for its check, no milestone says a state the unread
  * records could change, and nothing is "not recorded". The runs at work and the session lines, read later, change neither.
  */
-const levelsReading = (m) => !m.parts.events || m.line || Boolean(m.asOf);
+export const levelsReading = (m) => !m.parts.events || m.line || Boolean(m.asOf);
 /**
  * The lines under a sprint's name (v56 .pw-what): what it is (T12: its pull request's `## Purpose`, from that pull
  * request's event), and its branch. While the project is being read, neither is called "not recorded" for want of a read.
@@ -1205,25 +1231,66 @@ const PHASE_WORDS = {
   Build: 'Write the checks first, then build the work and have it reviewed independently.',
   Launch: 'Put it live and hand it over; you rule whether it goes live and leaves the desk.',
 };
+// ---------- what a part's line says (S-049 AC5), from the records alone ----------
+/** How many steps in a part wait on the owner: worked out once for each model, by the part's number. */
+function waitsIn(r, m) {
+  if (!m.waitsBy) {
+    m.waitsBy = new Map();
+    for (const x of m.lpRows) {
+      const k = [x.row.event, ...x.row.rolled].filter((e) => rowColour(asListed(e, m)) === ' c-wait').length;
+      if (k) for (const h of roundIt(x)) m.waitsBy.set(h, (m.waitsBy.get(h) || 0) + k);
+    }
+  }
+  return m.waitsBy.get(r.number);
+}
+/** The state the desk draws for a part, or null for none: a phase before the project's own has passed its gate, as in Ahead; a milestone's is its plan's. */
+function partState(r, m) {
+  if (r.item === 'phase') return m.phase && PHASES.indexOf(r.title) >= 0 && PHASES.indexOf(r.title) < PHASES.indexOf(m.phase.current) ? 'Gate passed' : null;
+  const own = r.item === 'milestone' ? list(m.plan && m.plan.milestones).find((x) => x.id === r.id) : null;
+  return r.reached || (own && own.reached) ? 'Reached' : r.planned ? 'Not begun' : own ? 'In progress' : null;
+}
+/** The times of a part's steps, those rolled into others too. */
+const timesIn = (r) => r.children.flatMap((c) => (c.children ? timesIn(c) : [c.time, ...c.rolled.map(timeOf)])).filter((x) => x != null);
+
+/**
+ * A level's heading and what it holds (LevelRails, S-049 AC4 to AC9). A milestone or sprint is a `details`, whose whole
+ * heading takes the tap; a phase is a section with a button. Each is one control, named with all its line says. Folded, it
+ * is one line for its number and name and one for what the records say of it.
+ */
 function levelNode(r, m) {
   if (!matchOf(r, m).any) return null;
-  const hid = hiddenUnder(r, m);
-  const label = r.item === 'phase' ? 'Phase' : r.item === 'milestone' ? 'Milestone' : 'Sprint';
+  const open = m.isOpen(r.number);
+  const phase = r.item === 'phase';
+  const kind = r.item[0].toUpperCase() + r.item.slice(1);
   const reading = levelsReading(m);
+  const [evs, hid, w] = [countEvents(r), hiddenUnder(r, m), waitsIn(r, m)];
+  const ms_ = phase ? r.children.filter((c) => c.item === 'milestone').length : 0;
+  const waits = w ? `${w} ${w === 1 ? 'waits' : 'wait'} on you` : null;
+  const state = reading ? null : partState(r, m);
+  const count = ms_ ? plural(ms_, 'milestone', 'milestones') : evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet';
+  const ts = open || m.head || m.more ? [] : timesIn(r); // the days, once the whole list is in
+  const days = ts.length ? daysWords(ts.reduce((a, b) => Math.min(a, b)), ts.reduce((a, b) => Math.max(a, b)), m.tz) : null;
   // NewMark on a fold that holds a new row, beside the row's label as on an event row's number, so the heading's count
   // and the dots agree without opening it (Design 5)
-  const fold = r.item !== 'phase' && dotOf(r, m) ? newDotNode() : null;
-  const head = [n('span', { class: 'lv' }, fold, `${label} `, n('span', { class: 'code' }, r.number)), n('span', { class: 't' }, r.title), code(r.code),
+  const fresh = foldDot(r, m) ? newDotNode() : null;
+  const num = n('span', { class: 'code' }, r.number);
+  const hidden = hid ? n('span', { class: 'tl-hid' }, `${hid} hidden`) : null;
+  const lines = open && r.item === 'sprint' ? sprintLines(r, m) : null;
+  const words = open ? [n('span', { class: 'lv' }, fresh, `${kind} `, num), n('span', { class: 't' }, r.title), code(r.code),
     // a milestone with no work of its own on record: "Not begun", or "Reached" where its plan says so (Ahead agrees)
-    r.planned && !reading ? n('span', { class: 'tl-ktag' }, r.reached ? 'Reached' : 'Not begun') : null, hid ? n('span', { class: 'tl-hid' }, `${hid} hidden`) : null];
-  if (r.item === 'phase') {
-    const cur = m.phase && String(m.phase.number) === r.number;
-    return n('section', { class: 'tl-lv phase', 'data-row': r.number, id: `row-${r.number}` }, n('div', { class: 'hd' }, head, cur ? newCountNode(m.bell, m.project) : null),
-      PHASE_WORDS[r.title] ? n('p', { class: 'tl-phw', 'data-k': `tl-phase-words-${r.number}` }, n('b', {}, `${r.title}:`), ` ${PHASE_WORDS[r.title]}`) : null,
-      rowsNodes(r.children, r.gaps, m, r.number));
+    r.planned && state ? n('span', { class: 'tl-ktag' }, state) : null, hidden, phase ? null : n('span', { class: 'cnt' }, count), lines]
+    : [n('span', { class: 'fa' }, phase ? n('span', { class: 'lv' }, fresh, 'Phase ', num) : fresh, ' ', n('span', { class: 't' }, phase ? null : [num, ' '], r.title)),
+      n('span', { class: 'fb' }, waits ? n('span', { class: 'w' }, waits) : null, state ? n('b', { class: /d$/.test(state) ? 'ok' : null }, state) : null, n('span', { class: 'cnt' }, count), days ? n('span', {}, days) : null, hidden)];
+  const says = [`${kind} ${r.number}`, r.title, waits, state, count, days, hidden && textOf(hidden), fresh && 'new', ...list(lines).map((x) => x && textOf(x))].filter(Boolean).join(', ');
+  const sign = icon(open ? 'down' : 'chev');
+  const own = { class: `tl-lv ${r.item}${open ? '' : ' fd'}`, 'data-row': r.number, id: `row-${r.number}`, 'data-part': partId(r) };
+  if (phase) {
+    return n('section', own, n('div', { class: 'hd' },
+      n('button', { type: 'button', class: 'rb', 'data-fold-phase': r.number, 'aria-expanded': String(open), 'aria-label': says }, sign),
+      n('span', { class: 'ph', 'aria-hidden': 'true' }, words), open && m.phase && String(m.phase.number) === r.number ? newCountNode(m.bell, m.project) : null),
+      open && PHASE_WORDS[r.title] ? n('p', { class: 'tl-phw', 'data-k': `tl-phase-words-${r.number}` }, n('b', {}, `${r.title}:`), ` ${PHASE_WORDS[r.title]}`) : null,
+      open ? rowsNodes(r.children, r.gaps, m, r.number) : null);
   }
-  const evs = countEvents(r);
-  const open = m.isOpen(r.number);
   // a folded row holds nothing until it is opened: opening it draws its newest page, and a row above them the page before
   const more = open && m.window.foldHidden ? m.window.foldHidden.get(r.number) : null;
   const moreW = more ? foldMoreWords(more, m) : null;
@@ -1231,13 +1298,21 @@ function levelNode(r, m) {
   // the page drew it (`data-drawn`): the browser's own word that a fold opened as it was drawn is not the owner's tap.
   // Its key carries that too: a redraw (sandbox.js's morph) leaves a fold it keeps as the owner has it, and draws it anew
   // where the page now means it open or shut (an event's page, its project's page, a sheet closed: AC48)
-  return n('details', { class: `tl-lv ${r.item}`, 'data-row': r.number, id: `row-${r.number}`, 'data-fold': `${m.project} ${r.number}`, 'data-k': `tl-fold ${m.project} ${r.number} ${open ? 'open' : 'shut'}`, open,
+  return n('details', { ...own, 'data-fold': `${m.project} ${r.number}`, 'data-k': `tl-fold ${m.project} ${r.number} ${open ? 'open' : 'shut'}`, open,
     'data-auto': m.auto && m.auto.has(r.number) ? 'yes' : null, 'data-drawn': open ? 'open' : 'shut' },
-    n('summary', { class: 'hd' }, head, n('span', { class: 'cnt' }, evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet'), icon('down', 'cv'),
-      r.item === 'sprint' ? sprintLines(r, m) : null),
+    n('summary', { class: 'hd', 'aria-label': says }, n('span', { class: 'rb', 'aria-hidden': 'true' }, sign), words),
     open ? n('div', { class: 'kids' },
       more ? n('button', { type: 'button', class: 'tl-earlier', 'data-fold-earlier': r.number, 'aria-label': `${r.number}: ${moreW}` }, icon('up'), n('span', {}, moreW)) : null,
       rowsNodes(r.children, r.gaps, m, r.number)) : null);
+}
+/**
+ * The bar under the map (S-049 AC4, AC8): the open milestone round the step read, once its heading has gone up under the
+ * card (its number `num`: timeline.js seeBar); with none, an empty mark for its place.
+ */
+export function foldBarNode(m, num) {
+  const r = m.levels.find((x) => x.number === num);
+  return n('div', { class: `tl-fbar${r ? '' : ' off'}`, 'data-k': 'tl-fold-bar' },
+    r ? [n('span', {}, num), n('b', {}, r.title), n('button', { type: 'button', 'data-fold-bar': num, 'aria-label': `Fold milestone ${num}, ${r.title}` }, 'Fold', icon('up'))] : null);
 }
 // S-025 AC5: a level row's count is worked out once for each list built (its rows are kept across minutes)
 const counted = new WeakMap();
@@ -1744,9 +1819,9 @@ export function pageNode(m, banners = []) {
       'data-k': 'tl-earlier', 'aria-label': hidden && !m.head ? `${earlierWords(m)}: ${PAGE_WORDS.earlier}` : PAGE_WORDS.earlier },
       icon('up'), n('span', {}, earlierWords(m))));
   }
-  // J14: with no current phase's heading drawn on the page (a project with no plan, or a cut that leaves that phase
+  // J14: with no current phase's heading drawn open on the page (a project with no plan, or a cut that leaves that phase
   // empty, which levelNode then does not draw), NewMark's count heads the list on a line of its own
-  if (!m.tree.some((r) => r.item === 'phase' && m.phase && String(m.phase.number) === r.number && matchOf(r, m).any)) items.push(newCountNode(m.bell, m.project));
+  if (!m.tree.some((r) => r.item === 'phase' && m.phase && String(m.phase.number) === r.number && m.isOpen(r.number) && matchOf(r, m).any)) items.push(newCountNode(m.bell, m.project));
   items.push(...rowsNodes(m.tree, m.head && m.head.gaps[''], m, 'project').flat());
   // J13, AC11: the list drawn around an event an address names: the events after it load a page at a time from here
   if (m.window.later.length) {
@@ -1774,7 +1849,7 @@ export function pageNode(m, banners = []) {
   // the floating band (BranchMap, MapFold: "still floating, with the top row"): the top row and the map card
   // with the map open its card reaches the page's top, under the row; else the row stands on a strip of the page's ground (S-031 AC3)
   const full = card && !card.attrs.class.includes(' folded');
-  const band = n('div', { class: `tl-band${full ? ' full' : card ? ' slim' : ''}`, 'data-k': 'tl-band' }, pillsNode(m), card);
+  const band = n('div', { class: `tl-band${full ? ' full' : card ? ' slim' : ''}`, 'data-k': 'tl-band' }, pillsNode(m), foldBarNode(m, m.foldBar), card);
   // `asread`: the desk could not read the project, so the plan below Now claims nothing newer than its last read (AC7)
   return n('div', { class: `tl-pp${m.line || m.asOf ? ' reading' : ''}${m.state === 'cant' || m.state === 'error' ? ' asread' : ''}`, 'data-k': 'tl-page', 'data-project': m.project, 'data-head': m.head ? 'yes' : null },
     // ProjectSummary's line (AC52): once the project is read, in the map card (tl-map.js `summaryShown`), in its own slot

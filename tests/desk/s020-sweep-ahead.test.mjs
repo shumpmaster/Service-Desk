@@ -74,7 +74,7 @@ test('sweep (Ahead): "Passed its gate" says "as last read" while the desk can\'t
 test('sweep (the list): a milestone with no work on record says "Reached" where its plan says so, "Not begun" otherwise', () => {
   const m = model();
   const tags = [];
-  const walk = (x) => { if (!x || typeof x !== 'object') return; if (x.attrs && x.attrs.class === 'tl-ktag') tags.push(textOf(x)); (x.children || []).forEach(walk); };
+  const walk = (x) => { if (!x || typeof x !== 'object') return; if (x.attrs && (x.attrs.class === 'tl-ktag' || (x.tag === 'b' && /Reached|Not begun/.test(textOf(x))))) tags.push(textOf(x)); (x.children || []).forEach(walk); };
   walk(pageNode(m));
   assert.ok(tags.includes('Reached'), tags.join(', '));
   assert.ok(!tags.includes('Not begun') || tags.filter((t) => t === 'Not begun').length < tags.length);

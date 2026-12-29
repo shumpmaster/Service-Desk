@@ -554,7 +554,7 @@ test('MilestoneSelect: a fold the page opens for an address is not the owner\'s 
   });
 });
 
-test('AC48, J13, through sandbox.js\'s own redraw: an event\'s fold is open on its page and shut again on the project\'s; after a sheet and a reload too', async () => {
+test('AC48, J13, through sandbox.js\'s own redraw: an event\'s fold is open on its page and, for that visit, on the project\'s (S-049 AC7); after a sheet and a reload too', async () => {
   const w = { projects: [REPO], pages: { [REPO]: { events: FOLDED, levels: levelsOf(FOLDED, TWO), files: TWO, sessions: [], runsActive: [] } }, home: home() };
   const at = addressOf(place('project', { project: REPO, event: FOLDED[100].id }));
   const sheet = addressOf(place('project', { project: REPO, sheet: { kind: 'event', id: FOLDED[102].id } }));
@@ -567,7 +567,7 @@ test('AC48, J13, through sandbox.js\'s own redraw: an event\'s fold is open on i
     open(dom.document.querySelector('.tl-sheet .tl-sheet-close').getAttribute('href'), w);
     const closed = shown();
     open(PAGE, w);
-    assert.deepEqual([first().open, first().querySelectorAll('[data-event]').length], [false, 0], 'shut on the project\'s page, never open and empty');
+    assert.ok(first().open && first().querySelectorAll('[data-event]').length > 0, 'open on the project\'s page too, and never empty');
     open(at, w);
     assert.ok(shown(), 'straight from the project\'s page');
     // a redraw leaves the owner's own state alone: a tap the page has not heard of yet

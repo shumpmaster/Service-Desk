@@ -88,8 +88,11 @@ function stillAsks(text) {
   return asks;
 }
 
+// Where the text before a place keeps apart from what comes next: after a space or line break of CSS's own, or a mark that
+// stands by itself, unless that belongs to an escape (\: or the space that closes \41 ).
+const APART = /(?<=^|(?<!\\)[{};:,(]|(?<!\\|\\[0-9a-f]{1,6}\r?)[ \t\n\r\f])/;
 // What a style file is passed over by: a quoted text, a bare url(…), a backslash with what follows it, or a note.
-const PARTS = /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|(?<![\w-])url\(\s*(?!["'\s])(?:\\[\s\S]|[^)\\])*\)|\\(?:\/\*|[\s\S])|\/\*[\s\S]*?(?:\*\/|$)/gi;
+const PARTS = new RegExp(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|/.source + APART.source + /url\(\s*(?!["'\s])(?:\\[\s\S]|[^)\\])*(?:\)|$)|\\(?:\/\*|[\s\S])|\/\*[\s\S]*?(?:\*\/|$)/.source, 'gi');
 
 /**
  * The proof (S-051 AC2) that `without` is the style file `withNotes` with its notes gone and nothing else: what is wrong,
@@ -99,6 +102,7 @@ const PARTS = /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|(?<![\w-])url\(\s*(
 export async function onlyNotesGone(withNotes, without, tool) {
   const errors = [];
   let [i, j] = [0, 0];
+  const keepsApart = (at) => { const its = new RegExp(APART.source, 'iy'); its.lastIndex = at; return its.test(withNotes); };
   const taken = () => withNotes.startsWith('/*', i) && !without.startsWith('/*', j);
   while (i < withNotes.length) {
     const from = i;
@@ -109,13 +113,12 @@ export async function onlyNotesGone(withNotes, without, tool) {
     }
     if (i > from) {
       if (withNotes[from - 1] === '\\') errors.push('/* stands after a backslash');
-      // a space, a line break or a mark that stands by itself on one side keeps the two parts apart without the note
-      const apart = from === 0 || i === withNotes.length || /[\s{};:,(]/.test(withNotes[from - 1]) || /[\s{};:,]/.test(withNotes[i]);
+      const apart = i === withNotes.length || keepsApart(from) || /[ \t\n\r\f{};:,]/.test(withNotes[i]);
       if (!apart) errors.push(`a note alone keeps two parts apart, or the join can't tell; put a space beside it: ${JSON.stringify(withNotes.slice(Math.max(0, from - 20), i + 20))}`);
     } else if (withNotes[i] === without[j]) { i += 1; j += 1; } else return [`more than the notes would change, at ${JSON.stringify(withNotes.slice(i, i + 40))}`];
   }
   if (j < without.length) errors.push('more would be sent than the file holds');
-  for (const [p] of without.matchAll(PARTS)) if (p.startsWith('/*')) errors.push(`a note is left: ${p.slice(0, 40)}`); else if (p === '\\/*') errors.push('/* stands after a backslash');
+  for (const [p] of without.matchAll(PARTS)) if (p.startsWith('/*')) errors.push(`a note is left: ${JSON.stringify(p.slice(0, 40))}`); else if (p === '\\/*') errors.push('/* stands after a backslash');
   const { transform } = createRequire(import.meta.url)(resolve(tool));
   const [a, b] = await Promise.all([withNotes, without].map((css) => transform(css, { loader: 'css', charset: 'utf8', minifyWhitespace: true, legalComments: 'none', tsconfigRaw: '{}', logLevel: 'silent' })));
   for (const w of [...a.warnings, ...b.warnings]) errors.push(`the joining tool warns: ${w.text}`);
@@ -154,7 +157,7 @@ export async function joinPage(tool) {
   const inside = new Set(files['app.js'].from.filter((f) => !(f in SCRIPTS)));
   const page = readFileSync(join(PUBLIC, PAGE), 'utf8')
     .replace(/^[ \t]*<link rel="modulepreload"[^>\n]*\shref="\/?([^"\n]+)">\n/gm, (line, f) => (inside.has(f) ? '' : line));
-  for (const m of page.matchAll(/<(?:link rel="modulepreload"|script)\s(?:[^>]*?\s)?(?:href|src)="\/?([^"]+)"/g)) if (!(m[1] in SCRIPTS)) errors.push(`${PAGE}, joined, still asks for ${m[1]}`);
+  for (const m of page.matchAll(/<(?:link rel="modulepreload"|script)\s(?:[^>]*?\s)?(?:href|src)="\/?([^"]+)"/g)) if (!(m[1] in SCRIPTS)) errors.push(`${PAGE}, joined, still asks for ${JSON.stringify(m[1])}`);
   bytes[PAGE] = Buffer.from(page);
   files[PAGE] = { sha256: sha256(bytes[PAGE]) };
 
@@ -164,7 +167,7 @@ export async function joinPage(tool) {
     const css = its.toString('utf8');
     const sent = css.replace(PARTS, (p) => (p.startsWith('/*') ? '' : p));
     if (!Buffer.from(css).equals(its)) errors.push(`${f} is not all UTF-8`);
-    for (const e of await onlyNotesGone(css, sent, tool)) errors.push(`${f}: ${e}`);
+    for (const e of await onlyNotesGone(css, sent, tool).catch((x) => [`the joining tool can't read it: ${JSON.stringify(x.message)}`])) errors.push(`${f}: ${e}`);
     bytes[f] = Buffer.from(sent);
     files[f] = { sha256: sha256(bytes[f]) };
   }

@@ -120,7 +120,7 @@ test('AC2: it refuses what the tool warns of, a file from outside src/public/, a
     [add('globalThis.o = (f) => new SharedWorker(f);'), /still asks for a worker other than tl-build\.js/],
     [{ 'tl-build.js': 'importScripts(\'sw.js\');\n' }, /tl-build\.js, joined, still asks for a file by importScripts\(\)/],
     // a file only the worker takes in is not inside app.js, so its early line stays and the page would ask for it
-    [{ 'index.html': PAGE.replace('</head>', `${early('sw.js')}</head>`) }, /index\.html, joined, still asks for sw\.js/],
+    [{ 'index.html': PAGE.replace('</head>', `${early('sw.js')}</head>`) }, /index\.html, joined, still asks for "sw\.js"/],
   ];
   for (const [more, said] of ways) {
     const d = await desk(more);
@@ -181,6 +181,15 @@ test('S-051 AC2: a note is taken out of a style file only where the styles say t
     ['.a\\/* n */ { top: 0; }', /after a backslash/], ['.a\\\\/* n */ { top: 0; }', /after a backslash/], ['.a { top: 0; } /* n', /no end/],
     // the space beside the note would go with the letter written before it: only the joining tool's reading tells
     ['.\\41/* n */ .b { top: 0; }', /reads it otherwise/], ['.a\\:/* n */b { top: 0; }', /the joining tool warns/],
+    // what belongs to an escape keeps nothing apart, nor does a space CSS doesn't know; the tool reads most of these alike, so the letters must tell
+    ...['\\41 /* n */b', '\\41\r\n/* n */b', '\\000041\t/* n */b', 'a\\ /* n */b', 'x\\:/* n */b', 'x\\,/* n */b', 'x\\(/* n */b', 'x\\;/* n */b', 'a\u00a0/* n */b', 'a/* n */\u00a0b'].map((v) => [`.a { font-family: ${v}; }`, /put a space beside it/]),
+    ['.a { animation: 1s x\\:/* n */infinite; }', /put a space beside it/], ['.a { animation-name: x\\,/* n */b; }', /put a space beside it/],
+    ['.a { font-family: \\41/* n */ b; }', /reads it otherwise/],
+    ['.a { font-family: \\41  /* n */b; }', null], ['.a { font-family: \\41;/* n */top: 0; }', null], ['.a { top: 0;\t/* n */left: 0; }', null], ['.a { content: "\\2026";/* n */top: 0; }', null],
+    // a name that only ends in url( holds no address, so its note goes; an address with a note in it is kept, and one with no end stops the join
+    ...['\u00e9url(/* n */)', '#url(/* n */)', '@url(/* n */)', 'x\\:url(/* n */)', '\\41 url(/* n */)', 'my-url(/* n */)'].map((v) => [`.a { width: ${v}; }`, null]),
+    ['.a { background: url(a/*b*/c),url(/*d*/e); }', null], ['.a { background: url(a /* n */', /the joining tool warns/],
+    ['\\\n.a { top: 0; }', /the joining tool can't read it/],
   ];
   for (const [css, said] of ways) {
     const d = await desk({ 'style.css': css });
@@ -193,4 +202,21 @@ test('S-051 AC2: a note is taken out of a style file only where the styles say t
   const d = await desk();
   writeFileSync(join(d.src, 'public/style.css'), Buffer.from([0x2f, 0x2a, 0xff, 0x2a, 0x2f, 0x0a]));
   assert.match((await d.join()).errors.join(), /style\.css is not all UTF-8/);
+});
+
+test('S-051: what a file holds is printed on one line, in quotes, so none of it can begin a line the workflow would take as an order', async () => {
+  const { onlyNotesGone } = await import(pathToFileURL(join((await desk()).src, 'tools/join.mjs')).href);
+  const left = '/*\n::warning::x */.a { top: 0; }';
+  const page = await (await desk({ 'index.html': PAGE.replace('</head>', '<script src="\n::warning::x"></script></head>') })).join();
+  for (const errors of [await onlyNotesGone(left, left, TOOL), page.errors]) {
+    assert.ok(errors.some((e) => e.includes('\\n::warning::x')), errors.join('; '));
+    for (const e of errors) assert.doesNotMatch(e, /\n/);
+  }
+});
+
+test('S-051: a style file with an open quote and many addresses without an end is refused at once', async () => {
+  const d = await desk({ 'style.css': `"${' url('.repeat(40000)}` });
+  const from = Date.now();
+  assert.match((await d.join()).errors.join(), /style\.css: the joining tool warns/);
+  assert.ok(Date.now() - from < 2000, `${Date.now() - from} ms`);
 });

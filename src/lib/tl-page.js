@@ -385,9 +385,8 @@ export function windowAround(timed, i, { earlier = 0, later = 0 } = {}) {
   const from = hi < timed.length - 1 ? timed[hi].row.time : -Infinity;
   return { from, to, hidden: timed.filter((x) => x.row.time < from), later: timed.filter((x) => x.row.time > to) };
 }
-/** A window that still reaches as far as the one drawn before it did (`hold`: { from, to }), over the rows sorted newest first. */
-function windowKept(timed, win, hold) {
-  const [from, to] = [Math.min(win.from, hold.from), Math.max(win.to, hold.to)];
+/** The window from one time to another, over the rows sorted newest first. */
+function windowOver(timed, [from, to]) {
   return { from, to, hidden: timed.filter((x) => x.row.time < from), later: timed.filter((x) => x.row.time > to) };
 }
 /** windowOf over rows already timed and sorted newest first. */
@@ -579,11 +578,12 @@ export function pageModel(input) {
   // scroll up past it, shows more rows than before, from the first tap
   let timed = seen();
   let win = windowSorted(timed, view.pages || 1);
-  // no step drawn beside the parts the owner opened leaves the list because one was folded or opened (S-049 AC6)
+  // no step drawn leaves the list because a part was folded or opened (S-049 AC6): here those beside the parts the owner
+  // opened; a step's own part, the innermost, keeps its steps below
   const reach = (w) => {
     if (!hold) return w;
-    const drawn = timed.filter((x) => hold.ids.has(x.row.event.id) && !x.holders.some((h) => opened.has(h))).map((x) => x.row.time);
-    return windowKept(timed, w, { from: Math.min(hold.from, ...drawn), to: Math.max(hold.to, ...drawn) });
+    const drawn = timed.filter((x) => hold.ids.has(x.row.event.id) && !opened.has(x.holders[x.holders.length - 1])).map((x) => x.row.time);
+    return windowOver(timed, [Math.min(w.from, hold.from, ...drawn), Math.max(w.to, hold.to, ...drawn)]);
   };
   const toNow = hold && hold.to === Infinity; // the list drawn before reached Now, and goes on doing so
   if (toNow) win = reach(win);
@@ -1296,7 +1296,7 @@ function levelNode(r, m) {
     r.planned && state ? n('span', { class: 'tl-ktag' }, state) : null, hidden, phase ? null : n('span', { class: 'cnt' }, told), lines]
     : [n('span', { class: 'fa' }, phase ? n('span', { class: 'lv' }, fresh, 'Phase ', num) : fresh, ' ', n('span', { class: 't' }, phase ? null : [num, ' '], r.title)),
       n('span', { class: 'fw' }, n('span', { class: 'fb' }, line(state, told)), reading ? n('span', { class: 'fb gh' }, line(known, count || 'No events yet').map((x) => x && n(x.tag, { ...x.attrs, 'data-w': textOf(x) }))) : null)];
-  const says = [`${kind} ${r.number}`, r.title, waits, state, told, days, hides, fresh && 'new', ...list(lines).map((x) => x && textOf(x))].filter(Boolean).join(', ');
+  const says = [`${kind} ${r.number}`, r.title, waits, state, told, days, hides, fresh && 'new', ...list(lines).map((x) => x && textOf(x))].filter((x) => x).join(', ');
   const sign = icon(open ? 'down' : 'chev');
   const own = { class: `tl-lv ${r.item}${open ? '' : ' fd'}`, 'data-row': r.number, id: `row-${r.number}`, 'data-part': partId(r) };
   if (phase) {

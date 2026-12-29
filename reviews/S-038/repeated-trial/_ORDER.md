@@ -11,3 +11,6 @@ A copy of tests/desk/s038-trial from the Builder's branch build/builder/S-038-tr
 | 052d380c | the seed: the code commit's own first eight characters read as a number |
 | fc487a6b | the draw |
 | d3667724 | the results, after the run (28 December 22:12 to 29 December 01:21 UTC) |
+
+## The follow-up on "everything", after the audit's first round
+In everything/, up to 747ad40b on the same branch: its rule, then its code, then its run. The first run ended at a miss in one of its own measures; the mend is written into the rule and the run was started again. KEYS-20.md gained a part "added after the run", so FROZEN.sha holds its earlier checksum.

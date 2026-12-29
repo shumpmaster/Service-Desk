@@ -47,3 +47,20 @@
 
 ## 4. Which cases bite
 Two lists come out of the run, one for the made-up project and one for real history (sum40.py).
+
+## 5. Added after the run, 29 December 2026: `*`
+**Nothing above changed. But FROZEN.sha holds this file's checksum from before this part,** as the run was made with it. The audit asked for the reason.
+
+**Why no case needs `*`:** in the run three reads noted it, and none could go wrong for want of it.
+
+| Read | Why a step stays right without `*` |
+|---|---|
+| The commit that froze a spec, on every spec's steps | It is the first version on main's line that said frozen. Main only grows, so it never moves. A spec frozen since has changed, and its step notes the file (`f`) and its commits (`a`) too |
+| The names of a question's files, on the owner's words | The phone has every name in main's tree, so it makes the step right, and what differs from the list stays grey by itself |
+| The ledger and its versions, on each ruling made from it | The phone never has the ledger. It builds no such step, so it confirms none |
+
+**"A spec changed and changed back shows in no comparison",** as the reader's own comment has it, is true, and was a good reason before S-036. Since then the job names the commit, so a change changed back moves nothing (RESULTS.md part 6).
+
+**Where it stays:** a spec that says frozen without the job's word, a ledger entry that stands in no version the job read, and a commit named by a shortened id. No list in the trials has a step of these kinds. It is kept as the safe answer, not as a tested one.
+
+**So these reads can have keys,** and a second trial gives them: everything/RESULTS-EVERYTHING.md.

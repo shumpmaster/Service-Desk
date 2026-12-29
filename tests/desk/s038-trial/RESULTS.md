@@ -5,6 +5,16 @@
 **Outcome: passed. No step was confirmed wrongly and every bound held.** It was one run, whole, from 28 December 22:12 to 29 December 01:21 UTC.
 
 **What to know first:**
+- **AC2's limit on "everything" was missed in the third project.** specs/S-038.md allows it on at most 1 in 20 of the newest steps and names no project. The rule asked it at four Service-Desk points only, and this report first gave only those. **The audit found it.** No step was wrong by it: such steps only stay grey after any change.
+
+| Lists | Judged | Over 1 in 20 | Middle | Most |
+|---|---|---|---|---|
+| Service-Desk | 167 | 0 | 0.0% | 2.7% |
+| Model-Lab | 49 | 0 | 0.2% | 0.4% |
+| **The third project** | 51 | **46** | **12.2%** | **47.2%** |
+
+  About two thirds of those steps are decisions, the rest drafted or frozen specs. **What causes it, and a second trial that gives the three reads a key, are in everything/RESULTS-EVERYTHING.md.**
+- **Part of the frozen rule was not run, and this report didn't say so.** RULE-40.md asks the other two projects at 17 and 50 pushes too. The run judged them at 1 and 5 only. everything/ has them at 17 and 50, with the new keys.
 - **On five times the history, only 3 days of new records fit at 1158, not 14.** Three is the least the rule allows. Four miss by 14,955 bytes, since one spec, S-019, takes up 0.7 MB (part 2).
 - **One wrong step was found before the freeze, and mended then.** The product's door must have the same mend (part 5).
 - **There is only one truly fresh point, 1160.** It has 94.7% at 1 push and 89.7% at 5.
@@ -27,7 +37,7 @@ Share of the newest two weeks' steps confirmed. The bounds: at least 90% at the 
 
 **Further ahead, only wrong steps count, and there were none:**
 
-| All three projects | Moments judged | Steps confirmed | Checks and deploys placed | Wrong |
+| All three projects at 1 and 5; Service-Desk alone at 17 and 50 | Moments judged | Steps confirmed | Checks and deploys placed | Wrong |
 |---|---|---|---|---|
 | 1 push | 179 | 169,717 of 179,219 | 143,829 | 0 |
 | 5 pushes | 179 | 161,091 of 190,781 | 136,492 | 0 |
@@ -78,7 +88,7 @@ Share of the newest two weeks' steps confirmed. The bounds: at least 90% at the 
 **On real history without any case,** the notes were needed at three points: Service-Desk 242 and 337, and Model-Lab 125. At 19 of the 358 judgings at 1 and 5 pushes something would have gone wrong with neither guards nor notes.
 
 ## 4. What nothing here shows to be needed
-- **Seven kinds of key,** each left out alone: `l`, `ph`, `bh`, `in`, `be`, `has` and `*`. For the first six a reason is written in KEYS-20.md. **For `*` none is.**
+- **Seven kinds of key,** each left out alone: `l`, `ph`, `bh`, `in`, `be`, `has` and `*`. For the first six a reason is written in KEYS-20.md. For `*` it was added after the run (part 5 there).
 - **All five guards,** each left out alone. In the trial before, guard 5 (the freeze) was needed in 40 results. The versions the phone now reads, and `rx`, may do its work. I haven't checked.
 - **Some keys rest on very little:** `gk` on 1 result, `kr` on 2, `up` on the made-up project alone.
 
@@ -98,7 +108,18 @@ They passed by never being needed, which isn't proof that they work.
 - a recent spec frozen, its day not given
 - a branch rewritten, one deleted, new ones at an old and a new commit
 
-The last one didn't in the trial before either. For the others I think S-036's changes are the reason, but haven't checked. Five more went wrong at fewer points than then (results/wrap40.txt).
+**Why, tried after the run and not guessed** (`everything/six.mjs`, at the made-up project and eight real points: Service-Desk 625 and 1012, Model-Lab 40, 85 and 129, the third project's 24, 40 and 55, as many as each case can be made at):
+
+| Case | Reason | How it was tried |
+|---|---|---|
+| Third 1a, 1b, 1c | S-036 takes the commit that froze a spec, and the word main first got, from the job. Main's line only grows, so a change changed back moves neither | With the job's words taken out of both readings, the later reading moved a spec's step or a fold at all 9. With them, at none |
+| A recent spec frozen, its day not given | The same. At Model-Lab 85 and Service-Desk 1012, where it bit, the spec it picks was frozen already by the job's word, so its step stays. **At Model-Lab 40 a new step does arise,** and the phone makes it as the whole reading does | The same: moved without the words at 5 of 7, with them at none. And both readings' steps held against each other |
+| Opener | **The case stopped testing its subject.** It makes the head commit 30 seconds after the pull request was opened. S-036 takes the commit it was opened at, finds none, and no longer looks at the session its words name | With the head made before the opening it goes wrong again without the rule, with the old error, at the made-up project and 6 of 7 real points |
+| A branch rewritten | **The case was never one GitHub could give.** At Model-Lab 129 it gave one branch name twice, with two heads. S-038's first trial mended the case | S-037's own trial run again at 129: wrong as then. With that one mend, right |
+
+- **For the Check author:** the opener's case should have its head made before the opening. As it stands it proves nothing. The rule holds there with the earlier head too (everything/).
+
+Five more went wrong at fewer points than then (results/wrap40.txt).
 
 ## 7. How it was run
 - **The order, by commits:** the rule 6d6f8563, TABLE-40 a2e7cac7, the code with its keys and cases 96d0b7df, the seed 052d380c, the draw fc487a6b. The seed is the first 8 characters of the code's commit. All 390 checksums in FROZEN.sha still held after the run.

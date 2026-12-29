@@ -24,7 +24,7 @@ export async function startLine(url, { now, speed, plan = () => null, change = n
   const turn = async (bytes, rate) => { free = Math.max(free, now() - 500) + (bytes * 8) / (rate * 1000); await until(free); };
   const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, url); const ready = u.pathname === '/api/ready'; const at = now(); let gone = false;
-    const a = ready ? { part: u.searchParams.get('part'), project: u.searchParams.get('project'), query: Object.fromEntries(u.searchParams), at, pieces: [], done: null, ended: null } : null; if (a) { a.n = asks.filter((x) => x.part === a.part).length + 1; asks.push(a); }
+    const a = ready ? { part: u.searchParams.get('part'), project: u.searchParams.get('project'), query: Object.fromEntries(u.searchParams), at, pieces: [], done: null, ended: null } : null; if (a) { a.n = asks.filter((x) => x.part === a.part && x.project === a.project).length + 1; /* home, once at rest, asks for every project's list */ asks.push(a); }
     res.on('close', () => { gone = true; if (a && a.done === null) a.ended = now(); });
     const own = await serve(u); const send = (r) => {
       const c = []; r.on('data', (d) => c.push(d)); r.on('error', () => res.destroy());

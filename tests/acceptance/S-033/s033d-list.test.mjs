@@ -17,7 +17,7 @@ describe('S-033 AC1, the list', { concurrency: 3 }, () => {
     test(`J2: a trickle, one small piece every 25 seconds, keeps its request; today's slow reading still starts at 30 seconds, and the file still wins when it lands (asked for ${way})`, async (t) => {
       const w = await slow(t, (a) => (a.part === 'list' ? { at: TRICKLE } : null)); const free = holdReading(w); const s = await open(w);
       const a = await seen(w, 'the list asked for', () => lists(w)[0], 60); const o = await s.until('today\'s reading', (x) => x.reading, 60000 / w.speed); assert.equal(o.ids.length, 0);
-      const f = (await s.frames()).find((x) => x.reading); const began = secs(a.at, f.t) + (w.now() - w.device.now()) / 1000; assert.ok(began >= 26 && began <= 42, `today's reading began ${began.toFixed(1)} s after the list was asked for, not 30`);
+      let f = null; await s.until('today\'s reading, painted', async () => { f = (await s.frames()).find((x) => x.reading); return f; }, 5000); const began = secs(a.at, f.t) + (w.now() - w.device.now()) / 1000; assert.ok(began >= 26 && began <= 42, `today's reading began ${began.toFixed(1)} s after the list was asked for, not 30`);
       await seen(w, 'the list whole, on the request it began with', () => a.done || a.ended, 170); assert.ok(a.done, `the list was thrown away while it was still arriving: ${tell(w)}`);
       const g = await s.greyed(60000 / w.speed); assert.ok(!g.reading, 'today\'s reading still shows'); assert.equal(lists(w).length, 1, `asked for again while it was arriving: ${tell(w)}`); free(); await s.listed(60000 / w.speed);
     });

@@ -1488,6 +1488,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   /** The owner's scroll has stopped: a shift made under it becomes the page's own scroll, and nothing moves in sight. */
   const rest = () => {
     moving = false;
+    atEarlier = null; // the next scroll up brings the next earlier steps
     const el = padded();
     if (!padOf(el)) return;
     const was = rowRead();

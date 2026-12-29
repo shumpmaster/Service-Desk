@@ -115,3 +115,29 @@ test('J2: one scroll that carries the page from the loose steps into the heading
     dom.restore();
   }
 });
+
+test('J2: near the top, one scroll brings one batch of earlier steps; the next scroll up, after a rest, brings the next', async () => {
+  const frames = [];
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
+  const { dom, drawn, scroll } = await opened([REPO]);
+  try {
+    globalThis.requestAnimationFrame = (f) => frames.push(f);
+    const rest = () => { for (let i = 0; i < 12; i += 1) for (const f of frames.splice(0)) f(0); };
+    const button = () => dom.document.querySelector('[data-earlier]');
+    scroll(-4); // its first word of where the page stands
+    const n = drawn();
+    scroll(Math.round(button().getBoundingClientRect().top) - 100);
+    const one = drawn();
+    assert.ok(one > n, 'the setting: near the top, a batch comes in');
+    for (let i = 0; i < 4; i += 1) scroll(-4);
+    assert.equal(drawn(), one, 'the same scroll brought more');
+    rest();
+    const top = Math.round(button().getBoundingClientRect().top);
+    assert.ok(top > -40 && top < 260, `the setting: the button is still in view, at ${top}`);
+    scroll(-4);
+    assert.ok(drawn() > one, 'the next scroll brought none');
+  } finally {
+    if (had) Object.defineProperty(globalThis, 'requestAnimationFrame', had); else delete globalThis.requestAnimationFrame;
+    dom.restore();
+  }
+});

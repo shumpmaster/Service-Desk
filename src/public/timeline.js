@@ -1127,16 +1127,17 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const { folds } = pageView(page.project);
     if (here.length) for (const k of folds.keys()) if (!here.includes(k) && folds.delete(k)) changeFolds(store, page.project, (own) => delete own[k]);
   };
-  /** S-049 AC10: the rows of the parts kept open since an earlier opening, drawn once the whole list is in and the rows round Now are shown. */
+  /** S-049 AC10: the rows of the parts kept open since an earlier opening, drawn once everything is in, or the owner has moved. */
   let filling = false;
   const fillLate = () => {
-    const page = shownPlace && shownPlace.page;
-    if (filling || !page || !page.late || page.head || !page.parts.main || typeof requestAnimationFrame !== 'function') return;
+    const page = shownPlace?.page;
+    if (filling || !page?.late || page.head || !page.parts.main) return;
     filling = true;
     requestAnimationFrame(() => setTimeout(() => {
       filling = false;
+      if (landing && shownPlace && shownPlace.page && shownPlace.page.line) return;
       pageView(page.project).late.clear();
-      redrawHere(null);
+      redrawHere();
       land();
     }, 0));
   };

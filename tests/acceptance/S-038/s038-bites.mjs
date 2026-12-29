@@ -12,6 +12,7 @@ export const made = [
   { name: 'a verdict whose pull request had no spec, and gains a commit that names an old one', like: 'new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record' },
   { name: 'a verdict on an old pull request that a finished plan names as a sprint', like: 'key spr: a verdict on a pull request that a finished plan, not here, names as a sprint' },
   { name: 'an old spec changed, then frozen by newer commits, its day not given', like: 'key rx: an old spec is changed and then frozen by newer commits, its day not given' },
+  { name: 'an open pull request, its head unsigned and made before the opening, that names an old session', like: 'opener: an open pull request, its head unsigned, that names an old session' },
   { name: 'many of them in one push after another', like: 'all of them in one push after another' },
 ];
 export const real = [{ name: 'point 337' }];

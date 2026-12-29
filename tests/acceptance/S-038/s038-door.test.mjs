@@ -24,7 +24,7 @@ describe('S-038, the door', { concurrency: 2 }, () => {
     const { whole, re } = await noted(); assert.ok(re.steps.length > 40, `the setting: ${re.steps.length} steps`); assert.deepEqual(rebuilt(whole, re, CUT), []);
   });
   test('AC2: every step carries notes, each a kind of key the reader names, a key and one of three answers; what came with "known, but not held" is told with it', async () => {
-    const { re } = await noted(); const kinds = new Set(await kindsOfKey()); assert.deepEqual([...kinds].sort(), [...KINDS].sort(), 'the reader\'s kinds of key aren\'t the rule\'s (s038-kinds.mjs)'); assert.equal(KINDS.length, 40); assert.deepEqual(sayNotes(re, kinds), []);
+    const { re } = await noted(); const kinds = new Set(await kindsOfKey()); assert.deepEqual([...kinds].sort(), [...KINDS].sort(), 'the reader\'s kinds of key aren\'t the rule\'s (s038-kinds.mjs)'); assert.equal(KINDS.length, 42); assert.deepEqual(sayNotes(re, kinds), []);
     const answers = new Set(re.steps.flatMap((x) => x.notes.map((n) => n.answer))); assert.deepEqual([...answers].sort(), ['known, not held', 'none', 'records'], 'the sample asks for all three answers, a lookup with no answer among them');
   });
   test('AC2: at most 1 in 20 of the newest steps is noted as resting on everything', async () => { const { re } = await noted(); const n = re.steps.filter((x) => x.everything).length; assert.ok(n <= re.steps.length / 20, `${n} of ${re.steps.length}`); });

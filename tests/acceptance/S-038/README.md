@@ -13,12 +13,12 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | --- | --- | --- |
 | s038-maker.test.mjs | AC2, AC5 and `join-test: S-038/J1`: six files, what each holds, the notes and marks in the new records' file, the list the same cut or not, a failed set still goes up and says so | nothing is cut |
 | s038-server.test.mjs | AC6 and J1: which file the server sends, and to a desk of which version | it knows no new records |
-| s038-door.test.mjs | AC2, AC3 and AC5 through the command that only prints; J2's cases again, without a page; 8 of them must go wrong with notes and guards left out | there is no such command |
+| s038-door.test.mjs | AC2, AC3 and AC5 through the command that only prints; J2's cases again, without a page; 9 of them must go wrong with notes and guards left out | there is no such command |
 | s038-real.test.mjs | AC2 and AC5 on the three projects' own records; three points of Service-Desk's history; Model-Lab at 40, a spec frozen since; the notes' weight | the same |
-| s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 63 cases, each opened twice | the maker cuts nothing |
+| s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 64 cases, each opened twice | the maker cuts nothing |
 | s038-early.test.mjs | AC3, AC5, AC6 and J1, without a browser: notes that are damaged or of another version, a failed set, something unread, the requests, the log's words | the same |
 | s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files | the same |
-| s038-trial.test.mjs | AC5: the trial's own 137 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
+| s038-trial.test.mjs | AC5: the trials' own 147 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
 | s038-weekly.test.mjs | AC5: the weekly report | the same |
 
 ## What the Builder provides
@@ -63,28 +63,30 @@ The plan leaves these names open, so the checks fix them.
 
 ## Six of S-037's cases that stopped biting
 
-They went wrong without the rule in S-037's trial, and not in the repeated one. What can be said from the plan's words alone:
+They went wrong without the rule in S-037's trial, and not in the repeated one. The reasons are the Builder's, tried and not guessed (reviews/S-038/repeated-trial/RESULTS.md part 6, and KEYS-20.md):
 
-| Case | From the plan |
+| Case | Why |
 | --- | --- |
-| a recent spec frozen, its day not given | Explained in part. The changed record is itself here, and a step whose own record changed is built afresh (AC3, point 3), so its row comes out right without the notes. The case isn't idle: at Model-Lab 40 it goes wrong when the versions since aren't read, so s038-real locks it there. |
-| third 1a, 1b, 1c: a spec frozen, changed and changed back | Not explained. AC3 keeps a newer commit grey when dated no later than the last freeze, for just this, so they ought to bite with that guard off. |
-| opener: an open pull request, its head unsigned, that names an old session | Not explained: the plan says nothing of it. |
-| a branch rewritten, one deleted, new ones at an old and a new commit | Not explained. The plan says a deleted or rewritten branch keeps grey the steps that asked for it, not that nothing goes wrong otherwise. |
-
-The reasons for those five are the Builder's to write and a reviewer's to pass. All six are among the 48 that never bit, so none counts as proof.
+| third 1a, 1b, 1c: a spec frozen, changed and changed back | S-036 takes the commit that froze a spec from the job. Main only grows, so a change changed back doesn't move it |
+| a recent spec frozen, its day not given | The same. Where a new step does arise, at Model-Lab 40, the phone makes it right by reading the versions since; s038-real locks it there |
+| opener: an open pull request, its head unsigned, that names an old session | The case had stopped testing its subject. Mended it bites again, and is on the lists |
+| a branch rewritten, one deleted, new ones at an old and a new commit | It bit only while it gave one branch name twice |
 
 ## The trial's cases
 
-The plan has all the trial's made-up cases run at every change to the reader. They are the trial Builder's code, so they come over with the build, and the checks hold what they show against the trial's own lists (s038-trial.mjs, taken by script from reviews/S-038/repeated-trial/BITES.md).
+The plan has all the trial's made-up cases run at every change to the reader. They are the trial Builder's code, so they come over with the build, and the checks hold what they show against the trial's own lists (s038-trial.mjs, taken by script from reviews/S-038/repeated-trial/, its BITES.md and the later trial in its everything/).
 
-`node tests/desk/S-038/cases.mjs --on made-up|history --out <file> [--clones <folder>]` runs all 137 by their names in that report, each in the ways the trial ran it, and writes `{ cases: [{ name, at, confirmed, wrong, without: { guards, notes, key: { <kind>: n } } }] }`. It ends with 0 and asks nothing of the network.
+`node tests/desk/S-038/cases.mjs --on made-up|history --out <file> [--clones <folder>]` runs all 147 by their names in those reports, each in the ways the trial ran it, and writes `{ cases: [{ name, at, confirmed, wrong, without: { guards, notes, key: { <kind>: n } } }] }`. It ends with 0 and asks nothing of the network.
 
-- `at` is `made-up`, or the project and point: `SD 1012`, `ML 100`, `PO 4`.
+- `at` is `made-up`, or the project and point: `SD 1012`, `ML 100`, `PO` and its number. A case that can't be made at a place is `{ name, at, none: true }`; on the small project those are the 19 of `NONE`, no more and no fewer.
 - `confirmed` and `wrong`: how many steps lost their grey under the whole rule, and how many of those wrongly.
 - `without`: how many go wrong with every guard off, with the notes ignored, and without the case's own kind of key alone. What goes wrong after a push that does nothing is taken off, as in the trial.
 
-75 cases must bite on the made-up project, 86 on real history. The 48 that never bit must run and are wrong nowhere, but prove nothing. **The program judges nothing; that its numbers are true is for the Reviewer.**
+78 cases must bite on the made-up project, 89 on real history. Of the third project the reports give only at how many of its five points a case bit, so that many are asked. The 55 that never bit must run where they can be made and are wrong nowhere, but prove nothing. **Two cases must be mended as they come over:**
+- **The opener's** ("opener: an open pull request, its head unsigned, that names an old session") makes its head commit before the pull request is opened. Made after, S-036 finds no commit it was opened at and never looks at the session its words name, so the case tests nothing. With the mend it goes wrong without the rule at 7 of the 8 places it can be made at, and it must: on the small project, and at 3 at least of Service-Desk 625 and 1012 and Model-Lab 85 and 129.
+- **"A branch rewritten"** gives no branch name twice. GitHub never does. Ours can't: its branches are read from Git.
+
+**The program judges nothing; that its numbers are true is for the Reviewer.**
 
 ## Measured, not tested
 
@@ -109,11 +111,11 @@ Run on 28 and 29 December 2026, on the desk's code before the build (src/ of f79
 
 | Checks | A right stand-in | Faulty ones |
 | --- | --- | --- |
-| s038-newer | 59 of 59, and the 4 new ones | `ignore` 24 red, and 3 of the 4; `guards` 9 red; `old` 59 red; `none` red wherever a share is asked |
+| s038-newer | 59 of 59, and the 5 new ones | `ignore` 24 red, and 3 of the 5; `guards` 9 red; `old` 59 red; `none` red wherever a share is asked |
 | s038-maker | 19 of 20 in one run; the last, mended in the stand-in, passes alone | each of 16 caught |
-| s038-door | 84 of 84, `forgetful` caught (the plants show nothing) | each of 13 caught |
+| s038-door | 85 of 86. The red one is "goes wrong: an open pull request, its head unsigned…": this stand-in draws a new row from the full reading, so it can't get one wrong | each of 13 caught, and `forgetful` (the plants show nothing) |
 | s038-page | 22 of 23, twice, each in one run | each of 11 caught, and nothing else red |
-| s038-trial | all, on real history too | each of 5 caught |
+| s038-trial | all, on real history too | each of 7 caught |
 | s038-real | all three checks in the two smaller projects, and the first in Service-Desk; the rest runs out of time, as the stand-in is slow on its size. Model-Lab at 40, both cases | `forgetful` caught in both; the others not tried |
 
 s038-page's 23rd, the step put right, is red by design with this stand-in. **"The old records fail to come"** was red for a while: the stand-in took a refusal for the records' arrival and stopped drawing the words. The check was right.
@@ -126,10 +128,10 @@ s038-share ends at once today, as it should: "the maker cut nothing". s038-measu
 
 ## Owed
 
-- **That our own cases bite.** The 8 in s038-bites.mjs are each like one that bit in the trial, but on our small project only the Builder's code can show it. One that doesn't bite on the first run comes back to the Check author. The first list held 16; those the trial shows not to bite, or has no like of, are out.
+- **That our own cases bite.** The 9 in s038-bites.mjs are each like one that bit in the trial, but on our small project only the Builder's code can show it. One that doesn't bite on the first run comes back to the Check author. The first list held 16; those the trial shows not to bite, or has no like of, are out.
 - **That the planted faults show.** The trial's audit planted three and its cases saw none. The checks now plant them on every run, with `--forget`, and must go red. For the first two that is AC5's own test, each step from its notes alone. For the third, a changed file's former words, it is one case: a finished plan, not here, drops a pull request as its sprint. The full reading does change a recent step's row there. That each plant shows is seen only with the Builder's code; one that doesn't comes back to the Check author, and its rule is unguarded till then.
-- **The third project breaks AC2's 1 in 20.** The trial's audit counted 12.2% of its newest steps resting on everything, in the middle, and 47.2% at most. s038-real asks the limit in all three projects, as AC2 is written, so it will be red there until the decisions' read has a key or a decision says otherwise.
-- **`*`, the kind for "everything", is unproven:** the trial left it out alone in every case and nothing went wrong, and it has no written reason. It needs a case or a reviewed reason. Six more are shown by no case and have their reason in KEYS-20.md: `l`, `ph`, `bh`, `in`, `be`, `has`.
+- **Kinds of key no case shows to be needed:** `l`, `ph`, `bh`, `in`, `be`, `has`, `*`, `q` and `fz`. Each has its reason in writing (s038-kinds.mjs says where). `*` is kept as the safe answer and is untried: no list in the trials has a step that asks it. `q` and `fz` do show when each step is built from its notes alone, and s038-door and s038-real ask that wherever a step has them.
+- **Rulings made from the ledger stay grey till the full check,** in the third project: the phone never has the ledger. AC2's limit of 1 in 20 is met there now, by the letter; these checks don't show the rest.
 - **The job's red end** (AC5), after the upload and on each later run: it is a change to the three workflow files, which goes to the owner. The check is written when that change is there.
 - **The four sets of 30 points and the reader's own time:** the trial's harness runs these; nothing here does.
 

@@ -41,7 +41,7 @@ test('S-028 AC4: the panel', { concurrency: 2 }, async (t) => {
   for (const [how, close] of Object.entries(ways)) {
     sub(`closed by ${how}: the page stands exactly where it was, to the pixel, with the same folds open`, async () => {
       const s = await ph.open('#/t/'); await s.go(P(SD)); await s.listed(); await s.full(); // so Back has somewhere to go
-      await s.page.locator('[data-k="tl-list"] details.tl-lv summary').first().tap(); await s.page.waitForTimeout(500);
+      const first = s.page.locator('[data-k="tl-list"] details.tl-lv summary').first(); if (!await first.evaluate((e) => e.parentElement.open)) await first.tap(); /* the phone remembers an open one (S-049 AC7) */ await s.page.waitForTimeout(500);
       await s.to(713); await s.rested(); await s.pixels(); await s.rested(); /* a first picture may stir the bar */ const was = await s.stand(); const a = await s.pixels(); assert.ok(was.folds.length > 0 && was.y > 600, 'the page was not set up');
       const p = await s.openPanel(); const under = await s.stand(); assert.deepEqual(under, was, 'the page moved as the panel opened');
       await close(s, p); await s.shut(); await s.full(); const now = await s.stand(); assert.deepEqual(now, was, 'the page is not where it was');

@@ -12,7 +12,8 @@ import { pullsOf, setOf, isCut } from './s038-desk.mjs';
 import { prove, kindsOfKey, at } from './s038-prove.mjs';
 import { filesOf, rebuilt, wrongOf, shareOf, GITHUB, sayNotes } from './s038-door.mjs';
 import { KINDS, REASONED } from './s038-kinds.mjs';
-import { made, real, repeat } from './s038-bites.mjs';
+import { MADE as TRIAL } from './s038-trial.mjs';
+import { made, real } from './s038-bites.mjs';
 
 let base = null; const given = () => (base ||= (async () => { const s = story(); const set = isCut(await setOf(s)); return { s, set, dir: filesOf(set) }; })()); const moment = (s, now = MADE) => at({ r: s.r, pulls: pullsOf(s), now });
 let notes = null; const noted = () => (notes ||= (async () => { const { s } = await given(); return { whole: await prove('whole', moment(s)), re: await prove('rebuild', moment(s)) }; })());
@@ -49,5 +50,5 @@ describe('S-038, the door', { concurrency: 2 }, () => {
     const { set, whole, phone } = await phoneOn(c); assert.deepEqual(wrongOf(whole, phone), []); if (c.all) { assert.ok(phone.all_grey, 'nothing says why all stays grey'); assert.equal(phone.steps.filter((x) => x.confirmed).length, 0); } else if (c.most) assert.ok(shareOf(phone, whole, CUT) >= 0.9); else if (c.frees !== false) assert.ok(shareOf(phone, whole, CUT) >= 0.5); assert.ok(set.cut);
   });
   for (const { name, gone } of made) test(`AC5: a phone that ignores its notes goes wrong: ${name}`, { timeout: 300000, skip: gone || false }, async () => { const c = CASES.find((x) => x.name === name); assert.ok(c, 'the list names a case that isn\'t there'); const { whole, phone } = await phoneOn(c, { ignore: 'notes' }); assert.ok(wrongOf(whole, phone).length, 'it bit, and no longer does'); });
-  test('AC5: the lists of what bites hold what the trial\'s repeat found', () => { assert.ok(made.length && real.length); assert.ok(repeat, 'owed: the trial\'s repeat (specs/S-038.md, first step 2) has not filled them yet (README.md, "Owed")'); });
+  test('AC5: every case of ours that must bite is there, and is like one that bit in the repeated trial', () => { assert.ok(made.length && real.length); assert.deepEqual(made.filter((x) => !CASES.some((c) => c.name === x.name) || !TRIAL.some(([n]) => n === x.like)).map((x) => x.name), []); });
 });

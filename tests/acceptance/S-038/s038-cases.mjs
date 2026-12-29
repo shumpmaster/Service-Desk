@@ -82,6 +82,10 @@ export const CASES = [
   { name: 'a record over 800 KB changed', all: true, story: { large: true }, newer: (s) => change(s, LARGE, (t) => `${t}\nOne more line.\n`) },
   // ---- a commit that may have frozen a spec
   { name: 'a newer commit dated on the last day a spec was frozen on', story: { frozen: '2026-12-20' }, newer: (s) => push(s, 'A quiet step on a freeze day', quiet(1)), stays: () => (id) => /Q-801-memo/.test(id) },
+  // The trial confirmed a step wrongly here until the versions since the list were read. Of an old spec they can't all be known, so the newer commits stay grey.
+  { name: 'a frozen spec that is here, changed since the list', frees: false, newer: (s) => { change(s, 'specs/S-105.md', (t) => `${t}\nOne criterion more.\n`, { m: 12 }); change(s, 'specs/S-105.md', swap('milestones: M2', 'milestones: M1'), { m: 7 }); } },
+  { name: 'a spec that is here thawed, frozen again with its day not given, and changed once more', frees: false, newer: (s) => { change(s, 'specs/S-105.md', swap('status: frozen   frozen_at: 2026-12-12', 'status: draft'), { m: 14 }); change(s, 'specs/S-105.md', swap('status: draft', 'status: frozen'), { m: 10 }); change(s, 'specs/S-105.md', (t) => `${t}\nOne criterion more.\n`, { m: 6 }); } },
+  { name: 'an old spec changed, then frozen by newer commits, its day not given', newer: (s) => [change(s, 'specs/S-103.md', swap('status: frozen   frozen_at: 2026-11-05', 'status: draft'), { m: 12 }), change(s, 'specs/S-103.md', swap('status: draft', 'status: frozen'), { m: 7 })], stays: (s, x) => (id) => x.some((sha) => commitRow(sha)(id)) },
   // ---- many at once
   { name: 'many of them in one push after another', frees: false, newer: (s) => { for (const n of ['an old spec given another milestone', 'an old verdict changed', 'a third round of an old spec, two weeks after the second', 'a question asked in November answered now', 'a pull request opened in November merged now', 'an open branch deleted', 'today\'s session ends', 'a ledger entry put in the middle', 'a recent pull request renamed']) CASES.find((c) => c.name === n).newer(s); } },
 ];

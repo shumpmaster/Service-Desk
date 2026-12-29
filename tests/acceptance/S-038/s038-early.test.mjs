@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { story, copy, push, show } from './s038-story.mjs';
 import { CASES } from './s038-cases.mjs';
 import { open, setOf, isCut, truth, newest, whole, rowsOf, judge, checkedOf, close, grey, FIRST, OLDER, SD } from './s038-desk.mjs';
-import { remade } from './s038-set.mjs';
+import { remade, strange } from './s038-set.mjs';
 import { standin } from './s038-standin.mjs';
 
 after(close);
@@ -19,13 +19,13 @@ const cause = (l) => (typeof l.none_early === 'string' && /[a-z]{3}/i.test(l.non
 // What a set or something newer does to a whole opening: nothing early, no word of it, one draw, and the log says why.
 async function noneEarly(s, set, o = {}) {
   const end = await truth(s, set, o.at ? { at: o.at } : {}); const d = await open(s, set, { hold: ['reads'], ...o }); await d.pass(60000); await d.unfold(); const mid = rowsOf(d); assert.ok(d.asked('new').length, 'the setting: the new records weren\'t asked for'); assert.ok(mid.size > 40, 'the setting: the rows'); assert.ok(grey(d)); assert.equal(checkedOf(mid).length, 0, `${checkedOf(mid).length} steps lost their grey early`); assert.doesNotMatch(said(d), FIRST); assert.ok(!said(d).includes(OLDER), 'it says the older steps are still being checked');
-  d.go(); const last = await whole(d); assert.deepEqual([...last.keys()].sort(), [...end.keys()].sort(), 'the steps once all is in'); await d.pass(5000); const l = log(d); close(); assert.equal(l.length, 1, `${l.length} "list" lines`); assert.ok(cause(l[0]), `the log doesn't say that no step was confirmed early, and why: ${JSON.stringify(l[0])}`); assert.ok(!('put_right' in l[0])); return cause(l[0]);
+  d.go(); const last = await whole(d); assert.deepEqual([...last.keys()].sort(), [...end.keys()].sort(), 'the steps once all is in'); await d.pass(5000); const l = log(d); close(); assert.deepEqual(strange(l), [], 'fields the log may not hold'); assert.equal(l.length, 1, `${l.length} "list" lines`); assert.ok(cause(l[0]), `the log doesn't say that no step was confirmed early, and why: ${JSON.stringify(l[0])}`); assert.ok(!('put_right' in l[0])); return cause(l[0]);
 }
 const half = (v) => (typeof v === 'string' || Array.isArray(v) ? v.slice(0, Math.floor(v.length / 2)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).slice(0, Math.floor(Object.keys(v).length / 2))) : null);
 
 describe('S-038, the phone without a browser', { concurrency: 1 }, () => {
   test('AC5: an opening where steps are confirmed early: the log\'s line says nothing of none, and names no step put right', { timeout: 300000 }, async () => {
-    const { s, set } = await given(); const d = await open(s, set, { hold: ['reads'] }); await newest(d); assert.ok(checkedOf(rowsOf(d)).length > 20, 'the setting: steps confirmed'); d.go(); await whole(d); await d.pass(5000); const l = log(d); close(); assert.equal(l.length, 1); assert.deepEqual(['none_early', 'put_right'].filter((k) => k in l[0]), [], JSON.stringify(l[0]));
+    const { s, set } = await given(); const d = await open(s, set, { hold: ['reads'] }); await newest(d); assert.ok(checkedOf(rowsOf(d)).length > 20, 'the setting: steps confirmed'); d.go(); await whole(d); await d.pass(5000); const l = log(d); close(); assert.deepEqual(strange(l), [], 'fields the log may not hold'); assert.equal(l.length, 1); assert.deepEqual(['none_early', 'put_right'].filter((k) => k in l[0]), [], JSON.stringify(l[0]));
   });
   const DAMAGE = {
     'the notes cut short': (o) => { o.new.notes = half(o.new.notes); }, 'the marks cut short': (o) => { o.new.marks = half(o.new.marks); }, 'no notes': (o) => { delete o.new.notes; }, 'no marks': (o) => { delete o.new.marks; }, 'notes that are no notes': (o) => { o.new.notes = 'not notes'; },

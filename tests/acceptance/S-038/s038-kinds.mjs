@@ -1,7 +1,6 @@
 // The kinds of key the reader asks by, as the trial's rule has them: 40, those of reviews/S-038/second-trial/RULE-40.md and
-// three new ones of the trial's repeat (first step 2); its Builder has checked them. A kind the reader adds, drops or renames turns s038-door.test.mjs red
-// till it stands here, with a case that needs it or a reason written and reviewed (specs/S-038.md, AC5). Data; the repeat
-// hasn't frozen it yet. Check author, from specs/S-038.md (frozen 2026-12-27). Not a test file.
+// three new ones of the trial's repeat (first step 2), which froze them (reviews/S-038/repeated-trial/BITES.md, part 1). A kind the reader adds, drops or renames turns s038-door.test.mjs red
+// till it stands here, with a case that needs it or a reason written and reviewed (specs/S-038.md, AC5). Data. Check author, from specs/S-038.md (frozen 2026-12-27). Not a test file.
 export const KINDS = [
   '*', // everything: the note of a read that can't have a key (AC2), given by the door like any other
   'a', 'b', 'be', 'bh', 'br', 'card', 'case', 'd', 'f', 'gk', 'has', 'head', 'hs', 'i', 'in', 'kc', 'kr', 'l', 'lc', 'li', 'lr', 'ls', 'm', 'ms', 'now', 'p', 'ph', 'pm', 'rx', 's', 'sp', 'spr', 't', 'tl', 'up', 'x',
@@ -14,3 +13,6 @@ export const KINDS = [
 // here, changed and then frozen by newer commits. For a recent one the phone reads the versions since.
 // `c <commit>` is no kind: it names a record that answered. A commit is asked for by `m`. (f, p, b and l are both.)
 export const REASONED = ['l', 'bh', 'in', 'has', 'be', 'ph'];
+// Not shown to be needed: `*` was left out alone in every one of the trial's 137 cases and nothing went wrong. It has no written
+// reason either. It stays on the list, unproven, till a case bites or a reason is reviewed (README.md, "Owed").
+export const UNPROVEN = ['*'];

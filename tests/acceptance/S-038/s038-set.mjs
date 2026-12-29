@@ -50,3 +50,7 @@ export function putCut(gh, repo, s, { at = Date.parse(s.at), change = {}, leave 
   for (const k of ['reads.br', 'reads.gz', 'new.br', 'new.gz', 'list.br', 'list.gz']) { const b = change[k] || s.files[k]; if (!b || leave.includes(k)) continue; if (k.endsWith('br')) know(b); const [part, form] = k.split('.'); r.assets.push({ id: id += 1, name: `${version}-${s.commit}-${part}.json.${form}`, bytes: b, at: iso, label: s.label, ...(assets[k] || {}) }); }
   return s;
 }
+// The device's log, its "list" line: today's seven fields and the plan's two, and no other. S-018/d3-j9's own check of
+// this can't run until its adapter is mended (README.md), so every line these checks read goes through here.
+export const FIELDS = ['at', 'event', 'project', 'rows_ms', 'confirmed_ms', 'set', 'refused', 'none_early', 'put_right'];
+export const strange = (lines) => [...new Set(lines.flatMap((l) => Object.keys(l).filter((k) => !FIELDS.includes(k))))];

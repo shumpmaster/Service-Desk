@@ -13,11 +13,12 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | --- | --- | --- |
 | s038-maker.test.mjs | AC2, AC5 and `join-test: S-038/J1`: six files, what each holds, the notes and marks in the new records' file, the list the same cut or not, a failed set still goes up and says so | nothing is cut |
 | s038-server.test.mjs | AC6 and J1: which file the server sends, and to a desk of which version | it knows no new records |
-| s038-door.test.mjs | AC2, AC3 and AC5 through the command that only prints; J2's cases again, without a page; the first list of what bites | there is no such command |
+| s038-door.test.mjs | AC2, AC3 and AC5 through the command that only prints; J2's cases again, without a page; 8 of them must go wrong with notes and guards left out | there is no such command |
 | s038-real.test.mjs | AC2 and AC5 on the three projects' own records; three points of Service-Desk's history; the notes' weight | the same |
-| s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 59 cases, each opened twice | the maker cuts nothing |
+| s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 62 cases, each opened twice | the maker cuts nothing |
 | s038-early.test.mjs | AC3, AC5, AC6 and J1, without a browser: notes that are damaged or of another version, a failed set, something unread, the requests, the log's words | the same |
 | s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files | the same |
+| s038-trial.test.mjs | AC5: the trial's own 137 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
 | s038-weekly.test.mjs | AC5: the weekly report | the same |
 
 ## What the Builder provides
@@ -49,10 +50,22 @@ The plan leaves these names open, so the checks fix them.
 | `rebuild --leave-out <kind>` | the same with that kind left out of the notes |
 | `rebuild --ask unknown` or `outside` | puts one question of the kind `no-such-kind`, or one outside any step. It must stop, end otherwise than with 0, and name the kind, or say "outside", with no word of a record |
 | `phone --set <folder>` | `{ steps: [{ id, row, in_list, confirmed }], all_grey, asked }`: the phone's own code, given the set's files and GitHub's answers made up from the clone. `all_grey`: the cause, or null. `asked`: `[{ what }]`, each one of main, tree, compare, text, commits of a path, branches, commit, pulls changed, pulls open |
-| `phone … --ignore notes` | the same phone, taking no heed of its notes or guards |
+| `phone … --ignore notes` | the same phone with every guard off and its notes ignored |
 | `keys --set <folder>` | `{ answered, untold: [{ kind, key }], read_back: { notes, answers, marks }, marks, packed }`: how many keys the old records answer; those told by no mark, nor the list, nor main's tree; whether each came back as written; how many marks; the bytes that notes and marks add, packed |
 
 **`row`** holds all that AC3 compares: `words` (all the row shows, but its number, main's commit in addresses, the line of what is folded in it, what waits, and the dot), `phase`, `milestone` and `sprint` (by name), `listed`, `session`, `into_main`, `folded_into`, `times`, `state`. Each stands in every row, null where there is none.
+
+## The trial's cases
+
+The plan has all the trial's made-up cases run at every change to the reader. They are the trial Builder's code, so they come over with the build, and the checks hold what they show against the trial's own lists (s038-trial.mjs, taken by script from reviews/S-038/repeated-trial/BITES.md).
+
+`node tests/desk/S-038/cases.mjs --on made-up|history --out <file> [--clones <folder>]` runs all 137 by their names in that report, each in the ways the trial ran it, and writes `{ cases: [{ name, at, confirmed, wrong, without: { guards, notes, key: { <kind>: n } } }] }`. It ends with 0 and asks nothing of the network.
+
+- `at` is `made-up`, or the project and point: `SD 1012`, `ML 100`, `PO 4`.
+- `confirmed` and `wrong`: how many steps lost their grey under the whole rule, and how many of those wrongly.
+- `without`: how many go wrong with every guard off, with the notes ignored, and without the case's own kind of key alone. What goes wrong after a push that does nothing is taken off, as in the trial.
+
+75 cases must bite on the made-up project, 86 on real history. The 48 that never bit must run and are wrong nowhere, but prove nothing. **The program judges nothing; that its numbers are true is for the Reviewer.**
 
 ## Measured, not tested
 
@@ -73,28 +86,31 @@ Alone on the machine, at the Build gate. All need S018_CLONES.
 
 Each check was run against stand-ins, right and faulty: s038-standin.mjs (which steps lose their grey, for s038-newer), s038-standin-maker.mjs, s038-standin-prove.mjs and s038-standin-page.mjs. Their first lines say how.
 
-Run on 28 December 2026, on the desk's code before the build (src/ of f7944b7c):
+Run on 28 and 29 December 2026, on the desk's code before the build (src/ of f7944b7c):
 
 | Checks | A right stand-in | Faulty ones |
 | --- | --- | --- |
-| s038-newer | 59 of 59 | `ignore` 24 red; `guards` 9 red; `old` 59 red; `none` red wherever a share is asked |
+| s038-newer | 59 of 59, and the 3 new ones | `ignore` 24 red, and 2 of the 3; `guards` 9 red; `old` 59 red; `none` red wherever a share is asked |
 | s038-maker | 19 of 20 in one run; the last, mended in the stand-in, passes alone | each of 16 caught |
-| s038-door | all but the two named below | each of 13 caught; `everything` and `numb` again with `*` among the kinds |
-| s038-page | each of 22 green in some run, never all in one; the last, below, stays red | each of 11 caught, `heads` among them, all but three (`heads`, `fold`, `unmarked`) before the stand-in's last change |
+| s038-door | 80 of 80 | each of 13 caught |
+| s038-page | 22 of 23, twice, each in one run | each of 11 caught, and nothing else red |
+| s038-trial | all, on real history too | each of 5 caught |
+| s038-real | all three checks in the two smaller projects, and the first in Service-Desk; the rest runs out of time, as the stand-in is slow on its size | not tried |
 
-In s038-door one check is red for what is owed. The other, "goes wrong: an old pull request renamed", is red only because that stand-in gives a sprint no name.
+s038-page's 23rd, the step put right, is red by design with this stand-in. **"The old records fail to come"** was red for a while: the stand-in took a refusal for the records' arrival and stopped drawing the words. The check was right.
 
-**Still to run again:** the whole of s038-page in one run on a machine with little else on it, right and with each fault. The last runs were made at a load of 15 to 21 on four processors. There the page redrew itself and the stand-in put its words back too late; it now does so as soon as the page changes. In the run cut short since, "the old records fail to come" was still red, and not yet looked into. Not run at all: s038-share, s038-measure, S-033/s033d-steady, and s038-real with the stand-ins.
+s038-share ends at once today, as it should: "the maker cut nothing". s038-measure runs. Its times are for the finished code alone on the machine.
 
-**Older checks, on the same code:** S-033/s033d-job 6 of 8 red, S-033/s033d-size red for Service-Desk alone, both because nothing is cut and version 3's names aren't known. S-018/d3-j9-device-log is red in all 8 with or without the changed line, so nothing yet shows that line at work.
+**Older checks, on the same code:** S-033/s033d-job 6 of 8 red, S-033/s033d-size red for Service-Desk alone, both because nothing is cut and version 3's names aren't known. **S-033/s033d-steady is red before the build,** in the version before this change as well: the grey goes after 254 to 276 seconds, not within 240 (L-0184), on f7944b7c. Its other check, that the records land, is green. **S-018/d3-j9-device-log proves nothing about the log** until its adapter is mended: it is red in all 8 with or without the changed line, and on main (1767cb4a) too, for the adapter gives no lines ("result.lines is not a list"). What the log's "list" line may hold, and nothing else, is judged here instead, in s038-early and s038-page.
 
 **What no stand-in shows:** s038-early, s038-real, the weekly report's new lines, and in s038-page the step put right with the log's name for it. They need the Builder's own code; that they fail for the right reason is all that is known. The step put right is s038-page's 23rd check, red by design with this stand-in.
 
 ## Owed
 
-- **The second list of what bites, and the rest of the first** (s038-bites.mjs): from the trial's repeat (first step 2). Until `repeat` names its report one check stays red. The kinds of key (s038-kinds.mjs, 40 of them) are the trial's own, checked by its Builder: data, not frozen yet.
+- **That our own cases bite.** The 8 in s038-bites.mjs are each like one that bit in the trial, but on our small project only the Builder's code can show it. One that doesn't bite on the first run comes back to the Check author. The first list held 16; those the trial shows not to bite, or has no like of, are out.
+- **`*`, the kind for "everything", is unproven:** the trial left it out alone in every case and nothing went wrong, and it has no written reason. It needs a case or a reviewed reason. Six more are shown by no case and have their reason in KEYS-20.md: `l`, `ph`, `bh`, `in`, `be`, `has`.
 - **The job's red end** (AC5), after the upload and on each later run: it is a change to the three workflow files, which goes to the owner. The check is written when that change is there.
-- **The four sets of 30 points, the reader's own time, and all cases at 20 points before going live:** the trial's harness runs these; nothing here does.
+- **The four sets of 30 points and the reader's own time:** the trial's harness runs these; nothing here does.
 
 ## Older checks changed, for the owner's approval of the merge
 

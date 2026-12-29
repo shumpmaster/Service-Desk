@@ -414,11 +414,11 @@ html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min
 .tl-lv.phase.fd > .hd > .ph { display: block; }
 .tl-lv .fa, .tl-fbar b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tl-lv .t .code { font: inherit; font-weight: 400; white-space: inherit; }
-.tl-lv .fb { display: flex; flex-wrap: wrap; align-items: center; column-gap: 5px; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
-.tl-lv .fb > :not(.w, :last-child)::after { content: "·"; margin-left: 5px; font-weight: 400; color: var(--text-2); }
+.tl-lv .fb { position: relative; display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; overflow: hidden; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-lv .fb > :not(.w, .w + *)::before { content: "·"; position: absolute; margin-left: -9px; font-weight: 400; color: var(--text-2); }
 .tl-lv .fb b { font-weight: 600; color: var(--text-1); }
 .tl-lv .fb b.ok { color: var(--status-ok-tag); }
-.tl-lv .fb .w { padding: 1px 8px; border-radius: 9px; font-weight: 600; color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
+.tl-lv .fb .w { margin-right: -9px; padding: 1px 8px; border-radius: 9px; font-weight: 600; color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
 .tl-lv .fb .w::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: var(--status-wait-dot); }
 /* AC8: the bar under the map; its last 52 px are the Needs you bar's */
 .tl-fbar { position: absolute; top: 100%; left: 0; right: 0; display: flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 44px; padding: 0 52px 0 30px; background: var(--surface); border-bottom: 1px solid var(--separator); font: 400 16px/21px var(--font-sans); color: var(--text-1); }

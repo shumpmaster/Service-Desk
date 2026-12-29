@@ -3,6 +3,7 @@
 // join-test: S-049/J2
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { numberEvents } from '../../src/lib/eventnumbers.js';
 import { pageModel, pageNode, foldBarNode, partId, PAGE_SIZE } from '../../src/lib/tl-page.js';
 import { memoryStore, keptFolds, changeFolds, FOLDS_KEY } from '../../src/lib/tl-place.js';
@@ -50,8 +51,17 @@ test('AC5, AC9: a folded milestone says its number, name, state, count and days,
 });
 
 test('AC5: while the page is checked a folded line says no state, and before the whole list is in no days', () => {
-  const grey = textOf(part(model({ asOf: { at: '2026-12-10T17:00:00Z' }, ...folds({ M1: false }) }), '3.1'));
-  assert.ok(!/Reached/.test(grey), grey);
+  const line = part(model({ asOf: { at: '2026-12-10T17:00:00Z' }, ...folds({ M1: false }) }), '3.1');
+  const grey = all(line, (a) => a.class === 'fb').map(textOf).join();
+  assert.equal(grey, '60 events 28 Nov to 1 Dec');
+  assert.ok(!/Reached/.test(all(line, (a) => a['aria-label'])[0].attrs['aria-label']), 'nor is it said');
+  // the line keeps its height: the words it has when it isn't checked stand in the same place, drawn by the stylesheet alone and hidden, so nothing reads them
+  const unseen = all(line, (a) => a.class === 'fb gh');
+  assert.deepEqual(unseen.map((x) => [textOf(x), all(x, (y) => y['data-w']).map((y) => y.attrs['data-w']).join(' ')]), [['', textOf(all(part(model(folds({ M1: false })), '3.1'), (a) => a.class === 'fb')[0])]]);
+  assert.equal(all(part(model(folds({ M1: false })), '3.1'), (a) => a.class === 'fb gh').length, 0);
+  const css = readFileSync(new URL('../../src/public/timeline.css', import.meta.url), 'utf8');
+  assert.match(css, /\.tl-lv \.gh \{ visibility: hidden; \}/);
+  assert.match(css, /\.tl-lv \.fw > \* \{ grid-area: 1 \/ 1; \}/);
   const head = textOf(part(model({ more: true, ...folds({ M1: false }) }), '3.1'));
   assert.ok(!/Nov|Dec/.test(head), head);
 });

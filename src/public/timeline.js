@@ -1554,7 +1554,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     ownerMoved({ type: 'pointerdown', target: el }); // a tap, however it was made (a screen reader sends no other word of it)
     const num = el.getAttribute('data-row');
     const at = `.tl-lv[data-row="${CSS.escape(num)}"] >`;
-    const own = document.activeElement && document.activeElement.closest && document.activeElement.closest('.hd');
+    const own = document.activeElement?.closest?.('.hd');
     folding = true;
     redrawHere(num, focus || (own && own.parentNode === el) ? `${at} summary, ${at} .hd > button` : null, inside);
     folding = false;

@@ -4011,3 +4011,17 @@ options_considered: B, the limits stay at 6.0 and 5.5 and the merge waits until 
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "All recommendations proceed")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0283 — #641 is merged and on the preview: fewer slow server calls, and the plan row being read stays put
+date: 2026-12-29
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner's verdict on #641 (S-047's build, the plan row's mend, two older tests changed).
+decision: "641 verdict applied and merged". PASS, merged at 01:05 UTC as 7366e81e; the preview deploy succeeded at 01:06 UTC. S-047 AC4 waits for the owner's Cloudflare pictures, two rounds on two days, the first after 01:06 UTC on 30 December, with home and all three projects opened once in a private window.
+licenses_next: S-049's build, the map's ring and folding, as the next merge
+options_considered: none; a reading
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "641 verdict applied and merged")
+proposed_by: chief-of-staff
+reversibility: reversible

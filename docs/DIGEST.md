@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-29: 116 active rulings and 0 kills, from 288 ledger entries.
+As of 2026-12-29: 116 active rulings and 0 kills, from 290 ledger entries.
 
 ## Active rulings
 
@@ -85,9 +85,9 @@ As of 2026-12-29: 116 active rulings and 0 kills, from 288 ledger entries.
 | L-0272 | "Merged, and yes to all your recommendations". So A, and yes to both. #639 (S-041) is merged as 99db49d9, the owner's file "Verdict: PASS". S-041's … | 2026-12-28 | never |
 | L-0273 | "Yes and yes", then "A and a". S-047 is frozen as shown (3286967b) and built before S-038. (1) Production's stop is lifted by S-047 AC4's … | 2026-12-28 | never |
 | L-0282 | "All recommendations proceed", so A. This merge may go in with Model-Lab at about 6.1 s and the operating model at about 5.6 s. From … | 2026-12-28 | never |
-| L-0287 | "I approve". For S-049's merge, s032-land.test.mjs may change as in 0fdb0cac and s039-join-pushes.test.mjs as in b9abe897, and nothing else. L-0285 carries over: s028-panel.test.mjs keeps its … | 2026-12-29 | never |
 | L-0288 | "A". For S-049's merge alone, L-0282's "no slower" gives way for the operating model's first rows, by the measured 0.07 s. The very next small … | 2026-12-29 | never |
 | L-0289 | "Yes I do", so A. S-051 (draft 2, 0b195579) is frozen and built right after S-049's merge, before S-038. S-029 AC1, AC3 and J1 change … | 2026-12-29 | never |
+| L-0290 | "And yes I approve". s033d-line.mjs:27 and s033d-list.test.mjs:20 change as in fbf57827, and nothing else. It goes in with S-051. L-0287 is done: its three test … | 2026-12-29 | never |
 
 ### project
 | ID | Decision | Since | Expires |

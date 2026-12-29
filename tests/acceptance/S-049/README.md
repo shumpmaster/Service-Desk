@@ -16,7 +16,7 @@ Written by the Check author from specs/S-049.md (frozen 28 December 2026, L-0275
 | s049-fold-voice | AC9: one control a heading and its name; by the keyboard alone; focus; reduced motion |
 | s049-fold-kept | AC7, J2: every awkward case of J2's sheet but the one under "Not tested" |
 | s049-fold-quick | AC10, as far as a test holds it: opened with every part remembered unfolded, the page is at Now and doesn't move as the rest comes; folding asks for nothing over the network |
-| s049-held | J2, the row held as new rows arrive: going up a long list, as first opened, all open, phase 3 folded and every phase folded; from Now, from phase 3's heading, and by the button for earlier steps. The row read moves on the screen by the finger's own way only |
+| s049-held | J2, the row held as new rows arrive: going up a long list, as first opened, all open, phase 3 folded and every phase folded; from Now, from phase 3's heading, from just under the top, and by the button for earlier steps; and one flick from a loose step into the headings. The row read moves on the screen by the finger's own way only |
 
 ## What the Builder provides
 Three names, settled by the orchestrator:
@@ -44,17 +44,39 @@ The plan leaves these open. The orchestrator agreed all seven on 28 December 202
 ## Measured, not tested
 AC10's times, on a machine doing nothing else, once, for the finished work:
 
-`S018_CLONES=<folder> S037_SMALL=<folder> S049_BASE=<commit> node tests/acceptance/S-049/s049-measure.mjs`
+`S018_CLONES=<folder> S037_SMALL=<folder> node tests/acceptance/S-049/s049-measure.mjs`
 
-`S018_CLONES` holds the clones of the three projects and the portfolio, `S037_SMALL` S-036's small files (S-037's README), and `S049_BASE` is main as this work was built on it: S-047's finished code as merged. `--only limits`, `unfolded` or `turns` runs a part, and `--project`, `--signal` and `--runs` narrow it. It ends with 1 when something is missed, and with 2 when the machine was too uneven to say.
+`S018_CLONES` holds the clones of the three projects and the portfolio, `S037_SMALL` S-036's small files (S-037's README). The code before is main at 7366e81e; `S049_BASE` names another, for a later build. `--only limits`, `unfolded` or `turns` runs a part, and `--project`, `--signal`, `--runs` and `--rounds` narrow it. The turns keep three desks ready at once and need about 2 GB in TMPDIR, whose path must be short (Chromium's own limit). It ends with 1 when something is missed, and with 2 when the turns can't tell.
 
-- **limits:** S-036 AC8's, medians of five, with **Model-Lab's first rows on a weak signal at 6.0 seconds** (the owner's answer, L-0275) and the operating model's at 5.5.
+- **limits:** S-036 AC8's, medians of five, but for two rows: the first rows of Model-Lab and of the operating model on a weak signal have no seconds of their own any more (the owner's rule, L-0282). All others stay.
 - **unfolded:** the same limits on a phone that remembers every part unfolded and holds nothing else. It opens each part by its own control, then finds what in the phone's store remembers it.
-- **turns:** Model-Lab's first rows on weak, this work and `S049_BASE` opened by turns, five each, the first to go changing each time. "No slower" is a median at most **0.4 seconds** above the base's. Both are fresh copies in one folder, so neither gains by where it stands on the disk; `src` must be committed. Where the base's own second and fourth fastest openings are more than 1 second apart, the run says "too uneven" and gives no answer. The page's code, as Cloudflare compresses it, may be 4,096 bytes larger than the base's.
+- **turns:** those two rows, **no slower than the code before, timed in turns on one day.** Each round opens this work, the code before, and this work on the phone that remembers every part unfolded, as AC10 holds it to the same. The first to go changes each round, and one opening of each goes before, uncounted. Both codes are fresh copies in one folder; `src` must be committed. The page's code, as Cloudflare compresses it, may be 4,096 bytes larger than before.
 
-**The 0.4 was chosen first and then tried,** 28 December 2026, on a machine at a load of 5 with other work: the same code against itself, five openings each by turns, came out 0.07 seconds apart, and single openings ranged over 0.5 and 0.6. An earlier trial with one side measured where it stood came out 0.22 apart. A page made 1 second slower came out 1.09 slower and was caught, and 5,000 bytes more were caught too. So a slowdown of less than 0.4 can pass here; the 6.0 limit still holds. Those trials took about 8 seconds to the first rows, and S-037's own script gave the same 8.0 beside them: **on a busy machine the limits say nothing.**
+**How "no slower" is judged. Settled on 29 December 2026, before any timing of this build:**
+- **16 rounds** for each project. Each gives one difference, now less before, so what slows the machine for a while falls on both.
+- **Slower,** whatever the size, when the differences put the truth above nothing (wrong 1 time in 200 at each look). That is a miss.
+- **No slower** when they rule out a slowdown of more than **0.15 seconds** (wrong 1 time in 40 at each look).
+- **Otherwise more turns:** it looks again at 32, 48 and 64 rounds, always at all of them, and **64 is the end.** Then it says "can't tell", ends with 2, and that is **told as such and is no pass.**
+- No round is left out, and a run isn't repeated because its answer is unwelcome. Every look prints both medians, both ranges, the difference and the bounds round it.
+- **Why 0.15:** no timing can show that two codes are exactly as fast, so some figure must be ruled out. On 28 December single openings of one code ranged over half a second, a spread of about 0.24 seconds. At that spread 0.15 is about the least that 64 rounds rule out dependably; with 0.1, the same code would end in "can't tell" about 1 time in 3. The 0.4 used before passed too much.
+- **What it catches,** worked out on made-up times of that spread:
 
-**Three older measurements still print 5.5 for Model-Lab:** S-027/s027-measure.mjs, S-032/s032-measured.mjs and S-037/s037-measured.mjs. They are locked and the plan doesn't name them, so they are unchanged. **For Model-Lab, L-0275's 6.0 is what counts,** here and in every later build.
+| Truly slower by | "Slower" | "No slower" | "Can't tell" |
+| --- | --- | --- | --- |
+| nothing | 2% | 93% | 5% |
+| 0.05 s | 10% | 68% | 22% |
+| 0.1 s | 42% | 28% | 30% |
+| 0.15 s | 80% | 6% | 14% |
+| 0.25 s | 100% | 0% | 0% |
+
+- **What it can't do:** slowdowns well under 0.15 can pass, build after build, and add up. So write the measured difference in each build's report, passed or not.
+- The bounds are Wilcoxon's signed ranks, which need no special spread of the times, only that the differences lie evenly round their middle.
+
+**How long:** a round takes a little over a minute. For both projects that is about 45 minutes at 16 rounds each and about 2 hours 40 at 64. `--project` runs one at a time.
+
+**On a busy machine the limits say nothing:** on 28 December, at a load of 5, both this script and S-037's own gave about 8 seconds where a quiet machine gives 6.
+
+**Older measurements still print 5.5 for these two rows:** S-027/s027-measure.mjs, S-032/s032-measured.mjs and S-037/s037-measured.mjs. They are locked and the plan doesn't name them, so they are unchanged. **L-0282 is what counts,** here and in every later build.
 
 ## Older checks changed for this plan
 The plan names them ("Locked tests that change"), and the owner's approval covers them (L-0275).
@@ -93,3 +115,9 @@ Planted on the build: folds kept by number, and by name, red; a jump of 44 or of
 Planted on the build: a ring at a phase's or a part's heading, or at the page's top; no outline; another phase's dots, there or at the top; a word or a count changed when the whole list lands, folded and open, on a milestone and on the phase; days on an open heading. All red.
 
 **One added the same day, s049-held:** earlier steps come in under the list's headings, and the page scrolls down by their height all the same. A heading being read is thrown 3,920 px in this sample, on 5fa6abd7 and before S-049. A step being read is held rightly today, and must stay so. `S049_DESK` has no part in it: it went green with a script laid over 5fa6abd7 that put the row back, and red again with that script 3 px off, in all four settings.
+
+**After the code review of 137f3f0e, the same day:**
+- **s049-held is steadier in its setting, and as strict (2 px).** How often earlier steps came in hung on where 42 pulls happened to end. Two starts from just under the list's top now make sure of it with a step at the pointer, and the button is found again right before it is tapped, until steps come in.
+- **One flick, in a single scroll event,** from a loose step into the headings: the heading then at the pointer must stay. Red on c635c9e1, thrown 3,920 px, and green on 5304a5ce, with the page's mend in. With a script laid over that put it back it was green, and 3 px off it was red.
+- **s049-fold-line, three questions asked by one commit:** "3 wait on you" on the folded line, in its spoken name and in its phase's; one answered since doesn't count. Red on 137f3f0e, green on c635c9e1.
+- **s049-fold-kept, an older tab beside a newer one,** and a reading with no parts at all: no fold is lost. Red on 137f3f0e, green on c635c9e1. The older tab's own reads are made to hang, as it would otherwise learn the newer list at once.

@@ -9,7 +9,7 @@ import { browser as plain } from '../S-027/s027-phone.mjs';
 
 export * from '../S-037/s037-measured.mjs';
 const OUT = process.env.S049_OUT; const LATE = Number(process.env.S049_LATE || 0); const FAT = Number(process.env.S049_FAT || 0); // the proof's: a page so many seconds slower, or bytes heavier
-let edge = null; const learnt = new Map(); const wait = (ms) => new Promise((k) => { setTimeout(k, ms); }); const REPO = process.env.S049_REPO; const SIGNAL = process.env.S049_SIGNAL;
+const GATE = process.env.S049_GATE; let turn = 0; let edge = null; const learnt = new Map(); const wait = (ms) => new Promise((k) => { setTimeout(k, ms); }); const REPO = process.env.S049_REPO; const SIGNAL = process.env.S049_SIGNAL;
 export async function startEdge(...a) { edge = await edges.startEdge(...a); return edge; }
 
 // Every part opened by its own control, on a quick phone; then what of the phone's store holds that, found by trying it.
@@ -24,6 +24,8 @@ async function learn(url, repo) {
 }
 export async function browser() {
   const b = await theirs.browser(); return { newContext: async (o) => {
+    // The turns: each opening waits for its word, a file the turns' own script puts down, so three codes can go by turns.
+    turn += 1; if (GATE) while (!fs.existsSync(`${GATE}/${turn}`)) await wait(100);
     let seed = null; if (process.env.S049_UNFOLDED) { if (!learnt.has(REPO)) learnt.set(REPO, await learn(edge.url, REPO)); seed = learnt.get(REPO); edge.sent.length = 0; }
     const c = await b.newContext(o); if (seed) await c.addInitScript((x) => { if (window.top === window) for (const [k, v] of Object.entries(x)) localStorage.setItem(k, v); }, seed); if (LATE) await c.addInitScript((s) => { if (window.top !== window) return; const t = Date.now() + s * 1000; while (Date.now() < t); }, LATE); const mine = edge; const was = c.close.bind(c); const t = c.newPage.bind(c); let page = null; let t0 = null; c.newPage = async () => { page = await t(); const go = page.goto.bind(page); page.goto = (u, x) => { t0 = Date.now(); return go(u, x); }; return page; };
     c.close = async () => { const at = page.__times || {}; const sec = (x) => (x ? (x - t0) / 1000 : null); const code = mine.sent.filter((x) => !x.path.startsWith('/api/') && x.status === 200); if (OUT) fs.appendFileSync(OUT, `${JSON.stringify({ repo: REPO, signal: SIGNAL, rows: sec(at.first), whole: sec(at.whole), all: sec(at.all), head: !!at.head, code: code.reduce((n, x) => n + x.bytes, 0) + FAT, files: code.length })}\n`); return was(); }; return c;

@@ -580,11 +580,16 @@ export function pageModel(input) {
   let timed = seen();
   let win = windowSorted(timed, view.pages || 1);
   // no step drawn beside the parts the owner opened leaves the list because one was folded or opened (S-049 AC6)
-  const beside = (x) => hold.ids.has(x.row.event.id) && !x.holders.some((h) => opened.has(h));
-  if (hold && hold.to === Infinity) win = windowKept(timed, win, { from: Math.min(hold.from, ...timed.filter(beside).map((x) => x.row.time)), to: hold.to });
+  const reach = (w) => {
+    if (!hold) return w;
+    const drawn = timed.filter((x) => hold.ids.has(x.row.event.id) && !x.holders.some((h) => opened.has(h))).map((x) => x.row.time);
+    return windowKept(timed, w, { from: Math.min(hold.from, ...drawn), to: Math.max(hold.to, ...drawn) });
+  };
+  const toNow = hold && hold.to === Infinity; // the list drawn before reached Now, and goes on doing so
+  if (toNow) win = reach(win);
   // J13, AC11: an event's address before the newest page opens a page of rows around it, with earlier and later ones
   // loading from there
-  const back = target && target.row.time != null && target.row.time < win.from;
+  const back = target && target.row.time != null && !toNow && target.row.time < win.from;
   if (back) {
     // the newest event's fold is left shut there, unless it holds the event or the owner opened it
     if (open !== 'all') for (const h of auto) if (!target.holders.includes(h) && !opened.has(h)) open.delete(h);
@@ -593,8 +598,8 @@ export function pageModel(input) {
     timed = seen();
     const a = view.around && view.around.id === aim ? view.around : {};
     win = windowAround(timed, timed.indexOf(target), { earlier: a.earlier || 0, later: a.later || 0 });
-    if (hold && hold.to !== Infinity) win = windowKept(timed, win, hold);
   }
+  if (!toNow) win = reach(win);
   win.first = timed.length ? Math.max(win.from, timed[timed.length - 1].row.time) : null; // the earliest it reaches
   // AC11 ("opening a fold … loads earlier events in pages, … never all at once"): a fold the owner opened shows its own
   // newest page, and `view.foldPages` pages of it as they ask for more, wherever the window is; the list between is not

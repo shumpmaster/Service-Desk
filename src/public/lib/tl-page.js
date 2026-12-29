@@ -597,9 +597,10 @@ export function pageModel(input) {
   // AC11 ("opening a fold … loads earlier events in pages, … never all at once"): a fold the owner opened shows its own
   // newest page, and `view.foldPages` pages of it as they ask for more, wherever the window is; the list between is not
   // drawn for it. `window.foldHidden` is each such fold's own rows not drawn yet.
-  const kept = new Set();
+  // no step drawn leaves the list because a part was folded or opened (`hold`; S-049 AC6)
+  const kept = new Set(hold ? timed.filter((x) => hold.ids.has(x.row.event.id)).map((x) => x.row) : []);
   const foldHidden = new Map();
-  if (opened.size) {
+  if (opened.size || kept.size) {
     const pagesOf = view.foldPages instanceof Map ? view.foldPages : new Map();
     const own = new Map();
     for (const x of timed) {

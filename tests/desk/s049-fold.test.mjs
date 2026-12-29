@@ -87,6 +87,20 @@ test('AC5: "Gate passed" stands on the phases before the one the project is in, 
   assert.doesNotMatch(says[1], /Gate passed|Reached/);
 });
 
+test('AC6: a step drawn before a part was opened is still drawn after it, though the newest page alone would not reach it', () => {
+  const at = (s) => ({ occurred_at: s, recorded_at: s });
+  const events = [ev(500, at('2026-11-20T12:00:00Z')), ...Array.from({ length: 30 }, (_, k) => ev(k + 1, { milestones: ['M1'] })), ev(600, at('2026-12-09T12:00:00Z'))];
+  const levels = [];
+  numberEvents(events, () => FILES, () => [], levels);
+  const has = (m) => all(pageNode(m), (a) => a['data-event'] === events[0].id).length;
+  const shut = model({ events, levels, ...folds({ M1: false }) });
+  assert.equal(has(shut), 1, 'the setting: drawn while the part is folded');
+  const view = { ...folds({ M1: true }).view, hold: { from: Infinity, to: Infinity, folds: [], ids: new Set([events[0].id, events.at(-1).id]) } };
+  const m = model({ events, levels, view });
+  assert.equal(has(m), 1);
+  assert.ok(!m.window.hidden.some((x) => x.row.event.id === events[0].id), 'nor is it counted among those not shown');
+});
+
 test('AC10: a part kept open from an earlier opening has its own rows only once the whole list is in', () => {
   const f = folds({ M1: true }).view;
   const rows = (m) => all(part(m, '3.1'), (a) => a['data-event']).length;

@@ -55,7 +55,7 @@ Two lists come out of the run, one for the made-up project and one for real hist
 
 | Read | Why a step stays right without `*` |
 |---|---|
-| The commit that froze a spec, on every spec's steps | It is the first version on main's line that said frozen. Main only grows, so it never moves. A spec frozen since has changed, and its step notes the file (`f`) and its commits (`a`) too |
+| The commit that froze a spec, on every spec's steps | It is the first version on main's line that said frozen. A change changed back never moves it. **A merge whose first parent is a branch can,** since it changes main's own line. The step then stays grey through its `in` note, not through `*` or `fz` (the audit's own case, for the Check author to lock). A spec frozen since has changed, and its step notes the file (`f`) and its commits (`a`) too |
 | The names of a question's files, on the owner's words | The phone has every name in main's tree, so it makes the step right, and what differs from the list stays grey by itself |
 | The ledger and its versions, on each ruling made from it | The phone never has the ledger. It builds no such step, so it confirms none |
 

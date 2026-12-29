@@ -112,7 +112,7 @@ They passed by never being needed, which isn't proof that they work.
 
 | Case | Reason | How it was tried |
 |---|---|---|
-| Third 1a, 1b, 1c | S-036 takes the commit that froze a spec, and the word main first got, from the job. Main's line only grows, so a change changed back moves neither | With the job's words taken out of both readings, the later reading moved a spec's step or a fold at all 9. With them, at none |
+| Third 1a, 1b, 1c | S-036 takes the commit that froze a spec, and the word main first got, from the job. A change changed back adds later versions only, so it moves neither | With the job's words taken out of both readings, the later reading moved a spec's step or a fold at all 9. With them, at none |
 | A recent spec frozen, its day not given | The same. At Model-Lab 85 and Service-Desk 1012, where it bit, the spec it picks was frozen already by the job's word, so its step stays. **At Model-Lab 40 a new step does arise,** and the phone makes it as the whole reading does | The same: moved without the words at 5 of 7, with them at none. And both readings' steps held against each other |
 | Opener | **The case stopped testing its subject.** It makes the head commit 30 seconds after the pull request was opened. S-036 takes the commit it was opened at, finds none, and no longer looks at the session its words name | With the head made before the opening it goes wrong again without the rule, with the old error, at the made-up project and 6 of 7 real points |
 | A branch rewritten | **The case was never one GitHub could give.** At Model-Lab 129 it gave one branch name twice, with two heads. S-038's first trial mended the case | S-037's own trial run again at 129: wrong as then. With that one mend, right |

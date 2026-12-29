@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { story, copy, push, MADE, CUT, NOW, SD } from './s038-story.mjs';
 import { CASES } from './s038-cases.mjs';
-import { pullsOf, setOf, isCut } from './s038-desk.mjs';
+import { pullsOf, setOf, isCut, open as openPage, whole as wholePage, close as closePage } from './s038-desk.mjs';
 import { prove, kindsOfKey, at } from './s038-prove.mjs';
 import { filesOf, rebuilt, wrongOf, otherwise, namedOf, shareOf, GITHUB, sayNotes } from './s038-door.mjs';
 import { KINDS, REASONED } from './s038-kinds.mjs';
@@ -28,8 +28,11 @@ describe('S-038, the door', { concurrency: 2 }, () => {
     const answers = new Set(re.steps.flatMap((x) => x.notes.map((n) => n.answer))); assert.deepEqual([...answers].sort(), ['known, not held', 'none', 'records'], 'the sample asks for all three answers, a lookup with no answer among them');
   });
   test('AC2: at most 1 in 20 of the newest steps is noted as resting on everything', async () => { const { re } = await noted(); const n = namedOf(re).filter((x) => x.everything).length; assert.ok(n <= namedOf(re).length / 20, `${n} of ${namedOf(re).length}`); });
-  test('AC2: a record dated later than now is left out, and that is noted', async () => {
-    const { s: was } = await given(); const s = copy(was); push(s, 'File a memo of tomorrow', { 'research/Q-960-memo.md': '# A memo of tomorrow\n\nMilestone: M1\n\nA sample memo.\n' }, { at: MADE + 26 * 36e5 }); const re = await prove('rebuild', moment(s)); assert.ok(re.steps.every((x) => !/Q-960/.test(x.id)), 'it is drawn'); assert.ok(re.steps.some((x) => x.notes.some((n) => n.kind === 'now')), 'no step notes what is left out for its date (kind "now")');
+  // The step it bears on is the piece's last line of the log: on the page it reads "Stalled" while nothing later of that piece counts, and "Running" once the ruling's time has come.
+  test('AC2: a record dated later than now is left out, and that is noted', { timeout: 300000 }, async () => {
+    const { s: was } = await given(); const s = copy(was); push(s, 'File a ruling of tomorrow', { 'decisions/P-001/tomorrow.md': 'Decision: retry\n\nThe owner said so.\n' }, { at: MADE + 26 * 36e5 }); const log = (l) => [...l].find((x) => x.id.includes('dispatch-log/2026-12.jsonl:1'));
+    const says = async (now) => { const d = await openPage(s, null, { at: now }); try { return (log((await wholePage(d)).values()).says.match(/Stalled|Running/) || [])[0]; } finally { closePage(); } }; assert.deepEqual([await says(MADE), await says(MADE + 27 * 36e5)], ['Stalled', 'Running'], 'the setting');
+    const re = await prove('rebuild', moment(s)); const full = await prove('whole', moment(s)); assert.ok(log(re.steps), 'the setting: no such step'); assert.deepEqual(log(re.steps).row, log(full.steps).row); assert.ok(log(re.steps).notes.some((n) => n.kind === 'now'), 'the step doesn\'t note what is left out for its date (kind "now")');
   });
   test('AC2: a question the door doesn\'t know, or one asked outside any step, stops the reader and is named by its kind, with none of the records\' words', async () => {
     const { s } = await given(); for (const [how, kind] of [['unknown', 'no-such-kind'], ['outside', null]]) { const r = await prove('rebuild', { ...moment(s), ask: how }, { fails: true }); assert.notEqual(r.code, 0, `${how}: the reader went on`); if (kind) assert.match(r.said, new RegExp(kind)); else assert.match(r.said, /outside/i); assert.doesNotMatch(r.said, /sample step|sample memo|A sample/i); }

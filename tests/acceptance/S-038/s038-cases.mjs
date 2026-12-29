@@ -8,7 +8,7 @@
 //   untouched        a kind of key: without it in the notes, a step no newer record touches reads otherwise in the full reading
 //   gone(id)         steps of the list that the full reading no longer has
 //   former           true: only the former words of a file that isn't here say that a recent step is touched
-import { push, onBranch, mergeNow, opened, pullOf, show, add, drop, move, git, say, specDoc, memo, verdict, lines, line, sessionFile, handover, question, answer, card, planDoc, SID, T, iso, NOW, HOUR, DAY, LARGE, SD, OWNER, ownWords, turned } from './s038-story.mjs';
+import { push, onBranch, mergeNow, opened, pullOf, show, add, drop, move, git, say, specDoc, memo, verdict, lines, line, sessionFile, handover, question, answer, card, planDoc, SID, T, iso, NOW, HOUR, DAY, LARGE, SD, OWNER, ownWords, turned, sprinted } from './s038-story.mjs';
 import { words } from '../S-032/s032-samples.mjs';
 
 const MIN = 60000; const commitRow = (sha) => (id) => id.endsWith(`/commit/${sha}`); const row = (x) => (id) => id.includes(x);
@@ -28,6 +28,8 @@ export const CASES = [
   { name: 'a commit that names an old spec', newer: (s) => push(s, 'Work on an old spec', { 'src/later.txt': 'a\n' }, { spec: 'S-103' }), stays: (s, x) => commitRow(x) },
   { name: 'an old spec given another milestone', newer: (s) => change(s, 'specs/S-103.md', swap('milestones: M2', 'milestones: M1')) },
   { name: 'an old spec that recent steps name given another milestone', newer: (s) => change(s, 'specs/S-101.md', swap('milestones: M1', 'milestones: M2')), frees: false },
+  // The commit names the spec it moves, and so stands under a milestone whose name only a finished plan has, which isn't here.
+  { name: 'an old spec that recent steps name moved to a finished project\'s milestone', newer: (s) => change(s, 'specs/S-101.md', (t) => swap('milestones: M1', 'milestones: M3')(swap('workstream: P-001', 'workstream: P-002')(t)), { spec: 'S-101' }), frees: false },
   { name: 'an old spec changed and changed back', newer: (s) => { const t = show(s, 'specs/S-101.md'); push(s, 'Move the spec', { 'specs/S-101.md': t.replace('milestones: M1', 'milestones: M2') }, { m: 12 }); push(s, 'Move it back', { 'specs/S-101.md': t }, { m: 7 }); }, frees: false },
   { name: 'an old spec deleted', newer: (s) => push(s, 'Drop a spec', { 'specs/S-101.md': null }), frees: false },
   { name: 'two specs of one number, the first deleted', newer: (s) => push(s, 'Drop the first S-104', { 'specs/S-104-first.md': null }) },
@@ -40,6 +42,8 @@ export const CASES = [
   { name: 'an old memo renamed', newer: (s) => push(s, 'Rename a memo', { 'research/Q-201-memo.md': null, 'research/Q-201-renamed-memo.md': show(s, 'research/Q-201-memo.md') }) },
   { name: 'a recent memo deleted and added again', newer: (s) => { const t = show(s, 'research/Q-302-memo.md'); push(s, 'Drop a memo', { 'research/Q-302-memo.md': null }, { m: 12 }); push(s, 'Bring it back', { 'research/Q-302-memo.md': t }, { m: 7 }); } },
   { name: 'a question asked in November answered now', newer: (s) => push(s, 'Answer the November question', { 'questions/P-001-november.md': null, 'decisions/questions/P-001-november.md': answer('A question asked in November?', 'Yes') }) },
+  // The answer tells of two cold readings, as real ones do. Their files aren't here; without them the telling looks like a step of its own.
+  { name: 'a question asked and read cold in November answered now', story: { read: true }, newer: (s) => push(s, 'Answer the November question', { 'questions/P-001-november.md': null, 'decisions/questions/P-001-november.md': `${answer('A question asked in November?', 'Yes')}\nHow it was answered: after the Critic's two cold reads (round 1 FAIL, round 2 PASS), the owner chose.\n` }) },
   { name: 'a card raised in November ruled now', newer: (s) => push(s, 'Rule on the November card', { 'decisions/P-001/stop-1.md': 'Decision: retry\n\nThe owner said so.\n' }) },
   { name: 'the finished plan changed', newer: (s) => change(s, 'docs/projects/P-002.md', swap('The third sample milestone', 'A renamed milestone')) },
   { name: 'the open plan\'s milestone renamed', newer: (s) => change(s, 'docs/projects/P-001.md', swap('The first sample milestone', 'The first milestone, renamed')), frees: false },
@@ -91,8 +95,11 @@ export const CASES = [
   { name: 'a frozen spec that is here, changed since the list', frees: false, newer: (s) => { change(s, 'specs/S-105.md', (t) => `${t}\nOne criterion more.\n`, { m: 12 }); change(s, 'specs/S-105.md', swap('milestones: M2', 'milestones: M1'), { m: 7 }); } },
   { name: 'a spec that is here thawed, frozen again with its day not given, and changed once more', frees: false, newer: (s) => { change(s, 'specs/S-105.md', swap('status: frozen   frozen_at: 2026-12-12', 'status: draft'), { m: 14 }); change(s, 'specs/S-105.md', swap('status: draft', 'status: frozen'), { m: 10 }); change(s, 'specs/S-105.md', (t) => `${t}\nOne criterion more.\n`, { m: 6 }); } },
   { name: 'an old spec changed, then frozen by newer commits, its day not given', newer: (s) => [change(s, 'specs/S-103.md', swap('status: frozen   frozen_at: 2026-11-05', 'status: draft'), { m: 12 }), change(s, 'specs/S-103.md', swap('status: draft', 'status: frozen'), { m: 7 })], stays: (s, x) => (id) => x.some((sha) => commitRow(sha)(id)) },
+  { name: 'an old spec never frozen, changed, then frozen by newer commits, its day not given', story: { draft: true }, newer: (s) => [change(s, 'specs/S-106.md', swap('mechanism: a sample.', 'mechanism: another.'), { m: 12 }), change(s, 'specs/S-106.md', swap('status: draft', 'status: frozen'), { m: 7 })], stays: (s, x) => (id) => x.some((sha) => commitRow(sha)(id)) },
   // ---- an old file, not here, stops telling something a recent step rests on: only its former words say so
-  { name: 'the finished plan no longer names a pull request as its sprint', former: true, newer: (s) => change(s, 'docs/projects/P-002.md', swap('sprints: PR #602', 'sprints: PR #601')) },
+  { name: 'the finished plan no longer names a pull request as its sprint', newer: (s) => change(s, 'docs/projects/P-002.md', swap('sprints: PR #602', 'sprints: PR #601')) },
+  // Three plans name #613, and the first by path gives its place: the same that the open one, the only one here, gives. Once the first gives it up, the second does, elsewhere. Nothing in the first's new words says so.
+  { name: 'the first of three plans gives up the recent pull request it named as its sprint', former: true, story: { plans: true }, newer: (s) => push(s, 'Change a finished plan', { 'docs/projects/P-003.md': sprinted('P-003', 'M6', 'Another milestone', '601') }) },
   // ---- a project without decisions/, as the third is: a decision's links name every file of its question's number. Its row looks the same, so only s038-door sees it.
   { name: 'a question the owner\'s words answered gets a second file', untouched: 'q', story: { own: true }, newer: (s) => push(s, 'File the question again', { 'questions/Q-033-another.md': question('Another question of that number?') }) },
   { name: 'the file of a question the owner\'s words answered renamed', untouched: 'q', story: { own: true }, newer: (s) => push(s, 'Rename a question', { 'questions/Q-033-shall-we.md': null, 'questions/Q-033-shall-we-now.md': show(s, 'questions/Q-033-shall-we.md') }) },

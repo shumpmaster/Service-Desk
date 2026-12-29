@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-29: 116 active rulings and 0 kills, from 285 ledger entries.
+As of 2026-12-29: 116 active rulings and 0 kills, from 286 ledger entries.
 
 ## Active rulings
 
@@ -87,7 +87,7 @@ As of 2026-12-29: 116 active rulings and 0 kills, from 285 ledger entries.
 | L-0273 | "Yes and yes", then "A and a". S-047 is frozen as shown (3286967b) and built before S-038. (1) Production's stop is lifted by S-047 AC4's … | 2026-12-28 | never |
 | L-0274 | "Yes to both". Read as yes to the whole question; the owner is told of this reading. Map: a blue ring round the very dot, … | 2026-12-28 | never |
 | L-0282 | "All recommendations proceed", so A. This merge may go in with Model-Lab at about 6.1 s and the operating model at about 5.6 s. From … | 2026-12-28 | never |
-| L-0285 | "Yes I do". tests/acceptance/S-028/s028-panel.test.mjs may take the one set-up line of 13406117, and nothing else. L-0280 is done: both its changes landed with #641. | 2026-12-29 | never |
+| L-0287 | "I approve". For S-049's merge, s032-land.test.mjs may change as in 0fdb0cac and s039-join-pushes.test.mjs as in b9abe897, and nothing else. L-0285 carries over: s028-panel.test.mjs keeps its … | 2026-12-29 | never |
 
 ### project
 | ID | Decision | Since | Expires |

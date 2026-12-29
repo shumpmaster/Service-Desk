@@ -4070,3 +4070,18 @@ options_considered: 0.4 s, as the script first had it, which would have passed a
 decided_by: chief-of-staff (L-0070)
 proposed_by: check-author
 reversibility: reversible
+
+## L-0287 — Two older checks (S-032, S-039) may change with S-049, as S-028's line may
+date: 2026-12-29
+type: ruling
+supersedes: [L-0285]
+spec: S-049
+scope: P-005
+expires: never
+asked: "Do you approve both changes: the older test of how steps load into an opened milestone (S-032), and the one line in the older test of new work arriving while you read (S-039)?"
+decision: "I approve". For S-049's merge, s032-land.test.mjs may change as in 0fdb0cac and s039-join-pushes.test.mjs as in b9abe897, and nothing else. L-0285 carries over: s028-panel.test.mjs keeps its one set-up line of 13406117.
+licenses_next: those three changes, in S-049's merge
+options_considered: No, and S-049 can't be merged as it is
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "I approve")
+proposed_by: check-author
+reversibility: reversible

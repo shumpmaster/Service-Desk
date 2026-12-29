@@ -1121,10 +1121,11 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       // the device can't keep it: a reload starts at the newest page
     }
   };
-  /** S-049 AC7: the fold of a part the whole list, read and confirmed, no longer has is forgotten. */
+  /** S-049 AC7: a fold this page knew whose part the whole list, read and confirmed, no longer has is forgotten; one another tab kept since stays. */
   const forgetGone = (page) => {
     const here = page.levels.map(partId);
-    changeFolds(store, page.project, (own) => { for (const k of Object.keys(own)) if (!here.includes(k)) delete own[k]; });
+    const { folds } = pageView(page.project);
+    if (here.length) for (const k of folds.keys()) if (!here.includes(k) && folds.delete(k)) changeFolds(store, page.project, (own) => delete own[k]);
   };
   /** S-049 AC10: the rows of the parts kept open since an earlier opening, drawn once the whole list is in and the rows round Now are shown. */
   let filling = false;
@@ -1245,11 +1246,16 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const first = rows.find((x) => x.getBoundingClientRect().bottom > 0) || rows[0];
     redrawHere(first ? first.closest('[data-row]').getAttribute('data-row') : null, pressed ? '[data-later]' : null);
   };
-  let atEarlier = false; // the button for earlier steps was in view at the owner's last scroll
+  const centreRow = () => document.querySelector('.tl-list .is-centre'); // the row or heading at the pointer
+  let atEarlier = null; // the project whose earlier steps came in since the owner last came to the button for them
   const loadEarlier = (pressed = false) => {
     const repo = projectShown();
     if (!repo || loadingEarlier) return;
     loadingEarlier = true;
+    atEarlier = repo;
+    // the row being read stays where it is (S-049 J2): earlier steps come in under a heading as well as above a step
+    const at = centreRow();
+    const anchor = at && at.getAttribute('data-row');
     const v = pageView(repo);
     const around = grow('earlier');
     // the rows hidden before the window are drawn first; once none is, the desk reads the main line's next page. Each
@@ -1258,19 +1264,19 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const hiddenNow = Boolean(btn && btn.getAttribute('data-hidden') === 'yes');
     const shown = btn ? Number(btn.getAttribute('data-shown')) : NaN;
     if (!around) v.pages = Math.max(v.pages + 1, Number.isFinite(shown) ? Math.floor(shown / PAGE_SIZE) + 1 : 0);
-    const refocus = pressed || (btn && typeof btn.contains === 'function' && btn.contains(document.activeElement)) ? '[data-earlier], .tl-list [data-event]' : null;
+    const refocus = pressed || (btn && typeof btn.contains === 'function' && btn.contains(document.activeElement)) ? '[data-earlier]' : null;
+    const drawEarlier = () => {
+      loadingEarlier = false;
+      redrawHere(anchor, refocus);
+    };
     // only this read clears its own flag: another redraw (a fold opened while it reads) does not start a second read
     if (hiddenNow || !lastWorld || typeof lastWorld.earlier !== 'function') {
-      loadingEarlier = false;
-      redrawHere(null, refocus);
+      drawEarlier();
       return;
     }
     Promise.resolve(lastWorld.earlier(repo)).catch((err) => {
       if (typeof console !== 'undefined') console.error('timeline: reading earlier events', err);
-    }).finally(() => {
-      loadingEarlier = false;
-      redrawHere(null, refocus);
-    });
+    }).finally(drawEarlier);
   };
   // ---------- landing (S-027 AC10, AC11; S-020 AC48) ----------
   // One step brings a row to the pointer: an event an address names; else Now, on a page opened afresh and at each tap of
@@ -1511,8 +1517,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
   const heldLate = () => {
     if (pressed || landing || !read || !shownPlace || shownPlace.address !== read.address) return;
     if (!(shownPlace.page.state === 'checking' || shownPlace.page.asOf || performance.now() - drawnAt < 2000)) return;
-    // a running scroll not told yet has moved the row, not the height: held against, it would be undone, and the shift would change the height again
-    if (!moving || window.scrollY === read.scrolled) hold(read);
+    // a scroll not told yet, a running one's or a new one's first, has moved the row, not the height: held against, it would be undone
+    if (window.scrollY === read.scrolled) hold(read);
     seeRow();
   };
   /**
@@ -1539,7 +1545,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     else if (shownPlace && shownPlace.place.event && shownPlace.page && shownPlace.page.target) v.shut.add(num);
   };
   /** Whether the step read stands inside a part; at the part's own heading it does not. */
-  const readIn = (el) => { const c = document.querySelector('.tl-list .is-centre'); return Boolean(c && c !== el && el.contains(c)); };
+  const readIn = (el) => { const c = centreRow(); return Boolean(c && c !== el && el.contains(c)); };
   let folding = false; // a drawing that the owner's own fold brings
   /** Draws the page with a part folded or opened: its folded line at the pointer where the step read was `inside` it, else its heading where it was (S-049 AC6). */
   const drawFold = (el, inside, focus) => {
@@ -2074,9 +2080,10 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         if (y !== deskY && shownPlace && shownPlace.page) watchMoving();
         seeRow();
         const btn = document.querySelector('[data-earlier]');
-        const near = Boolean(btn && btn.getBoundingClientRect().bottom > 0 && btn.getBoundingClientRect().top < window.innerHeight / 3);
-        if (up && near && !atEarlier) loadEarlier(); // once each time the owner comes to it: under a heading held there it stays in view
-        atEarlier = near;
+        // once each time the owner comes to it: under a heading held there it stays in view
+        const box = btn && btn.getBoundingClientRect();
+        if (!box || box.bottom <= 0 || box.top >= window.innerHeight / 3) atEarlier = null;
+        else if (up && atEarlier !== projectShown()) loadEarlier();
         const next = document.querySelector('[data-later]');
         if (down && next && next.getBoundingClientRect().top < window.innerHeight && next.getBoundingClientRect().bottom > window.innerHeight * 2 / 3) loadLater();
         markCentre();

@@ -101,8 +101,9 @@ test('sweep (timeline.js): only the Earlier read clears its own flag, and the fo
   assert.ok(!/loadingEarlier\s*=\s*false/.test(redraw), 'redrawHere leaves the Earlier read\'s flag alone');
   assert.ok(/refocus/.test(redraw) && /\.focus\(/.test(redraw), 'the redraw puts the focus back');
   const load = src.slice(src.indexOf('const loadEarlier = '), src.indexOf('/** FixedCentre'));
-  assert.equal((load.match(/loadingEarlier = false/g) || []).length, 2, 'cleared where its read ends, on both paths');
-  assert.ok(/redrawHere\(null, refocus\)/.test(load), 'the row being read is held, not one of its own (S-049 J2)');
+  assert.equal((load.match(/loadingEarlier = false/g) || []).length, 1, 'cleared where its read ends');
+  assert.equal((load.match(/drawEarlier\(\);|finally\(drawEarlier\)/g) || []).length, 2, 'on both paths');
+  assert.ok(/redrawHere\(anchor, refocus\)/.test(load));
 });
 
 // round 2 (the Reviewer's finding 4): through the page's DOM path, as s020-page-2's Design 1 does for Earlier

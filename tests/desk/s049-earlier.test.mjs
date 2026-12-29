@@ -10,6 +10,7 @@ import { memoryStore } from '../../src/lib/tl-place.js';
 import { installDom } from './fake-dom.mjs';
 
 const REPO = 'acme/Desk';
+const [OTHER, THIRD] = ['acme/Other', 'acme/Third'];
 const NOW = '2026-12-10T18:00:00Z';
 const NR = 'not recorded';
 const PLAN = { 'docs/projects/P-001.md': '# P-001\n\n## 3. The plan\n- Shape it (M1) · done when it is · phase: Design\n- Build it (M2) · done when it is · phase: Build\n\n## 4. Next\n' };
@@ -22,15 +23,20 @@ const ev = (k, over = {}) => {
 };
 
 test('J2: earlier steps load as the owner scrolls up or taps "Earlier": the heading being read stays where it was, and the focus is never lost', async () => {
-  const events = [...Array.from({ length: 30 }, (_, k) => ev(k + 1, { milestones: ['M1'] })), ...Array.from({ length: 150 }, (_, k) => ev(100 + k))];
-  const levels = [];
-  numberEvents(events, () => PLAN, () => [], levels);
+  const listOf = (repo, l) => {
+    const events = l.map((e) => ({ ...e, id: e.id.replace(REPO, repo), project: repo }));
+    const levels = [];
+    numberEvents(events, () => PLAN, () => [], levels);
+    return { events, levels, files: PLAN, sessions: [], runsActive: [] };
+  };
+  const long = [...Array.from({ length: 30 }, (_, k) => ev(k + 1, { milestones: ['M1'] })), ...Array.from({ length: 150 }, (_, k) => ev(100 + k))];
+  const lists = { [REPO]: listOf(REPO, long), [OTHER]: listOf(OTHER, long.slice(30, 120)), [THIRD]: listOf(THIRD, long) };
   const address = addressOf(place('project', { project: REPO }));
   const dom = installDom(address);
   try {
     const { createTimeline } = await import(`../../src/public/timeline.js?earlier=${Date.now()}`);
-    const world = { projects: [REPO], pages: { [REPO]: { events, levels, files: PLAN, sessions: [], runsActive: [] } },
-      home: { now: NOW, openedAt: NOW, projects: [{ project: REPO, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null }], waiting: [], feed: null } };
+    const world = { projects: Object.keys(lists), pages: lists,
+      home: { now: NOW, openedAt: NOW, projects: Object.keys(lists).map((project) => ({ project, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null })), waiting: [], feed: null } };
     const tl = createTimeline(memoryStore(), { fresh: true });
     dom.document.body.append(tl.view(address, world).node);
     tl.restorePlace(address);
@@ -57,6 +63,19 @@ test('J2: earlier steps load as the owner scrolls up or taps "Earlier": the head
     assert.equal(drawn(), batch, 'more steps came in with every scroll');
     for (const by of [600, -600]) scroll(by);
     assert.ok(drawn() > batch, 'back at the top, no more came in');
+    // another project's page, opened while this one's button is in view, brings its own at the first scroll up
+    const page = (repo) => { const at = addressOf(place('project', { project: repo })); dom.location.hash = at; document.querySelector('section.tl').replaceWith(tl.view(at, world).node); tl.restorePlace(at); };
+    const near = () => { window.scrollY += Math.round(document.querySelector('[data-earlier]').getBoundingClientRect().top) - 60; };
+    page(OTHER);
+    near();
+    for (const by of [2000, -2000]) scroll(by);
+    page(THIRD);
+    near();
+    window.dispatch('scroll'); // the page's own move to where it opens
+    const had = drawn();
+    scroll(-4);
+    assert.ok(drawn() > had, 'the first scroll up on the other page brought none');
+    page(REPO);
     for (const how of ['a tap', 'the next tap']) {
       const button = document.querySelector('[data-earlier]');
       if (!button) break;

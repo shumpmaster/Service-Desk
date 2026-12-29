@@ -115,9 +115,7 @@ export function keptFolds(store) {
 export function changeFolds(store, project, change) {
   const all = keptFolds(store);
   const own = isObj(all[project]) ? all[project] : {};
-  const was = JSON.stringify(own);
   change(own);
-  if (JSON.stringify(own) === was) return;
   try {
     store.setJSON(FOLDS_KEY, { ...all, [project]: own });
   } catch {

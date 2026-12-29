@@ -7,6 +7,8 @@ import { numberEvents } from '../../src/lib/eventnumbers.js';
 import { pageModel, pageNode, foldBarNode, partId, PAGE_SIZE } from '../../src/lib/tl-page.js';
 import { memoryStore, keptFolds, changeFolds, FOLDS_KEY } from '../../src/lib/tl-place.js';
 import { textOf } from '../../src/lib/tl-shell.js';
+import { addressOf, place } from '../../src/lib/tl-address.js';
+import { installDom } from './fake-dom.mjs';
 
 const REPO = 'acme/Desk';
 const NR = 'not recorded';
@@ -62,6 +64,15 @@ test('AC4: a phase folds: one button, no rows, its count in milestones; what is 
   assert.equal(all(shut, (a) => a['data-event'] || /^3\./.test(a['data-row'] || '')).length, 0, 'nothing of it is drawn');
   assert.match(all(shut, (a) => a['data-fold-phase'])[0].attrs['aria-label'], /^Phase 3, Build, 3 milestones, 28 Nov to/);
   assert.equal(part(model(folds({ 'phase Build': true, M1: true })), '3.1').attrs.open, true);
+});
+
+test('AC5: a folded line counts the things that wait, not the steps: one commit that filed three questions says three', () => {
+  const [a, b] = [EVENTS[3], EVENTS[7]];
+  const w = (n, e) => ({ id: `Q-${n}`, project: REPO, kind: 'question', title: `Question ${n}`, state: 'waiting on you', source: 'u', event: e.id, since: NOW, holds_up: NR });
+  const says = (waiting) => textOf(part(model({ waiting, ...folds({ M1: false, M2: false }) }), '3.1'));
+  assert.match(says([w(1, a), w(2, a), w(3, a), w(4, b)]), /4 wait on you/);
+  assert.match(says([w(1, a)]), /1 waits on you/);
+  assert.match(says([]), /^(?!.*on you)/);
 });
 
 test('AC7: a fold goes with the part\'s own id, whatever its number is now; the page\'s own opening for a visit is over it', () => {
@@ -122,6 +133,34 @@ test('AC7, J2: kept for each project; two tabs\' folds both stand, the later win
   assert.deepEqual(keptFolds(store), { [REPO]: { M1: false, M2: false }, 'acme/Other': { M1: false } });
   for (const bad of ['x', [], 3]) assert.deepEqual(keptFolds(memoryStore({ [FOLDS_KEY]: bad })), {});
   assert.doesNotThrow(() => changeFolds({ getJSON: () => null, setJSON: () => { throw new Error('full'); } }, REPO, (o) => { o.M1 = true; }));
+});
+
+test('AC7, J2: a tab with an older list leaves a fold that another tab kept since; one it knew whose part is gone is forgotten, and a reading with no parts forgets none', async () => {
+  const address = addressOf(place('project', { project: REPO }));
+  const dom = installDom(address);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?folds=${Date.now()}`);
+    const store = memoryStore();
+    const draw = (tl, files) => {
+      const events = EVENTS.map((e) => ({ ...e }));
+      const levels = [];
+      numberEvents(events, () => files, () => [], levels);
+      tl.view(address, { projects: [REPO], pages: { [REPO]: { events, levels, files, sessions: [], runsActive: [] } },
+        home: { now: NOW, openedAt: NOW, projects: [{ project: REPO, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null }], waiting: [], feed: null } });
+    };
+    changeFolds(store, REPO, (o) => { o.M1 = true; o.M3 = false; });
+    const older = createTimeline(store, { fresh: true });
+    draw(older, FILES);
+    changeFolds(store, REPO, (o) => { o.M9 = false; }); // the newer tab's
+    draw(older, FILES);
+    assert.deepEqual(keptFolds(store)[REPO], { M1: true, M3: false, M9: false });
+    draw(older, {});
+    assert.deepEqual(keptFolds(store)[REPO], { M1: true, M3: false, M9: false }, 'a reading with no parts');
+    draw(older, Object.fromEntries(Object.entries(FILES).map(([k, v]) => [k, v.replace(/- Ship it.*\n/, '')])));
+    assert.deepEqual(keptFolds(store)[REPO], { M1: true, M9: false }, 'M3 is gone');
+  } finally {
+    dom.restore();
+  }
 });
 
 test('AC4, AC9: the bar names the milestone, with one button; with none it is an empty mark, out of sight', () => {

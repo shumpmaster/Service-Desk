@@ -658,7 +658,7 @@ export function pageModel(input) {
   return { now, tz, project, view, mapFailed, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, asOf, net: input.net || null, readsAll: input.readsAll === true, mapless: noList || (input.direct === true && !main), mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, levels: lp.levels, closed, late: [...late].some((h) => foldHidden.has(h)), window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
-    waiting, stepsAt: new Set(waiting.map((x) => heldEvent(events, x.event)).filter(Boolean)), soFar, offMain, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
+    waiting, stepsAt: tally(waiting.map((x) => heldEvent(events, x.event)).filter(Boolean)), soFar, offMain, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
     projects: list(input.projects), phase, sheet: input.sheet || null, reader: typeof input.reader === 'string' ? input.reader : null, opened: input.opened || null, fileState: typeof input.fileState === 'function' ? input.fileState : () => null,
     rolls: view.rolls instanceof Map ? view.rolls : new Map(),
     // only the head of a ready-made list is here (S-032): its facts of the whole; the lines say what is missing
@@ -1233,12 +1233,14 @@ const PHASE_WORDS = {
   Launch: 'Put it live and hand it over; you rule whether it goes live and leaves the desk.',
 };
 // ---------- what a part's line says (S-049 AC5), from the records alone ----------
-/** How many steps in a part wait on the owner: worked out once for each model, by the part's number. */
+/** How many times each id is there. */
+const tally = (ids) => ids.reduce((by, id) => by.set(id, (by.get(id) || 0) + 1), new Map());
+/** How many things in a part wait on the owner, one step may hold several: worked out once for each model, by the part's number. */
 function waitsIn(r, m) {
   if (!m.waitsBy) {
     m.waitsBy = new Map();
     for (const x of m.lpRows) {
-      const k = [x.row.event, ...x.row.rolled].filter((e) => rowColour(asListed(e, m)) === ' c-wait').length;
+      const k = [x.row.event, ...x.row.rolled].reduce((a, e) => a + (rowColour(asListed(e, m)) === ' c-wait' ? m.stepsAt.get(e.id) || 1 : 0), 0);
       if (k) for (const h of roundIt(x)) m.waitsBy.set(h, (m.waitsBy.get(h) || 0) + k);
     }
   }
@@ -1270,7 +1272,7 @@ function levelNode(r, m) {
   const state = reading ? null : partState(r, m);
   const count = ms_ ? plural(ms_, 'milestone', 'milestones') : evs ? plural(evs, 'event', 'events') : reading ? PAGE_WORDS.checking : 'No events yet';
   const ts = open || m.head || m.more ? [] : timesIn(r); // the days, once the whole list is in
-  const days = ts.length ? daysWords(ts.reduce((a, b) => Math.min(a, b)), ts.reduce((a, b) => Math.max(a, b)), m.tz) : null;
+  const days = ts.length ? daysWords(Math.min(...ts), Math.max(...ts), m.tz) : null;
   // NewMark on a fold that holds a new row, beside the row's label as on an event row's number, so the heading's count
   // and the dots agree without opening it (Design 5)
   const fresh = foldDot(r, m) ? newDotNode() : null;

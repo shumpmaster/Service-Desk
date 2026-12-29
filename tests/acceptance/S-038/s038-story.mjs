@@ -15,13 +15,15 @@ export const CUT = MADE - 14 * DAY;         // the day the new records reach bac
 export const SID = (x) => `session_01${x}${'0'.repeat(22 - x.length)}`;
 export const say = (subject, { spec = '', session = SID('Work'), ms = '' } = {}) => `${subject}\n\nOutcome: a sample\n${ms ? `Milestone: ${ms}\n` : ''}Agent-Session: ${session}${spec ? `\nSpec: ${spec}` : ''}`;
 export const specDoc = (id, title, { day = '2026-11-05', ms = 'M1', st = 'frozen', more = '' } = {}) => `# Spec ${id} — ${title}\n\nstatus: ${st}   frozen_at: ${day}   workstream: P-001 (the sample)\nwork-type: feature   design_id: P-001   lineage: []\nmechanism: a sample.\nproblem: a sample.\nmilestones: ${ms}\n\n## Acceptance criteria\n- **AC1** — When a sample is read, then it shows.\n${more}`;
+export const ownWords = (n, folder, a) => ({ [`reviews/${folder}/_owner-answer-q${n}.md`]: `# ${folder}: the owner's answer to Q-${n}, verbatim (in the session)\n\nQ-${n} (questions/Q-${n}-shall-we.md, on main)\n\nAnswer: "${a}"\n` });
 export const memo = (t, more = '', ms = 'M1') => `# ${t}\n\nMilestone: ${ms}\n\nA sample memo.\n${more}`;
 export const merged = (n, title, branch) => `Merge pull request #${n} from ${OWNER}/${branch}\n\n${title}`;
 export const LARGE = 'specs/S-190.md';
 
 // story({ frozen, large }): the project as it stands when the list is made. `frozen`: the last day a spec was frozen on.
 // Gives { r, plain, texts }: the repository, its pull requests as s027-pulls.mjs takes them.
-export function story({ frozen = '2026-12-12', large = false } = {}) {
+// `own`: the project keeps no decisions/ folder, as the third doesn't: a question's answer is the owner's words in a review folder.
+export function story({ frozen = '2026-12-12', large = false, own = false } = {}) {
   const w = words(38); const c = [start(T(1100))]; const pull = [];
   const main = (h, message, files, x = {}) => c.push({ at: T(h), who: 'chief-of-staff', message, files, ...x });
   // A pull request: its branch's one commit, and its merge with whatever the merge files beside it.
@@ -56,6 +58,12 @@ export function story({ frozen = '2026-12-12', large = false } = {}) {
   c.push({ at: T(40), who: 'builder', branch: 'work/live', id: 'live0', message: say('Live work, part 1', { spec: 'S-105' }), files: { 'src/live-0.txt': 'a\n' } }, { at: T(30), who: 'builder', branch: 'work/live', id: 'live1', message: say('Live work, part 2', { spec: 'S-105' }), files: { 'src/live-1.txt': 'a\n' } });
   main(23, say('Open today\'s session', { session: SID('Today') }), { [sessionFile(SID('Today'))]: lines(SID('Today'), ['start', T(23.4)]) });
   main(5, say('The last step before the list'), { 'research/Q-399-memo.md': memo('The last memo') }, { id: 'last' });
+  if (own) {
+    for (const x of c) for (const f of Object.keys(x.files)) if (f.startsWith('decisions/')) { x.files[f.replace('decisions/questions/', 'research/Q-7-').replace('.md', '-memo.md')] = x.files[f]; delete x.files[f]; }
+    const at = c.findIndex((x) => x.id === 'last'); const asked = (h, n, t) => ({ at: T(h), who: 'chief-of-staff', message: say(`Ask question ${n}`), files: { [`questions/Q-${n}-shall-we.md`]: question(t) } }); const told = (h, n, folder) => ({ at: T(h), who: 'chief-of-staff', message: say(`Record the answer to Q-${n}`), files: ownWords(n, folder, 'A, yes') });
+    c.splice(at, 0, asked(4.9, '033', 'Shall we go on with the sample?'), told(4.8, '033', 'S-105'));
+    for (const x of c) if (x.id === 'last') x.at = T(4.5);
+  }
   const r = repo(SD, order(c)); pull.push({ number: 620, title: 'The live change', branch: 'work/live', of: 'live1', opened: T(29), files: ['src/live-0.txt', 'src/live-1.txt'] }, { number: 603, title: 'An old change, closed without merging', branch: 'work/oldgone', of: 'oldgone', opened: T(815), closed: T(805), files: ['src/oldgone.txt'] }, { number: 604, title: 'An old change, still open', branch: 'work/oldopen', of: 'oldopen', opened: T(825), files: ['src/oldopen.txt'] });
   const plain = pull.map(({ of, ...p }) => ({ ...p, body: `## What this means for you\nA sample.\n\nMilestone: M1\n`, tip: r.of[of], updated: p.merged || p.closed || p.opened, ...(p.merged ? { merge: r.of[`m${p.number}`], message: merged(p.number, p.title, p.branch) } : {}) }));
   return { r, plain };
@@ -65,6 +73,9 @@ export function copy(s) { const dir = path.join(fs.mkdtempSync(path.join(scratch
 // One push to main, `m` minutes before the opening: `files`, null for one taken away.
 let n = 0; export const push = (s, subject, files, { m = 8, who = 'chief-of-staff', body = null, at = NOW - m * 60000, ...o } = {}) => add(s.r, [{ id: `x${n += 1}`, at, who, message: body || say(subject, o), files }])[0];
 export const onBranch = (s, branch, subject, files, { m = 8, at = NOW - m * 60000, from = null, who = 'builder', ...o } = {}) => add(s.r, [{ id: `x${n += 1}`, at, who, branch, ...(from ? { from } : {}), message: say(subject, o), files }])[0];
+// Main moved behind a merge's second parent: the merge's first is a branch from `from`, so what main got since then is no
+// longer on its own line. Its files stay as they are.
+export function turned(s, from, { m = 6 } = {}) { const d = s.r.dir; const tip = git(d, ['rev-parse', 'main']).trim(); const b = onBranch(s, 'work/turned', 'Work beside main', { 'src/turned.txt': 'a\n' }, { m: m + 3, from }); const x = `${n += 1}`; const sha = add(s.r, [{ id: `turn${x}`, at: NOW - m * 60000, who: 'orchestrator', branch: 'work/turned', merge: tip, message: say('Merge main into the work beside it'), files: git(d, ['diff', '--name-only', '--no-renames', b, tip]).trim().split('\n').filter((f) => f && f !== 'src/turned.txt').reduce((o, f) => { let t = null; try { t = git(d, ['show', `${tip}:${f}`]); } catch { /* gone from main */ } o[f] = t; return o; }, {}) }])[0]; git(d, ['update-ref', 'refs/heads/main', sha]); git(d, ['update-ref', 'refs/remotes/origin/main', sha]); return { sha, first: b, second: tip }; }
 export const pullOf = (s, number) => s.plain.find((p) => p.number === number);
 // An open pull request merged now, as GitHub merges it, with a merge commit.
 export function mergeNow(s, number, { m = 6, into = 'main', title } = {}) { const p = pullOf(s, number); const at = NOW - m * 60000; const message = merged(number, title || p.title, p.branch); p.merge = add(s.r, [{ id: `x${n += 1}`, at, who: 'orchestrator', branch: into, merge: git(s.r.dir, ['rev-parse', p.branch]).trim(), message, files: {} }])[0]; Object.assign(p, { merged: at, updated: at, message }); return p.merge; }

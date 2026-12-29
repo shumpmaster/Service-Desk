@@ -5,8 +5,10 @@
 //   frees            false: too much is touched for a share to be asked; else at least half of the newest two weeks' steps
 //                    are confirmed, so that nobody passes by keeping all of it grey
 //   all              true: every step stays grey
+//   untouched        a kind of key: without it in the notes, a step no newer record touches reads otherwise in the full reading
+//   gone(id)         steps of the list that the full reading no longer has
 //   former           true: only the former words of a file that isn't here say that a recent step is touched
-import { push, onBranch, mergeNow, opened, pullOf, show, add, drop, move, git, say, specDoc, memo, verdict, lines, line, sessionFile, handover, question, answer, card, planDoc, SID, T, iso, NOW, HOUR, DAY, LARGE, SD, OWNER } from './s038-story.mjs';
+import { push, onBranch, mergeNow, opened, pullOf, show, add, drop, move, git, say, specDoc, memo, verdict, lines, line, sessionFile, handover, question, answer, card, planDoc, SID, T, iso, NOW, HOUR, DAY, LARGE, SD, OWNER, ownWords, turned } from './s038-story.mjs';
 import { words } from '../S-032/s032-samples.mjs';
 
 const MIN = 60000; const commitRow = (sha) => (id) => id.endsWith(`/commit/${sha}`); const row = (x) => (id) => id.includes(x);
@@ -91,6 +93,13 @@ export const CASES = [
   { name: 'an old spec changed, then frozen by newer commits, its day not given', newer: (s) => [change(s, 'specs/S-103.md', swap('status: frozen   frozen_at: 2026-11-05', 'status: draft'), { m: 12 }), change(s, 'specs/S-103.md', swap('status: draft', 'status: frozen'), { m: 7 })], stays: (s, x) => (id) => x.some((sha) => commitRow(sha)(id)) },
   // ---- an old file, not here, stops telling something a recent step rests on: only its former words say so
   { name: 'the finished plan no longer names a pull request as its sprint', former: true, newer: (s) => change(s, 'docs/projects/P-002.md', swap('sprints: PR #602', 'sprints: PR #601')) },
+  // ---- a project without decisions/, as the third is: a decision's links name every file of its question's number. Its row looks the same, so only s038-door sees it.
+  { name: 'a question the owner\'s words answered gets a second file', untouched: 'q', story: { own: true }, newer: (s) => push(s, 'File the question again', { 'questions/Q-033-another.md': question('Another question of that number?') }) },
+  { name: 'the file of a question the owner\'s words answered renamed', untouched: 'q', story: { own: true }, newer: (s) => push(s, 'Rename a question', { 'questions/Q-033-shall-we.md': null, 'questions/Q-033-shall-we-now.md': show(s, 'questions/Q-033-shall-we.md') }) },
+  { name: 'the file of a question the owner\'s words answered taken away', untouched: 'q', story: { own: true }, newer: (s) => push(s, 'Take a question away', { 'questions/Q-033-shall-we.md': null }) },
+  { name: 'a question answered again in another folder, with a second file for it', untouched: 'q', story: { own: true }, newer: (s) => push(s, 'Answer a question again', { ...ownWords('033', 'S-101', 'B, no'), 'questions/Q-033-again.md': question('Shall we, asked again?') }) },
+  // ---- main's own line can move: the commit that froze a recent spec is no longer on it
+  { name: 'the commit that froze a spec moved behind a merge\'s second parent', frees: false, newer: (s) => turned(s, SHA(s, /^Hand over the new session$/)), gone: (id) => id.includes('specs/S-105.md@') },
   // ---- many at once
   { name: 'many of them in one push after another', frees: false, newer: (s) => { for (const n of ['an old spec given another milestone', 'an old verdict changed', 'a third round of an old spec, two weeks after the second', 'a question asked in November answered now', 'a pull request opened in November merged now', 'an open branch deleted', 'today\'s session ends', 'a ledger entry put in the middle', 'a recent pull request renamed']) CASES.find((c) => c.name === n).newer(s); } },
 ];

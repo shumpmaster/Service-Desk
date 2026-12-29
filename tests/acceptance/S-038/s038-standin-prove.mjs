@@ -21,7 +21,7 @@ if (mode === 'whole') tell({ steps: all });
 if (mode === 'rebuild') {
   if (arg('ask') && F !== 'deaf') { process.stderr.write(arg('ask') === 'outside' ? 'a question asked outside any step' : 'the door knows no question of the kind no-such-kind'); if (F === 'wordy') process.stderr.write(' at New sample step 3, A sample'); process.exit(4); }
   const every = (i) => F === 'everything' && i % 5 === 0; const near = all.filter((x) => Date.parse(x.recorded_at) >= Date.parse(now) - 14.01 * DAY); const left = arg('leave-out') || (F !== 'forgetful' && arg('forget'));
-  tell({ steps: near.map((x, i) => ({ ...x, row: F === 'otherwise' && i === 3 ? { ...x.row, milestone: 'another' } : x.row, everything: every(i), failed: (F === 'misses' && i === 2) || (left && F !== 'numb' && i % 2 === 0) ? `m ${x.id}` : null, notes: F === 'no-notes' && i === 4 ? [] : KINDS.filter((k) => k !== left && (k !== '*' || every(i))).map((kind, j) => (j % 3 === 0 ? { kind, key: x.id, answer: 'records', records: ['a'] } : j % 3 === 1 ? { kind, key: x.id, answer: 'none', records: [] } : { kind, key: x.id, answer: 'known, not held', records: [] })) })) });
+  tell({ steps: near.map((x, i) => ({ ...x, named: true, row: F === 'otherwise' && i === 3 ? { ...x.row, milestone: 'another' } : x.row, everything: every(i), failed: (F === 'misses' && i === 2) || (left && F !== 'numb' && i % 2 === 0) ? `m ${x.id}` : null, notes: F === 'no-notes' && i === 4 ? [] : KINDS.filter((k) => k !== left && (k !== '*' || every(i))).map((kind, j) => (j % 3 === 0 ? { kind, key: x.id, answer: 'records', records: ['a'] } : j % 3 === 1 ? { kind, key: x.id, answer: 'none', records: [] } : { kind, key: x.id, answer: 'known, not held', records: [] })) })) });
 }
 const set = arg('set'); const list = read(set, 'list'); const fresh = read(set, 'new');
 if (mode === 'keys') { const n = Buffer.from(fresh.marks, 'base64').length / 3; tell({ answered: 400, untold: F === 'untold' ? [{ kind: 's', key: 'S-101' }] : [], read_back: { notes: true, answers: F !== 'lossy', marks: true }, marks: n, packed: 100 }); }
@@ -31,4 +31,6 @@ const why = undone && !was.has(`${arg('project')}/commit/${undone[1]}`) ? 'a rev
 const steps = eventsOf(list).filter((e) => Date.parse(e.recorded_at) >= from).map((e) => { const row = was.get(e.id); const t = is.get(e.id); const right = !!t && JSON.stringify(t.row) === JSON.stringify(row); return { id: e.id, row, in_list: true, confirmed: !(why && !ignore) && (right || ignore === 'notes' || F === 'wrong') }; });
 for (const x of all) if (!was.has(x.id) && Date.parse(x.recorded_at) >= from) steps.push({ id: x.id, row: x.row, in_list: false, confirmed: !why || !!ignore });
 if (F === 'peeks' && !read(set, 'reads')) steps.pop();
-tell({ steps, all_grey: ignore ? null : why, asked: [{ what: 'main' }, { what: 'tree' }, { what: 'compare' }, ...(F === 'asks' ? [{ what: 'the old records' }] : [])] });
+const none = F !== 'forgetful' && arg('leave-out');
+const untouched = eventsOf(list).map((e) => ({ id: e.id, row: was.get(e.id) })).filter((x) => { const t = is.get(x.id); return none || F === 'untold-touch' || (!!t && JSON.stringify(t.row) === JSON.stringify(x.row)); });
+tell({ steps, untouched, all_grey: ignore ? null : why, asked: [{ what: 'main' }, { what: 'tree' }, { what: 'compare' }, ...(F === 'asks' ? [{ what: 'the old records' }] : [])] });

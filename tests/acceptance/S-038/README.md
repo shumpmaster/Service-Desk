@@ -15,7 +15,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-server.test.mjs | AC6 and J1: which file the server sends, and to a desk of which version | it knows no new records |
 | s038-door.test.mjs | AC2, AC3 and AC5 through the command that only prints; J2's cases again, without a page; 9 of them must go wrong with notes and guards left out | there is no such command |
 | s038-real.test.mjs | AC2 and AC5 on the three projects' own records; three points of Service-Desk's history; Model-Lab at 40, a spec frozen since; the notes' weight | the same |
-| s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 64 cases, each opened twice | the maker cuts nothing |
+| s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 69 cases, each opened twice | the maker cuts nothing |
 | s038-early.test.mjs | AC3, AC5, AC6 and J1, without a browser: notes that are damaged or of another version, a failed set, something unread, the requests, the log's words | the same |
 | s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files | the same |
 | s038-trial.test.mjs | AC5: the trials' own 147 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
@@ -46,20 +46,21 @@ The plan leaves these names open, so the checks fix them.
 | --- | --- |
 | `kinds` | `{ kinds }`: every kind of key, `*` for "everything" among them. They must be those of s038-kinds.mjs |
 | `whole` | `{ steps: [{ id, recorded_at, row }] }`, from all the records |
-| `rebuild` | `{ steps: [{ id, recorded_at, row, failed, everything, notes }] }` for the newest two weeks, each built with a door that answers only its own notes. `failed`: the question that isn't in them, or null. `everything`: whether `*` is among them. `notes`: `[{ kind, key, answer, records }]`, the answer "records", "none" or "known, not held" |
+| `rebuild` | `{ steps: [{ id, recorded_at, row, named, failed, everything, notes }] }` for the newest two weeks, each built with a door that answers only its own notes. `named`: whether the job names the step; one it can't name has no notes sent and stays grey (L-0284), and nothing more is asked of it here. `failed`: the question that isn't in them, or null. `everything`: whether `*` is among them. `notes`: `[{ kind, key, answer, records }]`, the answer "records", "none" or "known, not held" |
 | `rebuild --leave-out <kind>` | the same with that kind left out of the notes |
 | `rebuild --ask unknown` or `outside` | puts one question of the kind `no-such-kind`, or one outside any step. It must stop, end otherwise than with 0, and name the kind, or say "outside", with no word of a record |
-| `phone --set <folder>` | `{ steps: [{ id, row, in_list, confirmed }], all_grey, asked }`: the phone's own code, given the set's files and GitHub's answers made up from the clone. `all_grey`: the cause, or null. `asked`: `[{ what }]`, each one of main, tree, compare, text, commits of a path, branches, commit, pulls changed, pulls open |
+| `phone --set <folder>` | `{ steps: [{ id, row, in_list, confirmed }], untouched: [{ id, row }], all_grey, asked }`: the phone's own code, given the set's files and GitHub's answers made up from the clone. `untouched`: each step the job named whose notes nothing newer touches, whether or not the phone could build it, with its row as the list has it. `all_grey`: the cause, or null. `asked`: `[{ what }]`, each one of main, tree, compare, text, commits of a path, branches, commit, pulls changed, pulls open |
 | `phone … --ignore notes` | the same phone with every guard off and its notes ignored |
 | `rebuild --forget steps` or `ahead` | a fault planted: a step doesn't take on the notes of another step it read, or of what was worked out ahead |
 | `phone … --forget former` or `freeze` | a fault planted: the words a changed file held before are forgotten; or the versions since the list of a spec frozen with its day not given aren't read |
+| `phone … --leave-out <kind>` | the same phone with that kind missing from the notes |
 | `keys --set <folder>` | `{ answered, untold: [{ kind, key }], read_back: { notes, answers, marks }, marks, packed }`: how many keys the old records answer; those told by no mark, nor the list, nor main's tree; whether each came back as written; how many marks; the bytes that notes and marks add, packed |
 
 **In `rebuild` each step is built alone.** Nothing kept from another step's building, or worked out ahead, may be used: what a step takes from there is asked again through the door, and its own notes must answer it. Otherwise this check sees nothing.
 
 **`--forget` plants a fault in the reader or the door for the checks alone,** in the command's own process. Neither the job nor the page may be able to set it.
 
-**`row`** holds all that AC3 compares: `words` (all the row shows, but its number, main's commit in addresses, the line of what is folded in it, what waits, and the dot), `phase`, `milestone` and `sprint` (by name), `listed`, `session`, `into_main`, `folded_into`, `times`, `state`. Each stands in every row, null where there is none.
+**`row`** holds all that AC3 compares: `words` (all the row shows and all the step holds, its links among them, but its number, main's commit in addresses, and the list's own commit in a list's row, the line of what is folded in it, what waits, and the dot), `phase`, `milestone` and `sprint` (by name), `listed`, `session`, `into_main`, `folded_into`, `times`, `state`. Each stands in every row, null where there is none.
 
 ## Six of S-037's cases that stopped biting
 
@@ -76,11 +77,12 @@ They went wrong without the rule in S-037's trial, and not in the repeated one. 
 
 The plan has all the trial's made-up cases run at every change to the reader. They are the trial Builder's code, so they come over with the build, and the checks hold what they show against the trial's own lists (s038-trial.mjs, taken by script from reviews/S-038/repeated-trial/, its BITES.md and the later trial in its everything/).
 
-`node tests/desk/S-038/cases.mjs --on made-up|history --out <file> [--clones <folder>]` runs all 147 by their names in those reports, each in the ways the trial ran it, and writes `{ cases: [{ name, at, confirmed, wrong, without: { guards, notes, key: { <kind>: n } } }] }`. It ends with 0 and asks nothing of the network.
+`node tests/desk/S-038/cases.mjs --on made-up|history --out <file> [--clones <folder>]` runs all 147 by their names in those reports, each in the ways the trial ran it, and writes `{ cases: [{ name, at, confirmed, wrong, without: { guards, notes, key: { <kind>: n } }, otherwise: { rule, key: { <kind>: n } } }] }`. It ends with 0 and asks nothing of the network.
 
 - `at` is `made-up`, or the project and point: `SD 1012`, `ML 100`, `PO` and its number. A case that can't be made at a place is `{ name, at, none: true }`; on the small project those are the 19 of `NONE`, no more and no fewer.
 - `confirmed` and `wrong`: how many steps lost their grey under the whole rule, and how many of those wrongly.
 - `without`: how many go wrong with every guard off, with the notes ignored, and without the case's own kind of key alone. What goes wrong after a push that does nothing is taken off, as in the trial.
+- `otherwise`: how many steps nothing newer touches by their notes and that the full reading has otherwise, confirmed or not: `rule` with all the notes, which must be 0 in every case, and `key` without the case's own kind. The three `q` cases must show it at one of the third project's points or more; no step goes wrong there, for none is confirmed early.
 
 78 cases must bite on the made-up project, 89 on real history. Of the third project the reports give only at how many of its five points a case bit, so that many are asked. The 55 that never bit must run where they can be made and are wrong nowhere, but prove nothing. **Two cases must be mended as they come over:**
 - **The opener's** ("opener: an open pull request, its head unsigned, that names an old session") makes its head commit before the pull request is opened. Made after, S-036 finds no commit it was opened at and never looks at the session its words name, so the case tests nothing. With the mend it goes wrong without the rule at 7 of the 8 places it can be made at, and it must: on the small project, and at 3 at least of Service-Desk 625 and 1012 and Model-Lab 85 and 129.
@@ -111,11 +113,11 @@ Run on 28 and 29 December 2026, on the desk's code before the build (src/ of f79
 
 | Checks | A right stand-in | Faulty ones |
 | --- | --- | --- |
-| s038-newer | 59 of 59, and the 5 new ones | `ignore` 24 red, and 3 of the 5; `guards` 9 red; `old` 59 red; `none` red wherever a share is asked |
+| s038-newer | 69 of 69 | `ignore` 24 of the first 59 red, 3 of the next 5, and the merge case (the four `q` cases can't show here); `guards` 9 red; `old` 59 red; `none` red wherever a share is asked |
 | s038-maker | 19 of 20 in one run; the last, mended in the stand-in, passes alone | each of 16 caught |
-| s038-door | 85 of 86. The red one is "goes wrong: an open pull request, its head unsigned…": this stand-in draws a new row from the full reading, so it can't get one wrong | each of 13 caught, and `forgetful` (the plants show nothing) |
+| s038-door | 94 of 95. The red one is "goes wrong: an open pull request, its head unsigned…": this stand-in draws a new row from the full reading, so it can't get one wrong | each of 13 caught, `forgetful` (the plants and the `q` cases show nothing) and `untold-touch` (a step called untouched that reads otherwise) |
 | s038-page | 22 of 23, twice, each in one run | each of 11 caught, and nothing else red |
-| s038-trial | all, on real history too | each of 7 caught |
+| s038-trial | all, on real history too | each of 9 caught |
 | s038-real | all three checks in the two smaller projects, and the first in Service-Desk; the rest runs out of time, as the stand-in is slow on its size. Model-Lab at 40, both cases | `forgetful` caught in both; the others not tried |
 
 s038-page's 23rd, the step put right, is red by design with this stand-in. **"The old records fail to come"** was red for a while: the stand-in took a refusal for the records' arrival and stopped drawing the words. The check was right.
@@ -128,9 +130,11 @@ s038-share ends at once today, as it should: "the maker cut nothing". s038-measu
 
 ## Owed
 
+- **A step that is gone stays on the finished page.** Seen on today's desk with the merge case: a spec's frozen step, gone from the full reading, still stands at its old address and date once everything is read and the grey is off. With no published list, or one cut from the new main, it is right. The case holds only that neither step is confirmed early, against a reading with no list. Nothing here holds the finished page to it; that wants a ruling.
 - **That our own cases bite.** The 9 in s038-bites.mjs are each like one that bit in the trial, but on our small project only the Builder's code can show it. One that doesn't bite on the first run comes back to the Check author. The first list held 16; those the trial shows not to bite, or has no like of, are out.
 - **That the planted faults show.** The trial's audit planted three and its cases saw none. The checks now plant them on every run, with `--forget`, and must go red. For the first two that is AC5's own test, each step from its notes alone. For the third, a changed file's former words, it is one case: a finished plan, not here, drops a pull request as its sprint. The full reading does change a recent step's row there. That each plant shows is seen only with the Builder's code; one that doesn't comes back to the Check author, and its rule is unguarded till then.
-- **Kinds of key no case shows to be needed:** `l`, `ph`, `bh`, `in`, `be`, `has`, `*`, `q` and `fz`. Each has its reason in writing (s038-kinds.mjs says where). `*` is kept as the safe answer and is untried: no list in the trials has a step that asks it. `q` and `fz` do show when each step is built from its notes alone, and s038-door and s038-real ask that wherever a step has them.
+- **Kinds of key no case shows to be needed:** `l`, `ph`, `bh`, `in`, `be`, `has`, `*` and `fz`. Each has its reason in writing (s038-kinds.mjs says where). `*` is kept as the safe answer and is untried: no list in the trials has a step that asks it. `fz` does show when each step is built from its notes alone, and s038-door and s038-real ask that wherever a step has it. `q` is needed: without it a decision nothing newer touches reads otherwise in full (_audit-round2.md). Four cases in s038-door hold that, one of them the audit's own; its row looks the same, only its links change, so the page's checks can't see it.
+- **Main's own line can move:** a merge whose first parent is a branch takes the commit that froze a spec off it, and the spec's step goes from the full reading. One case has that; the step must stay grey.
 - **Rulings made from the ledger stay grey till the full check,** in the third project: the phone never has the ledger. AC2's limit of 1 in 20 is met there now, by the letter; these checks don't show the rest.
 - **The job's red end** (AC5), after the upload and on each later run: it is a change to the three workflow files, which goes to the owner. The check is written when that change is there.
 - **The four sets of 30 points and the reader's own time:** the trial's harness runs these; nothing here does.

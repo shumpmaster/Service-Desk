@@ -236,6 +236,9 @@ export const NEVER = [
   "key fz: a draft is frozen and thawed in one push, with other words",
 ];
 // Can't be made on the small project, for want of what they change: there the program says so, { none: true }.
+// Never went wrong, for a project without decisions/ checks no such step early; but without `q` one the notes call untouched reads
+// otherwise in full, at the third project (_audit-round2.md, its point 55).
+export const UNTOUCHED = NEVER.filter((n) => n.startsWith('key q: ')).map((n) => [n, 'q', 'PO ']);
 export const NONE = [
   "a commit that names the spec left out for its size",
   "an old file deleted long ago added again",

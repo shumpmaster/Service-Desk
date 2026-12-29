@@ -17,10 +17,11 @@ const only = process.env.S038_CASE || '';
 const CUT = Date.parse('2026-12-06T17:42:00Z');
 export async function run(c) {
   const { s: was, set } = await base(c.story); const s = copy(was); const x = c.newer(s); const at = { ...(c.at ? { at: c.at } : {}) };
-  const end = await truth(s, set, at); isCut(set);
+  const end = await truth(s, set, at); isCut(set); let bare = null; if (c.gone) { const d = await open(s, null, at); bare = await whole(d); close(); } // read with no list at all: with one, the desk keeps a step that is gone (README.md, "Owed")
+  const gone = c.gone ? set.open('list').built.value.events.map((e) => e.id).filter(c.gone) : [];
   const when = new Map(set.open('list').built.value.events.map((e) => [e.id, Date.parse(e.recorded_at) || Date.parse(e.occurred_at)])); const recent = (r) => !when.has(r.id) || when.get(r.id) >= CUT;
-  const d = await open(s, set, { hold: ['reads'], ...at }); await newest(d, { sure: !c.all && !!c.most }); const mid = rowsOf(d); if (standin) confirm(mid, end, recent, { all: c.all, stays: c.stays ? c.stays(s, x) : undefined }); const said = d.text(); assert.ok(grey(d), 'the setting: the old records are held back, and nothing is greyed'); d.go(); const last = await whole(d); const errors = d.app.errors || []; close();
-  return { s, x, set, end, mid, last, said, recent, errors };
+  const d = await open(s, set, { hold: ['reads'], ...at }); await newest(d, { sure: !c.all && !!c.most }); const mid = rowsOf(d); if (standin) confirm(mid, end, recent, { all: c.all, stays: c.stays ? c.stays(s, x) : c.gone ? (id) => gone.includes(id) : undefined }); const said = d.text(); assert.ok(grey(d), 'the setting: the old records are held back, and nothing is greyed'); d.go(); const last = await whole(d); const errors = d.app.errors || []; close();
+  return { s, x, set, bare, gone, end, mid, last, said, recent, errors };
 }
 describe('S-038 J2, something newer', { concurrency: 1 }, () => {
   for (const c of CASES.filter((y) => y.name.includes(only))) test(`J2: ${c.name}`, { timeout: 300000 }, async (t) => {
@@ -29,6 +30,7 @@ describe('S-038 J2, something newer', { concurrency: 1 }, () => {
     assert.deepEqual(ok.filter((x) => !r.recent(x)).map((x) => x.id), [], 'steps from before the newest two weeks');
     if (c.all) { assert.equal(ok.length, 0, `every step should stay grey: ${ok.length} have lost it, ${ok[0] && ok[0].id} first`); assert.doesNotMatch(r.said, FIRST, 'it says the newest steps are checked'); return; }
     if (c.stays) { const f = c.stays(r.s, r.x); const l = [...r.end.keys()].filter(f); assert.ok(l.length, 'the setting: the full reading has no such step'); assert.deepEqual(ok.filter((x) => f(x.id)).map((x) => x.id), [], 'must stay grey'); }
+    if (c.gone) { assert.ok(r.gone.length > 1 && r.gone.every((id) => !r.bare.has(id)), 'the setting: the list has both of the spec\'s steps, and a reading with no list neither'); assert.deepEqual(r.gone.filter((id) => !r.mid.has(id)), [], 'must stay, in grey, while the rest is checked'); assert.deepEqual(ok.filter((x) => r.gone.includes(x.id)).map((x) => x.id), [], 'gone from the full reading, and confirmed'); }
     const share = near.length ? ok.filter(r.recent).length / near.length : 0; if (c.most) assert.ok(share >= 0.9, `${Math.round(share * 100)}% of the newest two weeks' steps confirmed, not 9 in 10`); else if (c.frees !== false) assert.ok(share >= 0.5, `${Math.round(share * 100)}% of the newest two weeks' steps confirmed, not half`);
   });
 });

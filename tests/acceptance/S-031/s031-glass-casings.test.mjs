@@ -1,5 +1,5 @@
 // S-031 AC4's casings: a drawing of their own just under the map's, in the card's solid colour, hidden from VoiceOver,
-// without a word, wider than what lies over them by 2.5 px a side (3 for the arrow and the dashed edge), and moving with
+// without a word, wider than what lies over them by 2.5 px a side (3 for the read step's ring, S-049 AC3, in the arrow's place, and the dashed edge), and moving with
 // the map to the pixel. A name's casing goes with the name, over the lines. Check author, from specs/S-031.md (frozen 2026-12-24), before any work exists.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

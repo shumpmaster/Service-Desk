@@ -1,0 +1,66 @@
+2026-12-28T22:13:20.438Z done points sd 417 1144
+2026-12-28T22:17:04.747Z done points sd 1151 1158
+2026-12-28T22:18:07.848Z done points sd 237 242 267 270 297 303 308
+2026-12-28T22:20:11.562Z done points sd 327 337 357 377 387 399 409
+2026-12-28T22:23:09.862Z done points sd 427 447 457 478 483 508 521
+2026-12-28T22:25:45.539Z done points sd 538 552 564 568 585 598 608
+2026-12-28T22:28:05.495Z done points sd 628 639 654 658 688 693 702
+2026-12-28T22:30:41.435Z done points sd 718 734 748 754 778 781 796
+2026-12-28T22:33:52.073Z done points sd 808 827 838 841 862 868 899
+2026-12-28T22:36:50.830Z done points sd 906 920 929 940 957 959 963
+2026-12-28T22:38:45.960Z done points sd 964 970 971 976 977 978 983
+2026-12-28T22:40:39.246Z done points sd 984 985 989 991 992 995 998
+2026-12-28T22:42:22.318Z done points sd 999 1002 1005 1006 1008 1011 1012
+2026-12-28T22:44:12.762Z done points sd 1014 1018 1019 1021 1025 1026 1027
+2026-12-28T22:46:12.187Z done points sd 1032 1033 1034 1039 1040 1045 1046
+2026-12-28T22:48:20.901Z done points sd 1047 1049 1052 1053 1054 1059 1061
+2026-12-28T22:52:02.248Z done points sd 1065 1066 1067 1068 1069 1070 1071
+2026-12-28T22:55:39.504Z done points sd 1072 1073 1074 1075 1078 1079 1081
+2026-12-28T22:58:26.809Z done points sd 1082 1083 1084 1085 1086 1087 1089
+2026-12-28T23:01:40.811Z done points sd 1090 1091 1093 1096 1097 1098 1099
+2026-12-28T23:05:42.623Z done points sd 1100 1102 1103 1104 1106 1107 1108
+2026-12-28T23:11:34.493Z done points sd 1109 1110 1111 1113 1116 1118 1119
+2026-12-28T23:18:15.356Z done points sd 1120 1121 1123 1124 1125 1126 1127
+2026-12-28T23:23:37.356Z done points sd 1128 1129 1130 1134 1136 1137 1138
+2026-12-28T23:30:17.207Z done points sd 1139 1140 1141 1142 1147 1152 1153
+2026-12-28T23:32:11.769Z done points sd 1154 1160
+2026-12-28T23:33:52.629Z done points ml 60 62 64 65 67 69 70 71 72 73 74 76 77 78 79 80 81 82 84 85 86 87 89 91 93
+2026-12-28T23:35:26.513Z done points ml 94 96 98 100 103 105 107 108 109 110 112 114 115 116 117 118 119 121 122 123 124 125 127 129
+2026-12-28T23:36:17.923Z done points po 7 9 11 13 14 15 16 17 18 19 20 21 22 24 25 26 27 28 29 30 31 32 33 34 36
+2026-12-28T23:37:39.522Z done points po 38 40 42 44 45 46 47 48 49 50 51 53 55 56 57 58 59 60 61 62 63 64 65 67 69
+2026-12-28T23:37:44.256Z done points po 71
+2026-12-28T23:37:44.264Z the old thirty, 1 ahead: 30 points, middle 98.12%, lowest 0.0%, under half 0, under half by a record over 800 KB 1 (417)
+2026-12-28T23:37:44.264Z the old thirty, 5 ahead: 30 points, middle 96.57%, lowest 0.0%, under half 0, under half by a record over 800 KB 4 (417 297 357 387)
+2026-12-28T23:37:44.264Z the old thirty, 17 ahead: 30 points, middle 95.91%, lowest 0.0%, under half 0, under half by a record over 800 KB 5 (417 297 327 357 387) [told only]
+2026-12-28T23:37:44.264Z the old thirty, 50 ahead: 30 points, middle 92.15%, lowest 0.0%, under half 0, under half by a record over 800 KB 7 (417 267 297 327 357 387 1109) [told only]
+2026-12-28T23:37:44.264Z RULE-3's fresh thirty, 1 ahead: 30 points, middle 97.32%, lowest 89.7%, under half 0, under half by a record over 800 KB 0
+2026-12-28T23:37:44.264Z RULE-3's fresh thirty, 5 ahead: 30 points, middle 96.41%, lowest 0.0%, under half 0, under half by a record over 800 KB 3 (377 409 427)
+2026-12-28T23:37:44.264Z RULE-3's fresh thirty, 17 ahead: 30 points, middle 96.23%, lowest 0.0%, under half 0, under half by a record over 800 KB 4 (377 399 409 427) [told only]
+2026-12-28T23:37:44.264Z RULE-3's fresh thirty, 50 ahead: 30 points, middle 91.04%, lowest 0.0%, under half 0, under half by a record over 800 KB 9 (242 270 303 308 337 377 399 409 427) [told only]
+2026-12-28T23:37:44.264Z since 1 December, 1 ahead: 30 points, middle 98.85%, lowest 89.2%, under half 0, under half by a record over 800 KB 0
+2026-12-28T23:37:44.264Z since 1 December, 5 ahead: 30 points, middle 96.76%, lowest 0.0%, under half 0, under half by a record over 800 KB 1 (1154)
+2026-12-28T23:37:44.264Z since 1 December, 17 ahead: 30 points, middle 96.53%, lowest 0.0%, under half 1 (1123 47.9%), under half by a record over 800 KB 1 (1142) [told only]
+2026-12-28T23:37:44.264Z newly drawn, 1 ahead: 30 points, middle 97.95%, lowest 50.5%, under half 0, under half by a record over 800 KB 0
+2026-12-28T23:37:44.264Z   of those, after the 1,160th push: 1160 94.7%; the other 29: middle 98.07%
+2026-12-28T23:37:44.264Z newly drawn, 5 ahead: 30 points, middle 95.91%, lowest 0.0%, under half 0, under half by a record over 800 KB 2 (1152 1153)
+2026-12-28T23:37:44.264Z   of those, after the 1,160th push: 1160 89.7%; the other 29: middle 95.93%
+2026-12-28T23:37:44.264Z newly drawn, 17 ahead: 27 points, middle 95.60%, lowest 0.0%, under half 6 (1119 47.0%; 1121 45.5%; 1124 47.4%; 1125 48.5%; 1126 49.3%; 1128 48.6%), under half by a record over 800 KB 2 (1139 1141) [told only]
+2026-12-28T23:37:44.264Z newly drawn, 50 ahead: 17 points, middle 78.35%, lowest 0.0%, under half 0, under half by a record over 800 KB 3 (1107 1108 1111) [told only]
+2026-12-28T23:37:44.264Z ml, 1 ahead: 30 points, middle 27.14%, lowest 1.7%, under half 24 (74 24.2%; 77 30.5%; 79 22.2%; 81 23.3%; 84 27.4%; 86 29.3%; 89 25.9%; 91 23.3%; 93 26.9%; 96 28.7%; 98 29.6%; 100 32.0%; 103 26.9%; 105 26.5%; 108 25.0%; 110 25.3%; 112 26.1%; 115 25.3%; 117 30.6%; 119 30.7%; 122 1.7%; 124 2.4%; 127 4.3%; 129 47.7%), under half by a record over 800 KB 0 [told only]
+2026-12-28T23:37:44.264Z ml, 5 ahead: 30 points, middle 30.64%, lowest 1.8%, under half 24 (73 29.1%; 76 30.9%; 78 23.7%; 80 27.3%; 82 29.0%; 85 30.4%; 87 31.5%; 89 29.6%; 91 25.2%; 94 28.4%; 96 32.0%; 98 32.6%; 100 35.0%; 103 34.5%; 105 33.6%; 107 25.4%; 109 27.1%; 112 29.0%; 114 29.7%; 116 32.6%; 118 34.0%; 121 1.8%; 123 5.4%; 125 7.7%), under half by a record over 800 KB 0 [told only]
+2026-12-28T23:37:44.264Z po, 1 ahead: 30 points, middle 32.95%, lowest 3.6%, under half 20 (7 20.6%; 18 7.7%; 20 6.5%; 22 10.6%; 25 16.2%; 27 32.7%; 29 33.2%; 31 47.4%; 33 46.8%; 36 3.6%; 38 8.5%; 40 39.1%; 42 37.9%; 51 10.3%; 53 8.8%; 56 17.2%; 58 20.7%; 60 12.7%; 67 32.4%; 69 19.7%), under half by a record over 800 KB 0 [told only]
+2026-12-28T23:37:44.264Z po, 5 ahead: 30 points, middle 45.41%, lowest 12.8%, under half 17 (7 23.4%; 17 20.6%; 19 12.8%; 21 26.8%; 24 33.9%; 26 25.7%; 28 42.3%; 34 21.0%; 36 13.1%; 38 15.1%; 40 45.0%; 50 46.5%; 53 23.3%; 55 27.8%; 57 26.4%; 59 27.4%; 67 45.8%), under half by a record over 800 KB 0 [told only]
+2026-12-28T23:39:40.704Z done made-up sd 48
+2026-12-28T23:42:56.774Z done cases sd 237
+2026-12-28T23:48:58.464Z done cases sd 334
+2026-12-29T00:00:52.240Z done cases sd 431
+2026-12-29T00:12:56.805Z done cases sd 528
+2026-12-29T00:27:36.318Z done cases sd 625
+2026-12-29T00:40:30.782Z done cases sd 721
+2026-12-29T00:52:15.297Z done cases sd 818
+2026-12-29T01:06:46.043Z done cases sd 915
+2026-12-29T01:09:23.434Z done cases ml 70
+2026-12-29T01:12:52.556Z done cases ml 100
+2026-12-29T01:14:14.391Z done cases po 8
+2026-12-29T01:17:13.075Z done cases po 40
+2026-12-29T01:21:29.239Z whole

@@ -1,12 +1,9 @@
-/* The timeline's base stylesheet (S-020: AC17; M7). Every value is the frozen design's: the colour, shadow, space,
-   radius and size tokens are docs/design/library/tokens.json's, light and dark, copied as they are; the shapes of the
-   tab bar, the round button, the top button, the text button and the can't-read block are the library's
-   (docs/design/library/components/bundle.css: .dk-tabbar, .dk-tab, .dk-round, .dk-circ, TextButton, .dk-npcant) and
-   their places the v56 mockup's (docs/design/mockups/timeline-v56-craft.html). The text is the phone's own font, the
-   system font stack (the owner's ruling 2A, decisions/questions/P-005-freeze.md). Everything here is under .tl (and
-   html.tl-page while a timeline place shows), so no core screen changes; timeline.js adds this sheet to the page the
-   first time a timeline place is drawn, so index.html is unchanged. Nothing is wider than the screen at 360 and
-   414 CSS pixels; every control is at least 44 by 44. */
+/* The timeline's base stylesheet (S-020: AC17; M7). Every value is the frozen design's: the tokens are
+   docs/design/library/tokens.json's, light and dark, copied as they are; the shapes are the library's
+   (docs/design/library/components/bundle.css) and their places the v56 mockup's. The text is the phone's own font (the
+   owner's ruling 2A, decisions/questions/P-005-freeze.md). Everything is under .tl (and html.tl-page while a timeline
+   place shows), so no core screen changes. Nothing is wider than the screen at 360 and 414 CSS pixels; every control is
+   at least 44 by 44. */
 
 html.tl-page, .tl {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; --space-2: 2px; --space-4: 4px;
@@ -163,10 +160,7 @@ html.tl-page .tl a.tl-textbtn { display: inline-flex; align-items: center; min-h
   .tl-tab:active, .tl-round:active, .tl-circ:active { transform: scale(.96); transition: transform 100ms cubic-bezier(.2,.8,.2,1); }
 }
 
-/* ---------- home (S-020 piece D: AC9, AC14, AC15, AC16, AC18, AC54), as the library draws it: HomeHeader (.dk-hh),
-   PriorityList (.dk-prl), WaitGroup (.dk-wgroup, .dk-prow, .dk-strip, .dk-badge), PhaseSeries (.dk-ps, .dk-psw),
-   WaitTime (.dk-wait), ProjectStates (.dk-npcalm, .dk-npquiet, .dk-npcant.home, .dk-npbtn) and the banners
-   (the v56 mockup's .banner), each under .tl ---------- */
+/* ---------- home (S-020 piece D: AC9, AC14 to AC16, AC18, AC54), each part under .tl ---------- */
 .tl-home { display: block; }
 /* HomeHeader: a full-width glass band from the top of the screen to a hairline under the title, the glow behind it */
 .tl-hh { position: relative; margin: calc(-1 * (var(--safe-top) + 6px)) 0 0; padding: calc(var(--safe-top) + 20px) 20px 18px; overflow: hidden;
@@ -324,11 +318,7 @@ html.tl-page .tl .tl-npbtn.main { color: var(--ink-button-text); background: var
   .tl-hh { background: var(--surface-band); }
 }
 
-/* ---------- a project's page (S-020 piece 10: AC11, AC12, AC14, AC47, AC49, J3, J15), as the library draws it: TopPills
-   (.dk-pill, 38 high, the floating glass), LevelRails (PHASE 22 bold, MILESTONE 17 semibold with its label and number on a
-   small line above, SPRINT 15 semibold; an event's number on a small line, its title 15, its details 13), PlainTitle's
-   code in grey, RolledUp's grey capsule, ProjectStates' being-read and can't-read states, FixedCentre's pointer and wash,
-   AtWork's row (the moving dot, an empty ring when idle) and SessionList's sheet (BottomSheet's shape), each under .tl ---------- */
+/* ---------- a project's page (S-020 piece 10; sizes: S-035; folding: S-049), each part under .tl ---------- */
 .tl-pp { display: block; padding: 0 var(--space-16) 8px; }
 .tl-pp .code { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 /* TopPills: the project's pill and the phase pill, glass, 38 high; each opens its menu (radius 28) */
@@ -412,14 +402,41 @@ html.tl-page .tl .tl-earlier { display: flex; align-items: center; gap: 8px; min
 .tl-lv .hd .tl-what { flex-basis: 100%; }
 .tl-what .code { font-size: 12px; }
 .tl-lv .cnt { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
-.tl-lv .cv { width: 12px; height: 12px; margin-left: auto; color: var(--text-3); align-self: center; }
-.tl-lv[open] > summary .cv { transform: rotate(180deg); }
+/* S-049 AC4 */
+.tl-lv > .hd { position: relative; padding-left: 38px; }
+.tl .tl-lv .rb { position: absolute; left: 0; top: calc(50% - 14px); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--fill); color: var(--text-1); }
+.tl-lv button.rb::after { content: ""; position: absolute; inset: -8px; }
+.tl-lv .rb .i, .tl-fbar .i { width: 13px; height: 13px; }
+.tl-lv.phase > .hd > .ph { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+/* AC5 */
+.tl-lv.fd > .hd { flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: stretch; min-height: 58px; border-bottom: 1px solid var(--separator); }
+.tl-lv:not(.fd) + .tl-lv.fd > .hd, .tl-phw + .tl-lv.fd > .hd { border-top: 1px solid var(--separator); }
+.tl-lv.phase.fd > .hd > .ph { display: block; }
+.tl-lv .fa, .tl-fbar b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-lv .t .code { font: inherit; font-weight: 400; white-space: inherit; }
+.tl-lv .fb { position: relative; display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; overflow: hidden; font: 400 13px/18px var(--font-sans); color: var(--text-2); }
+.tl-lv .fw { display: grid; align-items: start; }
+.tl-lv .fw > * { grid-area: 1 / 1; }
+.tl-lv .gh { visibility: hidden; }
+.tl-lv .gh > ::after { content: attr(data-w); }
+.tl-lv .fb > :not(.w, .w + *)::before { content: "·"; position: absolute; margin-left: -9px; font-weight: 400; color: var(--text-2); }
+.tl-lv .fb b { font-weight: 600; color: var(--text-1); }
+.tl-lv .fb b.ok { color: var(--status-ok-tag); }
+.tl-lv .fb .w { margin-right: -9px; padding: 1px 8px; border-radius: 9px; font-weight: 600; color: var(--status-wait-tag); background: var(--status-wait-tag-bg); }
+.tl-lv .fb .w::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: var(--status-wait-dot); }
+/* AC8 */
+.tl-fbar { position: absolute; top: 100%; left: 0; right: 0; display: flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 44px; padding: 0 52px 0 30px; background: var(--surface); border-bottom: 1px solid var(--separator); font: 400 16px/21px var(--font-sans); color: var(--text-1); }
+.tl-fbar.off { visibility: hidden; }
+.tl-fbar b { flex: 1; font-weight: 600; }
+.tl .tl-fbar button { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 44px; min-height: 44px; margin-bottom: -1px; padding: 0 8px; font: 600 15px/20px var(--font-sans); color: var(--accent-text); }
 .tl-phw { margin: 6px 0 10px; font: 400 13px/18px var(--font-sans); color: var(--text-2); text-wrap: pretty; }
 .tl-phw b { color: var(--text-1); font-weight: 600; }
 .tl-lv.phase > .hd { border-bottom: 1px solid var(--separator); }
 /* a section's name stands above any step's title and any card's heading in it (S-035 AC3) */
 .tl-lv.phase > .hd .t { font: 700 28px/34px var(--font-sans); color: var(--text-1); }
 .tl-lv:is(.milestone, .sprint) > .hd .t { font: 600 20px/25px var(--font-sans); color: var(--text-1); }
+.tl-lv.phase.fd > .hd .t { font: 700 22px/28px var(--font-sans); }
+.tl-lv:is(.milestone, .sprint).fd > .hd .t { font: 600 17px/22px var(--font-sans); }
 .tl-lv.sprint { border-left: 3px solid var(--status-ok-arc); padding-left: 10px; margin-left: 4px; }
 .tl-lv .kids { display: flex; flex-direction: column; gap: 2px; padding-left: 10px; border-left: 2px solid var(--groove); margin-left: 4px; }
 .tl-lv .tl-ktag { align-self: center; }
@@ -605,12 +622,9 @@ html.tl-page .tl a.tl-sheet-close { position: absolute; top: 10px; right: 12px; 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .tl-menu, .tl-sheet { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
 }
-/* Piece 12 (S-020: AC13, AC51, AC53, AC57): the sheets (KindSheet, DecodedCard, CheckList, SessionLink), the handover
-   card (SessionItem), the record reader (RecordReader), the Words sheet (Glossary) and home's ? (v56: .pw-qbtn, .pw-gl).
-   Tokens only; every word on its ground at 4.5:1 or better in both themes, the grounds solid (the sheet's surface, the
-   reader's ground, and fill, fill-selected and the tags' washes on them): text-1 for words, and for every grey word on
-   a sheet or the reader text-2-on-field, never text-2, which is under 4.5:1 on fill in light (4.29:1); the tags' words
-   on their washes; accent-text on the ground. Every control 44 by 44. */
+/* Piece 12 (S-020: AC13, AC51, AC53, AC57): the sheets, the handover card, the record reader, the Words sheet and home's ?.
+   Tokens only, on solid grounds at 4.5:1 or better: every grey word on a sheet or the reader is text-2-on-field, never
+   text-2, which is under 4.5:1 on fill in light (4.29:1). */
 .tl-sheet .grab { display: block; width: 36px; height: 5px; margin: -8px auto 10px; border-radius: 3px; background: var(--grabber); }
 .tl-sheet .code, .tl-reader .code { font: 400 13px/18px var(--font-sans); color: var(--text-2-on-field); overflow-wrap: anywhere; }
 /* KindSheet's top: the kind's icon and word, then the one line on what the kind is */
@@ -725,7 +739,7 @@ html.tl-page .tl a.tl-bell.on { color: var(--bell-filled); }
 .tl-list > .tl-newc { margin: 0 0 var(--space-8); }
 /* on a page still being read the count greys with the rest of the list (Design 6) */
 html.tl-page .tl .tl-pp.reading .tl-list .tl-newc { color: var(--text-2); }
-.tl-lv .lv > .tl-newdot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: var(--ink-dot); }
+.tl-lv :is(.lv, .fa) > .tl-newdot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: var(--ink-dot); }
 .tl-pline .age { flex-basis: 100%; font-size: 12px; color: var(--text-2-on-field); }
 .tl-pline { flex-wrap: wrap; }
 .tl-blage { margin: 0 0 var(--space-6); font: 400 12.5px/17px var(--font-sans); color: var(--text-2-on-field); }
@@ -766,10 +780,8 @@ html.tl-page .tl .tl-more[hidden] { display: none; }
 html.tl-page .tl a.tl-bllink { display: inline-flex; align-items: center; gap: 2px; min-height: var(--size-hit); font-weight: 600; color: var(--text-1); }
 .tl-blacts { margin-top: 14px; }
 .tl .tl-blmain { display: inline-flex; align-items: center; min-height: var(--size-hit); padding: 0 18px; border-radius: 22px; background: var(--ink-button); color: var(--ink-button-text); font: 600 15px/20px var(--font-sans); }
-/* Piece 11: the map card (MapCard v39 to v56, ProjectSummary, BranchMap v37 to v56, MilestoneSelect, MapFilter,
-   BranchToggle, MapFold, FixedCentre's arrow on the map), as S-031 AC3 and AC4 have it: the one glass from the page's top
-   edge, the top row of buttons over it, the list 20 under it. The band takes no taps of its own: where a button is away, or
-   beside the slim card, what lies under it does. Tokens only. */
+/* Piece 11: the map card (S-031 AC3, AC4): one glass from the page's top edge, the buttons over it, the list 20 under it.
+   The band takes no taps of its own: where a button is away, or beside the slim card, what lies under it does. Tokens only. */
 .tl-band { position: sticky; top: 0; z-index: 15; margin: 0 calc(-1 * var(--space-16)); padding: var(--safe-top) 0 0; pointer-events: none; }
 .tl-band > * { pointer-events: auto; }
 .tl-band > .tl-pills { position: relative; z-index: 2; margin: 0; padding: var(--space-8) var(--space-16) 0; pointer-events: none; }
@@ -823,12 +835,13 @@ html.tl-page .tl .tl-mrow > a.tl-sum { flex: 1; min-width: 0; min-height: 44px; 
 .tl-bm-vp { position: relative; overflow: hidden; }
 .tl-bm-in { position: relative; width: max-content; }
 /* the casings (S-031 AC4): each line's and mark's own shape in the card's solid colour, 2.5 px wider all round, 3 the dashed
-   edge's and the arrow's, in a drawing of their own under the map's, so that no line is cut where two cross */
+   edge's and the ring's, in a drawing of their own under the map's, so that no line is cut where two cross */
 .tl-cs { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .tl-cs .g, .tl-cs .gl, .tl-cs .sel { fill: none; stroke: var(--surface); stroke-width: 7px; stroke-linecap: round; }
 .tl-cs .g.main { stroke-width: 8px; }
 .tl-cs .sel { stroke-width: 7.2px; }
 .tl-cs circle { fill: var(--surface); }
+.tl-cs .rl, .tl-bm .rl { fill: none; stroke: var(--surface); stroke-width: 8px; } .tl-cs .rl { stroke-linecap: square; }
 .tl-cs .arw { fill: var(--surface); stroke: var(--surface); stroke-width: 6px; stroke-linejoin: round; }
 .tl-cs .off { opacity: .14; } .tl-cs .c.out { opacity: .14; } .tl-cs .c.off { opacity: .08; }
 .tl-cs.plan { min-width: 100%; }
@@ -866,7 +879,12 @@ html.tl-page .tl .tl-mrow > a.tl-sum { flex: 1; min-width: 0; min-height: 44px; 
 .tl-bm-main { position: absolute; left: 8px; bottom: 0; font: 400 11px/14px var(--font-sans); color: var(--map-card-word); -webkit-text-stroke: 6px var(--surface); paint-order: stroke fill; stroke-linejoin: round; pointer-events: none; }
 .tl-bm .fl { font: 400 10px var(--font-sans); fill: var(--map-card-word); text-anchor: middle; }
 .tl-bm .fl .no { font-weight: 600; }
-.tl-bm .arw { fill: var(--accent-text); }
+/* S-049 AC1, AC3: blue on the greyed map too; nothing of it moves or fades */
+.tl-bm .rg circle { fill: none; stroke: var(--accent-text); stroke-width: 3; }
+.tl-bm .rl { stroke: var(--accent-text); stroke-width: 2px; stroke-dasharray: 4 3; }
+.tl-bm .rw rect { fill: var(--surface); stroke: var(--accent-text); stroke-width: 1.5; }
+.tl-bm .rw text { font: 600 11px var(--font-sans); fill: var(--accent-text); stroke: var(--surface); stroke-width: 6px; paint-order: stroke; text-anchor: middle; }
+.tl-bm .st.in:not(.wait, .bad, .now) .dot { fill: var(--accent-text); }
 /* MapFilter's button in the card's row, 44 square, and its panel with BranchToggle's switches. With a filter on, its words and
    the cross take the line's place, unless the desk is checking: then the row says that */
 .tl-mf { flex: none; display: flex; align-items: center; }
@@ -937,8 +955,8 @@ html.tl-page .tl .tl-mhd { position: absolute; z-index: 1; left: 50%; bottom: -2
 /* the greyed map (S-031 AC6, AC7): while the desk checks, the same drawing in greys, by colour alone, never see-through; what
    waits or failed on a lane keeps its colour, as its own row in the list does, and the words at the foot and on the folded
    card their ink. The plan's map stays grey after failed reads too. All of it is here, and nowhere else */
-.tl-pp.reading :is(.tl-bm .lb, .tl-bm .lb .cd, .tl-bm .fl, .tl-bm .arw) { fill: var(--map-line); }
-.tl-pp.reading .tl-bm .st:not(.wait, .bad) .dot { fill: var(--map-line); stroke: none; }
+.tl-pp.reading :is(.tl-bm .lb, .tl-bm .lb .cd, .tl-bm .fl) { fill: var(--map-line); }
+.tl-pp.reading .tl-bm .st:not(.wait, .bad, .in) .dot { fill: var(--map-line); stroke: none; }
 .tl-pp.reading .tl-bm .disc { fill: var(--fill); }
 .tl-pp.reading .tl-bm .st.now .disc { stroke: var(--map-line); }
 .tl-pp.reading .tl-bm .st .k { color: var(--map-line); }
@@ -956,7 +974,7 @@ html.tl-page .tl .tl-mhd { position: absolute; z-index: 1; left: 50%; bottom: -2
 /* the map card's motion, only where reduced motion is not asked for */
 @media (prefers-reduced-motion: no-preference) {
   .tl-bm-in[data-placed] { transition: transform 450ms cubic-bezier(.2, .8, .2, 1); } .tl-bm-in[data-placed] .tl-bm .win { transition: x 450ms cubic-bezier(.2, .8, .2, 1), width 450ms cubic-bezier(.2, .8, .2, 1), opacity 200ms; }
-  .tl-bm .arw, .tl-pm .arw, .tl-cs .arw { transition: transform 200ms ease-out; }
+  .tl-pm-in .arw { transition: transform 200ms ease-out; }
 }
 
 /* ---------- piece 14 (S-020 AC52): ProjectSummary's line, About this project, Ahead and its sheets (AheadSection,
@@ -1047,9 +1065,8 @@ html.tl-page .tl .tl-ah-mv { flex: none; width: var(--size-hit); height: var(--s
 .tl-ab-ph .done .m { border: 0; background: var(--status-ok-arc); }
 .tl-ab-ph .now .m { border: 0; background: var(--status-wait-dot); }
 
-/* ---------- the map card past Now (S-020 AC52: PlanAheadMap, v53 to v56; docs/design/library/components/bundle.css .dk-ahmap):
-   drawn beside the branch map and shown in its place while Ahead is at the fixed centre (tl-map.js sets `tl-ahead-on` on
-   the document). The card keeps its height: the filter button and the chip step aside but keep their room; a filter's words give the line its place back ---------- */
+/* ---------- the map card past Now (S-020 AC52): the plan's map in the branch map's place while Ahead is at the pointer
+   (`tl-ahead-on`, tl-map.js). The card keeps its height; a filter's words give the line its place back ---------- */
 .tl-pm-vp { display: none; position: relative; overflow: hidden; }
 .tl-pm-in { position: relative; }
 html.tl-page.tl-ahead-on .tl-pm-vp { display: block; }

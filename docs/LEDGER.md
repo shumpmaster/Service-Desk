@@ -4011,3 +4011,106 @@ options_considered: B, the limits stay at 6.0 and 5.5 and the merge waits until 
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-28: "All recommendations proceed")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0283 — #641 is merged and on the preview: fewer slow server calls, and the plan row being read stays put
+date: 2026-12-29
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: The owner's verdict on #641 (S-047's build, the plan row's mend, two older tests changed).
+decision: "641 verdict applied and merged". PASS, merged at 01:05 UTC as 7366e81e; the preview deploy succeeded at 01:06 UTC. S-047 AC4 waits for the owner's Cloudflare pictures, two rounds on two days, the first after 01:06 UTC on 30 December, with home and all three projects opened once in a private window.
+licenses_next: S-049's build, the map's ring and folding, as the next merge
+options_considered: none; a reading
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "641 verdict applied and merged")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0284 — S-038's first steps 1 and 2 are met, and AC2's "every step carries its notes" means every step the job names
+date: 2026-12-29
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: Did the repeated trial on the joined code pass, and does AC2's opening line hold where the job can't name a step?
+decision: Yes: 0 steps confirmed wrongly at every point and in every case, all bounds held, and the audit repeated it (reviews/S-038/repeated-trial/). AC2's 1 in 20 with "everything" holds for all three projects, and the job's notes meet it. AC2's "every step carries its notes" is read as every step the job names; one it can't name, such as the third project's rulings, gets none and stays grey until the full check, as AC5 already asks and as today. The product's door must read the versions of a spec changed since the list. With larger openings about 989 of 10,000 calls stay free, not 1,109.
+licenses_next: S-038's first step 3, after S-049 is merged
+options_considered: letting a step the phone can't build stand once nothing newer touches it; that is a new rule and needs its own trial
+decided_by: chief-of-staff (L-0070)
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0285 — One set-up line of the older check of the step's panel (S-028) may change
+date: 2026-12-29
+type: ruling
+supersedes: [L-0280]
+spec: S-049
+scope: P-005
+expires: never
+asked: "Do you approve the one-line change to the older test of the step's panel (S-028)?" As told: the desk now remembers what was opened, so the check must tap the first milestone only when it is closed; everything it checks stays the same.
+decision: "Yes I do". tests/acceptance/S-028/s028-panel.test.mjs may take the one set-up line of 13406117, and nothing else. L-0280 is done: both its changes landed with #641.
+licenses_next: that line, in S-049's merge
+options_considered: No, and S-049 can't be merged as it is
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "Yes I do")
+proposed_by: check-author
+reversibility: reversible
+
+## L-0286 — "No slower" on the two slow rows is read as: the turns rule out a slowdown of more than 0.15 seconds
+date: 2026-12-29
+type: reading
+supersedes: []
+spec: S-049
+scope: P-005
+expires: never
+asked: How is L-0282's "no slower than the code before it, timed in turns on the same day" judged, when no timing can prove two codes equal?
+decision: Settled before S-049 was timed. Any slowdown the turns can show is a miss, however small. A pass needs the turns to rule out more than 0.15 s; anything else after 64 rounds is "can't tell", which is no pass, goes to the owner with its figures, and isn't run again for a better answer. A smaller slowdown could go unseen and add up, so each build's report and pull request gives the measured difference. The owner was told on 29 December and rules on it with the merge's verdict.
+licenses_next: S-049's timed run
+options_considered: 0.4 s, as the script first had it, which would have passed a build 0.3 s slower
+decided_by: chief-of-staff (L-0070)
+proposed_by: check-author
+reversibility: reversible
+
+## L-0287 — Two older checks (S-032, S-039) may change with S-049, as S-028's line may
+date: 2026-12-29
+type: ruling
+supersedes: [L-0285]
+spec: S-049
+scope: P-005
+expires: never
+asked: "Do you approve both changes: the older test of how steps load into an opened milestone (S-032), and the one line in the older test of new work arriving while you read (S-039)?"
+decision: "I approve". For S-049's merge, s032-land.test.mjs may change as in 0fdb0cac and s039-join-pushes.test.mjs as in b9abe897, and nothing else. L-0285 carries over: s028-panel.test.mjs keeps its one set-up line of 13406117.
+licenses_next: those three changes, in S-049's merge
+options_considered: No, and S-049 can't be merged as it is
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "I approve")
+proposed_by: check-author
+reversibility: reversible
+
+## L-0288 — S-049 may merge with the operating model 0.07 seconds slower; the style files' notes come out next
+date: 2026-12-29
+type: ruling
+supersedes: [L-0274]
+spec: S-049
+scope: P-005
+expires: never
+asked: "Do you accept the 0.07-second slowdown for this merge, with the saving as the very next build (A)?" As told: on a weak signal the operating model's first rows come at about 5.56 seconds instead of 5.53; by turns +0.07, anywhere from almost nothing to 0.16. The style files are sent with their written notes; leaving them out saves about 26 KB, an estimated 0.14 seconds on a weak signal.
+decision: "A". For S-049's merge alone, L-0282's "no slower" gives way for the operating model's first rows, by the measured 0.07 s. The very next small build, before S-038, sends the style files without their notes. L-0282 stands for every later build. L-0274 is done: its ring and folding are S-049 as frozen.
+licenses_next: S-049's merge as timed on b010edf4; a small plan for the style files
+options_considered: B, the saving first and then the merge, with a plan change, another review and every timing again
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "A")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0289 — The deploy's joining step may take the notes out of the style files (S-051)
+date: 2026-12-29
+type: ruling
+supersedes: [L-0149]
+scope: P-005
+expires: never
+asked: "Do you approve letting the deploy step take the notes out of the style files, with the changes to those two lines of the S-029 plan and the one line of its test (A)?" As told: the notes stay in the desk's own files; the step checks itself and stops the deploy if anything but the notes would change; it may then write seven files, not four; the gain may be only about half of the 0.14 seconds first named.
+decision: "Yes I do", so A. S-051 (draft 2, 0b195579) is frozen and built right after S-049's merge, before S-038. S-029 AC1, AC3 and J1 change as S-051 lists, and so does tests/acceptance/S-029/s029-copy.mjs:17. L-0149 is done: S-029 and S-046 are on main and stay frozen; each project's workflow change still comes to the owner.
+licenses_next: S-051's freeze, locked checks and build
+options_considered: B, the notes come out of the repository's own files
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "Yes I do")
+proposed_by: definer
+reversibility: reversible

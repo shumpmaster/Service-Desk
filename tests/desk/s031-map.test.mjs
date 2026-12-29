@@ -88,7 +88,7 @@ test('S-031 AC4: a planned milestone\'s ring is drawn in text-2 and its name in 
   const inner = all(card(model()), has('tl-bm-in'))[0].children.filter((x) => x.tag === 'svg');
   assert.ok(has('tl-cs')(inner[0]) && inner[0].attrs['aria-hidden'] === 'true' && byK('tl-branch-map')(inner[1]));
   const marks = all(inner[1], (x) => x.tag === 'g' && has('st')(x)).length;
-  assert.equal(all(inner[0], (x) => x.tag === 'circle').length, marks, 'one for every mark');
+  assert.equal(all(inner[0], (x) => x.tag === 'circle' && !has('rg')(x)).length, marks, 'one for every mark');
   assert.equal(all(inner[0], (x) => x.tag === 'text' || (x.attrs && (x.attrs.title || x.attrs['data-n']))).length, 0);
 });
 
@@ -102,7 +102,7 @@ test('S-031 AC4: a map of three rows of lanes or fewer starts 28 px lower; the g
   }
 });
 
-test('S-031 AC4: a name under its line takes the room the next lane\'s names leave, clear of the arrow', () => {
+test('S-031 AC4: a name under its line takes the room the next lane\'s names leave, clear of the ring', () => {
   const view = { left: 0, right: 360 };
   const over = { x0: 60, x1: 200, w: 100, y: 80 };
   const under = { x0: 40, x1: 340, w: 90, y: 79, under: true };
@@ -112,9 +112,9 @@ test('S-031 AC4: a name under its line takes the room the next lane\'s names lea
   assert.ok(x >= 168 || x + w <= 52, `${x} to ${x + w}: on the other's letters`);
   const [free] = placeLabels([under], view);
   assert.equal(free, 40);
-  const [clear] = placeLabels([under], { ...view, arrow: 80 });
+  const [clear] = placeLabels([under], { ...view, marks: [{ x: 80, y: 60, r: 19 }] });
   const [cx, cw] = typeof clear === 'object' ? [clear.x, clear.w] : [clear, 90];
-  assert.ok(cx >= 84 || cx + cw <= 76, `${cx} to ${cx + cw}: on the arrow at 80`);
+  assert.ok(cx >= 96 || cx + cw <= 64, `${cx} to ${cx + cw}: on the ring at 80`);
 });
 
 test('L-0197: a lower lane\'s title gives up only what the top lane\'s number needs, and nothing where both fit', () => {

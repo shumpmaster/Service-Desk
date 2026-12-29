@@ -1,0 +1,86 @@
+/early.js 361-666-684 2209
+/sandbox.css 697-999-1707 32978
+/timeline.css 698-999-1612 27957
+/app.js 698-1001-4476 412914
+/tl-build.js 699-1001-1684 31106
+/style.css 699-1000-1044 2154
+/api/ready?project=shumpmaster%2FModel-Lab&version=2&part=li 708-1549-3155 140656
+/fonts/IBMPlexSans-Regular-Latin1.woff2 4625-5091-5212 20984
+/favicon.ico 5557-5858-5867 0
+/api/ready?project=shumpmaster%2FModel-Lab&version=2&part=re 5934-6749-18228 1176382
+/api/poll 5940-7200-7908 44647
+/api/poll 6059-7455-10924 233744
+/api/poll 6062-7423-8036 30846
+/api/blobs 7967-8271-8316 2284
+a {
+  rows: 6.21,
+  app_kb: 412.91,
+  css_kb: 63.09,
+  early_html: 2.79,
+  list_kb: 140.66,
+  small_kb: 0,
+  all_kb_before: 670.96,
+  polls: 1,
+  first_css: 1612,
+  app_end: 4476,
+  list_end: 3155,
+  longBefore: 1373,
+  codeRun: 0,
+  after_app: 1715.3,
+  busy_after_app: 1373
+}
+b {
+  rows: 6.04,
+  app_kb: 413.32,
+  css_kb: 63.09,
+  early_html: 2.79,
+  list_kb: 140.66,
+  small_kb: 0,
+  all_kb_before: 671.36,
+  polls: 1,
+  first_css: 1611,
+  app_end: 4476,
+  list_end: 3161,
+  longBefore: 1282,
+  codeRun: 0,
+  after_app: 1559.2,
+  busy_after_app: 1282
+}
+c {
+  rows: 6.12,
+  app_kb: 414.19,
+  css_kb: 63.09,
+  early_html: 2.79,
+  list_kb: 140.66,
+  small_kb: 0,
+  all_kb_before: 672.23,
+  polls: 1,
+  first_css: 1611,
+  app_end: 4482,
+  list_end: 3147,
+  longBefore: 1365,
+  codeRun: 0,
+  after_app: 1641.6,
+  busy_after_app: 1365
+}
+c-nosmall {
+  rows: 6.13,
+  app_kb: 414.19,
+  css_kb: 63.09,
+  early_html: 2.79,
+  list_kb: 140.66,
+  small_kb: 0,
+  all_kb_before: 672.23,
+  polls: 1,
+  first_css: 1610,
+  app_end: 4475,
+  list_end: 3145,
+  longBefore: 1329,
+  codeRun: 0,
+  after_app: 1648.1,
+  busy_after_app: 1329
+}
+b 6.071 T 6067 long [[4492,306],[4995,347],[5349,281],[5694,363]] /api/ready?project=shumpmaster%2FModel-L 710-1560-3163 | /api/ready?project=shumpmaster%2FModel-L 6052-6868-18307 | /api/poll 6057-7326-8052
+b 6.121 T 6117 long [[4530,294],[5040,356],[5403,293],[5764,339]] /api/ready?project=shumpmaster%2FModel-L 721-1563-3178 | /api/ready?project=shumpmaster%2FModel-L 6100-6918-18354 | /api/poll 6103-7368-8066
+c 6.237 T 6233 long [[4538,319],[5052,354],[5414,301],[5777,449]] /api/ready?project=shumpmaster%2FModel-L 733-1578-3179 | /api/ready?project=shumpmaster%2FModel-L 6219-7035-18475 | /api/poll 6226-7497-8211
+c 6.12 T 6117 long [[4495,310],[4975,321],[5309,401],[5777,333]] /api/ready?project=shumpmaster%2FModel-L 706-1544-3139 | /api/ready?project=shumpmaster%2FModel-L 6102-6918-18371 | /api/poll 6109-7374-8107

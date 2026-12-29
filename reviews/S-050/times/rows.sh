@@ -1,0 +1,2 @@
+J=/dev/shm/bu47; S=/tmp/claude-0/s/833008158648/scratchpad; export S018_CLONES=$S/frozen TMPDIR=$J NODE_OPTIONS=--max-old-space-size=3000 S037_SMALL=$S/b52/small PROBE_OUT=$J/rows.jsonl PROBE_TREE=$1; cd $J/$1
+for a in "Service-Desk weak" "Service-Desk normal" "Personal-Org-Operating-Model weak" "Personal-Org-Operating-Model normal" "Model-Lab normal"; do set -- $a; echo "## $a $(uptime)"; timeout 900 node --import $J/probe.mjs tests/acceptance/S-037/s037-measure.mjs --project $1 --signal $2 --runs 5 2>&1; done; echo ROWSDONE

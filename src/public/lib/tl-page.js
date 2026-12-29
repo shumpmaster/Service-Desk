@@ -1231,6 +1231,7 @@ function sprintLines(r, m) {
 }
 
 /** A level's heading row (LevelRails): PHASE, MILESTONE or SPRINT with its number, its name and its code in grey. */
+const stated = {}; // each part's state as last said, for a folded line's height while greyed (AC5)
 /** What each phase is for, in v56's own words, under its heading (PlainTitle; timeline-v56-craft.html:8638-8641). */
 const PHASE_WORDS = {
   Discovery: 'Shape the idea: what success means, what already exists, the risks and the scope, into a brief you rule on.',
@@ -1254,7 +1255,8 @@ function waitsIn(r, m) {
 }
 /** The state the desk draws for a part, or null for none: a phase before the project's own has passed its gate, as in Ahead; a milestone's is its plan's. */
 function partState(r, m) {
-  if (r.item === 'phase') return m.phase && PHASES.indexOf(r.title) >= 0 && PHASES.indexOf(r.title) < PHASES.indexOf(m.phase.current) ? 'Gate passed' : null;
+  const at = PHASES.indexOf(r.title);
+  if (r.item === 'phase') return m.phase && at >= 0 && at < PHASES.indexOf(m.phase.current) ? 'Gate passed' : null;
   const own = r.item === 'milestone' ? list(m.plan && m.plan.milestones).find((x) => x.id === r.id) : null;
   return r.reached || (own && own.reached) ? 'Reached' : r.planned ? 'Not begun' : own ? 'In progress' : null;
 }
@@ -1275,8 +1277,9 @@ function levelNode(r, m) {
   const [evs, hid, w] = [countEvents(r), hiddenUnder(r, m), waitsIn(r, m)];
   const ms_ = phase ? r.children.filter((c) => c.item === 'milestone').length : 0;
   const waits = w ? `${w} ${w === 1 ? 'waits' : 'wait'} on you` : null;
-  const known = partState(r, m);
-  const state = reading ? null : known;
+  const state = reading ? null : partState(r, m);
+  const key = m.project + r.number;
+  if (!reading) stated[key] = state;
   const count = ms_ ? plural(ms_, 'milestone', 'milestones') : evs ? plural(evs, 'event', 'events') : null;
   const told = count || (reading ? PAGE_WORDS.checking : 'No events yet');
   const ts = open || m.head || m.more ? [] : timesIn(r); // the days, once the whole list is in
@@ -1295,7 +1298,7 @@ function levelNode(r, m) {
     // a milestone with no work of its own on record: "Not begun", or "Reached" where its plan says so (Ahead agrees)
     r.planned && state ? n('span', { class: 'tl-ktag' }, state) : null, hidden, phase ? null : n('span', { class: 'cnt' }, told), lines]
     : [n('span', { class: 'fa' }, phase ? n('span', { class: 'lv' }, fresh, 'Phase ', num) : fresh, ' ', n('span', { class: 't' }, phase ? null : [num, ' '], r.title)),
-      n('span', { class: 'fw' }, n('span', { class: 'fb' }, line(state, told)), reading ? n('span', { class: 'fb gh' }, line(known, count || 'No events yet').map((x) => x && n(x.tag, { ...x.attrs, 'data-w': textOf(x) }))) : null)];
+      n('span', { class: 'fw' }, n('span', { class: 'fb' }, line(state, told)), reading && n('span', { class: 'fb gh' }, line(stated[key], count || 'No events yet').map((x) => x && n(x.tag, { ...x.attrs, 'data-w': textOf(x) }))))];
   const says = [`${kind} ${r.number}`, r.title, waits, state, told, days, hides, fresh && 'new', ...list(lines).map((x) => x && textOf(x))].filter((x) => x).join(', ');
   const sign = icon(open ? 'down' : 'chev');
   const own = { class: `tl-lv ${r.item}${open ? '' : ' fd'}`, 'data-row': r.number, id: `row-${r.number}`, 'data-part': partId(r) };

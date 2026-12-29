@@ -1,0 +1,72 @@
+// S-049 J2, "the row held as new rows arrive": earlier steps come in above and between the parts of the list; the row being
+// read stays where it was on the screen, a heading too. Until then the first step drawn was held, which stands below every
+// heading where the newest steps belong to no milestone.
+// join-test: S-049/J2
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { numberEvents } from '../../src/lib/eventnumbers.js';
+import { addressOf, place } from '../../src/lib/tl-address.js';
+import { memoryStore } from '../../src/lib/tl-place.js';
+import { installDom } from './fake-dom.mjs';
+
+const REPO = 'acme/Desk';
+const NOW = '2026-12-10T18:00:00Z';
+const NR = 'not recorded';
+const PLAN = { 'docs/projects/P-001.md': '# P-001\n\n## 3. The plan\n- Shape it (M1) · done when it is · phase: Design\n- Build it (M2) · done when it is · phase: Build\n\n## 4. Next\n' };
+const ev = (k, over = {}) => {
+  const at = new Date(Date.parse('2026-12-01T12:00:00Z') + k * 1_800_000).toISOString().replace('.000Z', 'Z');
+  return { id: `${REPO}/commit/${String(k).padStart(40, '0')}`, project: REPO, kind: 'commit', kind_name: null, title: `Commit ${k}`, plain_title: NR,
+    outcome: NR, state: 'done', state_word: 'Done', who: 'builder', on_behalf_of: null, writer: 'agent builder', occurred_at: at, recorded_at: at, offset_known: true,
+    piece: NR, milestones: NR, session: NR, number: null, source: `https://github.com/${REPO}/commit/${k}`, links: [], reconstructed: false, supported_by: [], kept: 'kept',
+    waits_on_owner: false, follows: [], rolls_into: null, ...over };
+};
+
+test('J2: earlier steps load as the owner scrolls up or taps "Earlier": the heading being read stays where it was, and the focus is never lost', async () => {
+  const events = [...Array.from({ length: 30 }, (_, k) => ev(k + 1, { milestones: ['M1'] })), ...Array.from({ length: 150 }, (_, k) => ev(100 + k))];
+  const levels = [];
+  numberEvents(events, () => PLAN, () => [], levels);
+  const address = addressOf(place('project', { project: REPO }));
+  const dom = installDom(address);
+  try {
+    const { createTimeline } = await import(`../../src/public/timeline.js?earlier=${Date.now()}`);
+    const world = { projects: [REPO], pages: { [REPO]: { events, levels, files: PLAN, sessions: [], runsActive: [] } },
+      home: { now: NOW, openedAt: NOW, projects: [{ project: REPO, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null }], waiting: [], feed: null } };
+    const tl = createTimeline(memoryStore(), { fresh: true });
+    dom.document.body.append(tl.view(address, world).node);
+    tl.restorePlace(address);
+    const { document, window } = dom;
+    const drawn = () => document.querySelectorAll('.tl-list [data-event]').length;
+    const headings = () => [...document.querySelectorAll('.tl-list .tl-lv')];
+    const reads = () => { const e = document.querySelector('.tl-list .is-centre'); return { row: e && e.getAttribute('data-row'), top: e && Math.round(e.getBoundingClientRect().top) }; };
+    const scroll = (by) => { document.dispatch('pointerdown', { target: document.body }); window.dispatch('wheel', { deltaY: by }); window.scrollY += by; window.dispatch('scroll'); };
+    const topOf = (row) => { const e = document.querySelector(`.tl-list [data-row="${row}"]`); return e && Math.round(e.getBoundingClientRect().top); };
+    assert.ok(headings().length > 1 && headings().every((e) => !e.querySelector('[data-event]')), 'the setting: every step drawn stands below the headings');
+    // up the list by the owner's own scrolling, to the headings, until earlier steps load
+    let loads = 0;
+    for (let i = 0; i < 2000 && loads === 0; i += 1) {
+      const [{ row, top }, n] = [reads(), drawn()];
+      scroll(-20);
+      if (drawn() !== n) loads += 1;
+      if (row) assert.equal(topOf(row), top + 20, `row ${row}, being read, moved by more than the scroll as ${drawn() - n} steps came in`);
+    }
+    assert.equal(loads, 1, 'the setting: no earlier steps loaded on the way');
+    assert.match(String(reads().row), /^2/, 'the setting: a heading is at the pointer');
+    // it brings one batch for each time the owner comes to it, however slowly they scroll on there
+    const batch = drawn();
+    for (let i = 0; i < 5; i += 1) scroll(-4);
+    assert.equal(drawn(), batch, 'more steps came in with every scroll');
+    for (const by of [600, -600]) scroll(by);
+    assert.ok(drawn() > batch, 'back at the top, no more came in');
+    for (const how of ['a tap', 'the next tap']) {
+      const button = document.querySelector('[data-earlier]');
+      if (!button) break;
+      const [was, n] = [reads(), drawn()];
+      button.click();
+      assert.ok(drawn() > n, `the setting: ${how} loads earlier steps`);
+      assert.deepEqual(reads(), was, `after ${how}`);
+      assert.ok(document.activeElement !== document.body, `after ${how} the focus is on the page's body`);
+    }
+  } finally {
+    dom.restore();
+  }
+});

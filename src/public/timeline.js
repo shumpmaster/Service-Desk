@@ -1245,12 +1245,11 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const first = rows.find((x) => x.getBoundingClientRect().bottom > 0) || rows[0];
     redrawHere(first ? first.closest('[data-row]').getAttribute('data-row') : null, pressed ? '[data-later]' : null);
   };
+  let atEarlier = false; // the button for earlier steps was in view at the owner's last scroll
   const loadEarlier = (pressed = false) => {
     const repo = projectShown();
     if (!repo || loadingEarlier) return;
     loadingEarlier = true;
-    const first = document.querySelector('.tl-list [data-event]');
-    const anchor = first ? first.getAttribute('data-row') : null;
     const v = pageView(repo);
     const around = grow('earlier');
     // the rows hidden before the window are drawn first; once none is, the desk reads the main line's next page. Each
@@ -1259,18 +1258,18 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     const hiddenNow = Boolean(btn && btn.getAttribute('data-hidden') === 'yes');
     const shown = btn ? Number(btn.getAttribute('data-shown')) : NaN;
     if (!around) v.pages = Math.max(v.pages + 1, Number.isFinite(shown) ? Math.floor(shown / PAGE_SIZE) + 1 : 0);
-    const refocus = pressed || (btn && typeof btn.contains === 'function' && btn.contains(document.activeElement)) ? '[data-earlier]' : null;
+    const refocus = pressed || (btn && typeof btn.contains === 'function' && btn.contains(document.activeElement)) ? '[data-earlier], .tl-list [data-event]' : null;
     // only this read clears its own flag: another redraw (a fold opened while it reads) does not start a second read
     if (hiddenNow || !lastWorld || typeof lastWorld.earlier !== 'function') {
       loadingEarlier = false;
-      redrawHere(anchor, refocus);
+      redrawHere(null, refocus);
       return;
     }
     Promise.resolve(lastWorld.earlier(repo)).catch((err) => {
       if (typeof console !== 'undefined') console.error('timeline: reading earlier events', err);
     }).finally(() => {
       loadingEarlier = false;
-      redrawHere(anchor, refocus);
+      redrawHere(null, refocus);
     });
   };
   // ---------- landing (S-027 AC10, AC11; S-020 AC48) ----------
@@ -2075,7 +2074,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
         if (y !== deskY && shownPlace && shownPlace.page) watchMoving();
         seeRow();
         const btn = document.querySelector('[data-earlier]');
-        if (up && btn && btn.getBoundingClientRect().bottom > 0 && btn.getBoundingClientRect().top < window.innerHeight / 3) loadEarlier();
+        const near = Boolean(btn && btn.getBoundingClientRect().bottom > 0 && btn.getBoundingClientRect().top < window.innerHeight / 3);
+        if (up && near && !atEarlier) loadEarlier(); // once each time the owner comes to it: under a heading held there it stays in view
+        atEarlier = near;
         const next = document.querySelector('[data-later]');
         if (down && next && next.getBoundingClientRect().top < window.innerHeight && next.getBoundingClientRect().bottom > window.innerHeight * 2 / 3) loadLater();
         markCentre();

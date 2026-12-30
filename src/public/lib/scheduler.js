@@ -1335,7 +1335,9 @@ export function createDesk(opts) {
    */
   function comparePhase(st) {
     if (!opts.ready || !setOf(st) || !st.pageWanted || !st.head || !st.treeGot) return null;
-    st.comparing = st.comparing || compare_(st).finally(() => { st.comparing = null; });
+    const { early } = st;
+    // where a set's new records came as its last call was out, their check, which it no longer looked for, starts after it
+    st.comparing = st.comparing || compare_(st).finally(() => { st.comparing = null; if (st.early !== early && earlyDue(st)) comparePhase(st); });
     return st.comparing;
   }
   async function compare_(st) {
@@ -1380,6 +1382,7 @@ export function createDesk(opts) {
   }
   /** What a set's comparison with main still asks GitHub, before the set's records are here: main's tree at its commit, main's commits since, the branches. */
   function openingItems(st) {
+    if (!nearOf(st)) return []; // the set's own records came in while its steps were being checked: its reader asks for the rest
     const { commit } = nearOf(st);
     const o = opening(st, commit);
     const out = [];
@@ -1419,14 +1422,27 @@ export function createDesk(opts) {
     return line.filter((c) => brings(c.sha)).map((c) => ({ k: 'ledgerAt', ref: c.sha }));
   }
   const itemKey = (it) => [it.k, it.sha, it.base, it.head, it.path, it.ref, it.after, it.page].map((x) => x ?? '').join(' ');
-  /** The comparison's answers held for the set at `commit`; another set's, or an earlier opening's, are not used. */
+  /**
+   * The comparison's answers held for the set at `commit`; another set's, or an earlier opening's, are not used. Nor, once main has
+   * moved on, the branches as they were read before: they are read again (the rest is asked for by its commits, and stays true).
+   */
   function opening(st, commit) {
-    if (!st.opening || st.opening.commit !== commit) st.opening = { commit, got: new Map(), all: [] };
-    return st.opening;
+    if (!st.opening || st.opening.commit !== commit) st.opening = { commit, head: st.head, got: new Map(), all: [] };
+    const o = st.opening;
+    if (o.head !== st.head) {
+      o.head = st.head;
+      const stays = ([it]) => it.k !== 'branches';
+      for (const [it] of o.all) if (!stays([it])) o.got.delete(itemKey(it));
+      if (st.early) st.early.at = o.all.slice(0, st.early.at).filter(stays).length;
+      o.all = o.all.filter(stays);
+    }
+    return o;
   }
   async function openingCall(st, items) {
     const o = opening(st, nearOf(st).commit);
-    const into = { apply(own, answers) { let any = false; own.forEach((it, i) => { const a = answers && answers[i]; if (a) o.all.push([it, a]); if (a && a.ok) { o.got.set(itemKey(it), a); any = true; } }); into.any = any; return any; } };
+    const { head } = st;
+    // branches read while main moved on are asked for again: they count for no answer
+    const into = { apply(own, answers) { let any = false; own.forEach((it, i) => { const a = answers && answers[i]; if (a && it.k === 'branches' && st.head !== head) { any = true; return; } if (a) o.all.push([it, a]); if (a && a.ok) { o.got.set(itemKey(it), a); any = true; } }); into.any = any; return any; } };
     const pl = pullsRide(st);
     const own = items.slice(0, BLOB_BATCH - (pl ? PULLS_COST : 0));
     const { res } = await blobCall(st, missing(st), { blobs: [], history: [], compare: [], page: own, into, ...(pl ? { pulls: pl } : {}) });
@@ -1448,9 +1464,9 @@ export function createDesk(opts) {
   }
   /** The comparison's answers held, given to the set's own reader as it asks for them. */
   function takeOpening(st) {
-    const o = st.opening;
     const reader = st.page;
-    if (!o || !reader.set || o.commit !== reader.set.commit) return;
+    if (!st.opening || !reader.set || st.opening.commit !== reader.set.commit) return;
+    const o = opening(st, reader.set.commit);
     while (!reader.refused) {
       const items = reader.plan(Infinity, { cycle: st.polls, head: st.head, tree: st.tree }).filter((it) => o.got.has(itemKey(it)));
       if (!items.length) break;
@@ -2858,6 +2874,8 @@ export function createDesk(opts) {
     }
     return st.countWas === true;
   };
+  /** The same as the reads stand now, for the comparison that goes after them (S-038): what they brought may ask for one more. */
+  const allIn = (st) => { try { return !countOut(st); } catch { return false; } };
   /** Whether a project's needed records are all read, those a merge card's state is told from among them. */
   desk.recordsIn = (name) => {
     const st = states.get(name);
@@ -2959,6 +2977,8 @@ export function createDesk(opts) {
    */
   async function countPhase(st) {
     const tried = new Set();
+    let compared = !st.pageWanted; // S-038: whether the page's comparison with main has begun, and what refused it
+    let refusal = null;
     const part = () => { try { if (opts.onPart) opts.onPart(); } catch { /* the cycle's end draws it */ } };
     for (;;) {
       const left = callsLeft(st) - (st.pageWanted ? 1 : 0);
@@ -2979,7 +2999,7 @@ export function createDesk(opts) {
       if (with_) { with_.stop = sha; stop.rode = st.polls; }
       const now_ = first.slice(0, sha && !with_ ? left - 1 : left);
       if (!now_.length) return null;
-      await Promise.all(calls.filter((c) => now_.includes(c)).map(async (c) => {
+      const out = Promise.all(calls.filter((c) => now_.includes(c)).map(async (c) => {
         // what is asked for here and not had is asked for again by the reads after these, or at the next cycle
         for (const u of c.units) if (!u.needed) tried.add(`${u.key} ${JSON.stringify(u.value)}`);
         const r = await blobCall(st, need, c);
@@ -2989,7 +3009,16 @@ export function createDesk(opts) {
         if (bad && (c.needed || refused(bad)) && !failed) failed = bad;
         else if (!bad) part();
       }));
-      if (failed) return failed;
+      // S-038: every source of what waits is in, and what is asked for here only adds to it: the comparison with main starts beside
+      // these calls, once they are out, and need not wait for a set's new records (S-027 AC4: after what waits, before the rest)
+      if (!compared && setOf(st) && allIn(st)) {
+        compared = true;
+        st.compared = st.polls;
+        if (st.project.repo === STOP_REPO) readStop().catch(() => {}); // its own call first, as after these reads
+        Promise.resolve(comparePhase(st)).then((no) => { refusal = no; }, () => {});
+      }
+      await out;
+      if (failed || refusal) return failed || refusal;
       if (needed && !progress) return { ok: false, reason: 'github' };
       // which questions are held, and which of them a closed pull request answered, from what is read so far (AC77)
       noteAsking(st);
@@ -3009,7 +3038,7 @@ export function createDesk(opts) {
     } else if (st.movesLate) movesPhase(st).catch(() => {});
     // S-027 AC9, AC4: then the stop record, and the page's comparison with main and its branches, in calls of their own
     if (st.project.repo === STOP_REPO) await readStop(counting && !st.pageWanted);
-    const no = await comparePhase(st);
+    const no = st.compared === st.polls && !st.comparing ? null : await comparePhase(st); // not at once again where it was made beside the reads above
     if (no) return no;
     // S-026 AC1: the desk's own reads are placed first in each call; the page's part takes what is left of the call's 25
     // within the room above the raised floor

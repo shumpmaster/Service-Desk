@@ -1359,6 +1359,12 @@ export function createDesk(opts) {
       // its first turn goes beside the calls for the branches' further pages, which its texts needn't wait for
       if (st.early && !st.early.at && items.length && items.every((it) => it.k === 'branches')) goEarly(st).catch(() => {});
       if (!items.length || callsLeft(st) <= keep()) break;
+      // while what waits is being read, one further page of the branches goes alone; the others ride with the texts the first turn asks for
+      if (items.every((it) => it.k === 'branches' && it.after) && (setAsk(st).first || {}).cut && !(st.early && st.early.at && !st.early.busy)) {
+        const o = opening(st, nearOf(st).commit);
+        if (o.alone === st.polls) { if (!st.early || !st.early.busy) break; await st.early.busy.catch(() => {}); await Promise.resolve(); if (st.early && st.early.busy) break; continue; }
+        o.alone = st.polls;
+      }
       const got = await openingCall(st, items);
       bad = no(got);
       if (!got.ok) break;
@@ -1517,7 +1523,7 @@ export function createDesk(opts) {
     // the head of the list tells of the steps nothing newer touches; the whole of it, once here, of the rest: with the same answers
     if (st.early) endEarly(st);
     st.early = { commit: list.commit, partial, made: Date.parse(list.at), box: opts.newest(st.project.repo, { list: { commit: list.commit, built: list.value.built, turns: list.value.turns }, part: fresh, partial }), texts: fresh.keep.texts || {}, pulls: (fresh.keep.pulls || {}).list || [], branches: fresh.keep.branchCommits || {}, at: 0, want: [], of: null, said: was ? was.said : null, busy: null, drawn: Boolean(was && was.drawn) };
-    if (!st.pending) moreFill(st); else if (desk.countIn(st.project.name)) comparePhase(st);
+    if (!st.pending) moreFill(st); else comparePhase(st);
   }
   /** Nothing more is asked for it: its old records are in, and its steps stay as they were found till all is read; or, with `gone`, its rows go. */
   function endEarly(st, gone = false) {

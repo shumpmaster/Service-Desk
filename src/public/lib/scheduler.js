@@ -3912,6 +3912,7 @@ export function createPageReader({ classOf, now }) {
       for (const c of k.extra || []) if (c && isSha(c.sha)) s.extra.set(c.sha, c);
       if (k.branches && Array.isArray(k.branches.list)) Object.assign(s.branches, { list: k.branches.list, at: k.branches.at || null });
       for (const [p, b] of Object.entries(k.files || {})) if (isSha(b)) s.files.set(p, b);
+      s.orderedList = null;
       s.filesAt = isSha(k.filesAt) ? k.filesAt : null;
       for (const [b, t] of Object.entries(k.texts || {})) if (typeof t === 'string') s.texts.set(b, t);
       // a history read that failed is read again at a later open (AC3): only adding commits read are kept
@@ -4097,6 +4098,7 @@ export function createPageReader({ classOf, now }) {
       if (s.grown.has(p) && isSha(s.filesAt)) { if (!s.dirty.has(p)) s.dirty.set(p, []); s.dirty.get(p).push([s.filesAt, s.cur]); } else s.dirty.delete(p);
     }
     for (const [p, b] of next) s.files.set(p, b);
+    s.orderedList = null;
     // the ledger changed in the tree: its history is read again at the new head, and its new versions (AC7's ℓ)
     if (s.ledger.blob !== ledgerBlob) {
       if (s.ledger.histDone && ledgerBlob) Object.assign(s.ledger, { at: null, got: new Set(), last: null, histDone: false, refresh: true });
@@ -4111,9 +4113,9 @@ export function createPageReader({ classOf, now }) {
 
   /** The record files in read order, the plans and specs first. */
   function ordered() {
-    if (s.orderedAt === s.files && s.orderedN === s.files.size) return s.orderedList;
+    if (s.orderedList) return s.orderedList; // let go of wherever a file is added or taken away: their number says too little, as after a rename
     const out = [...s.files.keys()].map((p) => ({ p, k: classOf(p) })).sort((a, b) => a.k - b.k || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0)).map((x) => x.p);
-    Object.assign(s, { orderedAt: s.files, orderedN: s.files.size, orderedList: out });
+    s.orderedList = out;
     return out;
   }
 
@@ -4165,7 +4167,7 @@ export function createPageReader({ classOf, now }) {
         s.files.set(p, e.sha);
         more = true;
       }
-      if (more) bump();
+      if (more) { s.orderedList = null; bump(); }
     }
     s.filled = true;
     // the ledger: its history at the head, then each first-parent version not held

@@ -413,12 +413,14 @@ const setsHere = new Map(); // without a worker, the sets whose newest steps are
 /**
  * S-038: one set's newest steps, confirmed off the main thread as a list is built (lib/newest.js newestTurn). `start`: { list,
  * part }. Returns { turn(q): a promise of what that turn says, over() }. A worker that was ended has lost the set: it is handed
- * in again, with every answer so far; where one is silent or fails, the page does it itself, as it does a list.
+ * in again, with every answer so far; where one is silent or fails, the page does it itself, as it does a list. Of those answers, the
+ * branches read before main's head moved are let go of, as the check lets go of its own (newest.js `at`).
  */
 export function newestOf(repo, start) {
   let begun = false;
   let here = false; // no worker does it: the page does, as it builds a list
-  const all = [];
+  let all = [];
+  let head;
   const once = (q) => new Promise((done) => {
     const b = here ? null : pageBuilder();
     if (b) b.build(`newest ${repo}`, { newest: { repo, ...q } }, (d) => done(d ? d.turn : null));
@@ -426,6 +428,8 @@ export function newestOf(repo, start) {
   });
   return {
     async turn(q) {
+      if (head !== undefined && head !== q.head) all = all.filter(([it]) => it.k !== 'branches');
+      head = q.head;
       all.push(...q.answers);
       const again = { ...q, start, answers: all, tree: q.whole };
       let r = await once(begun ? q : again);

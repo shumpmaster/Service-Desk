@@ -122,12 +122,15 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
       if (shaIn(tree0, p) !== shaIn(tree, p)) { sessionDiff.push(p); if (tree.has(p)) { const t = ctx.session(p); if (typeof t === 'string') sessions[p] = t; else waits = true; } } else if (p in held.sessions) sessions[p] = held.sessions[p];
     }
     // the history of each record added, for the commit that added it, and of each spec added or changed: that one whole, where it is short
-    const adds1 = new Map(); const history1 = new Map(); const extra = [];
+    const adds1 = new Map(); const history1 = new Map(); const ends1 = new Map(); const extra = [];
     for (const [p, s] of diff) {
       const spec = pageFileClass(p) === 1; if (s === 'D' || p === LEDGER || undatedPageFile(p) || (s === 'M' && !spec)) continue;
       const one = ask({ k: 'history', path: p, sha: head, page: 1 }); if (!one) continue; const n = one.last || 1; const end = n > 1 ? ask({ k: 'history', path: p, sha: head, page: n }) : one; if (!end) continue;
       if (s === 'A' && end.oldest) { adds1.set(p, end.oldest.sha); extra.push(end.oldest); }
-      if (spec) history1.set(p, n > 2 ? null : uniq([...(one.shas || []), ...(end.shas || [])]));
+      if (!spec) continue;
+      // of one with over 200 commits the newest hundred and the oldest are read: its newer ones are among them, or it can't be told
+      const read = uniq([...(one.shas || []), ...(end.shas || [])]); history1.set(p, n > 2 ? null : read); if (n > 2) ends1.set(p, read);
+      if (n > 2 && (one.shas || []).every((x) => newShas.has(x))) { grey = 'a spec has over 100 newer commits'; return null; }
     }
     // a branch whose head the phone doesn't know is main's, or has commits of its own: compared with main. One main holds, by the list or the
     // commits here, is no branch of its own; else it is open if the new records hold it so, or if its head is newer than the list
@@ -153,11 +156,13 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     // the first commit on main's line whose text says frozen (scheduler.js factNeeds): the job's for a spec here; else, of those changed or added
     // since, the versions main got are read, oldest first. Of an old spec the job's word isn't here: its newer commits are then `unsaid`, and stay grey
     const unsaid = new Set();
-    for (const [p, h] of history1) {
+    const readOf = (p) => history1.get(p) || ends1.get(p) || [];
+    for (const p of history1.keys()) {
+      const h = readOf(p);
       if (p in held.frozen) { frozen[p] = held.frozen[p]; continue; }
       if (statusWord(files[p] || '') !== 'frozen' || tests.forget === 'freeze') continue;
-      const lines = [...new Map((h || []).filter((s) => over.has(s)).map((s) => [over.get(s).m, over.get(s).n]))].sort((a, b) => a[1] - b[1]).map(([m]) => m);
-      if (!(p in held.files) && (diff.get(p) !== 'A' || (h || []).some((s) => !over.has(s)))) { for (const s of [...(h || []), ...lines]) unsaid.add(s); continue; }
+      const lines = [...new Map(h.filter((s) => over.has(s)).map((s) => [over.get(s).m, over.get(s).n]))].sort((a, b) => a[1] - b[1]).map(([m]) => m);
+      if (!(p in held.files) && (diff.get(p) !== 'A' || h.some((s) => !over.has(s)))) { for (const s of [...h, ...lines]) unsaid.add(s); continue; }
       for (const [i, m] of lines.entries()) { const t = i === lines.length - 1 ? { text: files[p] } : then(p, m); if (!t) break; if (statusWord(t.text) === 'frozen') { frozen[p] = m; break; } }
     }
     if (want.length) return null;
@@ -169,13 +174,13 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     const put = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); }; const addsOf = new Map(); const changesOf = new Map();
     for (const p of Object.keys(files)) { const a = diff.get(p) === 'A' ? adds1.get(p) : adds0.get(p); if (a) put(addsOf, a, p); }
     for (const c of held.commits) for (const p of c.changes || []) if (p in files && !diff.has(p)) put(changesOf, c.sha, p);
-    for (const [p, h] of history1) for (const s of h || []) put(changesOf, s, p);
+    for (const p of history1.keys()) for (const s of readOf(p)) put(changesOf, s, p);
     for (const [i, x] of commits.entries()) { const { adds, changes, ...c } = x; commits[i] = { ...c, ...(addsOf.has(c.sha) ? { adds: addsOf.get(c.sha) } : {}), ...(changesOf.has(c.sha) ? { changes: changesOf.get(c.sha) } : {}) }; }
     const open = new Set(held.branches.map((b) => b.commit.sha)); const branches = off.filter((b) => open.has(b.commit.sha) || when(b.commit) > listAt); const drawn = new Set(branches.map((b) => b.name));
     // the pull requests here (the new records'), and those GitHub says changed since
     const { changed } = ctx.pulls; const was = new Set(changed.map((p) => p.number)); const pulls = [...changed, ...held.pulls.filter((p) => !was.has(p.number))].sort((a, b) => b.number - a.number);
     const form = { ...base, main: head, commits, branches, branch_commits: Object.fromEntries(branches.map((b) => [b.name, own[b.name]])), record_facts: { frozen, words }, files };
-    return { head, tree, form, files, sessions, sessionDiff, diff, bigs, adds0, adds1, history1, newer, newShas, commits: new Map(commits.map((c) => [c.sha, c])), branches, off, own, unsaid, unsure: off.filter((b) => !drawn.has(b.name)),
+    return { head, tree, form, files, sessions, sessionDiff, diff, bigs, adds0, adds1, history1, readOf, newer, newShas, commits: new Map(commits.map((c) => [c.sha, c])), branches, off, own, unsaid, unsure: off.filter((b) => !drawn.has(b.name)),
       facts: { frozen, words }, pulls, changedPulls: changed, manyPulls: Boolean(ctx.pulls.more), moved };
   }
 
@@ -186,7 +191,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     for (const c of X.newer) { changed.add(`c ${c.sha}`); put(now.get(`c ${c.sha}`)); }
     for (const [p, s] of diff) {
       changed.add(`f ${p}`); put(pathKeys(p)); if (s !== 'D' && !X.bigs.includes(p)) put(now.get(`f ${p}`)); if (p in held.files) put(former(p, held.files[p]));
-      for (const x of X.history1.get(p) || []) keys.add(`rx ${x}`);
+      for (const x of X.readOf(p)) keys.add(`rx ${x}`);
       if (/^dispatch-log\//.test(p)) {
         const split = (t) => String(t || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n'); const b = s === 'D' ? [] : split(files[p]); const a = p in held.files ? split(held.files[p]) : null;
         for (let i = 0; i < Math.max(b.length, a ? a.length : 0); i += 1) if (!a || a[i] !== b[i]) { changed.add(`l ${p}:${i + 1}`); put(b[i] && lineKeys(p, i + 1, b[i])); if (tests.forget !== 'former') put(a && a[i] && lineKeys(p, i + 1, a[i])); }

@@ -22,5 +22,8 @@ export const READS = {
   'key fz: a frozen spec is thawed and frozen again in one push, with other words': { needs: 'fz', base: (k) => row(k, { [F]: spec('frozen') }), next: (k) => row(k, { [F]: spec('draft') }, { [F]: spec('frozen', 'Other words.') }) },
   'key fz: a draft is frozen and thawed in one push, with other words': { needs: 'fz', base: (k) => row(k, { [F]: spec('draft') }), next: (k) => row(k, { [F]: spec('frozen') }, { [F]: spec('draft', 'Other words.') }) },
   "key fz: a spec frozen long ago, and not here, is changed": { needs: 'fz', base: (k) => old(k, { [F]: spec('frozen') }), next: (k) => row(k, { [F]: spec('frozen', 'Other words.') }) },
+  // GitHub gives a file's history a hundred commits a page: of this one the newest page and the oldest are read (newest.js `ends1`)
+  'key fz: an old frozen spec with over 200 commits is thawed and frozen again in one push': { needs: 'fz', base: (k) => { let p = k.w0.commit; for (let i = 1; i <= 205; i += 1) p = k.commit({ parents: [p], files: { [F]: spec('frozen', `Words, for the ${i}th time.`) }, msg: `Long before${T(LONG)}` }); return { head: k.commit({ parents: [p], at: k.w0.t + 20 * DAY, files: { 'src/later.js': '1' }, msg: `Three weeks on${T()}` }) }; },
+    next: (k) => row(k, { [F]: spec('draft') }, { [F]: spec('frozen', 'Other words.') }) },
   'key fz: a spec frozen, taken away before the list, comes back frozen': { needs: 'fz', base: (k) => row(k, { [F]: spec('frozen') }, { [F]: null }), next: (k) => row(k, { [F]: spec('frozen', 'Other words.') }) },
 };

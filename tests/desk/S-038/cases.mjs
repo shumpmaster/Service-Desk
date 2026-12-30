@@ -1,4 +1,4 @@
-// S-038 AC5: the trial's 147 made-up cases, on the desk's own code: what is newer than a list is made as real commits, a phone with
+// S-038 AC5: the trial's 147 made-up cases and those found since, on the desk's own code: what is newer than a list is made as real commits, a phone with
 // the set alone says which of the newest steps it has checked, and the whole reading says whether it was right. It judges nothing.
 //
 //   node tests/desk/S-038/cases.mjs --on made-up|history --out <file> [--clones <folder>] [--only <words of a case's name>] [--at <place>]

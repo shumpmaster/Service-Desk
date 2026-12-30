@@ -15,3 +15,12 @@ test('the newer commits of an old spec frozen again stay grey, and the others do
   const d = await open(x, set, { hold: ['reads'] }); await newest(d); const ok = checkedOf(rowsOf(d)).map((r) => r.id); close();
   assert.ok(ok.length > 20, `${ok.length} steps checked`); assert.deepEqual(ok.filter((id) => two.some((c) => id.endsWith(`/commit/${c}`))), []);
 });
+test('the same where the spec has over 200 commits, of which the newest hundred and the oldest are read; and where all of the newest hundred are newer, all stays grey', { timeout: 600000 }, async () => {
+  const s = story(); const set = isCut(await setOf(s)); const x = copy(s); const path = 'specs/S-103.md'; const was = show(x, path); const draft = was.replace(/status: frozen +frozen_at: \S+/, 'status: draft');
+  const two = [push(x, 'Change the old spec', { [path]: draft }, { m: 9 }), push(x, 'Freeze it again', { [path]: draft.replace('status: draft', 'status: frozen') }, { m: 8 })];
+  // GitHub says of its history that it has three pages: the last holds its oldest commit
+  const long = (newerAlone) => (g) => { const all = g.fetch; g.fetch = async (i, o, c) => { const u = new URL(typeof i === 'string' ? i : i.url || String(i), 'https://api.github.com'); if (!/\/commits$/.test(u.pathname) || u.searchParams.get('path') !== path) return all(i, o, c); const page = u.searchParams.get('page') || '1'; const at = new URL(u); at.searchParams.set('page', '1'); const r = await all(at.href, o, c); if (r.status !== 200) return r; const l = await r.json(); const h = new Headers(r.headers); at.searchParams.set('page', '3'); if (page === '1') h.set('link', `<${at.href}>; rel="last"`);
+    return new Response(JSON.stringify(page === '3' ? l.slice(-1) : newerAlone ? l.filter((y) => two.includes(y.sha)) : l), { status: 200, headers: h }); }; };
+  const d = await open(x, set, { hold: ['reads'], before: long(false) }); await newest(d); const ok = checkedOf(rowsOf(d)).map((r) => r.id); close(); assert.ok(ok.length > 20, `${ok.length} steps checked`); assert.deepEqual(ok.filter((id) => two.some((c) => id.endsWith(`/commit/${c}`))), []);
+  const e = await open(x, set, { hold: ['reads'], before: long(true) }); await newest(e, { sure: false, most: 40000 }); assert.equal(checkedOf(rowsOf(e)).length, 0); close();
+});

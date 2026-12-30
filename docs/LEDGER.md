@@ -4220,3 +4220,18 @@ options_considered: B, the same limits with the trial's changes (about 1 s soone
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Approve A")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0297 — A dashed circle marks steps still being checked; S-038 merges without the year's 30 seconds
+date: 2026-12-30
+type: ruling
+supersedes: [L-0261]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve both: adding the dashed circle with the new top line, and merging S-038 without the 30-second limit for a history five times as long, with the fix planned right after the "Earlier" line (A)?" Shown with the first: a picture, light and dark, of a commit still being checked beside a checked one, as built and with the circle. As told: the circle stands left of the time, only while some steps are checked and others aren't; the top line's second sentence becomes "Those with a dashed circle are still being checked." Told with the second: in one valid opening on a weak signal the first of the head's newest steps was checked at about 48 s and 9 in 10 at 61 (limit 30); the fix changes the loading order and by estimate only just reaches 30. The slow grey with many branches is not part of this.
+decision: "Yes both approved". (1) The circle and the sentence go into S-038, before its merge; S-037 AC4's "Those in grey are still being checked." changes in those words only. (2) S-038 merges with S-037 AC2's and S-038 AC1's year ahead missed and recorded; the limit isn't dropped, and its fix gets a plan of its own after S-052, together with S-050. L-0261 is done, S-036 being on main: its three texts stand, and a phone without a ready-made list still leaves some steps out.
+licenses_next: a short spec with both, its checks and build; S-038's merge still comes to the owner
+options_considered: 1: as built, by grey alone. 2: B, build the fix now and hold the merge for it
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Yes both approved")
+proposed_by: design-reviewer (1); chief-of-staff (2)
+reversibility: reversible

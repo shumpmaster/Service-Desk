@@ -20,6 +20,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files | the same |
 | s038-trial.test.mjs | AC5: the trials' own 147 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
 | s038-weekly.test.mjs | AC5: the weekly report | the same |
+| s038-judge.test.mjs | the measuring's own, without a browser: which openings count, the known error, too few of them, and the turns' differences | it isn't red |
 | s038-grey.test.mjs | the measuring's own: what counts as the last grey, and a worker started from the desk's address and as slow as the page | it isn't red: it tries our tools, not the desk |
 
 ## What the Builder provides
@@ -158,6 +159,16 @@ The Builder reported them, and each was looked into anew. No limit moved.
 **Two checks of s038-early asked more than the plan does,** seen on the finished code the same day:
 - **Neither file of the new records on the release:** it also asked that the phone had asked for them. AC6 says what the owner sees then, all the grey going at once, and not whether the phone asks. That demand is gone. What is seen stays asked, and so does the cause in the device's log (AC5: it notes each opening where no step was confirmed early).
 - **One request more for each changed spec:** it was counted with the new and the old records coming as they liked. With the old ones in first, no history is needed. Now the old ones wait. It asks for at most one request for each changed spec, and no other; and that at least one was made, or nothing was tried.
+
+**Four mends in the timing tools, after the review of fdfc5ce1:**
+- **Void openings never count.** A run or a turn on code that isn't joined, without the small file, with no worker, with one that failed or never answered, with one at full speed, or with a proof outside 0.8 to 1.25 is VOID. It is left out of the medians, named, and the run ends with 1. s038-judge.mjs judges for s038-measure and s038-turns alike; s038-judge.test.mjs tries it without a browser.
+- **The known error counts against the limit.** A median within it is "NOT PROVEN", and red.
+- **Fewer than five true openings** are no proof, and red.
+- **The worker's time by the page's** stands beside the medians.
+
+Of the lesser points: `asread` counts as grey; a look that still changes within the 1.2 s of a fade adds to the known error of "all confirmed"; a thirteenth call inside the minute is red; the cases of a spec frozen again check in the full reading that it keeps its first day, and that no spec was frozen on or after the newer commits' day. **Not mended:** a grey by another name is found on steps and their folds only, not on headings or the map.
+
+**Dropped or loosened on 30 December, all in one place:** that the phone asks for the new records when they aren't there; that the newer commits stay grey where a frozen spec is thawed and frozen again; and one request for each changed spec became at most one each, at least one in all ("stay within", AC6).
 
 ## The proof
 

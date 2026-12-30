@@ -15,18 +15,20 @@ const PAGE = `<!doctype html><style>.reading{color:#999} .pale{color:#999}</styl
 <h3 id="head">A sprint</h3><div data-event="a" id="a"><b>One</b><button data-roll id="fold">2 steps folded</button></div><div data-event="b" id="b"><b>Two</b><i class="d" id="dot"></i></div>
 </div><div class="tl-work" id="work">At work now <i class="d reading"></i> Checking Service-Desk…</div></div>`;
 const run = async (js, { late = null } = {}) => {
-  const p = await (await browser()).newPage(); try { await p.setContent(PAGE); await p.evaluate(greys); await p.evaluate(ending); await p.evaluate(js); await p.evaluate(() => { window.t = {}; const end = window.__s038Ending(window.t); window.from = Date.now(); setInterval(() => end(!window.__s038Greys().length && !window.__s038Marked()), 50); }); if (late) await p.evaluate(late); await sleep(6500); return await p.evaluate(() => ({ all: window.t.all ? window.t.all - window.from : null, late: window.t.late || [], work: window.t.work })); } finally { await p.close(); }
+  const p = await (await browser()).newPage(); try { await p.setContent(PAGE); await p.evaluate(greys); await p.evaluate(ending); await p.evaluate(js); await p.evaluate(() => { window.t = {}; const end = window.__s038Ending(window.t); window.from = Date.now(); setInterval(() => end(!window.__s038Greys().length && !window.__s038Marked()), 50); }); if (late) await p.evaluate(late); await sleep(6500); return await p.evaluate(() => ({ all: window.t.all ? window.t.all - window.from : null, late: window.t.late || [], fade: window.t.fade || 0, work: window.t.work })); } finally { await p.close(); }
 };
 test('AC1: the dot in "At work now" doesn\'t keep the list from being all confirmed', { timeout: 60000 }, async () => { const r = await run(() => {}); assert.ok(r.all !== null && r.all < 500, `the end: ${r.all} ms`); assert.deepEqual(r.late, []); assert.equal(r.work, true, 'the record says that it was still being read'); });
 for (const [what, js] of Object.entries({
   'a grey step': () => document.querySelector('#a').classList.add('reading'), 'the grey line of folded steps': () => document.querySelector('#fold').classList.add('reading'), 'a grey dot in a step, of the same class as the one in "At work now"': () => document.querySelector('#dot').classList.add('reading'),
-  'a grey heading': () => document.querySelector('#head').classList.add('reading'), 'a grey mark of the map': () => document.querySelector('#mark').classList.add('reading'), 'the whole page grey': () => document.querySelector('[data-k="tl-page"]').classList.add('reading'),
+  'a step that stays grey as GitHub couldn\'t be read': () => document.querySelector('#a').classList.add('asread'), 'a grey heading': () => document.querySelector('#head').classList.add('reading'), 'a grey mark of the map': () => document.querySelector('#mark').classList.add('reading'), 'the whole page grey': () => document.querySelector('[data-k="tl-page"]').classList.add('reading'),
   'a grey step drawn inside "At work now"': () => { const w = document.querySelector('#work'); w.append(document.querySelector('#b')); document.querySelector('#b').classList.add('reading'); }, 'a step still marked as one of the first': () => document.querySelector('#a').setAttribute('data-checked', ''),
 })) test(`AC1: ${what} keeps the end from being taken`, { timeout: 60000 }, async () => assert.equal((await run(js)).all, null));
 for (const [what, id] of [['a step', '#a b'], ['the line of folded steps', '#fold']]) test(`AC1: ${what} that is grey by another name than the page's own is still found: the end is when it changes`, { timeout: 60000 }, async () => {
   const r = await p2(id); assert.ok(r.all >= 1900 && r.all < 3000, `the end: ${r.all} ms, and it changed at 2000`); assert.deepEqual(r.late, ['a']);
 });
 const p2 = (id) => run(`document.querySelector('${id}').classList.add('pale')`, { late: `setTimeout(() => document.querySelector('${id}').classList.remove('pale'), 2000)` });
+
+test('AC1: a look that still changes within the fade adds to the known error of the end, by as much', { timeout: 60000 }, async () => { const r = await run("document.querySelector('#a b').classList.add('pale')", { late: "setTimeout(() => document.querySelector('#a b').classList.remove('pale'), 700)" }); assert.ok(r.all < 500 && r.fade >= 600 && r.fade <= 1200, `${r.all} ms, and ${r.fade}`); assert.deepEqual(r.late, []); });
 
 // A page with the desk's rule on scripts, and a worker that says whether it can open a packed file.
 async function site() {

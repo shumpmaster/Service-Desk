@@ -1018,6 +1018,8 @@ export function createDesk(opts) {
   const setOf = (st) => setAsk(st).first || (st.page && st.page.set) || null;
   /** S-038: the set compared with main before all its records are here: the one whose list is drawn, or its head once its new records are in. */
   const nearOf = (st) => setAsk(st).first || (st.early && setAsk(st).head) || null;
+  /** Either: the set whose page this is, its list still coming where its head and its new records are in (S-037 AC2). */
+  const anySet = (st) => nearOf(st) || setOf(st);
   const ofMain = (x) => x.k === 'list' || x.k === 'compare';
   const usable = (v) => Boolean(v && typeof v === 'object' && v.store === PAGE_STORE_VERSION && v.built && v.built.value && (opts.builtForm == null || v.built.form === opts.builtForm));
   /** Whether the page's own reading of every record waits: a set may still come, or is only half here. */
@@ -1336,7 +1338,7 @@ export function createDesk(opts) {
    * or the sign-in refused a call, else null. One at a time for a project.
    */
   function comparePhase(st) {
-    if (!opts.ready || !setOf(st) || !st.pageWanted || !st.head || !st.treeGot) return null;
+    if (!opts.ready || !anySet(st) || !st.pageWanted || !st.head || !st.treeGot) return null;
     const { early } = st;
     // where a set's new records came as its last call was out, their check, which it no longer looked for, starts after it
     st.comparing = st.comparing || compare_(st).finally(() => { st.comparing = null; if (st.early !== early && earlyDue(st)) comparePhase(st); });

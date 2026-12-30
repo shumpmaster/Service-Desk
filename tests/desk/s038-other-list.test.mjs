@@ -2,6 +2,8 @@
 // Through the desk, on the Check author's stand-ins (tests/acceptance/S-038/s038-desk.mjs, s038-story.mjs).
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { copy, push, story } from '../acceptance/S-038/s038-story.mjs';
 import { checkedOf, close, FIRST, isCut, judge, newest, open, rowsOf, SD, setOf, truth } from '../acceptance/S-038/s038-desk.mjs';
 import { putCut } from '../acceptance/S-038/s038-set.mjs';
@@ -28,4 +30,9 @@ test('a list\'s older records are gone once its steps were checked, and a newer 
   g.free(); await d.pass(3000); assert.equal(checkedOf(rowsOf(d)).length, 0, 'the first list\'s steps are shown checked on the second'); assert.ok(!FIRST.test(d.text())); assert.equal(asked, 1, 'it is compared with main once');
   cmp.free(); await newest(d, { most: 90000 }); const mid = rowsOf(d); assert.ok(checkedOf(mid).length); assert.equal(new Set(mid.keys()).size, d.rows().length, 'no step stands twice');
   assert.ok(most(d) <= 12); assert.deepEqual(judge(mid, await truth(x, set)), []);
+});
+
+test('today\'s reading began, then a list\'s head and its new records came, and GitHub gives the page nothing more to read: the desk waits, it does not spin', { timeout: 200000 }, () => {
+  // a desk that spins never lets this process's own timers run: it is opened in one of its own
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL('./S-038/spin.mjs', import.meta.url))], { encoding: 'utf8', timeout: 90000 }); assert.equal(r.signal, null, 'it span'); assert.equal(r.status, 0, r.stderr.slice(-600)); assert.match(r.stdout, /head, new records, fallback/);
 });

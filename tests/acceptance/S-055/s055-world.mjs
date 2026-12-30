@@ -19,6 +19,7 @@ export const read = (s) => s.page.evaluate(() => window.__s055()); export const 
 export const frames = (s) => s.page.evaluate(() => ({ bad: window.__s055Frames, seen: window.__s055Seen })); export const watched = (s) => s.page.evaluate(() => window.__s055Watch());
 // Opens every "Show".
 export async function unfold(s) { for (let i = 0; i < 6; i += 1) { const n = await s.page.evaluate(() => { const l = [...document.querySelectorAll('[data-k="tl-list"] [data-roll][aria-expanded="false"]')].filter((e) => e.getClientRects().length); for (const e of l) e.click(); return l.length; }); await s.page.waitForTimeout(150); if (!n) return; } }
-// Another width and size of the text, on the page as it stands. The page finds the place again by itself.
-export async function size(s, width, grow = 1) { await s.page.setViewportSize({ width, height: 844 }); await s.page.evaluate((g) => window.__s055Css('text', g === 1 ? '' : `*{-webkit-text-size-adjust:${g * 100}%!important;text-size-adjust:${g * 100}%!important}`), grow); await s.page.waitForTimeout(500); }
+// Another size of the text and then width, on the page as it stands: the page breaks a first line in two by what it measures when the width
+// changes, so the text must have its size by then. The page finds the place again by itself.
+export async function size(s, width, grow = 1) { await s.page.evaluate((g) => window.__s055Css('text', g === 1 ? '' : `*{-webkit-text-size-adjust:${g * 100}%!important;text-size-adjust:${g * 100}%!important}`), grow); await s.page.setViewportSize({ width, height: 844 }); await s.page.waitForTimeout(500); }
 export const few = (l, n = 10) => (l.length > n ? [...l.slice(0, n), `and ${l.length - n} more`] : l);

@@ -135,8 +135,8 @@ for (const root of ['functions', 'lib', 'public']) {
     code.add(f);
     for (const m of read(`public/${f}`).matchAll(IMPORT_RE)) add(relative(dir, resolve(dirname(join(dir, f)), m[1] || m[2] || m[3])).replaceAll('\\', '/'));
   };
-  // the page's own code, and that of the worker which builds a list (timeline.js pageBuilder)
-  for (const f of ['app.js', 'tl-build.js']) add(f);
+  // the page's own code; the worker's own file, which builds a list, is early.js's to ask for: not while a ready-made list is on its way
+  add('app.js');
   const [from, to] = ['<!-- the page\'s code, all at once: written by tools/build.mjs -->\n', '<!-- /code -->\n'];
   const links = [...['sandbox.css', 'timeline.css'].map((f) => `<link rel="preload" as="style" fetchpriority="low" href="${f}">\n`), ...[...code].sort().map((f) => `<link rel="modulepreload" fetchpriority="low" href="${f}">\n`)].join('');
   const html = read('public/index.html');

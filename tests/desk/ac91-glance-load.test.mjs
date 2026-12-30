@@ -127,7 +127,7 @@ for (const who of ['app.js', 'early.js']) {
       assert.ok(!/Checking…|Quiet|Nothing/.test(app.view.textContent), 'never "Checking…", and nothing that reads as quiet');
       // On mockup v2's ground and tokens: the page's classes and sandbox.css asked for, as the desk itself does.
       assert.ok(app.html.classList.contains('sb') && app.html.classList.contains('v2-page'));
-      assert.deepEqual(findAll(app.head, (e) => e.tag === 'link').map((l) => [l.attrs.rel, l.attrs.href]), [['stylesheet', 'sandbox.css']]);
+      assert.deepEqual(findAll(app.head, (e) => e.tag === 'link' && e.attrs.rel !== 'modulepreload' /* the worker's file, which early.js asks for as it starts (S-038) */).map((l) => [l.attrs.rel, l.attrs.href]), [['stylesheet', 'sandbox.css']]);
     } finally {
       app.restore();
     }

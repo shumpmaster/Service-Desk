@@ -363,6 +363,7 @@ function pageBuilder() {
     try {
       const mine = new Worker(new URL('./tl-build.js', import.meta.url), { type: 'module' });
       w = mine;
+      if (window.deskEarly && window.deskEarly.worker) window.deskEarly.worker(true); // its file is asked for with that, and early.js asks no more (S-053 AC1)
       // nothing an ended one still says is heard
       mine.onmessage = (e) => {
         if (w !== mine) return;

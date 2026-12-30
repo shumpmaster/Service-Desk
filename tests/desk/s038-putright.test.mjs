@@ -1,3 +1,4 @@
+// join-test: S-053/J2
 // S-038 AC4: a confirmed step the full check has otherwise was wrong only if the full check of what was known at its last confirmation
 // has it otherwise too; a step a push changed since is no fault. On the Check author's stand-ins (tests/acceptance/S-038/s038-desk.mjs).
 // The page makes its worker once, so one stand-in for it serves every test here; `on` says what it does.

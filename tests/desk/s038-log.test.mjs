@@ -1,3 +1,4 @@
+// join-test: S-053/J2
 // S-038 AC5: the device's log says of each opening where no step was confirmed early why that was, also where the list itself was
 // refused and the project read in full; and says nothing of it where no set was cut. On the Check author's stand-ins (s038-desk.mjs).
 import { after, test } from 'node:test';

@@ -39,6 +39,7 @@ const FILL_WINDOW_MS = 61_000;
 const SLOW_MS = 15_000; // S-027 AC3: no answer for this long, and the page says the connection is slow
 const SET_SAVE_MS = 20_000; // a set's records wait this long at most for their list's confirmation before they are kept
 const sessionShas = (answer) => Object.fromEntries((answer.blobs || []).filter(([path]) => recordKind(path, 'v3') === 'cos-session'));
+const FEW_CALLS = 3; // S-038: with so few left, the branches' next page and what the newest steps' first turn asks for go in one call
 const NEWER_CALLS = 3; // the calls that read what is newer than a set before the desk's other reads
 export const LOG_KEY = 'desk-device-log-v1'; // S-020 J9's log on this device; its first event is S-027 AC9's "list"
 const LOG_LINES = 200;
@@ -70,6 +71,7 @@ const STATUSES_PER_CALL = 8; // the most deployment statuses one call asks (api.
 const ACTIVE_PRICE = 3;
 // S-025 AC4: the page's read is kept on the device when it is whole, and at most this often while it is being read.
 const PAGE_SAVE_MS = 5 * 60_000;
+const TURN_WAIT_MS = 10_000; // S-038: with few calls left, the branches' further pages wait this long at most for the newest steps' first turn
 const TREE_WAIT_MS = 500; // S-047 AC2: a kept file list not here by then stands aside, and the check asks as on a new phone
 export { openedFile, pageFileClass, undatedPageFile };
 // AC77 (2026-10-18; draft 7): what this device keeps of questions asked in a session, per project:
@@ -1356,6 +1358,8 @@ export function createDesk(opts) {
       // its first turn goes beside the calls for the branches' further pages, which its texts needn't wait for
       if (st.early && !st.early.at && items.length && items.every((it) => it.k === 'branches')) goEarly(st).catch(() => {});
       if (!items.length || callsLeft(st) <= 0) break;
+      // but with few calls left the next page waits for that turn, to begin or to end, and carries what it asks for: a call of their own would leave the ledger's read for the next minute
+      if (callsLeft(st) <= FEW_CALLS && await turnSaid(st, items)) continue;
       const got = await openingCall(st, items);
       bad = no(got);
       if (!got.ok) break;
@@ -1369,6 +1373,26 @@ export function createDesk(opts) {
       if (!own || !own.ok) break;
     }
     return bad || no(await pullsAlone(st));
+  }
+  /**
+   * Waits for the newest steps' first turn, under way or to begin once a cut set's new records land, where only branches are to be asked
+   * for: TURN_WAIT_MS at the most for a set, in all. Returns whether it waited.
+   */
+  async function turnSaid(st, items) {
+    const { first, head, fresh, newest } = setAsk(st);
+    const set = first || head;
+    const e = st.early;
+    const coming = !e && Boolean(opts.newest && set && set.cut && !fresh && !newest);
+    if (!(coming || (e && e.busy)) || !items.every((it) => it.k === 'branches')) return false;
+    const { commit } = nearOf(st);
+    if (!st.turnWait || st.turnWait.commit !== commit) st.turnWait = { commit, until: clock.now() + TURN_WAIT_MS, come: () => {} };
+    const w = st.turnWait;
+    const left = w.until - clock.now();
+    if (left <= 0) return false;
+    let timer = null;
+    await Promise.race([coming ? new Promise((k) => { w.come = k; }) : e.busy.catch(() => {}), new Promise((k) => { timer = clock.setTimeout(k, left); })]);
+    clock.clearTimeout(timer);
+    return true;
   }
   /** The pull requests' next page to read, or null: none while a call that asks for one is out. */
   const pullsNext = (st) => (st.pullsOut ? null : pullsDue(st));
@@ -1402,22 +1426,23 @@ export function createDesk(opts) {
     let after = null;
     for (let a; (a = o.got.get(itemKey({ k: 'branches', after }))) && a.next;) after = a.next;
     want({ k: 'branches', after });
-    if (st.early) for (const it of [...st.early.want, ...ledgerItems(st, o)]) want(it);
+    // the ledger's new versions go with the branches in the last call left: after it they would wait for the next minute
+    if (st.early) for (const it of [...st.early.want, ...ledgerItems(st, o, callsLeft(st) === 1 && out.some((x) => x.k === 'branches'))]) want(it);
     return out;
   }
   const ofLedger = (it) => it.k === 'ledgerAt' || (it.k === 'history' && it.path === PAGE_LEDGER);
   /**
    * What the page's own reads will ask of the ledger once a cut set's older records are here, where main's has changed since:
-   * asked for beside the newest steps' check, its history in the calls for that check and its new versions after it. The grey
+   * asked for beside the newest steps' check, its history in the calls for that check and its new versions after it, or with the last call left. The grey
    * would wait a minute for them: the calls of an opening are spent by then (AC8).
    */
-  function ledgerItems(st, o) {
+  function ledgerItems(st, o, last = false) {
     const tree = o.got.get(itemKey({ k: 'tree', sha: o.commit }));
     const main = st.tree.get(PAGE_LEDGER);
     if (st.early.over || !tree || !main || o.commit === st.head || (tree.blobs || []).some(([p, sha]) => p === PAGE_LEDGER && sha === main.sha)) return [];
     const first = { k: 'history', path: PAGE_LEDGER, sha: st.head, page: 1 };
     const history = o.got.get(itemKey(first));
-    if (!st.early.at || (history && !st.early.said)) return [];
+    if (!st.early.at || (history && !st.early.said && !last)) return [];
     if (!history) return [first];
     // main's own line through the newer commits, oldest first: each of its commits that brought one of the history's
     const newer = new Map(o.all.filter(([it, a]) => it.k === 'compare' && it.base === o.commit && a.ok).flatMap(([, a]) => a.commits || []).map((c) => [c.sha, c]));
@@ -1511,6 +1536,7 @@ export function createDesk(opts) {
     // the head of the list tells of the steps nothing newer touches; the whole of it, once here, of the rest: with the same answers
     if (st.early) endEarly(st);
     st.early = { commit: list.commit, partial, made: Date.parse(list.at), box: opts.newest(st.project.repo, { list: { commit: list.commit, built: list.value.built, turns: list.value.turns }, part: fresh, partial }), texts: fresh.keep.texts || {}, pulls: (fresh.keep.pulls || {}).list || [], branches: fresh.keep.branchCommits || {}, at: 0, want: [], of: null, said: was ? was.said : null, busy: null, drawn: Boolean(was && was.drawn) };
+    if (st.turnWait) st.turnWait.come();
     if (!st.pending) moreFill(st); else if (desk.countIn(st.project.name)) comparePhase(st);
   }
   /** Nothing more is asked for it: its old records are in, and its steps stay as they were found till all is read; or, with `gone`, its rows go. */

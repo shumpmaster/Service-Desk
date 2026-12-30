@@ -7,6 +7,8 @@
 //   old        as right, and one older row
 //   none       confirms nothing
 export const standin = process.env.S038_STANDIN || '';
+// The stand-in maker's list is of version 3, which today's page doesn't read: with both, wrong phones pass.
+if (standin && process.env.S038_MAKER) throw new Error('S038_STANDIN runs without S038_MAKER (README.md, "The proof")');
 // `all`: every step must stay grey; `stays(id)`: this one must. The page draws nothing newer early today, so the newer
 // steps are taken from the full reading.
 export function confirm(mid, end, recent, { all = false, stays = () => false } = {}) {

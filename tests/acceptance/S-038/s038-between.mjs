@@ -44,7 +44,7 @@ export async function between({ wrong = false, later = null, onHub = () => {}, s
     while (Date.now() < AT + 5000) await d.pass(5000); later(s); const head = (x) => git(x.r.dir, ['rev-parse', 'main']).trim(); assert.equal(head(s), head(then), 'the setting: main moved in two ways'); shut = true; d.hub.move(SD); onHub(d.hub, s);
     for (let i = 0; i < 30 && !polls; i += 1) await d.pass(5000); assert.ok(polls, 'the setting: the desk didn\'t check GitHub after it');
   }
-  const { sure: last } = await look(d, 'just before the old records'); assert.deepEqual(otherwise(last, still).map((r) => r.id), bad ? [bad] : [], 'the setting: what was shown as checked had changed already'); assert.ok(grey(d), 'the setting: no grey left'); d.go();
+  assert.ok(grey(d), 'the setting: no grey left'); d.go(); // told of the push, the page greys them all (s038-again.test.mjs): what counts is what was shown before
   if (later) { await d.pass(3000); assert.ok(grey(d), 'the setting: the last grey went before the newer records were in'); shut = false; free(); }
-  const looks = await watched(d, end, step); return { looks, end, bad, other: otherwise(last, end), set, s, put, d };
+  const looks = await watched(d, end, step); return { looks, end, bad, other: otherwise(sure, end), set, s, put, d };
 }

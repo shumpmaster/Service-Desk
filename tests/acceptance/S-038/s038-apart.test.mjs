@@ -12,8 +12,8 @@ import { KINDS } from './s038-kinds.mjs';
 import { open, setOf, truth, newest, rowsOf, close, grey } from './s038-desk.mjs';
 import { remade } from './s038-set.mjs';
 import { look } from './s038-early-cases.mjs';
-import { SECOND_READING, WATCHED, otherwise, told } from './s038-apart.mjs';
-import { AT, NOW_END, given, before, between, watched, moved, quiet, second } from './s038-between.mjs';
+import { SECOND_READING, WATCHED, otherwise, told, unsettled } from './s038-apart.mjs';
+import { AT, NOW_END, given, before, between, spoil, watched, moved, quiet, second } from './s038-between.mjs';
 
 after(close);
 const WITHIN = SECOND_READING ?? WATCHED;
@@ -67,6 +67,16 @@ describe('S-038, wrong when shown as checked, or changed since', { concurrency: 
       t.diagnostic(`left out: "${kind}"; ${ids.length} steps shown as checked, and wrong, after the push was read`); d.go(); const looks = await watched(d, end, 50); close(); wrong(looks, ids, 'draw'); return; // nothing new is read after that showing
     }
     assert.fail('the setting: with no kind of note left out did the page show a changed step as checked');
+  });
+
+  // The check after the push leaves the step grey. Whoever then forgets what was shown before can't tell any more that it was wrong.
+  test('S-037 AC4, S-038 AC5: a step confirmed wrongly, touched by a push and left grey by the next check: the line, the log and the count, or the note that it is still to be told apart', { timeout: 900000 }, async (t) => {
+    const { s: first, set } = await given(); const still = await before(); const then = copy(first); const pushed = second(then); const end = await truth(then, set, { at: NOW_END }); const { put, bad } = spoil(set);
+    const s = copy(first); const d = await open(s, set, { hold: ['reads'], put }); await newest(d); assert.deepEqual(otherwise((await look(d, 'before the push')).sure, still).map((r) => r.id), [bad], 'the setting: the steps confirmed wrongly before the push'); while (Date.now() < AT + 5000) await d.pass(5000); assert.equal(second(s), pushed, 'the setting: main moved in two ways'); d.hub.move(SD);
+    let l = null; const there = () => [...rowsOf(d).keys()].some((id) => id.endsWith(`/commit/${pushed}`)); for (let i = 0; i < 30 && !(there() && l && l.sure.length > 20); i += 1) { await d.pass(5000); l = await look(d, 'the next check'); } assert.ok(there() && l.grey && l.sure.length > 20, 'the setting: no check with the push read confirmed the newest steps'); assert.ok(l.ids.includes(bad) && !l.sure.some((r) => r.id === bad), 'the setting: that check didn\'t leave the step grey'); assert.deepEqual(otherwise(l.sure, end), [], 'the setting: another step was confirmed wrongly');
+    d.go(); const looks = await watched(d, end, 1000); close(); const open_ = unsettled(looks.at(-1).log).includes(bad); t.diagnostic(open_ ? 'noted as still to be told apart' : 'told apart');
+    if (!open_) return wrong(looks, [bad], WITHIN);
+    assert.deepEqual(told(looks, { wrong: [] }), []); return undefined; // noted as open: neither the line nor the count yet
   });
 
   test('S-037 AC4: the second reading\'s limit in seconds is set, from a measurement', () => { assert.ok(SECOND_READING > 0, 'SECOND_READING in s038-apart.mjs is not set yet'); });

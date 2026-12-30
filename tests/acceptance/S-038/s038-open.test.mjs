@@ -2,7 +2,7 @@
 // log, `put_right_open`, a list of steps' addresses. Without it, leave this file out; nothing else needs the field. It asks that
 // - the log never looks clean from the draw on, though the page be closed before the second reading ends, and that the field is
 //   empty or gone once the step is settled;
-// - the weekly report counts such steps apart: "<n> step(s) … still to be told apart", on a line of its own.
+// - the weekly report counts such steps apart, on a line of their own: "<n> steps were still to be told apart", "1 step was …".
 // With the owner's yes these older lines change too: the fields allowed in s038-set.mjs:55, and those of the "list" line in
 // tests/acceptance/S-018/d3-j9-device-log.test.mjs. The week's run below is s038-weekly.test.mjs's own, copied, as that file can't
 // be loaded without running it. Check author, from specs/S-038.md (frozen 2026-12-27), written blind to the build.
@@ -61,6 +61,6 @@ describe('S-038, still to be told apart', { concurrency: 1 }, () => {
   test('S-038 AC5: the weekly report counts a step still to be told apart by itself, not among those put right', { timeout: 900000 }, async () => {
     const at = (h) => iso(MADE - h * 36e5); const id = (x) => `${REPO}/commit/${x.repeat(40)}`; const line = (h, more = {}) => JSON.stringify({ at: at(h), event: 'list', project: REPO, rows_ms: 3000, confirmed_ms: 41000, set: 'a'.repeat(40), refused: [], ...more });
     const r = await week({ logs: (dir) => { const d = path.join(dir, 'logs'); fs.mkdirSync(d); fs.writeFileSync(path.join(d, 'iphone.jsonl'), `${[line(3), line(9, { put_right: [id('b')] }), line(12, { put_right: [id('c')] }), line(15, { put_right_open: [id('d')] })].join('\n')}\n`); return d; } }); const n = { right: 2, open: 1 }; assert.deepEqual(reported(r.said, n), [], r.said);
-    for (const [what, said] of Object.entries({ 'counted as put right': '3 steps put right', 'left out': '2 steps put right', 'called none': '2 steps put right\n0 steps still to be told apart' })) assert.ok(reported(said, n).length, `the check itself: the planted fault "${what}" isn't found`);
+    for (const [what, said] of Object.entries({ 'counted as put right': '3 steps put right', 'left out': '2 steps put right', 'called none': '2 steps put right\n0 steps were still to be told apart', 'on the same line': '2 steps put right, 1 step was still to be told apart' })) assert.ok(reported(said, n).length, `the check itself: the planted fault "${what}" isn't found`);
   });
 });

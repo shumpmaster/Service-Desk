@@ -3,8 +3,9 @@
 // S-037 AC4's (specs/S-037.md:70), S-038 AC3 and AC5 and S-027 AC2 (:34), as the Definer and the Critic read them on 30
 // December 2026:
 // - The step is right in that draw, always.
-// - What counts is the last time the page drew it as checked. Each draw without grey after something new was read is a new
-//   confirmation. "Something new" is anything read since: main, branches, pull requests or records.
+// - What counts is the last check that confirmed it. A later check that confirms it again takes that one's place; one that
+//   leaves it grey doesn't, so grey never hides a step that was shown wrong. "Something new" is anything read since: main,
+//   branches, pull requests, sessions or their records. The old records coming in don't count.
 // - Nothing new read since: it was wrong. One line, the log and the count, in the same draw.
 // - Something new read since: a second reading tells. If it was wrong, the line, the log and the count follow within
 //   SECOND_READING seconds. If it was right, there is no line and no count. The notes decide nothing.
@@ -46,5 +47,5 @@ export function neverClean(logs, wrong) {
 export const left = (l) => (unsettled(l).length ? [`the log still has steps to be told apart: ${name(unsettled(l))}`] : []);
 // The weekly report's words over logs with `right` steps put right and `open` still to be told apart.
 export function reported(text, { right, open }) {
-  const e = []; const say = (n, words) => new RegExp(`\\b${n} steps?\\b[^\\n]*${words}`, 'i').test(text); if (!say(right, 'put right')) e.push(`it doesn't say how many steps were put right: ${right}`); if (!say(open, 'still to be told apart')) e.push(`it doesn't say how many steps are still to be told apart: ${open}`); if (say(right + open, 'put right')) e.push('it counts the one still to be told apart as put right'); return e;
+  const e = []; const say = (n, words) => new RegExp(`\\b${n} steps?\\b[^\\n]*${words}`, 'i').test(text); if (!say(right, 'put right')) e.push(`it doesn't say how many steps were put right: ${right}`); if (!new RegExp(`^\\W*${open} ${open === 1 ? 'step was' : 'steps were'} still to be told apart\\W*$`, 'im').test(text)) e.push(`no line of its own says how many steps were still to be told apart: ${open}`); if (say(right + open, 'put right')) e.push('it counts the one still to be told apart as put right'); return e;
 }

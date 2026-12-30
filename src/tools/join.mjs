@@ -1,4 +1,5 @@
-// The join (spec S-029, AC2 and AC3): the page's code, put into one file for each script the page asks for.
+// The join (spec S-029, AC2 and AC3): the page's code, put into one file for each script the page asks for. The three
+// style files stay files of their own and go out without their notes (spec S-051).
 //
 //   node src/tools/join.mjs --tool <esbuild's folder>           join, and compare with src/joined.json
 //   node src/tools/join.mjs --write --tool <esbuild's folder>   the same, then write the joined files over their own names
@@ -8,7 +9,7 @@
 // nothing is written and this ends with 1.
 //
 // It runs on the machine that then holds the Cloudflare key, so it is class R3 (governance/risk-paths.toml): it loads
-// only Node's own parts and the joining tool, and writes only the four files named here. So that those names can lead
+// only Node's own parts and the joining tool, and writes only the seven files named here. So that those names can lead
 // nowhere else, it stops before anything else where src/public/ holds a link (ownFiles), and writes through none.
 // It can't tell when src/ itself is a link: Node has then followed it already. The config check refuses that earlier in
 // the deploy.
@@ -26,14 +27,15 @@ const RECORD = join(SRC, 'joined.json');
 // Every file the join writes, and how each script's file is laid out: early.js is a plain script, not a module.
 const SCRIPTS = { 'app.js': 'esm', 'early.js': 'iife', 'tl-build.js': 'esm' };
 const PAGE = 'index.html';
-const FILES = ['app.js', 'early.js', 'index.html', 'tl-build.js'];
+const STYLES = ['sandbox.css', 'style.css', 'timeline.css'];
+const FILES = ['app.js', 'early.js', 'index.html', ...STYLES, 'tl-build.js'];
 const WORKER = 'tl-build.js';
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 /**
- * The four files as they are on the disk: name -> which file it is there. It throws unless src/, src/public/ and
- * everything in it are plain folders and files, src/joined.json too, and each of the four has no second name.
+ * The seven files as they are on the disk: name -> which file it is there. It throws unless src/, src/public/ and
+ * everything in it are plain folders and files, src/joined.json too, and each of the seven has no second name.
  */
 export function ownFiles() {
   const errors = [];
@@ -60,7 +62,7 @@ export function ownFiles() {
 
 /**
  * Writes the joined files over their own names: each is opened without following a link and must still be the file `own`
- * (ownFiles) names, all four before any is written, so nothing put in their place meanwhile is written to.
+ * (ownFiles) names, all seven before any is written, so nothing put in their place meanwhile is written to.
  */
 export function writeJoined(bytes, own) {
   const open = [];
@@ -86,10 +88,49 @@ function stillAsks(text) {
   return asks;
 }
 
+// Where the text before a place keeps apart from what comes next: after a space or line break of CSS's own, or a mark that
+// stands by itself, unless that belongs to an escape (\: or the space that closes \41 ).
+const APART = /(?<=^|(?<!\\)[{};:,(]|(?<!\\|\\[0-9a-f]{1,6}\r?)[ \t\n\r\f])/;
+// What a style file is passed over by: a quoted text, a bare url(…), a backslash with what follows it, or a note.
+const PARTS = new RegExp(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|/.source + APART.source + /url\(\s*(?!["'\s])(?:\\[\s\S]|[^)\\])*(?:\)|$)|\\(?:\/\*|[\s\S])|\/\*[\s\S]*?(?:\*\/|$)/.source, 'gi');
+
 /**
- * Joins src/public/ with the esbuild in the folder `tool`. Spaces and comments come out and every name stays: nothing
- * else of the tool's shortening is on. Gives { record, bytes, errors }: src/joined.json's content, each file's bytes by
- * name, and what is wrong. Writes nothing. It throws, before the tool is loaded, where ownFiles does.
+ * The proof (S-051 AC2) that `without` is the style file `withNotes` with its notes gone and nothing else: what is wrong,
+ * in words, or []. By letters it knows nothing of quotes and only puts the pieces back; the joining tool in the folder
+ * `tool` then reads both, and that tells where a piece was no note.
+ */
+export async function onlyNotesGone(withNotes, without, tool) {
+  const errors = [];
+  let [i, j] = [0, 0];
+  const keepsApart = (at) => { const its = new RegExp(APART.source, 'iy'); its.lastIndex = at; return its.test(withNotes); };
+  const taken = () => withNotes.startsWith('/*', i) && !without.startsWith('/*', j);
+  while (i < withNotes.length) {
+    const from = i;
+    while (taken()) {
+      const end = withNotes.indexOf('*/', i + 2);
+      if (end < 0) return ['a note has no end'];
+      i = end + 2;
+    }
+    if (i > from) {
+      if (withNotes[from - 1] === '\\') errors.push('/* stands after a backslash');
+      const apart = i === withNotes.length || keepsApart(from) || /[ \t\n\r\f{};:,]/.test(withNotes[i]);
+      if (!apart) errors.push(`a note alone keeps two parts apart, or the join can't tell; put a space beside it: ${JSON.stringify(withNotes.slice(Math.max(0, from - 20), i + 20))}`);
+    } else if (withNotes[i] === without[j]) { i += 1; j += 1; } else return [`more than the notes would change, at ${JSON.stringify(withNotes.slice(i, i + 40))}`];
+  }
+  if (j < without.length) errors.push('more would be sent than the file holds');
+  for (const [p] of without.matchAll(PARTS)) if (p.startsWith('/*')) errors.push(`a note is left: ${JSON.stringify(p.slice(0, 40))}`); else if (p === '\\/*') errors.push('/* stands after a backslash');
+  const { transform } = createRequire(import.meta.url)(resolve(tool));
+  const [a, b] = await Promise.all([withNotes, without].map((css) => transform(css, { loader: 'css', charset: 'utf8', minifyWhitespace: true, legalComments: 'none', tsconfigRaw: '{}', logLevel: 'silent' })));
+  for (const w of [...a.warnings, ...b.warnings]) errors.push(`the joining tool warns: ${w.text}`);
+  if (a.code !== b.code) errors.push('the joining tool reads it otherwise without its notes');
+  return errors;
+}
+
+/**
+ * Joins src/public/ with the esbuild in the folder `tool`. The scripts' spaces and comments come out and every
+ * name stays: nothing else of the tool's shortening is on. The style files lose their notes only (S-051). Gives { record,
+ * bytes, errors }: src/joined.json's content, each file's bytes by name, and what is wrong. Writes nothing. It throws,
+ * before the tool is loaded, where ownFiles does.
  */
 export async function joinPage(tool) {
   ownFiles();
@@ -116,9 +157,20 @@ export async function joinPage(tool) {
   const inside = new Set(files['app.js'].from.filter((f) => !(f in SCRIPTS)));
   const page = readFileSync(join(PUBLIC, PAGE), 'utf8')
     .replace(/^[ \t]*<link rel="modulepreload"[^>\n]*\shref="\/?([^"\n]+)">\n/gm, (line, f) => (inside.has(f) ? '' : line));
-  for (const m of page.matchAll(/<(?:link rel="modulepreload"|script)\s(?:[^>]*?\s)?(?:href|src)="\/?([^"]+)"/g)) if (!(m[1] in SCRIPTS)) errors.push(`${PAGE}, joined, still asks for ${m[1]}`);
+  for (const m of page.matchAll(/<(?:link rel="modulepreload"|script)\s(?:[^>]*?\s)?(?:href|src)="\/?([^"]+)"/g)) if (!(m[1] in SCRIPTS)) errors.push(`${PAGE}, joined, still asks for ${JSON.stringify(m[1])}`);
   bytes[PAGE] = Buffer.from(page);
   files[PAGE] = { sha256: sha256(bytes[PAGE]) };
+
+  // S-051: the style files lose their notes, and only those
+  for (const f of STYLES) {
+    const its = readFileSync(join(PUBLIC, f));
+    const css = its.toString('utf8');
+    const sent = css.replace(PARTS, (p) => (p.startsWith('/*') ? '' : p));
+    if (!Buffer.from(css).equals(its)) errors.push(`${f} is not all UTF-8`);
+    for (const e of await onlyNotesGone(css, sent, tool).catch((x) => [`the joining tool can't read it: ${JSON.stringify(x.message)}`])) errors.push(`${f}: ${e}`);
+    bytes[f] = Buffer.from(sent);
+    files[f] = { sha256: sha256(bytes[f]) };
+  }
   return { record: { tool: `esbuild ${esbuild.version}`, files: Object.fromEntries(FILES.map((f) => [f, files[f]])) }, bytes, errors };
 }
 

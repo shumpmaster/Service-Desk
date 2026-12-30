@@ -85,6 +85,15 @@
     "index.html": {
       "sha256": "d9148437af36d209fa927377f5f700eba89c09d87541cd192f245dd660e8bcf2"
     },
+    "sandbox.css": {
+      "sha256": "f9178146732595b560aed2d56f6a6bc3904f421794e47723022d1c164aa6a68d"
+    },
+    "style.css": {
+      "sha256": "796f5d322eaf1294b11329f59f2ef25fbee66c9d491291af11f4f9feda02b666"
+    },
+    "timeline.css": {
+      "sha256": "106d059eb54ca3efd299b9fc890da53b07f648ca01c131962aab0a71a52385dc"
+    },
     "tl-build.js": {
       "from": [
         "lib/config.js",

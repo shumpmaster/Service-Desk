@@ -4114,3 +4114,33 @@ options_considered: B, the notes come out of the repository's own files
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "Yes I do")
 proposed_by: definer
 reversibility: reversible
+
+## L-0290 — S-033's check of how the list loads may be corrected by two lines
+date: 2026-12-29
+type: ruling
+supersedes: [L-0287]
+spec: S-033
+scope: P-005
+expires: never
+asked: "Do you approve the two-line correction to the older test of how the list loads (S-033)?" As told: the test counts the list requests of all three projects together, so it sometimes slows nothing and waits for what never comes; one line makes it count each project by itself, the other makes it wait until the page has drawn; what it asks of the desk stays the same.
+decision: "And yes I approve". s033d-line.mjs:27 and s033d-list.test.mjs:20 change as in fbf57827, and nothing else. It goes in with S-051. L-0287 is done: its three test changes landed with #642.
+licenses_next: that change, in S-051's merge
+options_considered: No, and the check stays red on and off
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "And yes I approve")
+proposed_by: check-author
+reversibility: reversible
+
+## L-0291 — #642 is merged: the ring on the map, and folding
+date: 2026-12-29
+type: reading
+supersedes: []
+spec: S-049
+scope: P-005
+expires: never
+asked: The owner's verdict on #642 (S-049's build, three older tests changed, the operating model 0.07 s slower on a weak signal).
+decision: "Verdict applied and merged". PASS, merged at 22:29 UTC as 58621cd6. The preview deploy waits for the owner's approval as this is written.
+licenses_next: S-051's merge, the style files without their notes; then S-038
+options_considered: none; a reading
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "Verdict applied and merged")
+proposed_by: chief-of-staff
+reversibility: reversible

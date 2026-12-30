@@ -6,7 +6,8 @@
 //
 // The deploy job runs no build and installs nothing under src/, so every file it serves is
 // committed, or joined from committed files with its fingerprint committed. The joined files are
-// app.js, early.js, tl-build.js and index.html (spec S-029, tools/join.mjs). Three kinds are
+// app.js, early.js, tl-build.js and index.html (spec S-029, tools/join.mjs), and the three style
+// files, which lose their notes and nothing else (spec S-051). Three kinds are
 // generated, and the check fails when any is stale:
 //   - lib/config.js, from config/projects.json (J7), which the Functions and the page import;
 //   - public/lib/<file>, byte-identical copies of the page's modules in lib/, because only

@@ -4114,3 +4114,63 @@ options_considered: B, the notes come out of the repository's own files
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "Yes I do")
 proposed_by: definer
 reversibility: reversible
+
+## L-0290 — S-033's check of how the list loads may be corrected by two lines
+date: 2026-12-29
+type: ruling
+supersedes: [L-0287]
+spec: S-033
+scope: P-005
+expires: never
+asked: "Do you approve the two-line correction to the older test of how the list loads (S-033)?" As told: the test counts the list requests of all three projects together, so it sometimes slows nothing and waits for what never comes; one line makes it count each project by itself, the other makes it wait until the page has drawn; what it asks of the desk stays the same.
+decision: "And yes I approve". s033d-line.mjs:27 and s033d-list.test.mjs:20 change as in fbf57827, and nothing else. It goes in with S-051. L-0287 is done: its three test changes landed with #642.
+licenses_next: that change, in S-051's merge
+options_considered: No, and the check stays red on and off
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "And yes I approve")
+proposed_by: check-author
+reversibility: reversible
+
+## L-0291 — #642 is merged: the ring on the map, and folding
+date: 2026-12-29
+type: reading
+supersedes: []
+spec: S-049
+scope: P-005
+expires: never
+asked: The owner's verdict on #642 (S-049's build, three older tests changed, the operating model 0.07 s slower on a weak signal).
+decision: "Verdict applied and merged". PASS, merged at 22:29 UTC as 58621cd6. The preview deploy waits for the owner's approval as this is written.
+licenses_next: S-051's merge, the style files without their notes; then S-038
+options_considered: none; a reading
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "Verdict applied and merged")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0292 — S-038 gets one cause more for keeping every step grey: main's own line no longer leads to the list's commit
+date: 2026-12-30
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: The Builder found that a merge whose first parent is another branch can move the commit that froze a plan off main's own line, and that a step was then confirmed wrongly. S-038 AC3 lists when all steps stay grey, and this isn't on the list. May it be added?
+decision: Yes, as an addition to AC3. If main's first-parent line, as far as the phone can follow it with what it has, doesn't lead to the list's commit, every step stays grey until the full check ends. It gives its cause in `all_grey` and in the device's log, asks GitHub for nothing more, and counts as all grey in the bound of 3 in 30. It can only leave steps grey, never confirm one. GitHub's merge button doesn't cause it; one such merge was found on Service-Desk's line since 1 October. The owner is told.
+licenses_next: the guard in S-038's build
+options_considered: leaving it out, which confirmed a step wrongly in one made-up case
+decided_by: chief-of-staff (L-0070; the Reviewer found it safe)
+proposed_by: builder
+reversibility: reversible
+
+## L-0293 — #643 is merged: the style files go out without their notes, and S-033's check is corrected
+date: 2026-12-30
+type: reading
+supersedes: []
+spec: S-051
+scope: P-005
+expires: never
+asked: The owner's verdict on #643 (S-051's build, one line of S-029's test, two lines of S-033's check).
+decision: "643 verdict applied and merged". PASS, merged at 00:25 UTC as 7ecd6fdf. #642's preview deploy went through before it, by 00:18 UTC.
+licenses_next: S-038's build, already begun, as the next merge
+options_considered: none; a reading
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "643 verdict applied and merged")
+proposed_by: chief-of-staff
+reversibility: reversible

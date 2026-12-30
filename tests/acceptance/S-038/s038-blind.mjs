@@ -1,0 +1,22 @@
+// The proof's phone without notes: which rows it would let go wrongly (README.md, "The proof"). It is today's reader over the
+// project with the records taken away that a phone hasn't got: every record last touched before the newest two weeks and not
+// since the list, but for the plans still open. A changed record's text it has, as a real one reads it. It confirms a step of
+// the list only where it comes out the list's own, and a newer step as it makes it. Never the desk's. Check author. Not a test file.
+import { spawnSync } from 'node:child_process';
+const run = (dir, a, input) => { const r = spawnSync('git', ['-C', dir, ...a], { encoding: 'utf8', input, maxBuffer: 1 << 28, env: { ...process.env, GIT_AUTHOR_NAME: 'x', GIT_AUTHOR_EMAIL: 'x@x', GIT_COMMITTER_NAME: 'x', GIT_COMMITTER_EMAIL: 'x@x' } }); if (r.status !== 0) throw new Error(`git ${a[0]}: ${r.stderr.slice(0, 300)}`); return r.stdout; };
+const RECORD = /^(specs|reviews|decisions|questions|queue|research|handovers?|sessions?|docs|dispatch-log|status|experiments)\//;
+// The paths that aren't there: `listed` is the list's commit, `from` the day the new records reach back to.
+export function absent(dir, commit, listed, from) {
+  const tree = run(dir, ['ls-tree', '-r', '--name-only', commit]).trim().split('\n'); const here = new Set(run(dir, ['log', '--first-parent', '-m', '--name-only', '--format=', `--since=${new Date(from).toISOString()}`, commit]).split('\n').filter(Boolean)); for (const f of run(dir, ['diff', '--name-only', '--no-renames', listed, commit]).split('\n')) if (f) here.add(f);
+  const shut = new Set(tree.filter((f) => /^status\/.*\.toml$/.test(f) && /state = "?closed/.test(run(dir, ['show', `${commit}:${f}`]))).map((f) => f.slice(7, -5)));
+  // The job's word for the commit that froze a spec isn't there for an old one
+  // frozen since (repeated-trial/RESULTS.md, part 5).
+  const old = (f) => /^specs\//.test(f) && Date.parse(run(dir, ['log', '-1', '--format=%cI', listed, '--', f]).trim() || 0) < from && /status: frozen/.test(run(dir, ['show', `${commit}:${f}`])) && !/status: frozen/.test(run(dir, ['show', `${listed}:${f}`]));
+  return tree.filter((f) => RECORD.test(f) && (here.has(f) ? old(f) : !((/^docs\/projects\//.test(f) || /^status\//.test(f)) && !shut.has(f.replace(/^.*\/|\.\w+$/g, '')))));
+}
+// Main as such a phone has it: one commit more, without them. `clone` is a copy of its own.
+export function blinded(clone, commit, gone) { const idx = { ...process.env, GIT_INDEX_FILE: `${clone}/blind-index` }; const g = (a, input) => { const r = spawnSync('git', ['-C', clone, ...a], { encoding: 'utf8', input, env: idx, maxBuffer: 1 << 28 }); if (r.status !== 0) throw new Error(r.stderr.slice(0, 300)); return r.stdout; }; g(['read-tree', commit]); if (gone.length) g(['update-index', '--index-info'], gone.map((f) => `0 ${'0'.repeat(40)}\t${f}\n`).join('')); const tree = g(['write-tree']).trim(); const at = run(clone, ['log', '-1', '--format=%cI', commit]).trim(); const r = spawnSync('git', ['-C', clone, 'commit-tree', tree, '-p', commit, '-m', 'What a phone has not'], { encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 'x', GIT_AUTHOR_EMAIL: 'x@x', GIT_COMMITTER_NAME: 'x', GIT_COMMITTER_EMAIL: 'x@x', GIT_AUTHOR_DATE: at, GIT_COMMITTER_DATE: at } }); const sha = r.stdout.trim(); run(clone, ['update-ref', 'refs/heads/main', sha]); return sha; }
+// The milestones' names, as the plans in that tree give them: a row shows the name.
+export function names(dir, commit) { const m = new Map(); for (const f of run(dir, ['ls-tree', '-r', '--name-only', commit, 'docs/projects']).trim().split('\n').filter(Boolean)) for (const [, name, id] of run(dir, ['show', `${commit}:${f}`]).matchAll(/^\W*(?:\d+\W+)?(.+?) \((M\d+)\)/gm)) m.set(id, name.replace(/\*/g, '').trim()); return m; }
+// The pull requests the plans name as sprints, and where: the first plan by path that names one gives its place.
+export function sprints(dir, commit) { const m = new Map(); const id = names(dir, commit); for (const f of run(dir, ['ls-tree', '-r', '--name-only', commit, 'docs/projects']).trim().split('\n').filter(Boolean)) for (const [l, ms] of run(dir, ['show', `${commit}:${f}`]).matchAll(/^.*\((M\d+)\).*sprints: .*$/gm)) for (const [, n] of l.matchAll(/PR #(\d+)/g)) if (!m.has(n)) m.set(n, { milestone: [(l.match(/^\W*(?:\d+\W+)?(.+?) \(M\d+\)/) || [])[1] || id.get(ms)], sprint: `PR #${n}` }); return (n) => (n ? m.get(n) : null) || null; }

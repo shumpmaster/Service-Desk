@@ -15,6 +15,8 @@ export const CUT = MADE - 14 * DAY;         // the day the new records reach bac
 export const SID = (x) => `session_01${x}${'0'.repeat(22 - x.length)}`;
 export const say = (subject, { spec = '', session = SID('Work'), ms = '' } = {}) => `${subject}\n\nOutcome: a sample\n${ms ? `Milestone: ${ms}\n` : ''}Agent-Session: ${session}${spec ? `\nSpec: ${spec}` : ''}`;
 export const specDoc = (id, title, { day = '2026-11-05', ms = 'M1', st = 'frozen', more = '' } = {}) => `# Spec ${id} — ${title}\n\nstatus: ${st}   frozen_at: ${day}   workstream: P-001 (the sample)\nwork-type: feature   design_id: P-001   lineage: []\nmechanism: a sample.\nproblem: a sample.\nmilestones: ${ms}\n\n## Acceptance criteria\n- **AC1** — When a sample is read, then it shows.\n${more}`;
+export const sprinted = (id, ms, name, pr) => planDoc(id, `sample ${id}`, [[name, ms, 'Build']]).replace(new RegExp(`(\\(${ms}\\) .*)$`, 'm'), `$1 · sprints: PR #${pr}`);
+const coldRead = (v, k) => `# The Critic's cold reading of the question questions/P-001-november.md, round ${k}\n\nReviewer: critic\nVerdict: ${v}\n\nA sample.\n`;
 export const ownWords = (n, folder, a) => ({ [`reviews/${folder}/_owner-answer-q${n}.md`]: `# ${folder}: the owner's answer to Q-${n}, verbatim (in the session)\n\nQ-${n} (questions/Q-${n}-shall-we.md, on main)\n\nAnswer: "${a}"\n` });
 export const memo = (t, more = '', ms = 'M1') => `# ${t}\n\nMilestone: ${ms}\n\nA sample memo.\n${more}`;
 export const merged = (n, title, branch) => `Merge pull request #${n} from ${OWNER}/${branch}\n\n${title}`;
@@ -22,15 +24,19 @@ export const LARGE = 'specs/S-190.md';
 
 // story({ frozen, large }): the project as it stands when the list is made. `frozen`: the last day a spec was frozen on.
 // Gives { r, plain, texts }: the repository, its pull requests as s027-pulls.mjs takes them.
+// `draft`: an old spec, S-106, was never frozen. `read`: the November question was read cold, in two kept
+// rounds. `plans`: three more plans name the recent #613 as a sprint, two of them finished. The first by path places it: P-003,
+// just as the open P-009 does; P-004 between them does otherwise.
 // `own`: the project keeps no decisions/ folder, as the third doesn't: a question's answer is the owner's words in a review folder.
-export function story({ frozen = '2026-12-12', large = false, own = false } = {}) {
+export function story({ frozen = '2026-12-12', large = false, own = false, draft = false, plans = false, read = false } = {}) {
   const w = words(38); const c = [start(T(1100))]; const pull = [];
   const main = (h, message, files, x = {}) => c.push({ at: T(h), who: 'chief-of-staff', message, files, ...x });
   // A pull request: its branch's one commit, and its merge with whatever the merge files beside it.
   const pr = (n, h, title, { spec = '', files = { [`src/p${n}.txt`]: 'a\n' }, open = h + 3 } = {}) => { const b = `build/builder/p${n}`; c.push({ at: T(open + 1), who: 'builder', branch: b, id: `t${n}`, message: say(`Build p${n}`, { spec }), files }); main(h, merged(n, title, b), {}, { merge: b, who: 'orchestrator', id: `m${n}` }); pull.push({ number: n, title, branch: b, of: `t${n}`, opened: T(open), merged: T(h), files: Object.keys(files) }); };
   // ---- the old records
   main(1050, say('File the finished plan'), { 'docs/projects/P-002.md': planDoc('P-002', 'the finished sample', [['The third sample milestone', 'M3', 'Build']]).replace(/(\(M3\) .*)$/m, '$1 · sprints: PR #602 · reached: 2026-11-20'), 'status/P-002.toml': status({ state: 'closed', stage: 6 }), 'status/P-001.toml': status({}) });
-  main(1040, say('File the old specs'), { 'specs/S-101.md': specDoc('S-101', 'Old, and named again since'), 'specs/S-102.md': specDoc('S-102', 'Old, with rounds', { ms: 'M2' }), 'specs/S-103.md': specDoc('S-103', 'Old, and not named since', { ms: 'M2' }), 'specs/S-104-first.md': specDoc('S-104', 'One number, the first'), 'specs/S-104-second.md': specDoc('S-104', 'One number, the second', { ms: 'M2' }), ...(large ? { [LARGE]: specDoc('S-190', 'The large one', { ms: 'M2', more: w(900000).replace(/(.{100})/g, '$1\n') }) } : {}) });
+  if (plans) main(1045, say('File three plans that name one sprint'), { ...Object.fromEntries([['P-003', 'M1', 'The first sample milestone'], ['P-004', 'M3', 'The third sample milestone'], ['P-009', 'M1', 'The first sample milestone']].map(([id, ms, name]) => [`docs/projects/${id}.md`, sprinted(id, ms, name, '613')])), 'status/P-003.toml': status({ state: 'closed', stage: 6 }), 'status/P-004.toml': status({ state: 'closed', stage: 6 }), 'status/P-009.toml': status({}) });
+  main(1040, say('File the old specs'), { 'specs/S-101.md': specDoc('S-101', 'Old, and named again since'), 'specs/S-102.md': specDoc('S-102', 'Old, with rounds', { ms: 'M2' }), 'specs/S-103.md': specDoc('S-103', 'Old, and not named since', { ms: 'M2' }), 'specs/S-104-first.md': specDoc('S-104', 'One number, the first'), 'specs/S-104-second.md': specDoc('S-104', 'One number, the second', { ms: 'M2' }), ...(draft ? { 'specs/S-106.md': specDoc('S-106', 'Old, and never frozen', { ms: 'M2', st: 'draft', day: '' }) } : {}), ...(large ? { [LARGE]: specDoc('S-190', 'The large one', { ms: 'M2', more: w(900000).replace(/(.{100})/g, '$1\n') }) } : {}) });
   main(1030, say('Open the old session', { session: SID('Old') }), { [sessionFile(SID('Old'))]: lines(SID('Old'), ['start', T(1031)], ['end', T(1000)]) });
   main(1001, say('Hand over the old session', { session: SID('Old') }), handover(SID('Old'), T(1001)));
   pr(601, 950, 'The first old change', { spec: 'S-101' }); main(948, say('Record the verdict of 601'), { 'reviews/601/reviewer.md': verdict('PASS', '601') });
@@ -39,6 +45,7 @@ export function story({ frozen = '2026-12-12', large = false, own = false } = {}
   main(870, say('Log November', { spec: 'S-103' }), { 'dispatch-log/2026-11.jsonl': `${line({ action: 'dispatch', item: 'P-001', role: 'builder', route: 'build', time: iso(T(871)) })}\n${line({ trigger: 'outcome', item: 'P-001', role: 'builder', verdict: 'PASS', session: 'P-001:build:1', time: iso(T(870)) })}\n${cardLine('P-001', 'stop', 1, T(870))}\n` });
   main(869, say('Raise a card in November'), { 'queue/P-001-stop-1.md': card('P-001', 'stop', 1, 'Sample stop of November: what happens next?') });
   main(860, say('Ask the November question'), { 'questions/P-001-november.md': question('A question asked in November?') });
+  if (read) main(855, say('Read the November question cold'), { 'reviews/P-001-november/_critic-r1-verbatim.md': coldRead('FAIL', 1), 'reviews/P-001-november/_critic-r2-verbatim.md': coldRead('PASS', 2), 'reviews/P-001-november/critic.md': coldRead('PASS', 2) });
   main(850, say('Record the November ruling'), { 'decisions/questions/P-001-ruling.md': answer('A ruling of November', 'Yes, as it stands in November') });
   main(840, say('File the memo that changes later'), { 'research/Q-090-memo.md': memo('The memo that changes', 'As it was in November.\n') });
   c.push({ at: T(830), who: 'builder', branch: 'work/oldopen', id: 'oldopen', message: say('Old work on a branch still open', { spec: 'S-103' }), files: { 'src/oldopen.txt': 'a\n' } }, { at: T(820), who: 'builder', branch: 'work/oldgone', id: 'oldgone', message: say('Old work on a second open branch'), files: { 'src/oldgone.txt': 'a\n' } });

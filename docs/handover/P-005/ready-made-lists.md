@@ -92,7 +92,7 @@ On the project's Actions page: `desk-ready-list`, then Run workflow, on main. A 
 ### Replace a wrong small file
 A wrong small file tells a wrong word on every phone that holds it, and the job carries its lines for old pull requests into the next one. So a new run alone doesn't mend it.
 1. Save a copy of the wrong file, and note which lines differ.
-2. On the project's `desk-ready-list` release, delete every file named `<version>-checks-….json.gz`. There are two at most. Leave the lists and their records: they are not at fault.
+2. On the project's `desk-ready-list` release, delete every file named `<version>-checks-….json.gz`, of every version. There are two of each at most, and the job goes on from an older version's where the newest has none. Leave the lists and their records: they are not at fault.
 3. Run the project's job by hand. With no small file before it, it reads everything again. In Service-Desk that is close to the 40 requests a run may make, so a few of the oldest pull requests may be left for the next run, and the page says how many.
 4. Run the weekly check for that project again. Phones take the new file within the hour, or when the project's page is next opened.
 5. **If the new file is wrong too, the fault is in the desk's code.** Put the project under `stopped` (below): its lists go grey and its checks go from every phone, which is better than a wrong word. Give the Builder the lines that differ.

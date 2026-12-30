@@ -10,12 +10,12 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import CONFIG from '../../src/lib/config.js';
 import { READY_VERSION } from '../../src/lib/ready.js';
 import { pickReady, readyAsked } from '../../src/lib/readyserve.js';
-import { countedChecks, judgeSmall, needsSteps, smallFile, wordOfChecks, wordOfDeploy } from '../../src/lib/smallfile.js';
-import { MAX_REQUESTS, SIZES, reading, smallOf } from '../../src/tools/ready-checks.mjs';
+import { SMALL_SINCE, countedChecks, judgeSmall, needsSteps, smallFile, wordOfChecks, wordOfDeploy } from '../../src/lib/smallfile.js';
+import { MAX_REQUESTS, SIZES, beforeOf, reading, smallOf } from '../../src/tools/ready-checks.mjs';
 import { SMALL_HOUR_MS, createSmallReader } from '../../src/lib/smallask.js';
 import { SD } from './helpers.mjs';
 import { commit, eventOf, liveDesk, pullNode, shaOf } from './live-desk-fixture.mjs';
@@ -267,6 +267,19 @@ test('S-036 J4: a first run that runs out still makes a file: main\'s failed che
   assert.deepEqual([few.main.length, few.deploys.length, few.pulls.length, few.left], [51, 88, 0, 576]);
   // GitHub's own refusal still ends it: only this run's end is no fault
   await assert.rejects(read(github({ ...world, slow: (k) => k === 'commits' })), /GitHub answered 502 for checks/);
+});
+
+test('S-038: where the lists\' version rises and the small file\'s form stays, a run that could never begin from nothing goes on from the last version\'s file', async () => {
+  // main's failed checks one request each, as where GitHub names no suite for a run: 40 don't do for them, in this run or any later one
+  const world = { ...serviceDesk(), suites: false };
+  await assert.rejects(read(github(world)), /more than 40 requests are needed/);
+  const { v } = await read(github(world), { limit: 1000 });
+  const file = (version, over = {}) => gzipSync(JSON.stringify({ ...v, made_at: t(1), version, ...over }));
+  const before = beforeOf(file(READY_VERSION - 1), SD); assert.ok(before, 'the last version\'s file is taken');
+  const next = await read(github(world), { before });
+  assert.ok(next.asked <= MAX_REQUESTS, String(next.asked)); assert.equal(next.v.version, READY_VERSION);
+  assert.deepEqual([next.v.main, next.v.deploys, next.v.left, next.v.pulls.map((l) => l.slice(0, 3))], [v.main, v.deploys, 0, v.pulls.map((l) => l.slice(0, 3))]);
+  for (const bad of [file(SMALL_SINCE - 1), file(READY_VERSION + 1), file(READY_VERSION - 1, { project: 'other/project' }), file(READY_VERSION - 1, { main: [{}] }), Buffer.from('no file')]) assert.equal(beforeOf(bad, SD), null);
 });
 
 test('S-036 J4: the count goes on past a part GitHub refuses, and says for each kind its codes, points, seconds, sizes and halves', async () => {

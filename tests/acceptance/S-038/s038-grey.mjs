@@ -11,6 +11,7 @@ export const greys = () => {
   const atWork = (e) => { const w = e.closest('.tl-work, [data-k="tl-work"]'); return !!w && !w.querySelector(STEP) && !w.closest(STEP); };
   const clear = (c) => /rgba\(0, 0, 0, 0\)|transparent/.test(c); const own = (e) => e.tagName === 'svg' || [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
   window.__s038Greys = () => [...document.querySelectorAll('.reading')].filter((e) => !atWork(e));
+  window.__s038Work = () => [...document.querySelectorAll('.reading')].some(atWork); // the desk still reads who is at work
   window.__s038Marked = () => document.querySelectorAll('[data-event][data-checked]').length;
   // For each step in sight: its words, and the colours of all in it, a fold's line too, with all that is taken from them.
   window.__s038Drawn = () => {
@@ -26,6 +27,6 @@ export const ending = () => {
   window.__s038Ending = (t) => {
     const FADE = 1200; const STILL = 3000; let at = null; let was = null; let last = 0; let timer = null; let checked = [];
     const look = () => { timer = null; if (at === null) return; const now = Date.now(); const d = window.__s038Drawn(); const other = was ? [...d].filter(([id, r]) => { const w = was.get(id); return w && w.words === r.words && w.look !== r.look; }).map(([id]) => id) : []; was = d; if (other.length) { last = now; if (now - at > FADE) checked.push(...other); } if (now - at >= FADE && now - Math.max(last, at + FADE) >= STILL) { t.all = checked.length ? last : at; t.late = [...new Set(checked)]; return; } timer = setTimeout(look, 300); };
-    return (clear) => { if (t.all) return; if (!clear) { at = null; was = null; last = 0; checked = []; if (timer) clearTimeout(timer); timer = null; return; } if (at === null) { at = Date.now(); timer = setTimeout(look, 300); } };
+    return (clear) => { if (t.all) return; if (!clear) { at = null; was = null; last = 0; checked = []; if (timer) clearTimeout(timer); timer = null; return; } if (at === null) { at = Date.now(); t.work = window.__s038Work(); timer = setTimeout(look, 300); } };
   };
 };

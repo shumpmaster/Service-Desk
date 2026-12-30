@@ -12,7 +12,7 @@ import { startLine } from '../S-032/s032-line.mjs';
 import { bytesToHead } from '../S-032/s032-file.mjs';
 import { keep, SD, OWNER, NOW } from '../S-037/s037-lib.mjs';
 import { make, putCut, fileOf, cutLimit } from './s038-set.mjs';
-import { lend } from '../S-037/s037-opener.mjs';
+import { lendPage, openerOf, servesWorkers } from './s038-worker.mjs';
 
 export * from '../S-037/s037-lib.mjs'; export { listLines, stopRead } from '../S-027/s027-world.mjs';
 after(closeBrowser); export const PAGE = `#/t/p/${SD}`; export const sleep = (ms) => new Promise((k) => setTimeout(k, ms));
@@ -22,11 +22,11 @@ export const headOf = (b) => { if (b[0] === 0x1f && b[1] === 0x8b) return bytesT
 // opener for packed files; `late`, `whole`, the opener's own (S-037/s037-opener.mjs); `how`, the line's (s032-line.mjs);
 // `before(w)`, once the samples stand; `set: false`, no set yet.
 export async function world(t, o = {}) {
-  const speed = o.speed || 4; const real0 = Date.now(); const now = () => NOW + (Date.now() - real0) * speed; const k = keep({ now, ...(o.sample || {}) }); const gh = paged(k.gh); const desk = await startDesk({ fetch: gh.fetch, now });
+  const speed = o.speed || 4; const real0 = Date.now(); const now = () => NOW + (Date.now() - real0) * speed; const k = keep({ now, ...(o.sample || {}) }); const gh = paged(k.gh); const desk = servesWorkers(await startDesk({ fetch: gh.fetch, now })); /* the desk's worker starts from the desk's own address */
   // Where this phone has the head in hand: its opener holds back three pieces of 8 KB (L-0229) and gives a piece whole.
   const packed = (b) => !(b[0] === 0x1f && b[1] === 0x8b); const late = o.opens === false || o.whole ? 0 : (o.late ?? 3 * 8192) + 8192; const line = await startLine(desk.url, { now, speed, headEnd: (b) => headOf(b) + (packed(b) ? late : 0) }); if (o.how) line.how = o.how; const phones = []; t.after(async () => { for (const p of phones) await p.close().catch(() => {}); await line.close(); await desk.close(); });
   const w = { ...k, gh, desk, line, now, speed, phones,
-    async phone(x = {}) { const p = await phone({ url: line.url, start: now(), speed }); phones.push(p); await p.context.addInitScript(lookAt); if (process.env.S038_PAGE) await (await import('./s038-standin-page.mjs')).shim(p.context, w, process.env.S038_PAGE); if (o.opens !== false) await lend(p.context, { late: x.late ?? o.late, whole: x.whole ?? o.whole }); return p; },
+    async phone(x = {}) { const p = await phone({ url: line.url, start: now(), speed }); phones.push(p); await p.context.addInitScript(lookAt); if (process.env.S038_PAGE) await (await import('./s038-standin-page.mjs')).shim(p.context, w, process.env.S038_PAGE); const lent = { late: x.late ?? o.late, whole: x.whole ?? o.whole }; if (o.opens !== false) { desk.workers = await openerOf(lent); await lendPage(p.context, lent); } return p; },
     // Makes a set at main's head and puts it on the release. `damage(s)`: what to put otherwise (s038-set.mjs, putCut).
     async put({ at, damage = null, cut = true } = {}) { const x = { pulls: k.pulls, ...(at ? { at } : {}) }; const s = await make(k.sample, cut ? { ...x, limit: await cutLimit(k.sample, { pulls: k.pulls }) } : x); if (s.code !== 0) throw new Error(`the setting: the maker made no set: ${s.said.slice(-500)}`); putCut(gh, SD, s, damage ? damage(s) : {}); return s; },
     held: [], hold(part, s = w.set) { const go = gh.hold(fileOf(gh, SD, s.commit, part)); let end; w.held.push({ part, until: new Promise((k) => { end = k; }) }); return () => { go(); end(); }; },

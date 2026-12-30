@@ -126,7 +126,7 @@ jobs:
               proof=unread
               for try in 1 2; do
                 if gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$new" > new.json.gz &&
-                  kind=$(gunzip -c new.json.gz | jq -r 'if type == "object" and has("right") then .unproved // "" else error("not the new records") end'); then
+                  kind=$(timeout 60 gunzip -c new.json.gz | timeout 60 jq -rn 'input | if type == "object" and has("right") then .unproved // "" else error("not the new records") end'); then
                   proof=passed
                   if [ -n "$kind" ]; then
                     proof=failed

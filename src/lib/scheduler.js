@@ -1078,14 +1078,14 @@ export function createDesk(opts) {
     return held.map((c) => c.at);
   };
   /** Whether a project's page is shown and filling from a set: until it has caught up with main, once each time it is shown. */
-  const filling = (st) => Boolean(opts.ready && st.pageWanted && isVisible() && setOf(st) && !st.filled);
+  const filling = (st) => Boolean(opts.ready && st.pageWanted && isVisible() && anySet(st) && !st.filled);
   /** How many more blob calls the project may make now: today's 6 a cycle, or 12 in any 60 seconds while its page fills. */
   function callsLeft(st) {
     const today = MAX_BLOB_CALLS_PER_CYCLE - (st.cycleBlobCalls || 0);
     if (!opts.ready) return today;
     const mine = FILL_CALLS - lately(st.project.name).length;
     // a page just filled: its next cycle's calls count with those that filled it
-    if (![...states.values()].some(filling)) return setOf(st) ? Math.max(0, Math.min(today, mine)) : today;
+    if (![...states.values()].some(filling)) return anySet(st) ? Math.max(0, Math.min(today, mine)) : today;
     const all = ALL_CALLS - [...states.keys()].reduce((n, name) => n + lately(name).length, 0);
     return Math.max(0, Math.min(all, filling(st) ? mine : today));
   }
@@ -1169,7 +1169,7 @@ export function createDesk(opts) {
   /** Reads it in a call of its own, where no call of Service-Desk's has brought it: once a ready-made list is held, or in the call the first reads of an opening `kept` for it. */
   async function readStop(kept = false) {
     const home = stopHome();
-    const sha = kept || [...states.values()].some(setOf) || (small && small.holds()) || (homeLists && homeLists.holds()) ? stopDue() : null;
+    const sha = kept || [...states.values()].some(anySet) || (small && small.holds()) || (homeLists && homeLists.holds()) ? stopDue() : null;
     if (!sha || callsLeft(home) <= 0) return;
     Object.assign(stop, { asking: true, polls: home.polls });
     home.cycleBlobCalls = (home.cycleBlobCalls || 0) + 1;
@@ -1468,9 +1468,9 @@ export function createDesk(opts) {
   }
   /** The session files main held at the set's commit, by their fingerprints: from its tree as soon as that is read, before the set's records are here too; null while it is not. */
   function setSessions(st) {
-    const id = setOf(st);
+    const id = anySet(st);
     if (!id) return null;
-    if (st.page && st.page.set && st.page.set.sessions) return st.page.set.sessions;
+    if (st.page && st.page.set && st.page.set.commit === id.commit && st.page.set.sessions) return st.page.set.sessions;
     const a = st.opening && st.opening.commit === id.commit && st.opening.got.get(itemKey({ k: 'tree', sha: id.commit }));
     if (!a) return null;
     return (a.sessions = a.sessions || sessionShas(a));
@@ -1578,7 +1578,7 @@ export function createDesk(opts) {
     return files;
   }
   /** What of it may be drawn now: only once the stop record is read and allows the set. */
-  const earlySaid = (st) => { const e = st.early; const id = nearOf(st) || setOf(st); return e && e.said && e.said.ok && id && id.commit === e.commit && stop.state === 'read' && stop.record && !stop.record.stopped.includes(st.project.repo) && !withdrawn(st, id) ? e.said : null; };
+  const earlySaid = (st) => { const e = st.early; const id = anySet(st); return e && e.said && e.said.ok && id && id.commit === e.commit && stop.state === 'read' && stop.record && !stop.record.stopped.includes(st.project.repo) && !withdrawn(st, id) ? e.said : null; };
   /** Why a cut set's opening had no step checked early, for the device's log `l`, or null where one was, or nothing was cut. */
   function noneEarly(st, l) {
     const e = st.early;
@@ -3025,7 +3025,7 @@ export function createDesk(opts) {
       }));
       // S-038: every source of what waits is in, and what is asked for here only adds to it: the comparison with main starts beside
       // these calls, once they are out, and need not wait for a set's new records (S-027 AC4: after what waits, before the rest)
-      if (!compared && setOf(st) && allIn(st)) {
+      if (!compared && anySet(st) && allIn(st)) {
         compared = true;
         st.compared = st.polls;
         if (st.project.repo === STOP_REPO) readStop().catch(() => {}); // its own call first, as after these reads

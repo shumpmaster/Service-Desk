@@ -1,12 +1,13 @@
-// S-038: what the newest steps' check said of one list is never taken for another's (scheduler.js setChanged).
+// S-038: what the newest steps' check said of one list is never taken for another's (scheduler.js setChanged); and a list's head whose new records are in is compared with main while the rest of the list is on its way (S-037 AC2).
 // Through the desk, on the Check author's stand-ins (tests/acceptance/S-038/s038-desk.mjs, s038-story.mjs).
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { copy, push, story } from '../acceptance/S-038/s038-story.mjs';
-import { checkedOf, close, FIRST, isCut, judge, newest, open, rowsOf, SD, setOf, truth } from '../acceptance/S-038/s038-desk.mjs';
+import { checkedOf, close, FIRST, isCut, judge, newest, open, rowsOf, SD, setOf, truth, whole } from '../acceptance/S-038/s038-desk.mjs';
 import { putCut } from '../acceptance/S-038/s038-set.mjs';
+import { longList } from './S-038/long-list.mjs';
 import { READY_HEADERS as H } from '../../src/lib/ready.js';
 
 after(close);
@@ -30,6 +31,14 @@ test('a list\'s older records are gone once its steps were checked, and a newer 
   g.free(); await d.pass(3000); assert.equal(checkedOf(rowsOf(d)).length, 0, 'the first list\'s steps are shown checked on the second'); assert.ok(!FIRST.test(d.text())); assert.equal(asked, 1, 'it is compared with main once');
   cmp.free(); await newest(d, { most: 90000 }); const mid = rowsOf(d); assert.ok(checkedOf(mid).length); assert.equal(new Set(mid.keys()).size, d.rows().length, 'no step stands twice');
   assert.ok(most(d) <= 12); assert.deepEqual(judge(mid, await truth(x, set)), []);
+});
+
+test('the head of a long list and its new records are here, the rest of the list is not: its steps are compared with main, and nothing spins', { timeout: 600000 }, async () => {
+  const g = gate(); const answer = await longList(set, g.until);
+  const d = await open(x, set, { hold: ['reads'], onCall: (c) => (c.path === '/api/ready' && c.query.part === 'list' && c.query.project.endsWith(SD) ? answer() : null) });
+  for (let i = 0; i < 40; i += 1) await d.pass(500); await d.unfold(); assert.ok(d.ready('new').length, 'the setting: its new records are asked for once its head is in'); assert.ok(calls(d).some((c) => (c.body.page || []).some((i) => i.k === 'tree')), 'it is compared with main');
+  const mid = rowsOf(d); assert.ok(checkedOf(mid).length, 'steps of the head are checked'); assert.ok(most(d) <= 12, `${most(d)} calls in a minute`);
+  g.free(); d.go(); assert.deepEqual(judge(mid, await whole(d)), []); const l = calls(d).flatMap((c) => c.body.page || []).filter((i) => i.k === 'tree' || i.k === 'compare').map((i) => JSON.stringify(i)); assert.equal(new Set(l).size, l.length, 'the comparison is not made again for the whole list'); close();
 });
 
 test('today\'s reading began, then a list\'s head and its new records came, and GitHub gives the page nothing more to read: the desk waits, it does not spin', { timeout: 200000 }, () => {

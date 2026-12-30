@@ -19,5 +19,5 @@ export const judged = (r) => (r.calls < MOST || r.spent > 45000 ? `the setting: 
 // call, though no step needs one. Both make 12 calls of their own in 12 seconds, and one more when they may.
 export function made(kind) {
   let t = 1e12; let given = false; let sure = false; const calls = []; const call = () => calls.push({ path: '/api/blobs', at: t, body: calls.length === 5 ? { page: [{ k: 'branches' }] } : {} }); const free = () => calls.filter((c) => c.at > t - MINUTE).length < MOST;
-  return { calls, now: () => t, go: () => { given = true; }, text: () => (sure ? 'Newest steps checked, back to 6 December. Those in grey are still being checked.' : ''), async pass(ms) { for (let i = 0; i < ms; i += 1000) { t += 1000; if (calls.length < MOST) { call(); continue; } if (!given || sure) continue; if (kind === 'right') sure = true; else if (free()) { call(); sure = true; } } } };
+  return { calls, now: () => t, go: () => { given = true; }, text: () => (sure ? 'Newest steps checked, back to 6 December. Those with a dashed circle are still being checked.' : ''), async pass(ms) { for (let i = 0; i < ms; i += 1000) { t += 1000; if (calls.length < MOST) { call(); continue; } if (!given || sure) continue; if (kind === 'right') sure = true; else if (free()) { call(); sure = true; } } } };
 }

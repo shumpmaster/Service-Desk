@@ -6,7 +6,8 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 
 `S018_CLONES=<folder> S038_BEFORE_DESK=<folder> node --test tests/acceptance/S-038/` from the repository root: each part in a process of its own, one after the other. One part: `node --test tests/acceptance/S-038/s038-page.test.mjs`. One of J2's cases: `S038_CASE="<name>"` before s038-newer.
 
-- **S018_CLONES** holds the clones of the three projects and the portfolio, with every commit of main up to 27 December 2026, and the tips of the branches GitHub had on 26 December (s038-branches.txt); a fresh clone of each has them all. **The operating model and the portfolio are private:** cloning them takes access. The names of the operating model's branches stand nowhere in this public repository. Their list, a line `<name> <tip>` for each but main, sorted by bytes, lies beside the clones as `<S018_CLONES>/s038-branches-Personal-Org-Operating-Model.txt`; here are only its number and fingerprint (s038-branches.mjs). Missing or different, it stops the run, which says so.
+- **S018_CLONES** holds the clones of the three projects and the portfolio, with every commit of main up to 27 December 2026, and the tips of the branches GitHub had on 26 December (s038-branches.txt); a fresh clone of each has them all. **The operating model and the portfolio are private:** cloning them takes access. This kit holds none of the names of the operating model's branches. Their list, a line `<name> <tip>` for each but main, sorted by bytes, lies beside the clones as `<S018_CLONES>/s038-branches-Personal-Org-Operating-Model.txt`; here are only its number and fingerprint (s038-branches.mjs). Missing or different, it stops the run, which says so.
+- s038-meet needs Service-Desk's alone: main's 3d4c7f4f and eaed6a98, and the tips in s038-branches.txt. Newer commits and other branches do no harm, as it takes only those. A tip that is missing stops the run and is named: `git -C <clone> fetch origin <commit>`.
 - **S038_BEFORE_DESK** is a copy of the desk's code as main has it when S-038's build starts, with S-047 and S-049 in it.
 
 | File | What it proves | Red on today's desk because |
@@ -17,7 +18,8 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-real.test.mjs | AC2 and AC5 on the three projects' own records; three points of Service-Desk's history; Model-Lab at 40, a spec frozen since; the notes' weight | the same |
 | s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 79 cases, each opened twice | the maker cuts nothing |
 | s038-early.test.mjs | AC3, AC5, AC6 and J1, without a browser: notes that are damaged or of another version, a failed set, something unread, the requests, the log's words, the minute's calls used up | the same |
-| s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files | the same |
+| s038-job.test.mjs | AC5: the job's red end, once the set is up and at each later run; the kind named; the small file up all the same; nothing unreadable taken as proved | yes: the workflow is outside the Builder's lane |
+| s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files; AC3's card headings; the line of a step put right in sight at Now | the same; at 2fb64f5e the last two are red, at 65e8f15c green |
 | s038-trial.test.mjs | AC5: the trials' own 147 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
 | s038-weekly.test.mjs | AC5: the weekly report | the same |
 | s038-turns.test.mjs | the turns, without a browser, on made-up openings: S-049's rule on the two weak rows, how many rounds, and what the end says | it isn't red |
@@ -25,6 +27,13 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-year.test.mjs | the measuring's own: what the year ahead counts, on a small page, with other steps than the head's confirmed first | it isn't red |
 | s038-branches.test.mjs | the measuring's own, without a browser: the page is told of GitHub's branches alone, with a local one planted; with S018_CLONES, the three real projects' numbers too | it isn't red |
 | s038-grey.test.mjs | the measuring's own: what counts as the last grey, and a worker started from the desk's address and as slow as the page | it isn't red: it tries our tools, not the desk |
+| s038-early-cases.test.mjs | AC3, AC5, AC6: what GitHub never gives, a list given up for a newer one, main moving under the first check | written with the build under way, 30 December 2026, as are the six below |
+| s038-again.test.mjs | AC3: a push known and not read turns every step grey again, and both lines go | the same |
+| s038-part.test.mjs, s038-lost.test.mjs | AC3: a part of what is newer isn't read, after a push; and the page's worker lost at that moment (s038-lent.mjs lends one) | the same |
+| s038-apart.test.mjs, s038-lists.test.mjs | S-037 AC4: a step confirmed wrongly gets the line, the log and the count, whatever has landed since and whatever becomes of its list; one changed since gets none | the same |
+| s038-meet.test.mjs | AC1, AC3, S-032 AC5: the old records, or the whole list after its first piece, end before, during and after each turn of the worker, on Service-Desk's own history | red at 4f298ce2 at 8 to 10 of 18 moments ("Two arrivals together") |
+| s038-open.test.mjs | the log's note of a step still to be told apart, `put_right_open`, and the weekly count of them (the owner's yes: L-0295) | the same |
+| s038-rename.test.mjs | S-025 AC6 and S-039 AC1: a record goes and another comes in one push | red without a ready-made list, on main at 7ecd6fdf too; green with one |
 
 ## What the Builder provides
 
@@ -36,7 +45,7 @@ The plan leaves these names open, so the checks fix them.
 4. **What the maker says of a failed set,** printed or in `GITHUB_STEP_SUMMARY`: that it failed its proof, and on which kind of key. It still ends with 0, so the set goes up.
 5. **`READY_LEAVE_OUT=<kind>`**, for the tests alone: the maker leaves that kind out of what the phone gets, and the set must fail its proof. The job never sets it.
 6. **`data-checked`** on a row (`data-event`) that has lost its grey while the rest is still being checked. It goes with the last grey. The browser check holds it against how the row is really drawn.
-7. **The device's log,** in its "list" line: `none_early`, a few words with the cause, where a set was cut and no step was confirmed early; `put_right`, a list of the ids put right. Neither stands otherwise.
+7. **The device's log,** in its "list" line: `none_early`, a few words with the cause, where a set was cut and no step was confirmed early; `put_right`, a list of the ids put right; `put_right_open`, a list of the ids still to be told apart (L-0295). None stands otherwise.
 8. **The weekly report:** "N sets failed their proof" ("1 set failed its proof"), with the kinds; and with `--logs <folder of the devices' logs, .jsonl>`, "N of M openings had no step confirmed early", with how often each cause came, and "N steps put right".
 
 **One older test sets a limit here.** S-027/s027-keep.test.mjs:30 allows the log's line today's fields alone, and the plan doesn't name it. Its set isn't cut, so it stays green as long as the two new fields appear only as in 7.
@@ -121,6 +130,65 @@ The plan has all the trial's made-up cases run at every change to the reader. Th
 - **"A branch rewritten"** gives no branch name twice. GitHub never does. Ours can't: its branches are read from Git.
 
 **The program judges nothing; that its numbers are true is for the Reviewer.**
+
+## Two arrivals together
+
+s038-meet.test.mjs, without a browser, about 11 minutes, and 15 or more where it is red. It holds the page to this: the grey goes though a file ends in the middle of the worker's turn.
+
+- **The setting:** Service-Desk's list made at #631, main at #632, nothing on the phone. The small sample didn't show the fault in over 130 openings, so it takes the real history. The small checks file isn't there, and the fault shows without it.
+- **The branches are GitHub's own,** 261 with main, by name and commit (s038-branches.txt). Until 30 December the check took whatever the clone held, so a clone with 474 stayed grey where one with 264 didn't. That was a real fault of the desk's, and has its own case now.
+- **With 301 branches** the grey goes within the minute, in each of five openings with nothing held back. The page asks for branches 100 at a time, so 301 is the first number that takes a fourth page. At 65e8f15c it was still grey in 11 of 13 such openings, and in neither of 2 with 300. The Builder saw it in 2 of 3; at that rate five green in a row would be luck once in 240. The added branches stand on older commits of main and bring no step.
+- **"During" is made certain.** The file's last bytes are held on GitHub's side. What the worker says is held back until the file is in, and for 0.3 to 4 seconds more.
+- **Still grey** means 50 seconds after everything was in. The next check of GitHub comes after 60, and could hide the fault. One opening was followed for 150 seconds on 30 December 2026: still grey at 4f298ce2.
+- **The moments that bite at 4f298ce2,** in three runs on 30 December 2026. Pieces of work are counted from the page's opening; the second builds the newest steps with what is newer. Seven moments bit each time, four in some runs, as the machine's own pace decides. 8 to 10 of the 18 were red in a run.
+
+| What ends | When | The worker's words | 4f298ce2 |
+| --- | --- | --- | --- |
+| The old records | as piece 1 is given | from piece 2 on, 4 s after | still grey each time |
+| | as piece 2 is given | 2 and 4 s after | still grey each time |
+| | as piece 2 is given | 0.3 and 1.3 s after | still grey in some runs |
+| | 1.5 s into piece 2 | 4 s after | still grey each time |
+| | as piece 2 is done | not held | still grey in one run |
+| The whole list | as piece 2 is given | 0.3, 1 and 3 s after | still grey each time |
+| | as piece 1 is given | 0.3 s after | still grey in one run |
+| Either | the other 7 moments | | gone each time |
+
+- **What lets go** is a timer from the file's end, never a wait for the worker's rest: held words count as work, so that wait has no end.
+- **What is compared,** with a list made of all the records at #632:
+  - The finished page's twenty rows, by their words.
+  - Each step confirmed on the way, by its words and place, at each look. A page still being checked draws older steps too, so the full reading's newest sixty rows are taken, not its twenty.
+  - Of the newest twenty, the first four confirmed have their record opened on the way too, and again at the end. **The other sixteen only at the end:** a wrong source there that is right again by then goes unseen. On the way the step's number in the list isn't compared (AC3, first point).
+  - Each such step's record, opened as soon as an older one is confirmed and for all at the end: its words, its links, and in them the state and the sources that the full list's own data gives.
+- **A wrong step is planted for real** among rows 21 to 60: the list and the new records both have other words for it, so the page confirms it. Changed in the list alone it is never confirmed, as the page's own building differs. The wrong state and the wrong source are planted in what the opening gave.
+- **The page keeps a row whose record was opened.** So the older steps this check opens may stand beside the twenty at the end; they are held to the sixty.
+
+- **Some openings confirm nothing on the way,** as everything comes at once: 5 of the 18 at 65e8f15c. They show only that the grey goes. Each part must have at least one opening with confirmed steps on the way, or it stops and says so.
+- **Each opening prints** how many steps were confirmed on the way, when the grey went or that it hadn't, and what the page asked for last.
+
+## The job's red end, 30 December 2026
+
+`S038_WORKFLOW=<file> node --test tests/acceptance/S-038/s038-job.test.mjs`, about three minutes, no browser and no network; without the name it reads this repository's own workflow. It needs `jq` and Python's `yaml`, and a maker that writes `unproved`.
+
+- **The whole job runs, both halves,** each step in turn as GitHub runs it, conditions included (s038-job.mjs). `gh` and the desk's tools are stand-ins (s038-job-hand.mjs) that end the run at anything they don't know. The sets are the real maker's: one passed, one with a kind of key left out, the next commit's, and one not cut.
+- **Fourteen faults** are planted in a small right job written here, not in the real one, so nothing rests on the real file's text. Each must be seen by exactly the demands listed beside it.
+- **A maker that says nothing at all** may end green, as where the stop record stops it, if its set isn't put up then.
+- **The small file waits for the first list,** so the cases that need it start with a set on the release.
+
+## The dashed circle, 30 December 2026 (specs/S-055.md)
+
+- **The sentence** is now "Those with a dashed circle are still being checked." It stands in s038-calls, s038-desk, s038-standin-page, s038-world and s038-early-cases.test.
+- **The circle is `data-still`** (S-055/README.md). The look of a row leaves it out (s038-world.mjs), so the grey is still judged by itself. The end of all the grey counts it (s038-grey.mjs): one left behind is a fault.
+- **Proof:** a page with the circle and without the grey (`S038_PAGE=ungreyed`) turns s038-page's "drawn as checked, and not marked" red. That is line 85 of the version the plan cites. With `S038_PAGE=right`, 22 of 23 are green, the 23rd red by design as before.
+- **Two mends to the stand-in page:** it clears a heading with its pull request's row, and it takes a set altered on purpose (`sound: true`) for a good one.
+
+## Two mends to s038-page, 30 December 2026
+
+- **A card's heading goes with its pull request's row** (AC3), not with the card's first row, which is often the branch's. Only a card without its pull request's row on the page is judged by its first. Two real cards hold it: the job doesn't name #651's branch, nor #652's pull request, so each card has one grey and one confirmed step. The notes stand in the order of `right`, so an unnamed step keeps its place there under the name of no step; taken out, it would shift every note after it, and all stays grey.
+- **"1 step was put right after the full check." must be in sight** while the page stands at Now, whole and with nothing painted over it (S-037 AC4). A link's tap area that reaches over it paints nothing, so it doesn't count: the check first took one for a cover, on 65e8f15c. The same words planted at the top of the list are found out of sight, planted on the screen in sight, and there with a white sheet over them out of sight.
+
+## The 15 seconds of a second reading
+
+`SECOND_READING` (s038-apart.mjs) is the most seconds from the last grey to the line "put right", where a second reading must tell. The Builder measured it on 30 December 2026, on a weak signal: 7.0, 6.1 and 7.5 seconds alone on the machine, and 12.3 with a list being built beside it. **No check here holds a phone to it.** The checks go by the page's own clock, on this machine; the page itself gives up after 60 seconds.
 
 ## Measured, not tested
 
@@ -210,6 +278,10 @@ s038-share ends at once today, as it should: "the maker cut nothing". s038-measu
 
 ## Owed
 
+- **Two older faults, on the later list** (the coordinator's ruling, 30 December 2026). Both are there before this build, at c148c54d, and with a list that isn't cut, so by AC6 these checks don't hold S-038 to them:
+  - **What GitHub fails to give for some minutes stays out of the finished list.** The grey goes all the same, and the list isn't put right once GitHub answers again: 1 step otherwise than in the full reading for a branch's comparison, 4 for a record's text, four minutes later. The check prints both numbers and is red if a cut list ends with more than an uncut one, or with other steps.
+  - **The page's read and the desk's own ask apart for the same failed thing** within one check of GitHub. "Asked for again too soon" is therefore counted for each of them. The calls in a minute are counted together.
+- **A missing note, a push, and the changed step still shown as checked:** no check here has it. A set made with `READY_LEAVE_OUT` holds no notes at all. Tried at 4d51dda2, with a push to a spec that six confirmed steps answer from: such sets for the kinds one at a time; pairs of kinds taken from the steps' notes, as far as their numbering can be read from the file alone; and every step's own notes taken out. The page greyed those six steps each time, so the setting can't be made from outside. The Builder's own test has to show it, and the Reviewer looks at that.
 - **A step that is gone stays on the finished page.** Seen on today's desk with the merge case: a spec's frozen step, gone from the full reading, still stands at its old address and date once everything is read and the grey is off. With no published list, or one cut from the new main, it is right. The spec's new frozen step and the commit that froze it are missing there. The case holds that neither step is confirmed early, and that the finished page differs from the full reading in those three things and no other. Whether they may stay so wants a ruling.
 - **That our own cases bite.** The 9 in s038-bites.mjs are each like one that bit in the trial, but on our small project only the Builder's code can show it. One that doesn't bite on the first run comes back to the Check author. The first list held 16; those the trial shows not to bite, or has no like of, are out.
 - **That the planted faults show.** The trial's audit planted three and its cases saw none. The checks now plant them on every run, with `--forget`, and must go red. For the first two that is AC5's own test, each step from its notes alone. For the third, a changed file's former words, it is one case: the first of three plans gives up a pull request as its sprint. The full reading moves two recent steps there. **It can still be quiet for a good reason:** if a step's notes name each record that answered, a change to that record touches them without its former words. Then the rule is a second lock, and the case leaves with that reason, reviewed. That each plant shows is seen only with the Builder's code; one that doesn't comes back to the Check author, and its rule is unguarded till then.

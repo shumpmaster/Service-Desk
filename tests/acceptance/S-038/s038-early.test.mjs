@@ -4,11 +4,12 @@
 // 2026-12-27), before any work exists. Red today because the maker cuts nothing and the log has no such word.
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { story, copy, push, show, add, say, NOW } from './s038-story.mjs';
+import { story, copy, push, show, add, say, question, NOW } from './s038-story.mjs';
 import { CASES } from './s038-cases.mjs';
 import { open, setOf, isCut, truth, strays, kindsAsked, moreAsked, newest, whole, rowsOf, judge, checkedOf, close, grey, FIRST, OLDER, SD } from './s038-desk.mjs';
 import { remade, strange } from './s038-set.mjs';
 import { standin } from './s038-standin.mjs';
+import { spent, judged, made, MOST } from './s038-calls.mjs';
 
 after(close);
 let base = null; const given = () => (base ||= (async () => { const s = story(); return { s, set: isCut(await setOf(s)) }; })());
@@ -62,6 +63,15 @@ describe('S-038, the phone without a browser', { concurrency: 1 }, () => {
   test('AC3: something newer still unread: no step loses its grey until it is in', { timeout: 300000 }, async () => {
     const { s: was, set } = await given(); const s = copy(was); push(s, 'Change an old memo', { 'research/Q-090-memo.md': '# The memo that changes\n\nMilestone: M1\n\nAs it is today.\n' }); let free; const gate = new Promise((k) => { free = k; });
     const d = await open(s, set, { hold: ['reads'], onCall: async (c, p) => { if (c.path === '/api/blobs') await p.hold(gate); return null; } }); await d.pass(40000); await d.unfold(); assert.ok(d.calls.some((c) => c.path === '/api/blobs'), 'the setting: nothing newer was asked for'); assert.ok(d.asked('new').length, 'the new records weren\'t asked for'); assert.equal(checkedOf(rowsOf(d)).length, 0, 'steps lost their grey with something newer unread'); assert.doesNotMatch(said(d), FIRST); free(); await newest(d); assert.ok(checkedOf(rowsOf(d)).length > 20, 'none lost it once it was read'); close();
+  });
+  test('AC1, and S-027 AC8: the check on the minute\'s calls passes a phone that needs none, and catches one that asks for a free call first', async () => { const right = made('right'); assert.equal(judged(await spent(right, right.now)), null); const asks = made('asks'); assert.match(judged(await spent(asks, asks.now)) || '', /next minute/); });
+  test('AC1, and S-027 AC8: the desk\'s own reads have used up the minute\'s calls: with nothing newer to read, the newest steps still lose their grey before the next minute', { timeout: 600000 }, async (t) => {
+    // As many questions waiting as fill the twelve with the phone's comparison among them: by S-027 AC4 what waits is read first.
+    let r = null; let n = 0; for (const waiting of [60, 64, 68, 72, 56, 52, 76]) {
+      const s = story(); push(s, 'Ask very many questions', Object.fromEntries(Array.from({ length: waiting }, (_, i) => [`questions/P-001-many-${i + 1}.md`, question(`Sample question ${i + 1} of very many: may the sample go on?`)])), { at: NOW - 3600000 });
+      const set = isCut(await setOf(s)); const d = await open(s, set, { hold: ['reads', 'new'] }); r = await spent(d); await d.unfold(); n = checkedOf(rowsOf(d)).length; close(); t.diagnostic(`${waiting} questions: ${JSON.stringify(r)}`); if (r.calls === MOST && r.compared) break;
+    }
+    assert.equal(judged(r), null); assert.ok(n > 20, `${n} steps lost their grey`);
   });
   test('J1 and AC6: a set of the version before alone on the release: no word of the newest steps, nothing early, and the steps are the project\'s own', { timeout: 600000 }, async () => {
     const { s, set } = await given(); const end = await truth(s, set); const d = await open(s, { ...set, version: set.version - 1 }); const before = said(d); await d.pass(30000); await d.unfold(); assert.equal(checkedOf(rowsOf(d)).length, 0); assert.doesNotMatch(before + said(d), FIRST); assert.ok(d.asked().length && d.asked().every((c) => Number(c.query.version) >= 3), `the page asks for version ${[...new Set(d.asked().map((c) => c.query.version))]}`); const l = await whole(d, 600000); assert.deepEqual([...l.keys()].sort(), [...end.keys()].sort()); close();

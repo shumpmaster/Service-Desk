@@ -8,6 +8,7 @@
 //   untouched        a kind of key: without it in the notes, a step no newer record touches reads otherwise in the full reading
 //   gone(id)         steps of the list that the full reading no longer has
 //   frozen(id)       of those, the spec's frozen step: s038-desk.mjs `strays`
+//   shown(id)        a step that the list must already hold, or the case tests nothing
 //   freeze           true: with the versions since the list unread, the commit that froze the spec is confirmed wrongly
 //   former           true: only the former words of a file that isn't here say that a recent step is touched
 import { push, onBranch, mergeNow, opened, pullOf, show, add, drop, move, git, say, specDoc, memo, verdict, lines, line, sessionFile, handover, question, answer, card, planDoc, SID, T, iso, NOW, HOUR, DAY, LARGE, SD, OWNER, ownWords, turned, straight, sprinted } from './s038-story.mjs';
@@ -18,6 +19,8 @@ const MIN = 60000; const commitRow = (sha) => (id) => id.endsWith(`/commit/${sha
 const revert = (s, sha, files) => push(s, '', files, { body: `Revert a step\n\nThis reverts commit ${sha}.\n\nAgent-Session: ${SID('Today')}` });
 const change = (s, p, f, more) => push(s, `Change ${p.split('/').at(-1)}`, { [p]: f(show(s, p)) }, more);
 const swap = (a, b) => (t) => { if (!t.includes(a)) throw new Error(`the setting: no "${a}"`); return t.replace(a, b); };
+const frozenStep = (id) => (e) => new RegExp(`/specs/${id}\\.md@[0-9a-f]{40}#:120$`).test(e); // the list shows it as frozen
+const refroze = (id) => (s) => [change(s, `specs/${id}.md`, swap('status: frozen', 'status: draft'), { m: 12 }), change(s, `specs/${id}.md`, swap('status: draft', 'status: frozen'), { m: 7 })];
 const quiet = (i) => ({ [`research/Q-${800 + i}-memo.md`]: memo(`A quiet memo ${i}`) });
 export const SHA = (s, re) => git(s.r.dir, ['log', '--all', '--format=%H %s']).trim().split('\n').map((l) => [l.slice(0, 40), l.slice(41)]).find(([, t]) => re.test(t))[0];
 
@@ -102,8 +105,12 @@ export const CASES = [
   // The first half of the trial's mend: the versions since the list tell which commit froze it. `freeze`: forget them, and that commit stands outside its spec's row.
   { name: 'a recent draft frozen, its day not given', freeze: true, story: { soft: true }, frees: false, newer: (s) => change(s, 'specs/S-105.md', swap('status: draft', 'status: frozen'), { m: 12 }) },
   { name: 'a recent draft frozen, its day not given, and changed once more', freeze: true, story: { soft: true }, frees: false, newer: (s) => { change(s, 'specs/S-105.md', swap('status: draft', 'status: frozen'), { m: 12 }); change(s, 'specs/S-105.md', (t) => `${t}\nOne criterion more.\n`, { m: 7 }); } },
-  { name: 'an old spec changed, then frozen by newer commits, its day not given', newer: (s) => [change(s, 'specs/S-103.md', swap('status: frozen   frozen_at: 2026-11-05', 'status: draft'), { m: 12 }), change(s, 'specs/S-103.md', swap('status: draft', 'status: frozen'), { m: 7 })], stays: (s, x) => (id) => x.some((sha) => commitRow(sha)(id)) },
+  { name: 'an old spec changed, then frozen by newer commits, its day not given', shown: frozenStep('S-103'), newer: (s) => [change(s, 'specs/S-103.md', swap('status: frozen   frozen_at: 2026-11-05', 'status: draft'), { m: 12 }), change(s, 'specs/S-103.md', swap('status: draft', 'status: frozen'), { m: 7 })] },
   { name: 'an old spec never frozen, changed, then frozen by newer commits, its day not given', story: { draft: true }, newer: (s) => [change(s, 'specs/S-106.md', swap('mechanism: a sample.', 'mechanism: another.'), { m: 12 }), change(s, 'specs/S-106.md', swap('status: draft', 'status: frozen'), { m: 7 })], stays: (s, x) => (id) => x.some((sha) => commitRow(sha)(id)) },
+  // Frozen already in the list, it keeps the day it was first frozen, so the newer commits may be confirmed: only what the full reading has otherwise is wrong.
+  // The list shows each as frozen by a commit; newer ones take it back to a draft and freeze it again.
+  { name: 'an old spec the list shows as frozen by a commit, back to a draft and frozen again, its day not given', story: { froze: true }, shown: frozenStep('S-107'), newer: refroze('S-107') },
+  { name: 'a recent spec the list shows as frozen by a commit, back to a draft and frozen again, its day not given', story: { froze: true }, shown: frozenStep('S-108'), frees: false, newer: refroze('S-108') },
   // ---- an old file, not here, stops telling something a recent step rests on: only its former words say so
   { name: 'the finished plan no longer names a pull request as its sprint', newer: (s) => change(s, 'docs/projects/P-002.md', swap('sprints: PR #602', 'sprints: PR #601')) },
   // Three plans name #613, and the first by path gives its place: the same that the open one, the only one here, gives. Once the first gives it up, the second does, elsewhere. Nothing in the first's new words says so.

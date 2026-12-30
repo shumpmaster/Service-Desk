@@ -17,7 +17,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-real.test.mjs | AC2 and AC5 on the three projects' own records; three points of Service-Desk's history; Model-Lab at 40, a spec frozen since; the notes' weight | the same |
 | s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 79 cases, each opened twice | the maker cuts nothing |
 | s038-early.test.mjs | AC3, AC5, AC6 and J1, without a browser: notes that are damaged or of another version, a failed set, something unread, the requests, the log's words, the minute's calls used up | the same |
-| s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files; AC3's card headings; the line of a step put right in sight at Now | the same; at 2fb64f5e the last two are red |
+| s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files; AC3's card headings; the line of a step put right in sight at Now | the same; at 2fb64f5e the last two are red, at 65e8f15c green |
 | s038-trial.test.mjs | AC5: the trials' own 147 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
 | s038-weekly.test.mjs | AC5: the weekly report | the same |
 | s038-turns.test.mjs | the turns, without a browser, on made-up openings: S-049's rule on the two weak rows, how many rounds, and what the end says | it isn't red |
@@ -158,7 +158,7 @@ s038-meet.test.mjs, without a browser, about 9 minutes, and 17 where it is red. 
 ## Two mends to s038-page, 30 December 2026
 
 - **A card's heading goes with its pull request's row** (AC3), not with the card's first row, which is often the branch's. Only a card without its pull request's row on the page is judged by its first. Two real cards hold it: the job doesn't name #651's branch, nor #652's pull request, so each card has one grey and one confirmed step. The notes stand in the order of `right`, so an unnamed step keeps its place there under the name of no step; taken out, it would shift every note after it, and all stays grey.
-- **"1 step was put right after the full check." must be in sight** while the page stands at Now, whole and with nothing over it (S-037 AC4). The same words planted at the top of the list are found out of sight, and planted on the screen, in sight.
+- **"1 step was put right after the full check." must be in sight** while the page stands at Now, whole and with nothing painted over it (S-037 AC4). A link's tap area that reaches over it paints nothing, so it doesn't count: the check first took one for a cover, on 65e8f15c. The same words planted at the top of the list are found out of sight, planted on the screen in sight, and there with a white sheet over them out of sight.
 
 ## The 15 seconds of a second reading
 

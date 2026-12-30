@@ -77,7 +77,7 @@ describe('S-038, a list given up for a newer one', { concurrency: 1 }, () => {
       'the first list\'s steps still confirmed under the newer list': (x) => { x.drawn.sure = checkedOf(first).map((r) => ({ ...r })); },
       'a step as the first list had it, confirmed among the newer list\'s': (x) => { x.looks[0].sure = [...x.looks[0].sure.filter((r) => r.id !== stale[0].id), { ...stale[0] }]; },
       'one step drawn from both lists': (x) => { x.looks[0].ids.push(x.looks[0].ids[0]); },
-      'the words of the newest steps left standing': (x) => { x.drawn.text += ' Newest steps checked, back to 6 December. Those in grey are still being checked.'; },
+      'the words of the newest steps left standing': (x) => { x.drawn.text += ' Newest steps checked, back to 6 December. Those with a dashed circle are still being checked.'; },
     });
   });
 });

@@ -165,6 +165,13 @@ s038-meet.test.mjs, without a browser, about 9 minutes, and 17 where it is red. 
 - **A maker that says nothing at all** may end green, as where the stop record stops it, if its set isn't put up then.
 - **The small file waits for the first list,** so the cases that need it start with a set on the release.
 
+## The dashed circle, 30 December 2026 (specs/S-055.md)
+
+- **The sentence** is now "Those with a dashed circle are still being checked." It stands in s038-calls, s038-desk, s038-standin-page, s038-world and s038-early-cases.test.
+- **The circle is `data-still`** (S-055/README.md). The look of a row leaves it out (s038-world.mjs), so the grey is still judged by itself. The end of all the grey counts it (s038-grey.mjs): one left behind is a fault.
+- **Proof:** a page with the circle and without the grey (`S038_PAGE=ungreyed`) turns s038-page's "drawn as checked, and not marked" red. That is line 85 of the version the plan cites. With `S038_PAGE=right`, 22 of 23 are green, the 23rd red by design as before.
+- **Two mends to the stand-in page:** it clears a heading with its pull request's row, and it takes a set altered on purpose (`sound: true`) for a good one.
+
 ## Two mends to s038-page, 30 December 2026
 
 - **A card's heading goes with its pull request's row** (AC3), not with the card's first row, which is often the branch's. Only a card without its pull request's row on the page is judged by its first. Two real cards hold it: the job doesn't name #651's branch, nor #652's pull request, so each card has one grey and one confirmed step. The notes stand in the order of `right`, so an unnamed step keeps its place there under the name of no step; taken out, it would shift every note after it, and all stays grey.

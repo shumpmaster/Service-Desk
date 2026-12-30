@@ -32,7 +32,7 @@ const LEFT = { 'the checked steps left as they were': (was) => (x) => { x[0].sur
 const planted = (looks, was) => plant(looks, allGrey, Object.fromEntries(Object.entries(LEFT).map(([k, f]) => [k, f(was)])));
 
 describe('S-038, a push known and not read', { concurrency: 1 }, () => {
-  test('S-038 AC3, S-025 AC6, S-039 AC1: with only the newest steps checked, they all turn grey within half a second, and the words go; at the next check both come back', { timeout: 900000 }, async (t) => {
+  test('S-038 AC3, S-025 AC6, S-039 AC1: with only the newest steps checked, they all turn grey within half a second, and the words go; at the next check they lose it, and the words stand again', { timeout: 900000 }, async (t) => {
     const { d, end, was, looks, release } = await known(t); assert.deepEqual(allGrey(looks), []); planted(looks, was);
     release(); let l = null; for (let i = 0; i < 24 && !(l && l.sure.length > 20); i += 1) { await d.pass(5000); l = await look(d, 'the next check'); } const still = grey(d); close(); assert.ok(l.sure.length > 20, 'two minutes after the push could be read, the newest steps are still grey'); assert.ok(still, 'the setting: all grey is gone with the old records held'); assert.match(l.text, FIRST, 'the newest steps are checked again, and the page doesn\'t say so'); assert.deepEqual(wrongly([l], end), []);
   });

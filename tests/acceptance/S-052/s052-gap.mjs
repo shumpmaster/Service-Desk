@@ -70,6 +70,17 @@ const reader = () => {
 export function earliest(o, w, opened = []) {
   const at = new Map(steps(w).map((s) => [s.id, s.at])); const l = o.items.filter((x) => x.is === 'step' && !(x.part && opened.includes(x.part)) && !(at.has(x.id) && at.get(x.id) === null)).map((x) => ({ ...x, at: at.get(x.id) || Infinity })); const min = Math.min(...l.map((x) => x.at)); return l.filter((x) => x.at === min);
 }
+// The rows drawn that hold a step folded into them: { row, step, at }, by the sample's own list. A step drawn itself isn't folded.
+export function folded(o, w) {
+  const by = new Map(steps(w).map((s) => [s.id, s])); const drawn = new Set(o.items.filter((x) => x.is === 'step').map((x) => x.id)); const l = []; for (const s of steps(w)) { if (drawn.has(s.id) || !s.into || s.at === null) continue; let u = by.get(s.into); for (let i = 0; u && !drawn.has(u.id) && i < 6; i += 1) u = by.get(u.into); if (u && drawn.has(u.id)) l.push({ row: u.id, step: s.id, at: s.at }); } return l;
+}
+// Every step drawn outside its own part, by its number, or out of its order in time among the steps of its part. Steps
+// rolled out from another's row stand under that row, and are left to the older checks.
+export function placeErrs(o, w) {
+  const by = new Map(steps(w).map((s) => [s.id, s])); const e = []; const last = new Map();
+  for (const x of o.items.filter((y) => y.is === 'step')) { const s = by.get(x.id); if (!s || s.into) continue; const up = s.n.split('.').slice(0, -1); const want = up.length > 1 ? up.join('.') : null; if (x.part !== want) e.push(`the step ${name(w, x.id)} stands in ${x.part || 'no part'}, not in ${want || 'none'}`); if (s.at === null) continue; const b = last.get(x.part); if (b && b.at > s.at) e.push(`the step ${name(w, x.id)} stands under the later ${name(w, b.id)}`); last.set(x.part, s); }
+  return e;
+}
 const name = (w, id) => { const s = steps(w).find((x) => x.id === id); return s ? `${s.n} (${id.split('/').slice(2).join('/').slice(0, 22)})` : id.split('/').slice(2).join('/').slice(0, 30); };
 // Every way the gap line is wrong on the page as read (AC1, AC3).
 export function gapErrs(o, w, { opened = [] } = {}) {
@@ -95,7 +106,7 @@ const said = (r) => (r.step ? `the step ${r.step}` : r.part ? `the heading ${r.p
 
 // ---------- a phone ----------
 export async function phone(w, o = {}) {
-  const p = await phone0(w, o); await p.context.addInitScript(reader); const which = process.env.S052_DESK; const tell = p.tellSteps; p.tellSteps = async () => { await tell(); if (which) await p.context.addInitScript(`window.__s052steps=${JSON.stringify(steps(w).map((s) => [s.id, s.at]))}`); }; await p.tellSteps(); if (which) await p.context.addInitScript(gapDesk, which);
+  const p = await phone0(w, o); await p.context.addInitScript(reader); const which = process.env.S052_DESK; const tell = p.tellSteps; p.tellSteps = async () => { await tell(); if (which) await p.context.addInitScript(`window.__s052steps=${JSON.stringify(steps(w).map((s) => [s.id, s.at, s.into || null]))}`); }; await p.tellSteps(); if (which) await p.context.addInitScript(gapDesk, which);
   const at = p.at; p.at = async (hash, x) => more(await at(hash, x), w); return p;
 }
 function more(s, w) {
@@ -114,7 +125,7 @@ function more(s, w) {
     if (how === 'touch') { const y = await s.x((q) => { const e = [...document.querySelectorAll(q)].find((x) => window.__f.vis(x)); const r = e.getBoundingClientRect(); const p = [r.x + r.width / 3, r.y + r.height / 2]; const h = document.elementFromPoint(...p); return h && e.contains(h) ? p : null; }, sel); assert.ok(y, `the setting: ${say}: it isn't free under a finger, at ${JSON.stringify(there)}`); await s.page.touchscreen.tap(...y); } else if (how === 'key') await s.page.keyboard.press('Enter'); else await s.x((q) => { [...document.querySelectorAll(q)].find((x) => window.__f.vis(x)).click(); }, sel);
     let came = false; for (let k = 0; k < 80 && !came; k += 1) { await wait(50); came = (await s.x(() => window.__g.all('[data-event]').length)) > n; } await wait(900); await s.seen(); const l = await s.x(() => window.__g.end()); const now = await s.read(); const errs = came ? [] : [`${say}: no earlier step came in`];
     const ids = (o) => o.items.filter((x) => x.is === 'step').map((x) => x.id); const kept = ids(now).filter((x) => ids(was).includes(x)); if (kept.join() !== ids(was).join()) errs.push(`${say}: of the ${ids(was).length} steps drawn before it, ${kept.length} are left${kept.length === ids(was).length ? ', in another order' : ''}`); if (l.some((f) => f.gap !== f.top && !(f.gap === null && !was.gaps.length))) errs.push(`${say}: in ${l.filter((f) => f.gap !== f.top).length} pictures the two controls didn't read the same`);
-    errs.push(...heldErrs(l, say)); const focus = await s.focus(); const want = which === 'button' ? 'the list\'s button' : said(row) || (step && `the step ${step.id}`); if ((which === 'gap' || now.button) && focus !== want) errs.push(`${say}: the focus is on ${focus}, not on ${want}${said(row) || which === 'button' ? '' : ' (nothing was being read)'}`);
+    errs.push(...placeErrs(now, w).map((x) => `${say}: ${x}`)); errs.push(...heldErrs(l, say)); const focus = await s.focus(); const want = which === 'button' ? 'the list\'s button' : said(row) || (step && `the step ${step.id}`); if ((which === 'gap' || now.button) && focus !== want) errs.push(`${say}: the focus is on ${focus}, not on ${want}${said(row) || which === 'button' ? '' : ' (nothing was being read)'}`);
     return { errs, was, now, row, foot, under, step, pictures: l, away: button ? button.b : null, say };
   };
   return s;

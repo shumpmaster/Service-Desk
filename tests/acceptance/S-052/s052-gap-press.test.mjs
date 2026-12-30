@@ -30,7 +30,8 @@ test('S-052 AC2, J1: both controls, pressed in every way', { concurrency: 1 }, a
   const drawn = {};
   for (const [where, which, how] of CASES) await t.test(`AC2: ${which === 'gap' ? 'the gap line' : 'the list\'s button'} by ${how}, with ${where}`, async () => {
     const { s, o, errs, ids } = await go(where, which, how); drawn[`${where}, ${which}`] = ids;
-    if (how === 'script') assert.ok(o.away < 0, `the setting: the list's button isn't off the screen: ${o.away}`); assert.deepEqual(few(errs), []); await s.page.close();
+    // By key too for the gap line under a heading, where the list's button stands far above.
+    if (how === 'script' || (how === 'key' && where === 'a heading above the line')) assert.ok(o.away < 0, `the setting: the list's button isn't off the screen: ${o.away}`); assert.deepEqual(few(errs), []); await s.page.close();
   });
 
   await t.test('AC2: the same steps come in from the gap line as from the list\'s button', () => {

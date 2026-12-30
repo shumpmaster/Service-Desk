@@ -2,7 +2,7 @@
 // Check author, from specs/S-052.md (frozen 2026-12-30), before any work exists.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { world, phone, slow, timeless, gapErrs, earliest, few, maker, pull, at, E, P, SD, ML } from './s052-gap.mjs';
+import { world, phone, slow, timeless, gapErrs, earliest, folded, few, maker, pull, at, E, P, SD, ML } from './s052-gap.mjs';
 
 const BUTTON = '[data-k="tl-list"] [data-k="tl-earlier"]'; const GAP = '[data-k="tl-gap"]';
 // The list's button pressed, whatever the page then does; and every picture meanwhile in which the two didn't read the same.
@@ -49,11 +49,24 @@ test('S-052 AC1: where the earliest step is the first of a card, the line stands
   const w = await world(t, { more: (y) => { const m = maker(y.sd, y.gh, SD, 985); for (let i = 0; i < 10; i += 1) m.record(80 + i, { [`docs/s052-${i}.txt`]: `${i}\n` }, `A newer sample step ${i + 1}`, { spec: null }); m.done(); } }); const p = await phone(w); const s = await p.at(P(SD)); await s.seen(); const o = await s.read(); const first = earliest(o, w); const i = Math.min(...first.map((x) => o.items.findIndex((y) => y.id === x.id))); assert.ok(first.some((x) => x.id === pull(719)) && o.items.slice(0, i).reverse().find((x) => x.is !== 'gap').is === 'heading', `the setting: the earliest step isn't the first of a card with a heading: ${first.map((x) => x.id)}`); assert.deepEqual(few(gapErrs(o, w)), []); assert.deepEqual(p.errors, []);
 });
 
+test('S-052 AC1, J1: where a later row holds a step folded into it that is older than every row drawn, the line stands above the earliest row, by the rows\' own times', async (t) => {
+  // A branch whose two commits are older than all the list draws at its opening, its pull request opened and merged much later.
+  const w = await world(t, { more: (y) => { const m = maker(y.sd, y.gh, SD, 975); const c = m.work('work/tau', 38, 2, { say: 'Tau' }); y.x.pulls[741] = m.pull({ number: 741, title: 'Tau sample branch', branch: 'work/tau', tip: c.at(-1), from: 71.4, to: 73.4, how: 'merged' }); m.done(); } }); const p = await phone(w); const s = await p.at(P(SD)); await s.seen(); const o = await s.read(); const first = earliest(o, w);
+  const old = folded(o, w).filter((x) => x.at < first[0].at && !first.some((f) => f.id === x.row)); assert.ok(o.button && old.length, `the setting: no later row holds a step older than the earliest row, ${first.map((x) => x.id)}`); assert.deepEqual(few(gapErrs(o, w)), []); assert.deepEqual(p.errors, []);
+});
+
 // What GitHub is asked for once the ready list is here: held, the page draws that list alone.
 const HELD = (e) => e.repo === SD && /\/(commits\?|compare\/|git\/blobs)|graphql/.test(e.url);
 test('S-052 AC1: a step whose record gives no time is always drawn, and the line passes it by', async (t) => {
   const w = await world(t); const id = pull(716); timeless(w, [id]); const free = w.gh.hold(HELD); const p = await phone(w, { kept: false }); const s = await p.at(P(SD), { wait: false }); await s.until('the list\'s rows', (o) => o.ids.length > 0, 30000); await s.pace(1); await s.page.waitForTimeout(600); const errs = [];
   for (let k = 0; k < 2; k += 1) { const o = await s.read(); assert.ok(o.button && o.items.some((x) => x.id === id), 'the setting: the step without a time isn\'t drawn'); assert.ok(!earliest(o, w).some((x) => x.id === id)); errs.push(...gapErrs(o, w).map((x) => `after ${k} loads: ${x}`)); if (!k) errs.push(...await load(s)); } free(); assert.deepEqual(few(errs), []); assert.deepEqual(p.errors, []);
+});
+
+test('S-052 AC1: where the only step drawn has no time, no line is drawn, and the list\'s button stays', async (t) => {
+  // Pull request 716 and its branch's own row without a time, and every other branch filtered out.
+  const w = await world(t); const ids = w.steps.filter((x) => /\/(pull request\/716|branch\/work\/eta)$/.test(x.id)).map((x) => x.id); assert.ok(ids.includes(pull(716)), 'the setting'); timeless(w, ids); const free = w.gh.hold(HELD); const p = await phone(w, { kept: false }); const s = await p.at(P(SD), { wait: false }); await s.until('the list\'s rows', (o) => o.ids.length > 0, 30000); await s.pace(1); await s.page.waitForTimeout(600); assert.deepEqual(gapErrs(await s.read(), w), [], 'before the filter');
+  const on = await s.x(() => { const l = () => [...document.querySelectorAll('[data-map-panel] [data-map-lane]')]; for (const k of l().map((e) => e.dataset.mapLane)) { const e = l().find((x) => x.dataset.mapLane === k); if (k !== 'pr:716' && e && e.getAttribute('aria-checked') === 'true') e.click(); } return l().filter((e) => e.getAttribute('aria-checked') === 'true').map((e) => e.dataset.mapLane); }); assert.deepEqual(on, ['pr:716'], 'the setting: the branches still on'); await s.page.waitForTimeout(600); await s.seen(); const o = await s.read(); const l = o.items.filter((x) => x.is === 'step').map((x) => x.id);
+  assert.ok(l.length && !earliest(o, w).length, `the setting: the steps drawn: ${l}`); const errs = gapErrs(o, w); if (!o.button) errs.push('the list\'s button went'); free(); assert.deepEqual(few(errs), []); assert.deepEqual(p.errors, []);
 });
 
 test('S-052 AC1: while only the newest steps are here: "Show earlier events" in both places, after the "still loading" line, and the number once the whole list is in', async (t) => {

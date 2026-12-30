@@ -75,7 +75,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
   const pre = `${repo}/`; const { commit } = list; const { events } = list.built.value; const listed = new Map(events.map((e) => [e.id, e]));
   const listAt = listTime(part, commit); const from = Date.parse(part.from); const drop = new Set(tests.drop || []); const skip = new Set(tests.skip || []);
   let grey = part.unproved ? `the job's own proof of this list failed, on ${part.unproved}` : part.reader !== READER ? 'the notes are another version\'s' : null; // told in the device's log
-  let base; let held; let J = null; let tree0 = null; const got = new Map(); const failed = new Map(); let P = null; let last = null; let drawnThen = null;
+  let base; let held; let J = null; let tree0 = null; const got = new Map(); const failed = new Map(); let P = null; let last = null; let drawnThen = null; let seenHead;
   try { ({ base, held } = readPart(repo, part)); } catch { grey ||= 'the new records can\'t be read'; }
   const key = (it) => JSON.stringify(it); const older = held ? olderOf(events, held) : new Set(); const merged = new Set(partial && held ? held.said.merged : []); const mine = held ? new Map(held.commits.map((c) => [c.sha, c])) : new Map();
 
@@ -301,6 +301,11 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     get grey() { return grey; }, listed: [...listed.keys()], from: part.from, held, part, notes: () => J, tree: () => tree0, confirm, answers: got,
     needs(ctx) { if (grey) return []; const want = []; P = gather(ctx, want); last = null; if (want.length) drawnThen ??= drawnIn(list.built.value); /* while its answers come */ return grey ? [] : want; },
     get ready() { return Boolean(grey || P); },
+    /**
+     * Main's head as this turn has it. Of what the check keeps, GitHub's list of branches alone can be another one later: the rest is asked
+     * for by a commit or a text's own fingerprint. So with a new head every page of it is let go, and one that can't be read again is unread.
+     */
+    at(head) { if (seenHead !== undefined && seenHead !== head) { for (const m of [got, failed]) for (const k of [...m.keys()]) if (JSON.parse(k).k === 'branches') m.delete(k); P = null; last = null; } seenHead = head; },
     take(it, a) {
       if (a && a.ok) { got.set(key(it), a); return; }
       if (!a) return;
@@ -328,6 +333,7 @@ export function newestTurn(held, q) {
   if (q.start) held.set(q.repo, { m: openNewest({ repo: q.repo, ...q.start }), tree: null });
   const s = held.get(q.repo); if (!s) return { lost: true };
   if (q.tree) s.tree = new Map(q.tree.map(([p, sha]) => [p, { sha }]));
+  s.m.at(q.head); // before the answers: those are of this head
   for (const [it, a] of q.answers) s.m.take(it, a);
   const want = s.m.needs({ head: q.head, tree: s.tree, pulls: q.pulls, session: (p) => q.sessions[p] ?? null });
   if (s.m.grey) return { all: s.m.grey };

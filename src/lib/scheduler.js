@@ -3031,8 +3031,9 @@ export function createDesk(opts) {
       if (!compared && anySet(st) && allIn(st)) {
         compared = true;
         st.compared = st.polls;
+        st.compareNo = null;
         if (st.project.repo === STOP_REPO) readStop().catch(() => {}); // its own call first, as after these reads
-        Promise.resolve(comparePhase(st)).then((no) => { refusal = no; }, () => {});
+        Promise.resolve(comparePhase(st)).then((no) => { refusal = no; st.compareNo = no; }, () => {});
       }
       await out;
       if (failed || refusal) return failed || refusal;
@@ -3055,7 +3056,7 @@ export function createDesk(opts) {
     } else if (st.movesLate) movesPhase(st).catch(() => {});
     // S-027 AC9, AC4: then the stop record, and the page's comparison with main and its branches, in calls of their own
     if (st.project.repo === STOP_REPO) await readStop(counting && !st.pageWanted);
-    const no = st.compared === st.polls && !st.comparing ? null : await comparePhase(st); // not at once again where it was made beside the reads above
+    const no = st.compared === st.polls && !st.comparing ? st.compareNo : await comparePhase(st); // not at once again where it was made beside the reads above: what refused it then stands
     if (no) return no;
     // S-026 AC1: the desk's own reads are placed first in each call; the page's part takes what is left of the call's 25
     // within the room above the raised floor

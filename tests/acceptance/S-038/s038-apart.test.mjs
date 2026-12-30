@@ -8,9 +8,7 @@ import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { copy, push, onBranch, pullOf, SID, SD, iso } from './s038-story.mjs';
 import { SHA } from './s038-cases.mjs';
-import { KINDS } from './s038-kinds.mjs';
 import { open, setOf, truth, strays, newest, rowsOf, close, grey } from './s038-desk.mjs';
-import { remade } from './s038-set.mjs';
 import { look } from './s038-early-cases.mjs';
 import { SECOND_READING, WATCHED, glance, otherwise, told, unsettled } from './s038-apart.mjs';
 import { AT, NOW_END, given, before, between, spoil, watched, moved, quiet, second } from './s038-between.mjs';
@@ -58,23 +56,6 @@ describe('S-038, wrong when shown as checked, or changed since', { concurrency: 
   };
   for (const [name, c] of Object.entries(WRONG)) test(`S-037 AC4, S-038 AC5: a step confirmed wrongly, then ${name}: right in that draw, and the line, the log and the count within the limit, for that step alone`, { timeout: 900000 }, async (t) => {
     const o = await between({ wrong: true, later: c.later }); close(); if (c.also) c.also(o); wrong(o.looks, [o.bad], WITHIN); t.diagnostic(when(o.looks));
-  });
-
-  // The one that matters most: the page has read the push, and by a note that is missing it still shows the old step as checked. That
-  // showing is a new confirmation, and it is wrong. A page that keeps what it knew at the first one says "changed by the push".
-  // The note is left out by the maker (READY_LEAVE_OUT); the names of the steps, which it then leaves out too, are the true set's.
-  // Which kind hides this push isn't in the plan, so each is tried till one does. The first run says which; then name it first.
-  const HIDES = ['s', ...KINDS.filter((k) => !['s', '*'].includes(k))];
-  test('S-037 AC4, S-038 AC5: a push changes a step, a note is missing, and the page shows the step as checked after reading the push: the line, the log and the count', { timeout: 3600000 }, async (t) => {
-    const { s: first, set } = await given(); const still = await before(); const later = S105; const then = copy(first); const pushed = later(then); const end = await truth(then, set, { at: NOW_END }); assert.ok(otherwise([...still.values()], end).length, 'the setting: the push changes no step');
-    for (const kind of HIDES) {
-      const lame = await setOf(first, { env: { READY_LEAVE_OUT: kind } }); if (!lame.cut || !lame.open('new').unproved) continue; const put = remade((o) => { o.new.right = set.open('new').right; delete o.new.unproved; })(lame);
-      const s = copy(first); const d = await open(s, lame, { hold: ['reads'], put }); await newest(d); assert.deepEqual(otherwise((await look(d, 'before the push')).sure, still).map((r) => r.id), [], 'the setting: confirmed wrongly before the push'); while (Date.now() < AT + 5000) await d.pass(5000); assert.equal(later(s), pushed, 'the setting: main moved in two ways'); d.hub.move(SD);
-      const there = () => [...rowsOf(d).keys()].some((id) => id.endsWith(`/commit/${pushed}`)); for (let i = 0; i < 30 && !there(); i += 1) await d.pass(5000); assert.ok(there(), 'the setting: the page never showed the push'); await d.pass(30000); assert.ok(grey(d), 'the setting: no grey left with the old records out');
-      const ids = otherwise((await look(d, 'the push read')).sure, end).map((r) => r.id); if (!ids.length) { close(); continue; }
-      t.diagnostic(`left out: "${kind}"; ${ids.length} steps shown as checked, and wrong, after the push was read`); d.go(); const looks = await watched(d, end, 50); close(); wrong(looks, ids, 'draw'); return; // nothing new is read after that showing
-    }
-    assert.fail('the setting: with no kind of note left out did the page show a changed step as checked');
   });
 
   // The check after the push leaves the step grey. Whoever then forgets what was shown before can't tell any more that it was wrong.

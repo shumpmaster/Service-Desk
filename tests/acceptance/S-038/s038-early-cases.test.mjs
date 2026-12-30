@@ -43,11 +43,12 @@ describe('S-038, what GitHub never gives', { concurrency: 1 }, () => {
     for (let i = 0; i < 16; i += 1) { await d.pass(15000); looks.push(await look(d, `${(i + 5) * 15} s, every file in`)); }
     const asks = seen.l.filter((x) => x.github).length; assert.ok(asks, 'the setting: it was never asked for'); assert.ok(seen.l.filter((x) => x.poll).length >= 4, 'the setting: the desk checked GitHub less than four times in five minutes');
     // GitHub gives it from now on, so that the opening ends and its line is in the log.
-    heal(); await d.pass(240000); const last = await whole(d); const o = { at: blobCalls(d), l: seen.l, looks, log: { l: log(d), early, others: other } }; close(); t.diagnostic(`asked for ${asks} times; ${early} steps confirmed early; ${JSON.stringify(o.log.l)}`);
-    assert.deepEqual(strange(o.log.l), [], 'fields the log may not hold'); assert.deepEqual(strays(last, today.after), [], 'the steps once GitHub gives it again'); const left = strays(last, end); if (left.length) t.diagnostic(`still otherwise than the full reading four minutes after GitHub gives it again, as with an uncut list: ${left.length} steps`);
+    heal(); await d.pass(240000); const last = await whole(d); const o = { at: blobCalls(d), l: seen.l, looks, log: { l: log(d), early, others: other, failed: true } }; close(); t.diagnostic(`asked for ${asks} times; ${early} steps confirmed early; ${JSON.stringify(o.log.l)}`);
+    assert.deepEqual(strange(o.log.l), [], 'fields the log may not hold'); assert.deepEqual(strays(last, today.after), [], 'the steps once GitHub gives it again'); const [left, uncut] = [strays(last, end).length, strays(today.after, end).length]; t.diagnostic(`four minutes after GitHub gives it again, steps otherwise than in the full reading: ${left}; with an uncut list: ${uncut}`); assert.ok(left <= uncut, `${left} steps end otherwise than in the full reading, and with an uncut list ${uncut}`);
     const errs = (x) => [...tooMany(x.at), ...tooSoon(x.l), ...wrongly(x.looks.filter((y) => y.grey), end), ...wrongly(x.looks.filter((y) => !y.grey), today.rows), ...logged(x.log)]; assert.deepEqual(errs(o), []);
     const row = [...end.values()][0]; plant(o, errs, {
       'one call too many inside a minute': (x) => { x.at = [...x.at, ...Array.from({ length: MOST + 1 }, (_, i) => NOW + 1e8 + i * 4900)]; },
+      'the log silent on the failed read': (x) => { x.log.early = 0; x.log.l[0].none_early = 'the older records were in first'; },
       'asked for again at once': (x) => { x.l.push({ ask: 'the same' }, { ask: 'the same' }); }, 'asked twice in one call': (x) => { x.l.push({ poll: true }, { ask: 'the same' }, { github: true }, { github: true }); },
       'a step confirmed otherwise than in full': (x) => { x.looks[1].sure.push({ ...row, says: `${row.says} otherwise`, checked: true }); },
       'a step confirmed that the full reading lacks': (x) => { x.looks[1].sure.push({ ...row, id: `${row.id}-none`, checked: true }); },

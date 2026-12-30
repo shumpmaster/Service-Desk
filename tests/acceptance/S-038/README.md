@@ -21,6 +21,12 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-trial.test.mjs | AC5: the trials' own 147 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
 | s038-weekly.test.mjs | AC5: the weekly report | the same |
 | s038-grey.test.mjs | the measuring's own: what counts as the last grey, and a worker started from the desk's address and as slow as the page | it isn't red: it tries our tools, not the desk |
+| s038-early-cases.test.mjs | AC3, AC5, AC6: what GitHub never gives, a list given up for a newer one, main moving under the first check | written with the build under way, 30 December 2026, as are the six below |
+| s038-again.test.mjs | AC3: a push known and not read turns every step grey again, and both lines go | the same |
+| s038-part.test.mjs, s038-lost.test.mjs | AC3: a part of what is newer isn't read, after a push; and the page's worker lost at that moment (s038-lent.mjs lends one) | the same |
+| s038-apart.test.mjs, s038-lists.test.mjs | S-037 AC4: a step confirmed wrongly gets the line, the log and the count, whatever has landed since and whatever becomes of its list; one changed since gets none | the same |
+| s038-open.test.mjs | the log's note of a step still to be told apart, `put_right_open`: it waits for the owner | the same |
+| s038-rename.test.mjs | S-025 AC6 and S-039 AC1: a record goes and another comes in one push | red without a ready-made list, on main at 7ecd6fdf too; green with one |
 
 ## What the Builder provides
 
@@ -188,6 +194,10 @@ s038-share ends at once today, as it should: "the maker cut nothing". s038-measu
 
 ## Owed
 
+- **Two older faults, on the later list** (the coordinator's ruling, 30 December 2026). Both are there before this build, at c148c54d, and with a list that isn't cut, so by AC6 these checks don't hold S-038 to them:
+  - **What GitHub fails to give for some minutes stays out of the finished list.** The grey goes all the same, and the list isn't put right once GitHub answers again: 1 step otherwise than in the full reading for a branch's comparison, 4 for a record's text, four minutes later. The check prints both numbers and is red if a cut list ends with more than an uncut one, or with other steps.
+  - **The page's read and the desk's own ask apart for the same failed thing** within one check of GitHub. "Asked for again too soon" is therefore counted for each of them. The calls in a minute are counted together.
+- **A missing note, a push, and the changed step still shown as checked:** no check here has it. A set made with `READY_LEAVE_OUT` holds no notes at all. Tried at 4d51dda2, with a push to a spec that six confirmed steps answer from: such sets for the kinds one at a time; pairs of kinds taken from the steps' notes, as far as their numbering can be read from the file alone; and every step's own notes taken out. The page greyed those six steps each time, so the setting can't be made from outside. The Builder's own test has to show it, and the Reviewer looks at that.
 - **A step that is gone stays on the finished page.** Seen on today's desk with the merge case: a spec's frozen step, gone from the full reading, still stands at its old address and date once everything is read and the grey is off. With no published list, or one cut from the new main, it is right. The spec's new frozen step and the commit that froze it are missing there. The case holds that neither step is confirmed early, and that the finished page differs from the full reading in those three things and no other. Whether they may stay so wants a ruling.
 - **That our own cases bite.** The 9 in s038-bites.mjs are each like one that bit in the trial, but on our small project only the Builder's code can show it. One that doesn't bite on the first run comes back to the Check author. The first list held 16; those the trial shows not to bite, or has no like of, are out.
 - **That the planted faults show.** The trial's audit planted three and its cases saw none. The checks now plant them on every run, with `--forget`, and must go red. For the first two that is AC5's own test, each step from its notes alone. For the third, a changed file's former words, it is one case: the first of three plans gives up a pull request as its sprint. The full reading moves two recent steps there. **It can still be quiet for a good reason:** if a step's notes name each record that answered, a change to that record touches them without its former words. Then the rule is a second lock, and the case leaves with that reason, reviewed. That each plant shows is seen only with the Builder's code; one that doesn't comes back to the Check author, and its rule is unguarded till then.

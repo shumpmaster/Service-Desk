@@ -125,7 +125,7 @@ jobs:
             if [ -n "$new" ]; then
               proof=unread
               for try in 1 2; do
-                if gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$new" > new.json.gz &&
+                if timeout 60 gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$new" > new.json.gz &&
                   kind=$(timeout 60 gunzip -c new.json.gz | timeout 60 jq -rn 'input | if type == "object" and has("right") then .unproved // "" else error("not the new records") end'); then
                   proof=passed
                   if [ -n "$kind" ]; then
@@ -142,7 +142,7 @@ jobs:
           # the newest small file, whose settled lines needn't be read again; without it, or with a bad one, all are
           # (where this version has none yet, the last version's: the tool takes it only if the file's form is still the same)
           small=$(jq -r --argjson v "$version" '[.assets[]? | select(.state == "uploaded" and .uploader.login == "github-actions[bot]") | . as $a | (.name | capture("^(?<v>[1-9][0-9]{0,5})-checks-[1-9][0-9]{0,19}[.]json[.]gz$")) | {v: (.v | tonumber), at: $a.created_at, id: $a.id} | select(.v <= $v)] | sort_by(.v, .at, .id) | last | .id // empty' <<< "$here")
-          if [ -n "$small" ] && ! gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$small" > before.json.gz; then rm -f before.json.gz; fi
+          if [ -n "$small" ] && ! timeout 60 gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$small" > before.json.gz; then rm -f before.json.gz; fi
       # When this step or the next fails or hangs, the small file is still made and put up; the job's last step then fails it
       - name: Read the pull requests
         id: pulls

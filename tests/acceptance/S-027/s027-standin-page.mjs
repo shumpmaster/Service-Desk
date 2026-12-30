@@ -1,7 +1,8 @@
 // The stand-in desk's page (s027-standin.mjs serves it as /app.js, with its fault's name put in). Check author.
 import { events } from '/build.js';
 
-const F = '__FAULT__'; const O = 'shumpmaster'; const VERSION = 1; const NAMES = ['Service-Desk', 'Model-Lab', 'Personal-Org-Operating-Model'];
+const F = '__FAULT__'; if (F !== 'worker-never' && !document.querySelector('link[href="/tl-build.js"]')) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: '/tl-build.js' })); // where nothing asked early
+ const O = 'shumpmaster'; const VERSION = 1; const NAMES = ['Service-Desk', 'Model-Lab', 'Personal-Org-Operating-Model'];
 const q = (s) => document.querySelector(s); const now = () => Date.now(); const sleep = (ms) => new Promise((k) => setTimeout(k, ms)); const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* refused */ } }, del(k) { try { localStorage.removeItem(k); } catch { /* refused */ } } };
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');

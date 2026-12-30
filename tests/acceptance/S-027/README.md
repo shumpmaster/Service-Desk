@@ -34,6 +34,7 @@ It needs Node 22, Python 3 with PyYAML, Git, Playwright (beside `node`, or its f
 | s027-limits.test.mjs | AC8 | the same |
 | s027-server.test.mjs | J2, the server's address | `/api/ready` does not exist (404) |
 | s027-job.test.mjs | J2's maker, AC9's comparison; `join-test: S-027/J3` | the maker and the workflow do not exist |
+| s027-early.test.mjs | AC4, and S-029 AC5, for tl-build.js ("The worker's file, asked for by early.js") | early.js never asks for it |
 | s027-gaps.test.mjs | AC2, AC6: what the first checks let through ("Added after the build") | red on the build of 23 December 2026, not only before it |
 | s027-unfinished.test.mjs | AC4, as L-0157 reads it: a phone holding an unfinished read | red on main at 69906540: the set is never asked for |
 | s027-grey.test.mjs | AC1, AC4: each project as it was at the freeze ends its grey within the first minute's calls | red on main at 15c9e231 for Model-Lab and Personal-Org-Operating-Model, green for all three at 1d9bd2bd; with 45 questions waiting in Service-Desk, red at both, and with 120 red at 1d9bd2bd |
@@ -188,6 +189,15 @@ On 23 December 2026 S-030's checks found the desk losing its place: a page opene
 - **What it showed on 23 December 2026:** on main's desk (15c9e231) 41 of 48 reads left the row somewhere else, 66 to 1,621 px away. On the desk mended for it (fb5163c8) none did, and no picture showed the row out of place.
 - **The proof** is laid over the desk under test, so it needs one that passes. `S027_PLACE=right` holds the row from outside and must still pass; `drift` lets it slip 8 px and `blink` moves the page 32 px for a moment and back, and each fails in all 48 reads. `unmarked` takes the row's mark away: 48 of 48, tried on main's desk. There `right` cures where the row ends, in all 48, but not the pictures on the way: main's desk draws no list at all in up to 8 of them, which 42 reads showed.
 - Each round has a project of its own, or the later memos are rolled up and the check can't tell that a read has come. `S027_PLACE_PHONES` sets how many phones a round has. It takes about two and a half minutes.
+
+## The worker's file, asked for by early.js
+
+The owner was asked under S-038 whether, on a page with a ready-made list on its way, the background worker's file, tl-build.js, may be asked for only once app.js runs; on every other page, and when no list comes, it stays early as today. index.html loses its line for it and early.js asks instead. These checks go in only with the owner's yes.
+
+- **s027-early.test.mjs**, without a browser: early.js run alone (s027-early.mjs), app.js not yet run. It asks once at home, at Needs you, at the portfolio and where the phone keeps the list; on a project's page it asks after the answer that there is no list, and not before, during or after a list that comes. Any way of asking counts: a line put into the page, a request, a worker. It ends the older "every code file is asked for without waiting" for this file alone.
+- **s027-set.test.mjs** (AC4) holds the same in the browser, with a list, at home, and with no list on the release.
+- **What is read here:** "when no list comes" is held for the server's plain answer that there is none (404). A request lost on the way or left without an answer is not held, as the question doesn't name it.
+- **The proof:** `S027_EARLY=<name> node --test tests/acceptance/S-027/s027-early.test.mjs`, over the early.js that doesn't ask yet. `right` passes; `never`, `loaded` (late), `first`, `after-part`, `kept-late`, `none-late`, `home-late` and `twice` fail, run on 30 December 2026. S027_DESK's `worker-late`, `worker-never` and `worker-first` are the same for the browser and have not been run there.
 
 ## Not covered here
 

@@ -320,7 +320,7 @@ export function createReadySet(o) {
     } else if (r.bad) {
       next = now;
       if (part === 'reads') { refuse(r.bad); return; }
-      z.refused.push({ commit: r.named.commit, why: r.bad });
+      z.refused.push({ commit: r.named.commit, why: r.bad, cut: r.named.cut === true });
       badHead(r.named.commit);
       if (z.refused.length > MAX_REFUSED) startFallback();
     } else if (part === 'reads') {
@@ -329,7 +329,7 @@ export function createReadySet(o) {
     } else {
       const got = { version: r.named.version, commit: r.named.commit, run: r.named.run, at: r.named.made_at, cut: r.named.cut === true, landed: now, value: r.value };
       next = now;
-      if (o.withdrawn(got)) { z.refused.push({ commit: got.commit, why: 'withdrawn' }); badHead(got.commit); }
+      if (o.withdrawn(got)) { z.refused.push({ commit: got.commit, why: 'withdrawn', cut: got.cut }); badHead(got.commit); }
       else { take(got); free(); o.change('first'); }
     }
     turn();
@@ -397,7 +397,7 @@ export function createReadySet(o) {
   }
   /** The set drawn is refused: its rows go, and the next newest is asked for, under the same rules (AC5). */
   function refuse(why, id = z.first) {
-    if (id && !z.refused.some((x) => x.commit === id.commit)) z.refused.push({ commit: id.commit, why });
+    if (id && !z.refused.some((x) => x.commit === id.commit)) z.refused.push({ commit: id.commit, why, cut: Boolean(id.cut || (z.old && z.old.cut)) });
     noHead();
     Object.assign(z, { on: true, over: false, first: null, newest: false, fallback: false });
     drop();
@@ -411,7 +411,7 @@ export function createReadySet(o) {
   /** The set whose head is drawn is refused: its rows go, and the requests for it are let go. */
   function refuseHead(why) {
     if (!z.head) return;
-    z.refused.push({ commit: z.head.commit, why });
+    z.refused.push({ commit: z.head.commit, why, cut: z.head.cut === true });
     drop();
     next = clock.now();
     fails = 0;

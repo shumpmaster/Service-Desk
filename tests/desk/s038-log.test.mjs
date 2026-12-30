@@ -1,0 +1,33 @@
+// S-038 AC5: the device's log says of each opening where no step was confirmed early why that was, also where the list itself was
+// refused and the project read in full; and says nothing of it where no set was cut. On the Check author's stand-ins (s038-desk.mjs).
+import { after, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { copy, push, story } from '../acceptance/S-038/s038-story.mjs';
+import { close, isCut, newest, open, pullsOf, setOf } from '../acceptance/S-038/s038-desk.mjs';
+import { make, remade } from '../acceptance/S-038/s038-set.mjs';
+
+after(close);
+const s = story(); const set = isCut(await setOf(s)); const x = copy(s); push(x, 'A newer piece of work', { 'src/new.txt': 'a\n' });
+/** The "list" lines the device keeps. */
+const log = (d) => [...d.store.m.values()].filter((v) => typeof v === 'string' && v.includes('"event":"list"')).flatMap((v) => JSON.parse(v)).filter((l) => l.event === 'list');
+/** The one line of an opening's log, once the list is confirmed. */
+async function lineOf(set_, how = {}) { const d = await open(x, set_, how); let l; for (let t = 0; t < 600 && !l; t += 5) { await d.pass(5000); l = log(d).find((y) => y.confirmed_ms != null); } close(); assert.ok(l, 'the setting: the list was never confirmed'); return l; }
+
+test('the new records are not on the release: the opening is noted, with the refusal as its cause', { timeout: 300000 }, async () => {
+  const l = await lineOf(set, { put: { leave: ['new.gz', 'new.br'] } }); assert.deepEqual(l.refused, [set.commit]); assert.equal(l.none_early, 'its list was refused: its new records are gone');
+});
+test('the new records, or the older ones, are not in their form: noted with that cause', { timeout: 600000 }, async () => {
+  const why = 'its list was refused: its records are not in their form';
+  assert.equal((await lineOf(set, { put: remade((o) => { o.new.keep.commits = 'x'; })(set) })).none_early, why, 'the new');
+  // the older ones asked for before any step is confirmed: the new ones are a minute late
+  const slow = { onCall: (c, p) => (c.path === '/api/ready' && c.query.part === 'new' ? p.hold(new Promise((k) => { setTimeout(k, 60000); })) : null) };
+  assert.equal((await lineOf(set, { ...slow, put: remade((o) => { o.reads.keep.files = 'x'; })(set) })).none_early, why, 'the older');
+});
+test('steps were confirmed early, and then the older records are refused: it is no such opening', { timeout: 300000 }, async () => {
+  const d = await open(x, set, { hold: ['reads'], put: remade((o) => { o.reads.keep.files = 'x'; })(set) }); await newest(d); d.go(); let l; for (let t = 0; t < 600 && !l; t += 5) { await d.pass(5000); l = log(d).find((y) => y.confirmed_ms != null); } close();
+  assert.deepEqual(l.refused, [set.commit]); assert.ok(!('none_early' in l), l.none_early);
+});
+test('a refused list that was not cut is no such opening', { timeout: 300000 }, async () => {
+  const whole = await make(s.r, { pulls: pullsOf(s) }); assert.ok(!whole.cut, 'the setting'); const l = await lineOf(whole, { put: remade((o) => { o.reads.keep.files = 'x'; })(whole) });
+  assert.equal(l.refused.length, 1, 'the setting: it was refused'); assert.ok(!('none_early' in l), l.none_early);
+});

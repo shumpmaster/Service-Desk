@@ -1197,7 +1197,7 @@ export function createDesk(opts) {
     for (const st of states.values()) {
       if (setAsk(st).head && withdrawn(st, setAsk(st).head)) st.ask.refuseHead('withdrawn');
       const id = setOf(st);
-      if (id && withdrawn(st, id)) askOf(st).refuse('withdrawn', idOf(id));
+      if (id && withdrawn(st, id)) askOf(st).refuse('withdrawn', { ...idOf(id), cut: id.cut });
     }
   }
   /** Whether a list from a set may lose its grey: its records match main's tree, and the record as main holds it is read and allows it; one confirmed in this opening stays so. */
@@ -1276,7 +1276,7 @@ export function createDesk(opts) {
     } else if (what === 'second') {
       const { first, fresh } = st.ask.z;
       let { second } = st.ask.z;
-      if (second.cut) { try { second = joinReads(fresh, second); } catch { st.ask.refuse('its records are not in their form'); return; } }
+      if (second.cut) { if (st.log) st.log.cut = first.commit; try { second = joinReads(fresh, second); } catch { st.ask.refuse('its records are not in their form'); return; } }
       endEarly(st);
       const reader = newReader();
       if (!reader.restore(keptReadOf(second, st.firstBuilt))) { st.ask.refuse('its records are not in their form'); return; }
@@ -1549,11 +1549,14 @@ export function createDesk(opts) {
   }
   /** What of it may be drawn now: only once the stop record is read and allows the set. */
   const earlySaid = (st) => { const e = st.early; const id = nearOf(st) || setOf(st); return e && e.said && e.said.ok && id && id.commit === e.commit && stop.state === 'read' && stop.record && !stop.record.stopped.includes(st.project.repo) && !withdrawn(st, id) ? e.said : null; };
-  /** Why a cut set's opening had no step checked early, for the device's log, or null where one was, or nothing was cut. */
-  function noneEarly(st) {
+  /** Why a cut set's opening had no step checked early, for the device's log `l`, or null where one was, or nothing was cut. */
+  function noneEarly(st, l) {
     const e = st.early;
-    if (e ? e.drawn : !(st.page && st.page.set && st.page.set.cut)) return null;
-    if (!e) return 'its new records were not here';
+    if (l.early || (e && e.drawn)) return null;
+    if (!e) {
+      const last = (setAsk(st).refused || []).filter((x) => x.cut || x.commit === l.cut).pop();
+      return last ? `its list was refused: ${last.why}` : l.cut ? 'its new records were not here' : null;
+    }
     return (e.said && e.said.all) || (e.said ? 'the stop record was not read in time' : 'the older records were in first');
   }
 
@@ -1604,7 +1607,7 @@ export function createDesk(opts) {
 
   /** The page has drawn a project's list (`sure`: confirmed): AC9's line in the device's log, one for a first open. */
   function drew(st, sure, right = null) {
-    if (!sure && earlySaid(st)) st.early.drawn = true;
+    if (!sure && earlySaid(st)) { st.early.drawn = true; if (st.log) st.log.early = true; }
     if (right && st.log) st.log.right = right;
     if (sure) {
       st.filled = true;
@@ -1616,7 +1619,7 @@ export function createDesk(opts) {
     if (!l || !st.pageWanted || (l.sure != null) || (l.rows != null && !sure)) return;
     const now = clock.now();
     if (l.rows == null) l.rows = Math.round(now - l.from);
-    if (sure) Object.assign(l, { sure: Math.round(now - l.from), none: noneEarly(st) });
+    if (sure) Object.assign(l, { sure: Math.round(now - l.from), none: noneEarly(st, l) });
     writeLog(st, l);
   }
   function writeLog(st, l) {

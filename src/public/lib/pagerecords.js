@@ -199,7 +199,7 @@ export function sameThen(pr, snap, then) {
 export function formThen(repo, pr, then, prior, now) {
   const base = pr.form(); const { head, tree } = then; const by = new Map(base.commits.map((c) => [c.sha, c]));
   const answers = then.all.filter(([, a]) => a && a.ok); const others = new Map();
-  for (const c of [...Object.values(base.branch_commits).flat(), ...answers.filter(([it]) => it.k === 'compare').flatMap(([, a]) => a.commits || [])]) if (c && !by.has(c.sha)) others.set(c.sha, c);
+  for (const c of [...Object.values(base.branch_commits).flat(), ...Object.values(then.branches).flatMap((x) => x.commits || []), ...answers.filter(([it]) => it.k === 'compare').flatMap(([, a]) => a.commits || [])]) if (c && !by.has(c.sha)) others.set(c.sha, c);
   /** A commit and all before it, but for those in `stop`: null where one isn't here. */
   const back = (from, stop = null) => { const seen = new Set(); const go = [from]; while (go.length) { const x = go.pop(); if (seen.has(x) || (stop && stop.has(x))) continue; const c = by.get(x) || others.get(x); if (!c) return null; seen.add(x); for (const p of c.parents || []) if (p) go.push(p.sha); } return seen; };
   const had = back(head); const has = back(base.main); if (!had || !has || !has.has(head)) return null;
@@ -235,8 +235,10 @@ export function formThen(repo, pr, then, prior, now) {
   for (const b of branches) {
     const own = back(b.commit.sha, had); const at = (c) => Date.parse(c.commit.committer.date);
     const pages = answers.filter(([it]) => it.k === 'compare' && it.base === head && it.head === b.commit.sha);
-    if (!own && !pages.length) return null;
-    const l = pages.length ? pages.sort(([x], [y]) => (x.page || 1) - (y.page || 1)).flatMap(([, a]) => a.commits || []).filter((c) => !had.has(c.sha)) : [...own].map((x) => by.get(x) || others.get(x)).sort((x, y) => at(x) - at(y));
+    // as the list has them while the branch stands where it stood: the page's own reading holds only its head
+    const its = then.branches[b.name] && then.branches[b.name].head === b.commit.sha ? then.branches[b.name].commits.filter((c) => !had.has(c.sha)) : null;
+    if (!own && !pages.length && !its) return null;
+    const l = !pages.length && its ? its : pages.length ? pages.sort(([x], [y]) => (x.page || 1) - (y.page || 1)).flatMap(([, a]) => a.commits || []).filter((c) => !had.has(c.sha)) : [...own].map((x) => by.get(x) || others.get(x)).sort((x, y) => at(x) - at(y));
     branch_commits[b.name] = l.length ? l : [b.commit];
   }
   const { record_facts: _, ...rest } = base;

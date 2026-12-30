@@ -848,7 +848,9 @@ export function deskWorld(built, desk, nowMs) {
           if (!ids.length) continue;
           if (!e.early.knew || !sameThen(pr, snap, e.early.knew)) { open.push({ e, ids }); continue; }
           const unsaid = beyond(pr, e.early.knew, ids, e.value, v);
-          right.push(...ids.filter((id) => !unsaid.includes(id))); if (unsaid.length) untold.push({ e, ids: unsaid });
+          right.push(...ids.filter((id) => !unsaid.includes(id)));
+          // the page's own reading may lack what the list had of them: the second one is given that
+          if (unsaid.length) (pr.setCommit ? untold : open).push({ e, ids: unsaid });
         }
         const mark = {}; drawnEarly.set(repo, { gen: pr.gen || 0, right: new Set(right), mark });
         if (open.length) tellApart(desk, repo, pr, snap, mark, [...open]);

@@ -12,7 +12,7 @@ const s = story(); const set = isCut(await setOf(s));
 const calls = (d) => d.calls.filter((c) => c.path === '/api/blobs' && c.body.project === 'Service-Desk');
 const most = (d) => { const at = calls(d).map((c) => c.at); return Math.max(0, ...at.map((t) => at.filter((u) => u >= t && u < t + 60_000).length)); };
 /** GitHub's stand-in answering `status` where `is(url)`; `asked`: when each such request came. */
-const failing = (is, status, asked) => (g) => { const was = g.fetch; g.fetch = async (i, o, c) => { const u = new URL(typeof i === 'string' ? i : i.url || String(i), 'https://api.github.com'); if (!is(u)) return was(i, o, c); asked.push(Date.now()); return new Response('{"message":"no"}', { status, headers: { 'content-type': 'application/json; charset=utf-8' } }); }; };
+const failing = (is, status, asked) => (g) => { const was = g.fetch; g.fetch = async (i, o, c) => { const u = new URL(typeof i === 'string' ? i : i.url || String(i), 'https://api.github.com'); if (!is(u, o || {})) return was(i, o, c); asked.push(Date.now()); return new Response('{"message":"no"}', { status, headers: { 'content-type': 'application/json; charset=utf-8' } }); }; };
 const within = (l, ms) => Math.max(0, ...l.map((t) => l.filter((u) => u >= t && u < t + ms).length));
 const log = (d) => [...d.store.m.values()].filter((v) => typeof v === 'string' && v.includes('"event":"list"')).flatMap((v) => JSON.parse(v)).filter((l) => l.event === 'list');
 
@@ -44,6 +44,18 @@ test('a newer record GitHub fails to give at first, and the older records are in
   }
 });
 
+test('GitHub fails to give the branches, or a newer record, and then a push, after which it gives them: the log no longer has the failure as why', { timeout: 600000 }, async () => {
+  const LATE = 'reviews/S-105/late.md'; const x = copy(s); push(x, 'A verdict', { [LATE]: '# Review\n\nVerdict: PASS\n' }); const sha = execFileSync('git', ['-C', x.r.dir, 'rev-parse', `main:${LATE}`], { encoding: 'utf8' }).trim();
+  for (const [what, is] of [['branches', (u, o) => u.pathname.endsWith('/graphql') && /\brefs\s*\(/.test(JSON.parse(o.body).query)], ['record', (u) => u.pathname.endsWith(`/blobs/${sha}`)]]) {
+    const y = copy(x); const asked = []; let fail = true; let texts = 0; let free; const slow = new Promise((k) => { free = k; });
+    // after the push all is given but for the new text, which is slow to come: the older records are in before it
+    const d = await open(y, set, { hold: ['reads'], before: failing((u, o) => fail && is(u, o), 502, asked), onCall: (c, p) => { if (fail || c.path !== '/api/blobs' || !(c.body.page || []).some((i) => i.k === 'blob')) return null; texts += 1; return p.hold(slow); } });
+    for (let i = 0; i < 20; i += 1) await d.pass(1000); assert.ok(asked.length, `the setting: ${what} asked for and refused`); assert.ok(!FIRST.test(d.text()));
+    fail = false; push(y, 'Another verdict', { [LATE]: '# Review\n\nVerdict: FAIL\n' }, { at: Date.now() - 1000 }); d.hub.move('Service-Desk');
+    for (let i = 0; i < 100 && !texts; i += 1) await d.pass(1000); assert.ok(texts, `the setting, ${what}: the new text is asked for`); d.go(); await d.pass(5000); free(); await whole(d); await d.pass(5000);
+    assert.equal(log(d).at(-1).none_early, 'the older records were in first', what); close();
+  }
+});
 test('a whole call that brings nothing, as with the connection lost: it is made once more in that check, and no more before the next', { timeout: 300000 }, async () => {
   const x = copy(s); push(x, 'A newer piece of work', { 'src/new.txt': 'a\n' }); const compares = (c) => c.path === '/api/blobs' && (c.body.page || []).some((i) => i.k === 'tree');
   for (const lost of [1, Infinity]) {

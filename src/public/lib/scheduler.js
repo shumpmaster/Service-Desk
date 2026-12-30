@@ -1428,13 +1428,15 @@ export function createDesk(opts) {
     const brings = (sha) => { if (!newer.has(sha) || seen.has(sha)) return false; seen.add(sha); return parents(newer.get(sha)).map(brings).includes(true) || (history.shas || []).includes(sha); };
     return line.filter((c) => brings(c.sha)).map((c) => ({ k: 'ledgerAt', ref: c.sha }));
   }
+  /** One of those reads by what it asks for, whichever commit main is at: how the log knows that it has succeeded since. */
+  const missKey = (it, o) => (it.k === 'compare' && it.base === o.commit && it.head === o.head ? `main ${it.page}` : itemKey(it));
   const itemKey = (it) => [it.k, it.sha, it.base, it.head, it.path, it.ref, it.after, it.page].map((x) => x ?? '').join(' ');
   /**
    * The comparison's answers held for the set at `commit`; another set's, or an earlier opening's, are not used. Nor, once main has
    * moved on, the branches as they were read before: they are read again (the rest is asked for by its commits, and stays true).
    */
   function opening(st, commit) {
-    if (!st.opening || st.opening.commit !== commit) st.opening = { commit, head: st.head, got: new Map(), all: [], failed: new Map(), missed: new Set() };
+    if (!st.opening || st.opening.commit !== commit) st.opening = { commit, head: st.head, got: new Map(), all: [], failed: new Map(), missed: new Map() };
     const o = st.opening;
     if (o.head !== st.head) {
       o.head = st.head;
@@ -1448,9 +1450,10 @@ export function createDesk(opts) {
   async function openingCall(st, items) {
     const o = opening(st, nearOf(st).commit);
     const { head } = st;
-    const failed = (it, a) => { o.failed.set(itemKey(it), { polls: st.polls, a }); o.missed.add(itemKey(it)); };
+    const failed = (it, a) => { o.failed.set(itemKey(it), { polls: st.polls, a }); o.missed.set(missKey(it, o), it.k); };
+    const had = (it, a) => { o.missed.delete(missKey(it, o)); if (it.k === 'branches' && !a.next) for (const [k, kind] of o.missed) if (kind === 'branches') o.missed.delete(k); };
     // branches read while main moved on are asked for again: they count for no answer
-    const into = { apply(own, answers) { let any = false; own.forEach((it, i) => { const a = answers && answers[i]; if (a && it.k === 'branches' && st.head !== head) { any = true; return; } if (a) o.all.push([it, a]); if (a && a.ok) { o.got.set(itemKey(it), a); o.failed.delete(itemKey(it)); o.missed.delete(itemKey(it)); any = true; } else if (a) failed(it, a); }); into.any = any; return any; } };
+    const into = { apply(own, answers) { let any = false; own.forEach((it, i) => { const a = answers && answers[i]; if (a && it.k === 'branches' && st.head !== head) { any = true; return; } if (a) o.all.push([it, a]); if (a && a.ok) { o.got.set(itemKey(it), a); o.failed.delete(itemKey(it)); had(it, a); any = true; } else if (a) failed(it, a); }); into.any = any; return any; } };
     const pl = pullsRide(st);
     const own = items.slice(0, BLOB_BATCH - (pl ? PULLS_COST : 0));
     const { res } = await blobCall(st, missing(st), { blobs: [], history: [], compare: [], page: own, into, ...(pl ? { pulls: pl } : {}) });
@@ -1576,6 +1579,9 @@ export function createDesk(opts) {
     // main moved on while it was at work: it speaks of the head before, and one more turn is taken for the new one
     if (st.head !== head) { Object.assign(e, { of: null, want: [] }); return !e.over; }
     e.want = r.want || [];
+    // a read that failed and that nothing waits for any more is no cause
+    const waits = new Set(e.want.map((it) => missKey(it, o)));
+    for (const [k, kind] of o.missed) if (!waits.has(k) && kind !== 'branches' && kind !== 'tree' && !k.startsWith('main ')) o.missed.delete(k);
     if (r.ok || r.all) { e.said = { ...r, ...(r.ok ? { ok: new Set(r.ok), knew, head, commit: e.commit, files: earlyFiles(st, e, o) } : {}) }; desk.redraw(); }
     return e.want.length > 0;
   }

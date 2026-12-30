@@ -1,0 +1,31 @@
+// S-038: what the newest steps' check said of one list is never taken for another's (scheduler.js setChanged).
+// Through the desk, on the Check author's stand-ins (tests/acceptance/S-038/s038-desk.mjs, s038-story.mjs).
+import { after, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { copy, push, story } from '../acceptance/S-038/s038-story.mjs';
+import { checkedOf, close, FIRST, isCut, judge, newest, open, rowsOf, SD, setOf, truth } from '../acceptance/S-038/s038-desk.mjs';
+import { putCut } from '../acceptance/S-038/s038-set.mjs';
+import { READY_HEADERS as H } from '../../src/lib/ready.js';
+
+after(close);
+const s = story(); const set = isCut(await setOf(s)); const x = copy(s); push(x, 'A newer piece of work', { 'src/new.txt': 'a\n', 'reviews/S-105/new.md': '# Review\n\nVerdict: PASS\n' });
+const calls = (d) => d.calls.filter((c) => c.path === '/api/blobs' && c.body.project === SD);
+const most = (d) => { const at = calls(d).map((c) => c.at); return Math.max(0, ...at.map((t) => at.filter((u) => u >= t && u < t + 60_000).length)); };
+const gate = () => { let free; const until = new Promise((k) => { free = k; }); return { until, free }; };
+
+test('a list\'s older records are gone once its steps were checked, and a newer list takes its place: none of its steps is shown checked for that one\'s', { timeout: 600000 }, async () => {
+  const later = isCut(await setOf(x)); assert.notEqual(later.commit, set.commit); const g = gate(); const old = gate(); const cmp = gate(); let asked = 0;
+  const d = await open(x, set, { hold: ['reads'], onCall: (c, p) => {
+    if (c.path === '/api/blobs' && (c.body.page || []).some((i) => i.k === 'tree' && i.sha === later.commit)) { asked += 1; return p.hold(cmp.until); }
+    if (c.path !== '/api/ready') return null;
+    if (c.query.part === 'reads' && c.query.commit === set.commit) return new Response('{"reason":"gone"}', { status: 404, headers: { 'content-type': 'application/json', [H.refused]: 'gone' } });
+    return c.query.commit === later.commit ? p.hold(c.query.part === 'new' ? g.until : c.query.part === 'reads' ? old.until : null) : null; } });
+  await newest(d); assert.ok(checkedOf(rowsOf(d)).length, 'the setting: steps of the first list are checked');
+  putCut(d.hub, SD, later); d.go('reads'); for (let i = 0; i < 90 && !d.ready('new').some((c) => c.query.commit === later.commit); i += 1) await d.pass(1000);
+  assert.ok(d.ready('new').some((c) => c.query.commit === later.commit), 'the setting: the newer list came'); await d.pass(3000); await d.unfold();
+  assert.equal(checkedOf(rowsOf(d)).length, 0, 'nothing of it is checked yet'); assert.ok(!FIRST.test(d.text()));
+  // its new records come before anything newer than it was read: only the first list's word could free a step now
+  g.free(); await d.pass(3000); assert.equal(checkedOf(rowsOf(d)).length, 0, 'the first list\'s steps are shown checked on the second'); assert.ok(!FIRST.test(d.text())); assert.equal(asked, 1, 'it is compared with main once');
+  cmp.free(); await newest(d, { most: 90000 }); const mid = rowsOf(d); assert.ok(checkedOf(mid).length); assert.equal(new Set(mid.keys()).size, d.rows().length, 'no step stands twice');
+  assert.ok(most(d) <= 12); assert.deepEqual(judge(mid, await truth(x, set)), []);
+});

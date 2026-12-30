@@ -1261,6 +1261,8 @@ export function createDesk(opts) {
       Object.assign(st, { headBuilt: null, gen: (st.gen || 0) + 1 });
       if (st.log) Object.assign(st.log, { rows: null, sure: null, set: null });
     } else if (what === 'first') {
+      // another list took its place, its own records gone: what was checked of it says nothing of this one
+      if (st.early && st.early.commit !== st.ask.z.first.commit) endEarly(st, true);
       st.firstBuilt = builtOf(st.ask.z.first.value);
       st.headBuilt = null;
       st.gen = (st.gen || 0) + 1;
@@ -1495,11 +1497,11 @@ export function createDesk(opts) {
   function startEarly(st) {
     const { first, head, fresh } = setAsk(st);
     const list = first || head;
-    const was = st.early;
+    const was = st.early && list && st.early.commit === list.commit ? st.early : null;
     const partial = !first;
-    if (!opts.newest || !list || !fresh || fresh.commit !== list.commit || (was && was.commit === list.commit && was.partial === partial)) return;
+    if (!opts.newest || !list || !fresh || fresh.commit !== list.commit || (was && was.partial === partial)) return;
     // the head of the list tells of the steps nothing newer touches; the whole of it, once here, of the rest: with the same answers
-    if (was) endEarly(st);
+    if (st.early) endEarly(st);
     st.early = { commit: list.commit, partial, made: Date.parse(list.at), box: opts.newest(st.project.repo, { list: { commit: list.commit, built: list.value.built, turns: list.value.turns }, part: fresh, partial }), texts: fresh.keep.texts || {}, at: 0, want: [], of: null, said: was ? was.said : null, busy: null, drawn: Boolean(was && was.drawn) };
     if (!st.pending) moreFill(st); else if (desk.countIn(st.project.name)) comparePhase(st);
   }

@@ -50,10 +50,16 @@ test('a push touches the very step that was confirmed wrongly: it is counted all
 test('nothing newer read since: the line, the log and the count come in the draw that ends the grey', { timeout: 300000 }, async () => {
   const r = await run({ turn: wrong((e) => e.kind === 'commit') }); assert.equal(on.second, null, 'no second reading'); assert.match(r.d.text(), LINE(1)); assert.deepEqual(r.l.put_right, [bad]); assert.ok(!r.l.put_right_open);
 });
-test('the page reads a push and goes on showing the step it changed as checked, its old words and all: that is wrong, and is said', { timeout: 300000 }, async () => {
-  // a note is missing: the step of FILE is told as it was before the push, by the turn that has read the push
+test('the worker answers after a push with the old words of a step newer than the list: that is wrong, and is said', { timeout: 300000 }, async () => {
+  // the step of FILE is told as it was before the push, by the turn that has read the push
   let old = null; const r = await run({ files: NEWS, seen: true, turn: (t) => { const i = t.newer.findIndex((n) => n.e.kind !== 'commit' && String(n.e.source).includes(FILE)); if (i < 0) return t; if (!old) old = structuredClone(t.newer[i]); else t.newer[i] = structuredClone(old); return t; } });
   assert.ok(old, 'the setting'); await settle(r.d); assert.equal(on.second, null, 'nothing newer was read since: no second reading'); assert.match(r.d.text(), LINE(1)); assert.deepEqual(log(r.d).at(-1).put_right, [old.e.id]);
+});
+test('a step in the list, changed by a push, is kept among the checked ones by a turn that has read the push: that is wrong, and is said', { timeout: 300000 }, async () => {
+  const LISTED = 'reviews/611/reviewer.md'; let had = null; let head = null; let id = null;
+  const r = await run({ files: { [LISTED]: verdict('FAIL', '611') }, seen: true, turn: (t, q) => { const listed = t.ok.filter((k) => !t.newer.some((n) => n.e.id === k)); if (!had || q.head === head) { had = listed; head = q.head; return t; } id = had.find((k) => !t.ok.includes(k) && k.includes(LISTED)) || id; return id && !t.ok.includes(id) ? { ...t, ok: [...t.ok, id] } : t; } });
+  assert.ok(id, 'the setting: a listed step the push changed, which the honest turn leaves grey'); assert.ok(r.was.some((a) => a.id === id), 'the setting: the page shows it checked'); assert.ok(otherwise(r).includes(id), 'it stands right once the grey is gone');
+  await settle(r.d); const l = log(r.d).at(-1); assert.deepEqual([l.put_right, l.put_right_open], [[id], undefined], JSON.stringify(l)); assert.match(r.d.text(), LINE(1));
 });
 test('the second reading never ends: the step stays open in the log, and no line says it was wrong', { timeout: 300000 }, async () => {
   const r = await run({ files: NEWS, turn: wrong((e) => e.kind === 'commit' && /newer piece/.test(e.title)), then: new Promise(() => {}) }); await settle(r.d); assert.ok(on.second); assert.doesNotMatch(r.d.text(), /put right/); const l = log(r.d).at(-1); assert.ok(!l.put_right); assert.ok(l.put_right_open.includes(bad), JSON.stringify(l));

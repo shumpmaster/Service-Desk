@@ -36,6 +36,19 @@ test('a refused list that was not cut is no such opening', { timeout: 300000 }, 
   const whole = await make(s.r, { pulls: pullsOf(s) }); assert.ok(!whole.cut, 'the setting'); const l = await lineOf(whole, { put: remade((o) => { o.reads.keep.files = 'x'; })(whole) });
   assert.equal(l.refused.length, 1, 'the setting: it was refused'); assert.ok(!('none_early' in l), l.none_early);
 });
+test('the page is closed right after the draw that ends the grey: the line that draw wrote, which has no time yet, counts in the weekly report', { timeout: 300000 }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 's038-drawn-')); const real = Date.now; const wrote = [];
+  try {
+    // each line as it is written, the draw's own among them
+    const d = await open(x, set, { hold: ['reads'] }); const put = d.store.m.set.bind(d.store.m); d.store.m.set = (k, v) => { if (typeof v === 'string' && v.includes('"event":"list"')) wrote.push(JSON.parse(v).filter((l) => l.event === 'list').at(-1)); return put(k, v); };
+    await newest(d); d.go(); for (let t = 0; t < 120 && !wrote.some((l) => l.confirmed_ms != null); t += 1) await d.pass(1000); close();
+    const plain = wrote.find((l) => l.confirmed_ms == null); assert.ok(plain, 'the setting: a line without its time is written'); assert.ok('rows_ms' in plain && plain.at);
+    const said = (...l) => { writeFileSync(join(dir, 'iphone.jsonl'), l.map((v) => JSON.stringify(v)).join('\n')); return linesOfLogs(dir, plain.project); };
+    assert.deepEqual(said({ ...plain, put_right_open: ['b'] }), ['0 of 0 openings confirmed no step early.', '0 steps were put right after the full check on the devices.', '1 step was still to be told apart.']);
+    assert.deepEqual(said({ ...plain, put_right: ['a'] }), ['0 of 0 openings confirmed no step early.', '1 step was put right after the full check on the devices.']);
+    const day = plain.at.slice(0, 10); assert.deepEqual(said({ ...plain, put_right_open: ['b'] }, { ...plain, confirmed_ms: 9, put_right: ['b'] }), [`0 of 1 openings confirmed no step early, ${day} to ${day}.`, '1 step was put right after the full check on the devices.'], 'the same opening is not counted twice');
+  } finally { Date.now = real; rmSync(dir, { recursive: true, force: true }); }
+});
 test('the weekly report counts the steps still to be told apart on a line of their own, never among those put right', () => {
   const dir = mkdtempSync(join(tmpdir(), 's038-logs-')); const line = (more) => JSON.stringify({ at: '2026-12-21T09:00:00.000Z', event: 'list', project: 'o/r', rows_ms: 5, confirmed_ms: 9, set: 'a'.repeat(40), refused: [], ...more });
   const said = (...l) => { writeFileSync(join(dir, 'iphone.jsonl'), l.map(line).join('\n')); return linesOfLogs(dir, 'o/r').slice(1); };

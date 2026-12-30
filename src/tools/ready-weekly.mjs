@@ -542,14 +542,16 @@ function linesOfCut(rs) {
 }
 /** The devices' logs' lines of the project's openings (S-027 AC9): how many confirmed no step early, by cause, and how many steps were put right. A line that can't be read is counted. */
 export function linesOfLogs(folder, repo) {
-  const lines = []; let odd = 0;
+  const lines = []; let said = []; let odd = 0;
   for (const f of readdirSync(folder).filter((x) => x.endsWith('.jsonl')).sort()) for (const l of readFileSync(join(folder, f), 'utf8').split('\n')) {
     if (!l.trim()) continue;
-    try { const v = JSON.parse(l); if (v.event === 'list' && v.project === repo && v.confirmed_ms != null) lines.push(v); } catch { odd += 1; }
+    try { const v = JSON.parse(l); if (v.event === 'list' && v.project === repo) { said.push(v); if (v.confirmed_ms != null) lines.push(v); } } catch { odd += 1; }
   }
   const none = lines.filter((v) => v.none_early); const by = new Map(); for (const v of none) by.set(clean(v.none_early), (by.get(clean(v.none_early)) || 0) + 1);
-  const put = lines.reduce((n, v) => n + (Array.isArray(v.put_right) ? v.put_right.length : 0), 0); const days = lines.map((v) => String(v.at).slice(0, 10)).sort();
-  const open = lines.reduce((n, v) => n + (Array.isArray(v.put_right_open) ? v.put_right_open.length : 0), 0);
+  // a page closed right after the draw that ends the grey leaves a line without its times: the steps it notes count all the same (S-053 AC2), but once
+  said = said.filter((v) => v.confirmed_ms != null || !lines.some((x) => x.at === v.at));
+  const put = said.reduce((n, v) => n + (Array.isArray(v.put_right) ? v.put_right.length : 0), 0); const days = lines.map((v) => String(v.at).slice(0, 10)).sort();
+  const open = said.reduce((n, v) => n + (Array.isArray(v.put_right_open) ? v.put_right_open.length : 0), 0);
   return [`${none.length} of ${lines.length} openings confirmed no step early${days.length ? `, ${days[0]} to ${days[days.length - 1]}` : ''}${none.length ? `: ${[...by].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${n} because ${why}`).join('; ')}` : ''}.`,
     `${put} ${put === 1 ? 'step was' : 'steps were'} put right after the full check on the devices.`, ...(open ? [`${open} ${open === 1 ? 'step was' : 'steps were'} still to be told apart.`] : []), ...(odd ? [`${odd} ${odd === 1 ? 'line' : 'lines'} of the logs can't be read.`] : [])];
 }

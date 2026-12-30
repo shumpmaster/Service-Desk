@@ -689,7 +689,7 @@ export function deskWorld(built, desk, nowMs) {
       held: heldTexts(records, paths), heldAt: snap.head || null, ...pageExtras(repo, snap, pr, pullsOf(snap)) };
     // S-027 AC2, AC3, AC5: a ready-made list not confirmed yet, the connection, and today's reading of every record
     if (pr) Object.assign(pages[repo], { asOf: pr.asOf ? { at: isoOf(pr.asOf.at), cant: pr.asOf.cant } : null, net: pr.net || null, readsAll: pr.readsAll === true, halves: Boolean(pr.asOf) && pr.halves === true });
-    if (pr && pr.asOf) warmBuilder();
+    if (pr && (pr.asOf || pr.readsAll)) warmBuilder(); // or no ready-made list came in time: its file, not asked for ahead while one was on its way, is here when the reads are
     // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
     // device holds a read of the project (AC9)
     if (pr && Number.isFinite(pr.failing) && (st.lastSuccessAt != null || keptAt != null)) pages[repo].failing = isoOf(pr.failing);

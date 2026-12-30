@@ -5,7 +5,7 @@ no check here: its checks come after its trials, in files of their own.
 
 ## Running them
 `node --test tests/acceptance/S-052/` runs each file in a process of its own, one after the other, with one browser at a
-time. About six minutes on a quiet machine. A red is run again alone before its cause is named.
+time. About five minutes on a quiet machine. A red is run again alone before its cause is named.
 
 ## Names the Builder keeps to
 - The gap line: `data-k="tl-gap"`, a button. It carries neither `data-k="tl-earlier"` nor `data-earlier`, and stands after
@@ -25,10 +25,26 @@ Steps, parts and the row at the pointer are found as S-049's checks find them (`
 | s052-gap-folds | AC3, J1 | a milestone the owner opened, and its "Earlier here"; the part or the phase folded; a page-opened sprint in an owner-opened milestone; no step of the list's own; an old step's address; two steps at one moment; a push as the line is pressed |
 
 ## How the words of the plan are read
-- **No row being read:** the page stands at Now. The focus then goes to the step right under the line, and Now stays put.
-- **Two steps at the same moment** are both the earliest. In one part the line stands above the upper one; in two parts it
-  may stand above either.
+Checked by the Definer, the first also by the Critic, on 30 December 2026. None changes the spec.
+- **No row being read:** the page stands at Now, or in the plan below it, or no row is near the pointer. The Now line is not
+  the row being read, though the code marks it as a row. The focus then goes to the step that stood right under the line,
+  and the page stays to 2 px. After the list's button it goes back to that button, at Now too. The check stands at Now and
+  in the plan; it has no case with nothing near the pointer.
+- **The step itself:** the element with `data-event`. A step folded into another's row carries it too; the one that counts
+  is the row at the pointer.
+- **Two earliest steps at one moment:** the line may stand above either, but there is exactly one. In one part it stands
+  above the upper of the two.
 - **Pressed by key:** the owner is on the control, so the page is let come to rest there first. What is read then is held.
+
+## What the Check author had seen of the code
+Before the samples were chosen the Check author read about 115 lines of src/lib/tl-page.js, where the list picks its rows,
+as it stood before the build. The role bars that. The samples below were then found by looking at the page, but what was
+read helped to choose them, so look here first for a check that leans on it:
+- the page opened again with the owner's milestone kept open, for the page-opened sprint and for "none of its own" (how the
+  newest 20 are counted with a part the owner opened, and what is kept from the drawing before);
+- the ten newer commits that make the newest 20 begin with one card;
+- Model-Lab with nothing waiting, for "Earlier this month";
+- the list half read, for "Show earlier events".
 
 ## What no check here can say
 - VoiceOver itself. A script's press stands in for it; it is tried once on a real iPhone after the deploy (AC2).

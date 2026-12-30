@@ -55,8 +55,8 @@ const reader = () => {
     read() { const page = document.querySelector('[data-k="tl-page"]'); return { button: all(TOP).map(one)[0] || null, gaps: [...document.querySelectorAll(GAP)].filter(F.vis).map(one), items: G.items(), grey: !!page && page.classList.contains('reading'), dots: window.__r.marks().map((m) => m.n), scroll: scrollY }; },
     // Where the keyboard's or the screen reader's place is.
     focus() { const e = document.activeElement; if (!e || e === document.body) return 'nowhere'; if (e.matches(GAP)) return 'the gap line'; if (e.matches(TOP)) return 'the list\'s button'; if (e.dataset.event) return `the step ${e.dataset.event}`; const p = e.closest('.tl-lv[data-row]'); const s = e.closest('[data-event]'); if (s) return `"${X.name(e).slice(0, 40)}", inside the step ${s.dataset.event}`; if (p && F.control(p) === e) return `the heading ${p.dataset.row}`; return `${e.tagName.toLowerCase()} "${X.name(e).slice(0, 40)}"`; },
-    // The row being read: the step or the heading at the pointer; Now where neither is.
-    row() { const o = window.__r.at(); if (!o) return null; return o.step ? { step: o.step } : o.is === 'phase' || o.is === 'part' ? { part: o.n } : { none: o.is }; },
+    // The row being read: the step or the heading at the pointer. At Now, in the plan below it, or with nothing at the pointer, no row is being read; the Now line is then followed, to see that the page stays.
+    row() { const o = window.__r.at(); if (!o) return { none: 'nothing' }; return o.step ? { step: o.step } : o.is === 'phase' || o.is === 'part' ? { part: o.n } : { none: o.is }; },
     find(r) { if (r.step) return all('[data-event]').find((e) => e.dataset.event === r.step) || null; if (r.part) { const e = F.part(r.part); return e && F.vis(e) ? e.querySelector('.hd') || e : null; } return all('[data-k="tl-now"]')[0] || null; },
     foot() { const b = F.bar(); return b ? b.box.b : F.due().foot; },
   };

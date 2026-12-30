@@ -17,14 +17,15 @@ test('S-052 AC2, J1: both controls, pressed in every way', { concurrency: 1 }, a
     'a heading far below': async (s) => { await s.put(part('4.1')); return { part: '4.1' }; },
     'a tall step that starts under the bar': async (s) => { await s.put(at(w.tall)); for (let i = 0; i < 6; i += 1) { const y = await s.x((q) => document.querySelector(q).getBoundingClientRect().y, at(w.tall)); if (Math.abs(y - 250) < 2) break; await s.to((await s.x(() => scrollY)) + y - 250); await s.page.waitForTimeout(150); } await s.seen(); const o = await s.x((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { y: r.y, b: r.bottom, foot: window.__g.foot(), bar: !!window.__f.bar() }; }, at(w.tall)); assert.ok(o.bar && o.y < o.foot - 40 && o.b > 700, `the setting: ${JSON.stringify(o)}`); return { step: w.tall }; },
     'no row being read, at Now': async (s) => { await s.seen(); return { none: 'now' }; },
+    'no row being read, in the plan': async (s) => { await s.put('[data-k="tl-ah-notyet"]'); return { none: 'plan' }; },
     'the top of the list': async (s) => { await s.to(0); await s.page.waitForTimeout(500); await s.seen(); return null; },
   };
   const go = async (where, which, how) => { const s = await p.at(P(SD)); await s.seen(); const want = await PLACE[where](s); const row = await s.rowRead(); if (want) assert.deepEqual(row, want, `the setting: ${where}`); else assert.ok(row && row.part, `the setting: ${where}: ${JSON.stringify(row)}`); const o = await s.press(which, how); assert.deepEqual(o.row, row, 'the setting: the page moved on before the press'); const errs = [...o.errs, ...(await s.errs(`after ${o.say}`))]; return { s, o, errs, ids: await s.drawnIds() }; };
   const CASES = [
     ['a step below the line', 'gap', 'touch'], ['a step below the line', 'gap', 'key'], ['a heading above the line', 'gap', 'touch'], ['a heading above the line', 'gap', 'key'],
-    ['a step far below', 'gap', 'script'], ['a heading far below', 'gap', 'script'], ['a tall step that starts under the bar', 'gap', 'script'], ['no row being read, at Now', 'gap', 'script'],
+    ['a step far below', 'gap', 'script'], ['a heading far below', 'gap', 'script'], ['a tall step that starts under the bar', 'gap', 'script'], ['no row being read, at Now', 'gap', 'script'], ['no row being read, in the plan', 'gap', 'script'],
     ['the top of the list', 'button', 'touch'], ['the top of the list', 'button', 'key'],
-    ['a step far below', 'button', 'script'], ['a heading far below', 'button', 'script'], ['a tall step that starts under the bar', 'button', 'script'], ['no row being read, at Now', 'button', 'script'],
+    ['a step far below', 'button', 'script'], ['a heading far below', 'button', 'script'], ['a tall step that starts under the bar', 'button', 'script'], ['no row being read, at Now', 'button', 'script'], ['no row being read, in the plan', 'button', 'script'],
   ];
   const drawn = {};
   for (const [where, which, how] of CASES) await t.test(`AC2: ${which === 'gap' ? 'the gap line' : 'the list\'s button'} by ${how}, with ${where}`, async () => {

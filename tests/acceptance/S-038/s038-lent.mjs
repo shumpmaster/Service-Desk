@@ -12,16 +12,18 @@ const on = []; globalThis.self = globalThis; globalThis.onmessage = null; global
 const box = []; const give = ({ at, m }) => { off = at - Real.now(); const e = { data: m, type: 'message' }; for (const f of on) f(e); if (globalThis.onmessage) globalThis.onmessage(e); }; let ready = false; parentPort.on('message', (x) => { if (ready) { give(x); parentPort.postMessage({ took: true }); } else box.push(x); });
 import(workerData).then(() => { ready = true; for (const x of box.splice(0)) { give(x); parentPort.postMessage({ took: true }); } });`;
 const wait = globalThis.setTimeout;
-const w = { all: [], out: 0, last: 0, trap: null, sprung: 0 };
+const w = { all: [], out: 0, last: 0, trap: null, sprung: 0, ask: null, fails: false };
+// From now on the process has a worker to lend. `ask(url)`: told of each one the page starts; `fails`: its file never comes.
+export function lend({ ask = null, fails = false } = {}) { w.ask = ask; w.fails = fails; Object.defineProperty(globalThis, 'Worker', { value: Lent, configurable: true, writable: true }); return w; }
 class Lent {
   constructor(url) {
-    this.on = { message: [], error: [] }; this.url = String(url); this.told = 0; this.heard = 0; this.gone = false; this.owed = 0; w.all.push(this); this.t = new Thread(RUN, { eval: true, workerData: this.url });
+    this.on = { message: [], error: [] }; this.url = String(url); this.told = 0; this.heard = 0; this.gone = false; this.owed = 0; w.all.push(this); if (w.ask) w.ask(this.url); if (w.fails) { this.gone = true; setImmediate(() => this.fire('error', { message: 'the worker\'s file did not come' })); return; } this.t = new Thread(RUN, { eval: true, workerData: this.url });
     this.t.on('message', (x) => { if (this.gone) return; w.last = performance.now(); if (x.took) { w.out -= 1; this.owed -= 1; return; } this.heard += 1; this.fire('message', { data: x.m }); }); this.t.on('error', (e) => { this.fell = String(e); if (!this.gone) this.lose({}); }); this.t.unref();
   }
   fire(k, e) { const ev = { type: k, target: this, preventDefault() {}, ...e }; for (const f of this.on[k] || []) (f.handleEvent || f).call(f.handleEvent ? f : this, ev); if (typeof this[`on${k}`] === 'function') this[`on${k}`](ev); }
   addEventListener(k, f) { (this.on[k] ||= []).push(f); } removeEventListener(k, f) { this.on[k] = (this.on[k] || []).filter((x) => x !== f); }
   postMessage(m) { if (this.gone) return; if (w.trap) { const how = w.trap; w.trap = null; w.sprung += 1; globalThis.queueMicrotask(() => this.lose(how)); return; } this.told += 1; this.owed += 1; w.out += 1; w.last = performance.now(); this.t.postMessage({ at: Date.now(), m: structuredClone(m) }); }
-  terminate() { if (this.gone) return; this.gone = true; w.out -= this.owed; this.owed = 0; this.t.terminate(); }
+  terminate() { if (this.gone || !this.t) return; this.gone = true; w.out -= this.owed; this.owed = 0; this.t.terminate(); }
   lose({ silent = false }) { this.terminate(); if (!silent) this.fire('error', { message: 'the worker is gone' }); }
 }
 // openWorked(s, set, o): the desk as s038-desk.mjs opens it, with a worker. From the first call on the process has one to lend.
@@ -29,7 +31,7 @@ class Lent {
 // worker be its last, unanswered. The page is still once no worker has work and none has
 // spoken for a moment.
 export async function openWorked(s, set, o = {}) {
-  Object.defineProperty(globalThis, 'Worker', { value: Lent, configurable: true, writable: true }); const from = w.all.length;
+  if (!globalThis.Worker || globalThis.Worker !== Lent) lend(); const from = w.all.length;
   const d = await open(s, set, o); const { pass, settle } = d; const rest = async () => { for (;;) { await settle(); if (!w.out && performance.now() - w.last > 30) return; await new Promise((k) => wait(k, 8)); } }; await rest();
   return Object.assign(d, { pass: async (ms) => { for (let left = ms; left > 0; left -= 5000) { await pass(Math.min(left, 5000)); await rest(); } }, settle: rest, workers: { all: w.all, from, trap: (how) => { w.trap = how; w.sprung = 0; }, sprung: () => w.sprung, lose: async (how = {}) => { const l = w.all.filter((x) => !x.gone); for (const x of l) x.lose(how); await rest(); return l.length; } } });
 }

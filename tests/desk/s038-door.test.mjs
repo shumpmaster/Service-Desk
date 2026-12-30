@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { makeDoor, HELD, NOT_HERE, KEPT } from '../../src/lib/door.js';
 import { readTimeline, readProject } from '../../src/lib/eventreader.js';
 import { broughtBy, onMain, rollOf } from '../../src/lib/pullcommits.js';
-import { verdictWords, blobOf } from '../../src/lib/filing.js';
+import { verdictWords } from '../../src/lib/filing.js';
 
 const REPO = 'o/Made-Up'; const NOW = '2026-12-20T12:00:00Z';
 const sha = (n) => String(n).padStart(2, '0').repeat(20);
@@ -70,14 +70,13 @@ test('S-038 AC5: runs, deployments and statuses, and an earlier list\'s sessions
   assert.equal(notes.get(id('commit', sha(5))).keys.has('*'), false);
 });
 
-test('S-038: what tells a verdict from another is its words, white space aside; a text\'s own name is Git\'s', () => {
+test('S-038: what tells a verdict from another is its words, white space aside', () => {
   const v = (t) => verdictWords(t);
   assert.equal(v('# A\r\n\r\nVerdict: PASS\r\n\r\nGood  work\n'), 'Verdict: PASS Good work');
   assert.equal(v('# B\nVerdict: PASS\nGood work'), v('# A\n\nVerdict: PASS\n\nGood\twork\n'));
   assert.equal(v('# B\nx\nVerdict: PASS\n'), '# B x Verdict: PASS', 'nothing after it: the whole file');
   assert.equal(v('Verdict: PASS, mostly\n'), ''); assert.equal(v(null), '');
   assert.equal(v('\uFEFFVerdict: FAIL\nNo'), 'Verdict: FAIL No');
-  assert.equal(blobOf('é\n'), 'blob 3\0é\n');
 });
 
 // ---- what the Reviewer of part 1 found: the list is the one from before the door, to the word

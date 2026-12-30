@@ -5,32 +5,41 @@
 //  - A read that has no key is `whole()`: it notes "everything" (`*`).
 //  - What is worked out ahead is filed here with the notes of the working out, and whoever asks for it takes them too.
 //  - A question asked outside any place, or of something the door doesn't know, stops the run.
-import { lineKeys, lines, pathKeys, textKeys, sidOf, sidLed, hasIn, blobOf, verdictWords } from './filing.js';
+import { KINDS, lineKeys, lines, pathKeys, textKeys, sidOf, sidLed, hasIn, verdictWords } from './filing.js';
 import { filesOf } from './eventbase.js';
 import { everyCommit } from './pullcommits.js';
 
 export const HELD = 'held'; export const NOT_HERE = 'none'; export const KEPT = 'known, but not held';
 const SHA = /^[0-9a-f]{40}$/;
 const own = { c: 'm', p: 'p', b: 'b', f: 'f', l: 'l' };
+export const newPlace = () => ({ keys: new Set(), miss: new Set(), from: new Set() });
+const join = (to, x) => { for (const k of ['keys', 'miss', 'from']) for (const v of x[k]) to[k].add(v); };
 /** What each record is filed under, put together only where it's asked for: no page's own reading does. */
 const recordKeys = () => { const by = new Map(); let log = []; return { add(r, keys) { log.push(r, keys); }, all() { for (let i = 0; i < log.length; i += 2) { if (!by.has(log[i])) by.set(log[i], new Set()); for (const k of log[i + 1]) by.get(log[i]).add(k); } log = []; return by; } }; };
 const filer = (index, records) => (r, type, value, keys, notes = null) => {
   records.add(r, keys); const x = { type, value, notes };
   for (const k of keys) { const l = index.get(k); if (!l) index.set(k, [x]); else if (l[l.length - 1] !== x) l.push(x); } // a key given twice files it once
 };
-export const newPlace = () => ({ keys: new Set(), miss: new Set(), from: new Set() });
-const join = (to, x) => { for (const k of ['keys', 'miss', 'from']) for (const v of x[k]) to[k].add(v); };
+/** Filed records as a door sees them that may answer only some keys: what is filed there under those, in its order, and what that door files itself. */
+function behind(filed, only) {
+  const index = new Map(); for (const k of only) if (filed.index.has(k)) index.set(k, [...filed.index.get(k)]);
+  const held = { ...filed.held, p: new Map([...filed.held.p].filter(([n]) => only.has(`p ${n}`))), l: new Map([...filed.held.l].filter(([n]) => only.has(`l ${n}`))) };
+  const records = recordKeys(); return { held, index, records, file: filer(index, records) };
+}
 const pathOf = (s) => (typeof s !== 'string' || s.startsWith('https://') ? null : s.slice(0, s.lastIndexOf('@') < 0 ? undefined : s.lastIndexOf('@')).replace(/#.*$/, '').replace(/:\d+(-\d+)?$/, ''));
 
 /**
- * `read`: the page's form of a project (timeline.js pageForm). `names`: the paths main's tree holds. On the phone, `kept(key)`
+ * `read`: the page's form of a project (pagerecords.js pageForm). `names`: the paths main's tree holds. On the phone, `kept(key)`
  * says whether something known and not held answers a key, and `older(sha)` whether main already held a commit before the
  * records here begin; `read.pulls_past(n)`, whether a pull request of that number is one no read gives. Returns { door, book }: the door for the reader, and the book of notes, which the reader never gets.
  */
-export function makeDoor(read, { names = null, kept = () => false, older = () => false, hash = null } = {}) {
-  // the keys that stand for a text's words: the text itself, or with `hash` its fingerprint, for notes that are handed on
-  const sameWords = (t) => `t ${hash ? hash(blobOf(t)) : t}`; const verdictKeys = new Map();
-  const verdict = (t) => { if (!verdictKeys.has(t)) { const w = verdictWords(t); verdictKeys.set(t, w && `vw ${hash ? hash(w) : w}`); } return verdictKeys.get(t); };
+export function makeDoor(read, more = {}) { return openDoor(fileRecords(read, more), more); }
+
+/** A read's records, each under the keys it gives by itself: what a door opens on. */
+export function fileRecords(read, { names = null, sums = null } = {}) {
+  // the keys that stand for a text's words: the words themselves, or with `sums` (notes.js sumsOf) short names for them, for notes that are handed on
+  const sameWords = (t) => `t ${sums ? sums.text(t) : t}`; const verdictKeys = new Map();
+  const verdict = (t) => { if (!verdictKeys.has(t)) { const w = verdictWords(t); verdictKeys.set(t, w && `vw ${sums ? sums.words(w) : w}`); } return verdictKeys.get(t); };
   const index = new Map(); // key -> what is filed under it, in the order the read gives it
   const records = recordKeys(); // record -> its keys
   const held = { c: new Map(), p: new Map(), b: new Map(), f: new Map(), l: new Map() };
@@ -71,17 +80,27 @@ export function makeDoor(read, { names = null, kept = () => false, older = () =>
   });
   const all = names || [...new Set([...paths, ...(read.known_paths || [])])];
   for (const p of all) if (!(p in files)) file(`f ${p}`, 'name', { path: p }, pathKeys(p, false));
-  const has = (folder) => hasIn(folder, all); const madeUp = new Map(); // pull requests made up from their merges -> the notes of the making
+  return { read, files, paths, listed, fileLists, held, index, records, sameWords, verdict, has: (folder) => hasIn(folder, all) };
+}
 
-  const headPulls = () => [...held.p.values()].filter((p) => p.merge_commit_sha === read.main).map((p) => p.number); let atHead = null;
+/**
+ * A door on filed records. `only` (tools/ready-prove.mjs alone): the keys it may answer, so that one step can be built from nothing
+ * but its own notes; the filed records then stay as they are, for the next door. `forget` (the same, alone): a fault planted, 'steps' or 'ahead'.
+ */
+export function openDoor(filed, { kept = () => false, older = () => false, only = null, forget = null } = {}) {
+  const { read, files, paths, listed, fileLists, sameWords, verdict, has } = filed; const { held, index, records, file } = only ? behind(filed, only) : { ...filed, file: filer(filed.index, filed.records) };
+  const may = (key) => !only || only.has(key); const madeUp = new Map(); // pull requests made up from their merges -> the notes of the making
+  const headPulls = () => [...new Map([...filed.held.p, ...held.p]).values()].filter((p) => p.merge_commit_sha === read.main).map((p) => p.number); let atHead = null;
 
   // ---- the notes
   const stack = []; const steps = new Map(); const at = new Map(); const seen = new Map(); const made = new Map(); const marked = new Map();
-  const here = () => { if (!stack.length) throw new Error('a question asked outside any place'); return stack[stack.length - 1]; };
+  const stop = (words, kind) => { throw Object.assign(new Error(words), { kind }); };
+  const known = (k) => { const t = k.split(' ', 1)[0]; if (!KINDS.includes(t)) stop(`the door knows no question of the kind ${t}`, t); };
+  const here = () => { if (!stack.length) stop('a question asked outside any place', '*'); return stack[stack.length - 1]; };
   const inside = (place, f) => { stack.push(place); try { return f(); } finally { stack.pop(); } };
   const noted = (k) => { const p = here(); p.keys.add(k); const third = kept(k); if (third) p.miss.add(k); return third; };
   const attach = (id) => { if (!seen.has(id)) seen.set(id, new Set()); return seen.get(id); };
-  const took = (e) => { here().from.add(e.id); return e; };
+  const took = (e) => { if (forget !== 'steps') here().from.add(e.id); return e; };
 
   const door = {
     project: read.project,
@@ -93,12 +112,12 @@ export function makeDoor(read, { names = null, kept = () => false, older = () =>
     /** Goes over the records of a kind one by one, each in a place of its own that has asked for that record alone. */
     each(type, test, f) {
       const xs = type === 'f' ? paths.map((p) => [p, held.f.get(p)]) : [...held[type]];
-      for (const [name, x] of xs) if (!test || test.test(name)) inside(newPlace(), () => { noted(`${own[type]} ${name}`); if (type === 'p' && madeUp.has(name)) join(here(), madeUp.get(name)); f(x, name); });
+      for (const [name, x] of xs) if (may(`${own[type]} ${name}`) && (!test || test.test(name))) inside(newPlace(), () => { noted(`${own[type]} ${name}`); if (type === 'p' && madeUp.has(name) && forget !== 'ahead') join(here(), madeUp.get(name)); f(x, name); });
     },
     /** What is filed under a key: an array, `state` saying which of the three answers it is. `type` picks one kind of record. */
     ask(key, type = null) {
-      const third = noted(key); const got = (index.get(key) || []).filter((x) => !type || x.type === type);
-      for (const x of got) if (x.notes) join(here(), x.notes);
+      if (!index.has(key)) known(key); const third = noted(key); const got = (index.get(key) || []).filter((x) => !type || x.type === type);
+      for (const x of got) if (x.notes && forget !== 'ahead') join(here(), x.notes);
       return Object.defineProperty(got.map((x) => x.value), 'state', { value: third ? KEPT : got.length ? HELD : NOT_HERE });
     },
     /** The files with the same words as a text, byte for byte; and the verdict files that say the same, white space aside ('' for a text with no verdict). */
@@ -147,9 +166,9 @@ export function makeDoor(read, { names = null, kept = () => false, older = () =>
      */
     frozenAt(path, says) { const got = door.ask(`fz ${path}`, 'frozen')[0]; if (!got && says) noted('*'); return got ? got.commit : null; },
     /** The ledger's text and its versions on main's line. It is never on the phone, so `up` is always known, but not held. */
-    ledger() { noted('up'); const text = files['docs/LEDGER.md']; return typeof text === 'string' ? { text, files_at: Object.fromEntries(Object.entries(read.files_at || {}).map(([c, f]) => [c, { 'docs/LEDGER.md': (f || {})['docs/LEDGER.md'] }])) } : null; },
+    ledger() { noted('up'); const text = may('up') && files['docs/LEDGER.md']; return typeof text === 'string' ? { text, files_at: Object.fromEntries(Object.entries(read.files_at || {}).map(([c, f]) => [c, { 'docs/LEDGER.md': (f || {})['docs/LEDGER.md'] }])) } : null; },
     /** Everything, for a read that has no key. `key`: `up`, the one that isn't "everything" (the ledger and the model's version). */
-    whole(key = '*') { noted(key); return read; },
+    whole(key = '*') { noted(key); return may(key) ? read : { project: read.project, main: read.main }; },
 
     /** A new place, with nothing asked yet. */
     place(f) { return inside(newPlace(), f); },
@@ -157,7 +176,7 @@ export function makeDoor(read, { names = null, kept = () => false, older = () =>
     work(name, f) {
       if (!made.has(name)) { const p = newPlace(); made.set(name, null); const value = inside(p, f); made.set(name, { value, p }); }
       const x = made.get(name); if (!x) throw new Error('something worked out ahead asks for itself');
-      if (stack.length) join(here(), x.p); return x.value;
+      if (stack.length && forget !== 'ahead') join(here(), x.p); return x.value;
     },
     /** Files what is worked out ahead under a key, with the notes of this place. `r`: the record it comes from. */
     give(key, r, type, value) { file(r, type, value, [key], here()); },
@@ -180,7 +199,7 @@ export function makeDoor(read, { names = null, kept = () => false, older = () =>
     stepsAt(path, test) { return (at.get(path) || []).filter(test).map(took); },
     took,
     /** The order's own: the plans, for the numbers alone. No step's notes have it, and no number is compared. */
-    plansForNumbers: () => Object.fromEntries(paths.filter((p) => /^docs\/projects\//.test(p)).map((p) => [p, files[p]])),
+    plansForNumbers: () => Object.fromEntries(paths.filter((p) => /^docs\/projects\//.test(p) && (!only || [...filed.records.all().get(`f ${p}`)].some(may))).map((p) => [p, files[p]])),
   };
   const shut = new Proxy(Object.freeze(door), { get(o, k) { if (!(k in o)) throw new Error(`the reader asks for ${String(k)}, round the door`); return o[k]; }, ownKeys() { throw new Error('the reader looks through the door'); } });
   const book = {

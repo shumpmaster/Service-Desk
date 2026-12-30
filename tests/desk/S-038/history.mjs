@@ -1,0 +1,145 @@
+// S-038: a project at any commit of its history, as the job reads it there, and a phone that has the set made at one commit and
+// GitHub's answers at a later one. For cases.mjs. Everything is read from a clone; nothing is asked of the network.
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileRecords, openDoor } from '../../../src/lib/door.js';
+import { drawnIn, drawnThrough, lastTimeOf, wordsOf } from '../../../src/lib/drawn.js';
+import { openNewest } from '../../../src/lib/newest.js';
+import { SESSION, nameable } from '../../../src/lib/notes.js';
+import { bodyWords, timelinePull } from '../../../src/lib/pulls.js';
+import { eventsAt } from '../../../src/lib/ready.js';
+import { pageFileClass } from '../../../src/lib/scheduler.js';
+import { cutAt } from '../../../src/tools/ready-cut.mjs';
+import { commitsOf, gitAnswers, gitIn, makeSet, projectOf, textsAt } from '../../../src/tools/ready-list.mjs';
+
+export const ms = Date.parse; const DAY = 864e5;
+export const timeOf = lastTimeOf;
+export const isRecord = (p) => pageFileClass(p) != null;
+const iso = (t) => new Date(t).toISOString();
+
+/** The pull requests of a project, as GitHub's REST list has them: from that list saved, or from the file `ready-list.mjs pulls` writes. */
+function pullsFrom(file) {
+  const v = JSON.parse(readFileSync(file, 'utf8')); if (Array.isArray(v)) return v;
+  return v.pages.flatMap((raw) => JSON.parse(raw).data.repository.pullRequests.nodes).filter(Boolean).map((n) => ({ number: n.number, title: n.title, body: n.body, created_at: n.createdAt, merged_at: n.mergedAt, closed_at: n.closedAt, updated_at: n.updatedAt, merge_commit_sha: n.mergeCommit ? n.mergeCommit.oid : null, head: { ref: n.headRefName, sha: n.headRefOid } }));
+}
+
+/**
+ * A project's history in the clone `from` (its branches under refs/remotes/origin), read in a copy at `dir` that shares its objects:
+ * what the cases commit is written there. `pulls`: its pull requests, or null to find them beside the clone or its folder.
+ */
+export function openRepo({ repo, from, dir, pulls = null }) {
+  const name = repo.split('/')[1]; const project = projectOf(repo);
+  if (from !== dir) execFileSync('git', ['clone', '-q', '--mirror', '--shared', from, dir]);
+  if (!pulls) { const file = [join(from, '..', `pulls-${name}.json`), join(from, '..', '..', `pulls-${name}.json`)].find(existsSync); if (!file) throw new Error(`the pull requests of ${repo} are needed beside its clone, as pulls-${name}.json: the file \`ready-list.mjs pulls\` writes`); pulls = pullsFrom(file); }
+  const git = gitIn(dir); const g = (...a) => git(a).toString('utf8');
+  const line = g('rev-list', '--first-parent', '--reverse', 'refs/remotes/origin/main').trim().split('\n');
+  const tips = new Map(g('for-each-ref', '--format=%(refname) %(objectname)').split('\n').filter(Boolean).map((l) => l.split(' ')));
+  const refs = [...tips.keys()].filter((r) => r.startsWith('refs/remotes/origin/') && !/\/(HEAD|main)$/.test(r)).map((r) => r.slice('refs/remotes/origin/'.length));
+  const have = new Set(git(['cat-file', '--batch-check=%(objectname) %(objecttype)'], `${pulls.map((p) => p.head.sha).filter((x) => /^[0-9a-f]{40}$/.test(x)).join('\n')}\n`).toString('utf8').split('\n').filter((l) => l.endsWith(' commit')).map((l) => l.slice(0, 40)));
+  const graph = new Map(git(['log', '--stdin', '--format=%H %ct %P'], `${[...new Set([...tips.values(), ...have])].join('\n')}\n`).toString('utf8').split('\n').filter(Boolean).map((l) => { const [h, ct, p] = l.split(' '); return [h, [p || null, ct * 1000]]; }));
+  const walked = new Map(); const walk = (from_) => { if (!walked.has(from_)) { const out = []; for (let s = tips.get(from_) || from_; s && out.length < 600; [s] = graph.get(s)) out.push([s, graph.get(s)[1]]); walked.set(from_, out); } return walked.get(from_); };
+  const headAt = (x, t) => (walk(x).find(([, at]) => at <= t) || [null])[0];
+  /** The pull requests as GitHub gave them at `t` (their titles and words are today's: earlier ones aren't on record). */
+  const pullsAt = (t) => pulls.filter((p) => ms(p.created_at) <= t).map((p) => {
+    const merged = p.merged_at && ms(p.merged_at) <= t; const closed = !merged && !p.merged_at && p.closed_at && ms(p.closed_at) <= t; const h = !merged && !closed && have.has(p.head.sha) ? headAt(p.head.sha, t) || p.head.sha : null;
+    return { number: p.number, title: p.title, state: merged ? 'MERGED' : closed ? 'CLOSED' : 'OPEN', createdAt: p.created_at, mergedAt: merged ? p.merged_at : null, mergeCommit: merged ? p.merge_commit_sha : null, head: p.head.ref, ...(h ? { headSha: h } : {}), words: bodyWords(p.body), body: p.body || '',
+      closedAt: merged || closed ? ms(p.closed_at || p.merged_at) : null, updated: Math.max(...[p.created_at, p.merged_at, p.closed_at, p.updated_at].map((x) => (x ? ms(x) : NaN)).concat(h ? (walk(p.head.sha).find(([x]) => x === h) || [])[1] : []).filter((x) => x <= t)) };
+  }).sort((a, b) => b.number - a.number);
+  /** The branches at `t`, [name, head]: today's, and those of the pull requests open then. */
+  const branchesAt = (t, list) => {
+    // several of today's that stood at one commit then hadn't begun yet: the one whose own head is nearest keeps it
+    const at = new Map(); for (const r of refs) { const f = `refs/remotes/origin/${r}`; const h = headAt(f, t); if (!h) continue; const n = walk(f).findIndex(([x]) => x === h); const o = at.get(h); if (!o || n < o.n || (n === o.n && r < o.r)) at.set(h, { r, n }); }
+    const out = new Map([...at].map(([h, { r }]) => [r, h])); for (const p of list) if (p.state === 'OPEN' && p.headSha && p.head !== 'main') out.set(p.head, p.headSha);
+    return [...out].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  };
+  return { repo, project, dir, git, g, line, pullsAt, branchesAt };
+}
+export const commitTime = (R, commit) => Number(R.g('log', '-1', '--format=%ct', commit).trim()) * 1000;
+/** What GitHub has at one moment: { commit, t, pulls, heads }. */
+export const momentAt = (R, commit, { t = commitTime(R, commit), pulls = R.pullsAt(t), branches = R.branchesAt(t, pulls) } = {}) => ({ commit, t, pulls, heads: branches });
+
+const node = (p) => ({ number: p.number, title: p.title, body: p.body, state: p.state, isDraft: false, createdAt: p.createdAt, updatedAt: iso(p.updated ?? ms(p.createdAt)), mergedAt: p.mergedAt, closedAt: p.closedAt == null ? null : iso(p.closedAt), headRefName: p.head, headRefOid: p.headSha || null, mergeCommit: p.mergeCommit ? { oid: p.mergeCommit, message: '', author: { name: 'someone' } } : null, changedFiles: 0, files: { nodes: [] }, commits: { nodes: [] } });
+const rest = (p) => ({ number: p.number, title: p.title, body: p.body, state: 'open', created_at: p.createdAt, user: { login: 'someone' }, head: { ref: p.head, sha: p.headSha || null }, base: { ref: 'main', repo: { default_branch: 'main' } } });
+const openOf = (w) => [JSON.stringify(w.pulls.filter((p) => p.state === 'OPEN').map(rest))];
+/** The clone's Git, with the moment's branches. */
+const gitThen = (R, w) => (args, input) => (args[0] === 'for-each-ref' ? Buffer.from(w.heads.map(([n, s]) => `${n} ${s}\n`).join('')) : R.git(args, input));
+
+/** The whole reading at a moment, by the job's own code: { x (what the cut takes), drawn (each step, by id), list, turns }. */
+export function readAt(R, w) {
+  const pulls = { project: R.repo, open: openOf(w), pages: [JSON.stringify({ data: { repository: { pullRequests: { nodes: w.pulls.map(node), pageInfo: { hasNextPage: false, endCursor: null } } } } })] };
+  const set = makeSet({ project: R.project, dir: R.dir, commit: w.commit, pulls, at: iso(w.t).replace(/\.\d+Z$/, 'Z'), run: '1', git: gitThen(R, w) }); const x = set.whole;
+  return { x, list: set.list, drawn: drawnThrough(openDoor(fileRecords(x.records, { names: nameable(x.tree) })).door, w.t) };
+}
+/** A set made at a moment and cut at `days` days, as the phone reads it. */
+export function setAt(R, w, read, days) {
+  const c = cutAt(read.x, days); const send = (v) => JSON.parse(JSON.stringify(v));
+  return { w, read, days, part: send(c.fresh), list: send({ commit: w.commit, built: read.list.built, turns: read.list.turns }) };
+}
+
+/** GitHub's answers to a phone's requests at a moment, from the clone. */
+export function github(R, w) {
+  const git = gitThen(R, w); const treeOf = (sha) => new Map(git(['ls-tree', '-r', '-z', '--full-tree', sha]).toString('utf8').split('\0').filter(Boolean).map((l) => { const t = l.indexOf('\t'); const [, type, s] = l.slice(0, t).split(' '); return [l.slice(t + 1), type, s]; }).filter((x) => x[1] === 'blob').map(([p, , s]) => [p, { sha: s }]));
+  const tree = treeOf(w.commit); const answers = gitAnswers(git, w.commit, tree, R.project.defaultBranch); const isIn = (a, b) => { try { git(['merge-base', '--is-ancestor', a, b]); return true; } catch { return false; } };
+  const one = {
+    tree: (it) => ({ ok: true, truncated: false, blobs: [...treeOf(it.sha)].map(([p, e]) => [p, e.sha]) }),
+    compare: (it) => { const all = commitsOf(git, ['--reverse', '--topo-order', it.head, `^${it.base}`]); return { ok: true, status: it.base === it.head ? 'identical' : isIn(it.base, it.head) ? 'ahead' : isIn(it.head, it.base) ? 'behind' : 'diverged', last: Math.max(1, Math.ceil(all.length / 100)), commits: all.slice((it.page - 1) * 100, it.page * 100), files: [] }; },
+    fileAt: (it) => { const t = textsAt(git, [`${it.ref}:${it.path}`]).get(`${it.ref}:${it.path}`); return typeof t === 'string' ? { ok: true, text: t } : { ok: false, status: 404 }; },
+  };
+  return { tree, answer: (it) => (one[it.k] ? one[it.k](it) : answers.round([it])[0]) };
+}
+/** A phone with `set` at a later moment, everything it asks for given: `confirm(o)`, lib/newest.js's own. */
+export function phoneAt(R, set, w) {
+  const hub = github(R, w); const m = openNewest({ repo: R.repo, list: set.list, part: set.part, tests: { on: true } }); const texts = new Map();
+  const changed = w.pulls.filter((p) => (p.updated ?? ms(p.createdAt)) >= set.w.t).sort((a, b) => b.updated - a.updated || b.number - a.number);
+  const ctx = { head: w.commit, tree: hub.tree, pulls: { changed: changed.slice(0, 100).map(timelinePull), more: changed.length > 100 },
+    session: (p) => { if (!SESSION.test(p)) throw new Error('not a session\'s file'); if (!texts.has(p)) texts.set(p, hub.answer({ k: 'blob', sha: hub.tree.get(p).sha }).text); return texts.get(p); } };
+  for (let turn = 0; ; turn += 1) { const items = m.needs(ctx); if (!items.length) break; if (turn > 20) throw new Error('the phone never has what it needs'); for (const it of items) m.take(it, hub.answer(it)); }
+  return { confirm: (o) => m.confirm(w.t, openOf(w), o) };
+}
+
+const rowOf = (x, main) => JSON.stringify([wordsOf(x, main), x.said, x.opens]);
+/** The list's own steps as they stand at `now`, each as its row reads. */
+function listRows(set, now) {
+  const { drawn } = set.read; const then = new Map(eventsAt(set.list.built.value.events, set.list.turns, now).map((e) => [e.id, e]));
+  const got = drawnIn(set.read.x.value, set.read.x.records.files); return (id) => rowOf({ ...(got.get(id) || drawn.get(id)), e: then.get(id) }, set.w.commit);
+}
+/**
+ * What a phone confirms at a later moment, held against the whole reading there: `with_(o)` -> { ok (how many), wrong (ids), untouched
+ * (ids: named by the job, nothing newer touching their notes, and otherwise in full) }, `o` as confirm takes it.
+ */
+export function judged(R, set, w) {
+  const phone = phoneAt(R, set, w); const full = readAt(R, w).drawn; const row = listRows(set, w.t);
+  // a step the list's own commit made names that commit, as an address on main does: the two can't be told apart in the list, so both are put as one
+  const either = (r) => r && r.split(`@${set.w.commit}`).join('@MAIN').split(`/blob/${set.w.commit}/`).join('/blob/MAIN/');
+  return (o = {}) => {
+    const r = phone.confirm(o); const is = (id) => full.has(id) && rowOf(full.get(id), w.commit);
+    return { ok: r.ok.size, wrong: [...r.ok].filter((id) => is(id) !== rowOf(r.steps.get(id), w.commit)), untouched: r.untouched.filter((id) => either(is(id)) !== either(row(id))) };
+  };
+}
+
+/**
+ * Whether a moment is one GitHub could give: every pull request's words are its body's, its state fits its dates, one merged has a
+ * merge commit, an open one a head, no number or branch comes twice, and every commit named is there. With the list's own moment
+ * `was`: none was opened on another day or from another branch by then, and one merged stays so. Returns what can't be.
+ */
+export function cantBe(R, w, was = null) {
+  const out = []; const names = [...new Set([...w.pulls.flatMap((p) => [p.headSha, p.mergeCommit]), ...w.heads.map(([, s]) => s)])].filter(Boolean);
+  const there = new Set(names.length ? R.git(['cat-file', '--batch-check'], `${names.join('\n')}\n`).toString('utf8').split('\n').filter((l) => / commit /.test(l)).map((l) => l.slice(0, 40)) : []);
+  const before = new Map(was ? was.pulls.map((p) => [p.number, p]) : []); const twice = (xs) => xs.filter((x, i) => xs.indexOf(x) !== i);
+  for (const p of w.pulls) {
+    const no = (why) => out.push(`a pull request ${why}`); const c = ms(p.createdAt); const o = before.get(p.number);
+    if (JSON.stringify(p.words ?? null) !== JSON.stringify(bodyWords(p.body))) no('whose words are not its body\'s');
+    if (!(c <= w.t)) no('opened after now'); if (p.closedAt != null && !(p.closedAt >= c && p.closedAt <= w.t)) no('closed before it was opened, or after now');
+    if (p.state === 'OPEN') { if (p.closedAt != null || p.mergedAt || p.mergeCommit) no('open, and closed or merged'); if (!p.headSha) no('open with no head commit'); }
+    else if (p.state === 'CLOSED') { if (p.closedAt == null || p.mergedAt || p.mergeCommit) no('closed with no day, or merged'); }
+    else if (!p.mergedAt || !p.mergeCommit || p.closedAt == null || Math.abs(p.closedAt - ms(p.mergedAt)) > 1000) no('merged with no day or no merge commit, or closed at another time');
+    if (o && (ms(o.createdAt) !== c || o.head !== p.head)) no('opened on another day, or from another branch, than the list has');
+    if (o && o.state === 'MERGED' && (p.state !== 'MERGED' || p.mergeCommit !== o.mergeCommit || p.mergedAt !== o.mergedAt)) no('merged otherwise than the list has');
+    if ([p.headSha, p.mergeCommit].some((s) => s && !there.has(s))) no('that names a commit that is nowhere');
+  }
+  if (twice(w.pulls.map((p) => p.number)).length) out.push('a pull request\'s number given twice'); if (twice(w.heads.map(([n]) => n)).length) out.push('a branch\'s name given twice');
+  if (w.heads.some(([, s]) => !there.has(s))) out.push('a branch whose head is nowhere');
+  return out;
+}
+export { DAY };

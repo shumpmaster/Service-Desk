@@ -12,6 +12,14 @@
 //          text packed with Brotli as well (S-033 J1), for a phone that can open that: some half the size. The first part too
 //          (S-037 J1), its head in a block of its own, so that it can be opened before the rest has come
 // Version 2 (S-036): `keep` also holds `facts`, `branchCommits` and `pulls` (scheduler.js createPageReader).
+// Version 3 (S-038): the records of a project whose packed ones pass 1.5 MB are cut in two (cutReads, joinReads), so there are
+// six files, each part plain and packed:
+//   new    { ...names, store, from, right, made, said, sessions, order, keep, notes, marks, reader }: the records that reached
+//          main since `from`, two weeks at most, with the ids of the steps they alone build as the list has them (`right`), and
+//          of those they make and the list lacks (`made`); what is said of the records left out; the notes and marks behind
+//          the steps named (notes.js), by which `reader`; and, where the job's own proof failed, `unproved`, the kind of key it
+//          failed on, with no step named
+//   reads  as before, without what the new one holds
 // Both carry the names: { kind: "desk-ready-list", part, project, version, commit, made_at, run }. Nothing else in either
 // depends on when or by which run it was made: the list stands as at its commit's own time, and `turns` carries it on.
 
@@ -20,9 +28,9 @@
  * tests/desk/fixtures/ready-list/versions.json: tests/desk/s027-ready-list.test.mjs fails if the output over its fixed
  * records changes and this number does not.
  */
-export const READY_VERSION = 2;
+export const READY_VERSION = 3;
 export const READY_TAG = 'desk-ready-list';
-export const READY_PARTS = Object.freeze(['list', 'reads']);
+export const READY_PARTS = Object.freeze(['list', 'new', 'reads']);
 /** The account GitHub records as the uploader of a workflow's file. */
 export const READY_UPLOADER = 'github-actions[bot]';
 
@@ -44,7 +52,7 @@ export const readyFile = (version, commit, part) => `${version}-${commit}-${part
 
 /** { version, commit, part } of a file's name on the release, or null for any other file. */
 export function readyFileOf(name) {
-  const m = /^([1-9][0-9]{0,3})-([0-9a-f]{40})-(list|reads)\.json\.gz$/.exec(String(name));
+  const m = /^([1-9][0-9]{0,3})-([0-9a-f]{40})-(list|new|reads)\.json\.gz$/.exec(String(name));
   return m ? { version: Number(m[1]), commit: m[2], part: m[3] } : null;
 }
 
@@ -61,7 +69,7 @@ export function readyLabelOf(label) {
 
 // ---------- the answer's headers (J2, "Answered") ----------
 export const READY_HEADERS = Object.freeze({ commit: 'x-ready-commit', run: 'x-ready-run', at: 'x-ready-made', size: 'x-ready-size', sha256: 'x-ready-sha256',
-  uploader: 'x-ready-uploader', via: 'x-ready-via', waits: 'x-ready-waits', packed: 'x-ready-packed', refused: 'x-ready-refused' });
+  uploader: 'x-ready-uploader', via: 'x-ready-via', waits: 'x-ready-waits', packed: 'x-ready-packed', cut: 'x-ready-cut', refused: 'x-ready-refused' });
 
 // ---------- a ledger's versions, each line stored once ----------
 /** `texts` is { <commit>: { sha: <the text's Git fingerprint>, text } }. Returns { lines, at: { <commit>: [sha, [start, count, …]] } }. */
@@ -104,6 +112,30 @@ export function keptReadOf(reads, built = null) {
   const texts = Object.fromEntries(Object.entries(unpackLedger(ledgerTexts)).map(([c, x]) => [c, x.text]));
   const at = Date.parse(reads.made_at);
   return { ...keep, keptAt: at, branches: { ...keep.branches, at }, ...(keep.pulls ? { pulls: { ...keep.pulls, at } } : {}), built, ledger: { ...keep.ledger, texts } };
+}
+
+// ---------- the records cut in two (S-038 J1) ----------
+// Every list and table of a kept read that says something of single commits, files, branches or pull requests is cut by them;
+// `order` tells how the two halves lie among each other, so that joined they are the kept read as it was, in its own order.
+// The job cuts them (tools/ready-cut.mjs cutReads).
+export const BY_PATH = ['files', 'adding', 'histLast', 'changes', 'histFirst', 'grown', 'dirty', 'readAt', 'pushed'];
+function weave(fresh, old, runs) {
+  const out = []; const at = [0, 0]; const from = [fresh, old];
+  runs.forEach((n, i) => { const k = i % 2; for (let j = 0; j < n; j += 1) out.push(from[k][at[k]++]); });
+  if (at[0] !== fresh.length || at[1] !== old.length) throw new Error('the two halves are not of one read');
+  return out;
+}
+/** The records' part whole again, from its two halves. */
+export function joinReads(fresh, old) {
+  const { keep: a } = fresh; const { keep: b, cut: _, ...names } = old; const o = fresh.order; const keep = { ...b, ...(a.branchCommits ? { branchCommits: a.branchCommits } : {}) };
+  const table = (k, x, y) => Object.fromEntries(weave(Object.entries(x), Object.entries(y), o[k]));
+  keep.commits = weave(a.commits, b.commits, o.commits); keep.extra = weave(a.extra, b.extra, o.extra);
+  for (const k of BY_PATH) keep[k] = table(k, a[k], b[k]);
+  if (b.facts) keep.facts = { at: b.facts.at, frozen: table('frozen', a.facts.frozen, b.facts.frozen), words: table('words', a.facts.words, b.facts.words) };
+  keep.branches = { ...b.branches, list: weave(a.branches.list, b.branches.list, o.branches) };
+  if (b.pulls) keep.pulls = { ...b.pulls, list: weave(a.pulls.list, b.pulls.list, o.pulls) };
+  keep.texts = { ...a.texts, ...b.texts };
+  return { ...names, keep };
 }
 
 // ---------- states that change with time alone (AC2) ----------
@@ -182,8 +214,11 @@ export async function checkReady(bytes, named) {
       return { ok: true, value: v, headed };
     }
     const k = v.keep;
-    must(plain(k) && k.cur === v.commit && plain(k.texts) && plain(k.files) && plain(k.ledger) && plain(k.ledgerTexts), 'its records are not in their form');
+    must(plain(k) && k.cur === v.commit && plain(k.texts) && plain(k.files) && plain(k.ledger), 'its records are not in their form');
+    if (v.part === 'new') must(isTime(v.from) && [v.right, v.made, k.commits, k.extra].every(Array.isArray) && [v.said, v.sessions, v.order, k.adding, k.changes, k.facts, k.branches].every(plain) && Array.isArray(k.branches.list), 'its records are not in their form');
+    else must(plain(k.ledgerTexts), 'its records are not in their form');
     must(await allMatch(Object.entries(k.texts)), 'a record does not match its fingerprint');
+    if (v.part === 'new') return { ok: true, value: v }; // its notes and marks are read where they are used: without them its records stand
     let ledger;
     try { ledger = unpackLedger(k.ledgerTexts); } catch { throw new Refused('its ledger is not in its form'); }
     must(await allMatch(Object.values(ledger).map((x) => [x.sha, x.text])), 'a ledger version does not match its fingerprint');

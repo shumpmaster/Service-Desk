@@ -1,4 +1,4 @@
-// The packed files of a ready-made list (specs S-033 J1 and S-037 J1): the very text of each of its two files, in Brotli
+// The packed files of a ready-made list (specs S-033, S-037 and S-038, J1): the very text of each of its files, in Brotli
 // with its largest standard window (16 MB), which a phone that can open it is sent in that file's place. Used by the maker
 // (ready-list.mjs) and the weekly check (ready-weekly.mjs). Nothing but Node's standard library.
 //
@@ -30,10 +30,11 @@ export function opensTo(packed, text) {
   try { return brotliDecompressSync(packed).equals(text); } catch { return false; }
 }
 
-const NAMES = { list: 'list', reads: 'records' };
+const NAMES = { list: 'list', new: 'new records', reads: 'records' };
 /**
- * A set's two files packed: `texts` is { list, reads } (bytes), `cut` the length of the list's first line where that is a
- * head. The list goes first, being the smaller and the one a phone waits for. Returns { list, reads, seconds, words }: each
+ * A set's files packed: `texts` is { list, reads } (bytes), and `new` where its records are cut in two (S-038); `cut` the
+ * length of the list's first line where that is a head. The list goes first, being the smaller and the one a phone waits
+ * for, and the new records next. Returns { list, new, reads, seconds, words }: each
  * { bytes, level }, `bytes` null where the file as it is goes up alone, and `words` what the job's summary is to say, none
  * where all went well. `pack` (tests) stands in for packAt.
  */
@@ -41,9 +42,10 @@ export function packSetTexts(texts, cut = 0, pack = packAt) {
   const words = [];
   const out = {};
   let spent = 0;
-  for (const part of ['list', 'reads']) {
+  for (const part of ['list', 'new', 'reads']) {
     const text = texts[part];
-    const name = NAMES[part];
+    if (!text) continue;
+    const name = part === 'reads' && texts.new ? 'old records' : NAMES[part];
     let level = LEVEL;
     const left = LONGEST_MS - spent * 1000;
     let made = left > 0 ? pack(text, level, left, part === 'list' ? cut : 0) : { bytes: null, seconds: 0, late: true };

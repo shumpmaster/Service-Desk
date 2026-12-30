@@ -6,12 +6,14 @@ import { planMilestones, planSprints } from './eventnumbers.js';
 import { toldIn } from './summaryrounds.js';
 import { handoverWriter } from './sessionevents.js';
 
+/** Every kind of key the reader asks by. A new one gets a case that goes wrong without it (specs/S-038.md, AC5). */
+export const KINDS = Object.freeze(['*', 'a', 'b', 'bc', 'be', 'bh', 'br', 'card', 'case', 'd', 'f', 'fw', 'fz', 'gk', 'has', 'head', 'hs', 'i', 'in', 'kc', 'kr', 'l', 'lc', 'li', 'lr', 'ls',
+  'm', 'ms', 'now', 'p', 'ph', 'pm', 'q', 'rx', 's', 'sp', 'spr', 't', 'tl', 'up', 'vw', 'x']);
+
 export const lines = (t) => String(t || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
 export const sidOf = (c) => sessionIdOf(commitInfo(c).tr['Agent-Session']);
 /** A session a trailer begins with, where more stands after it (`session_X (its file)`): a pull request's link finds it by that alone (events.js), and nothing else does. */
 export const sidLed = (c) => { const m = /^session_[A-Za-z0-9]+/.exec(String(commitInfo(c).tr['Agent-Session'] || '').trim()); return m && m[0] !== sidOf(c) ? m[0] : null; };
-/** A text as Git names it (`blob`): under its sha1, main's tree names an old file's words by itself. */
-export const blobOf = (t) => `blob ${new TextEncoder().encode(String(t)).length}\0${t}`;
 /**
  * What tells a verdict from another (S-036 AC4), white space aside: its words from the exact verdict line on, the whole file
  * where none follow it; '' for a text with no such line.

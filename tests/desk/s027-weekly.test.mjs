@@ -46,8 +46,8 @@ const HEADS = {
 };
 for (const f of ['src/lib/ready.js', 'src/public/lib/ready.js']) {
   const s = readFileSync(join(DESK, f), 'utf8');
-  assert.match(s, /export const READY_VERSION = 2;/);
-  writeFileSync(join(DESK, f), s.replace('export const READY_VERSION = 2;', 'export const READY_VERSION = 3;'));
+  assert.match(s, /export const READY_VERSION = 3;/);
+  writeFileSync(join(DESK, f), s.replace('export const READY_VERSION = 3;', 'export const READY_VERSION = 4;'));
 }
 const V2 = commitDesk('two');
 writeFileSync(join(DESK, 'src/tools/ready-list.mjs'), 'process.exit(1);\n'); // the code as it stands now makes nothing at all
@@ -119,7 +119,7 @@ const codeOf = (pin) => {
   return deskAt.get(pin);
 };
 /** The job runs: a set of the branches in `w.dir`'s copy of GitHub as they stand, put up on the release. `spoil(part, value)` plants a fault; `packed(text)` gives its packed records, else it has none. */
-function job(w, { pin = V1, version = 2, run = '7', made = MADE, up = UP, spoil = null, packed = null, pulls = w.given } = {}) {
+function job(w, { pin = V1, version = 3, run = '7', made = MADE, up = UP, spoil = null, packed = null, pulls = w.given } = {}) {
   const dir = join(root, `job${n += 1}`);
   execFileSync('git', ['clone', '-q', '-b', 'main', w.hub, dir], { stdio: 'pipe' });
   const head = sh(dir, ['rev-parse', 'HEAD']);
@@ -165,7 +165,7 @@ test('AC9, points 1 to 3: a true set is the same made again, though main, its br
     const set = join(now, 'set'); mkdirSync(set);
     for (const a of w.assets) writeFileSync(join(set, a.name), w.files.get(a.id));
     writeFileSync(join(now, 'p.json'), JSON.stringify(w.given));
-    const old = spawnSync(process.execPath, [join(codeOf(V1), 'src/tools/ready-list.mjs'), '--project', project.repo, '--clone', now, '--commit', /2-(\w+)-/.exec(w.assets[0].name)[1], '--pulls', join(now, 'p.json'), '--now', MADE, '--run', '7', '--against', set]);
+    const old = spawnSync(process.execPath, [join(codeOf(V1), 'src/tools/ready-list.mjs'), '--project', project.repo, '--clone', now, '--commit', /3-(\w+)-/.exec(w.assets[0].name)[1], '--pulls', join(now, 'p.json'), '--now', MADE, '--run', '7', '--against', set]);
     assert.equal(old.status, 1, `${project.name}: ${old.stdout}`);
   }
 });
@@ -249,7 +249,7 @@ test('AC9, point 6: each set is made again by the desk\'s code its own run used,
   const w = world();
   job(w);
   w.push('main', w.commit('main', 'The job, at newer code', { [WORKFLOW]: yml(V2) }, '2026-10-06T13:00:00Z'), '2026-10-06T13:00:00Z');
-  job(w, { pin: V2, version: 3, run: '8', made: '2026-10-06T13:01:00Z', up: '2026-10-06T13:02:00Z' });
+  job(w, { pin: V2, version: 4, run: '8', made: '2026-10-06T13:01:00Z', up: '2026-10-06T13:02:00Z' });
   const r = await check(w);
   assert.equal(r.code, 0, r.said);
   assert.match(r.said, /2 sets compared/);

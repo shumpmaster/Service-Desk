@@ -4,14 +4,17 @@
 //   node src/tools/ready-list.mjs --project <owner/repo> --clone <a full copy> --commit <sha> --pulls <file>
 //       --stop <the stop record's file> --now <RFC 3339> --run <the run's number> --out <folder>
 //       makes <version>-<commit>-reads.json.gz and -list.json.gz, checks both as the phone will, and prints a line of JSON;
-//       and -list.json.br and -reads.json.br, the same two parts packed tighter (S-033, S-037, ready-pack.mjs), each opened
-//       again and compared. Without one of them the set stands: whatever is wrong with it is said, and in the job's summary
-//       too. DESK_PACK=no leaves both out unsaid (the weekly check, which makes each set again only to compare its two parts).
+//       where the packed records pass 1.5 MB, the newest two weeks' are cut out of them into -new.json.gz (S-038,
+//       ready-cut.mjs), with the names of the steps a phone may confirm from them; when those fail the job's own proof, or are
+//       fewer than 9 in 10, the set stands and it is said;
+//       and -list.json.br, -new.json.br and -reads.json.br, the same parts packed tighter (S-033, S-037, ready-pack.mjs), each
+//       opened again and compared. Without one of them the set stands: whatever is wrong with it is said, and in the job's summary
+//       too. DESK_PACK=no leaves them out unsaid (the weekly check, which makes each set again only to compare its parts).
 //       A list of 200 KB or more, as sent, gets a head at its front (S-032, lib/ready-head.js), held against the whole list
 //       first (ready-proof.mjs); without a head the set stands, and it is said, in the job's summary too.
 //       With the stop record missing or unreadable, or naming this project or set, it makes nothing and says so; that is no error
 //   … the same with --against <folder> in the place of --out (AC9's weekly comparison)
-//       makes both parts again and compares everything but `made_at` and `run` with the two files there: ends with 0 when
+//       makes the parts again and compares everything but `made_at` and `run` with the files there: ends with 0 when
 //       they are the same, 1 when they are not (saying where), 2 when they could not be compared. It needs no stop record.
 //       A packed file there is held against the part beside it. What the records say that the desk doesn't know is named
 //       (S-036 AC8, ready-unknown.mjs); that is no difference
@@ -38,19 +41,22 @@ import { readTimeline } from '../lib/eventreader.js';
 import { parseRecord, recordKind } from '../lib/model.js';
 import { PULLS_ALL_PAGES, judgePulls, timelinePull } from '../lib/pulls.js';
 import { statusWord } from '../lib/recordevents.js';
-import { READY_TAG, READY_VERSION, STOP_PATH, STOP_REPO, checkReady, isRun, isWithdrawn, keptReadOf, packLedger, packedFile, readyFile, sha256Of, stopRecordOf, timeOf } from '../lib/ready.js';
+import { READY_TAG, READY_VERSION, STOP_PATH, STOP_REPO, checkReady, isRun, isWithdrawn, joinReads, keptReadOf, packLedger, packedFile, readyFile, sha256Of, stopRecordOf, timeOf } from '../lib/ready.js';
 import { PAGE_LEDGER, PAGE_STORE_VERSION, createPageReader, pageFileClass, undatedPageFile } from '../lib/scheduler.js';
-import { deskWorld, pageForm } from '../public/timeline.js';
+import { deskWorld } from '../public/timeline.js';
+import { pageForm, pageRecords } from '../lib/pagerecords.js';
 import { headOf } from '../lib/ready-head.js';
 import { opensTo, packSetTexts, timeToLeaveOut } from './ready-pack.mjs';
 import { headDiffers } from './ready-proof.mjs';
+import { cutToFit } from './ready-cut.mjs';
+import { SESSION } from '../lib/notes.js';
 import { unknownIn } from './ready-unknown.mjs';
 
 const PAGE = 100;
 export const HEAD_FROM = 200_000; // S-032 AC2, S-037: a list of fewer bytes than this, as sent (packed), needs no head
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'; // Git's own name for a tree that holds nothing
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
-const projectOf = (repo) => {
+export const projectOf = (repo) => {
   const p = CONFIG.projects.find((x) => x.repo === repo);
   if (!p) throw new Error(`${repo} is not one of the desk's projects`);
   return p;
@@ -59,7 +65,7 @@ const projectOf = (repo) => {
 // ---------- a repository's records, from Git ----------
 // Whatever a person writes in a repository (a message, a name, a file's name) may hold any character but NUL, which Git
 // keeps out of all three. So every such field is ended by a NUL (`-z`, `%x00`) and read by its place, never looked for.
-const gitIn = (dir) => (args, input) => execFileSync('git', ['-C', dir, '-c', 'core.quotePath=false', '-c', 'i18n.logOutputEncoding=UTF-8', '-c', 'log.showSignature=false', ...args], { input, maxBuffer: 1 << 30 });
+export const gitIn = (dir) => (args, input) => execFileSync('git', ['-C', dir, '-c', 'core.quotePath=false', '-c', 'i18n.logOutputEncoding=UTF-8', '-c', 'log.showSignature=false', ...args], { input, maxBuffer: 1 << 30 });
 
 /** `git log`'s commits as lists of `fields` (its placeholders), each field ended by a NUL. */
 function logOf(git, fields, args, input) {
@@ -77,7 +83,7 @@ function atOf(seconds) {
 }
 
 /** Commits as GitHub's list gives them (REST's form), in the order asked, cut to what the desk keeps. */
-function commitsOf(git, args, input) {
+export function commitsOf(git, args, input) {
   return logOf(git, ['%H', '%P', '%an', '%ae', '%at', '%ct', '%B'], args, input).map(([sha, parents, name, email, at, committed, message]) => {
     if (!SHA_RE.test(sha)) throw new Error('Git\'s list of commits is not in its form');
     return keptCommit({ sha, parents: parents.split(' ').filter(Boolean).map((p) => ({ sha: p })),
@@ -104,7 +110,7 @@ function filesOf(git, names) {
 }
 
 /** Texts by `<commit>:<path>` names, those Git holds: name -> text. */
-function textsAt(git, names) {
+export function textsAt(git, names) {
   if (!names.length) return new Map();
   const there = git(['cat-file', '--batch-check=%(objecttype)'], `${names.join('\n')}\n`).toString('utf8').split('\n');
   const held = names.filter((_, i) => there[i] === 'blob');
@@ -168,11 +174,11 @@ function historyOf(head, path, commits, changes) {
 }
 
 /** The page reader's requests (src/lib/api.js pageItemOf) answered from Git in the form the desk's server gives (github.js pageItem). */
-function gitAnswers(git, head, tree, mainBranch) {
+export function gitAnswers(git, head, tree, mainBranch) {
   const list = commitsOf(git, [head]);
   const bySha = new Map(list.map((c) => [c.sha, c]));
   const light = new Map(list.map((c) => [c.sha, { at: Date.parse(c.commit.committer.date), parents: c.parents.map((p) => p.sha) }]));
-  const wanted = new Set([...tree.keys()].filter((p) => p === PAGE_LEDGER || (pageFileClass(p) != null && !undatedPageFile(p))));
+  const wanted = new Set([...tree.keys()].filter((p) => p === PAGE_LEDGER || SESSION.test(p) || (pageFileClass(p) != null && !undatedPageFile(p))));
   let changes = null;
   const pages = (all, n) => ({ last: Math.max(1, Math.ceil(all.length / PAGE)), page: all.slice((n - 1) * PAGE, n * PAGE) });
   const histories = new Map();
@@ -199,6 +205,8 @@ function gitAnswers(git, head, tree, mainBranch) {
   };
   return {
     odd,
+    /** What each commit changed of the records main holds (S-038). */
+    changes: changed,
     /**
      * S-036 AC2: what only the records' earlier versions on main's own line say (scheduler.js `facts`): for each spec and
      * experiment main holds, the word its file held as main first got it, and for a spec the first commit whose text says
@@ -250,13 +258,12 @@ function gitAnswers(git, head, tree, mainBranch) {
  * answer, or GitHub's own list), at, run }. Returns { commit, list, reads, left }: the two parts as objects, and the texts left out because they are not
  * UTF-8 as written (the phone reads those from GitHub itself, since it could not check them).
  */
-export function makeSet({ project, dir, commit, pulls: given, at, run }) {
+export function makeSet({ project, dir, commit, pulls: given, at, run, git = gitIn(dir) }) {
   const madeAt = timeOf(at);
   if (!madeAt) throw new Error('--now is an RFC 3339 time, such as 2026-12-22T17:42:00Z');
   if (!SHA_RE.test(String(commit))) throw new Error('--commit is a full commit');
   const pulls = pullsGiven(project, given);
   if (!isRun(String(run))) throw new Error('--run is the run\'s number');
-  const git = gitIn(dir);
   if (git(['rev-parse', '--is-shallow-repository']).toString('utf8').trim() !== 'false') throw new Error('the copy is not a full one (its history is cut)');
   const head = git(['rev-parse', '--verify', `${commit}^{commit}`]).toString('utf8').trim();
   // The list stands as at its commit's own time, not the run's, so a set made again later is the same set; what time alone
@@ -314,11 +321,24 @@ export function makeSet({ project, dir, commit, pulls: given, at, run }) {
   const laterWork = [...tree].find(([path]) => undatedPageFile(path));
   // from here only the order of keys and the texts' form are this file's: sorted by name, so the same input gives the same bytes
   const sorted = (o, keepIt = () => true) => Object.fromEntries(Object.entries(o).filter(([k]) => keepIt(k)).sort((a, b) => cmp(a[0], b[0])));
-  return { commit: head, left: [...answers.odd].sort(),
-    list: { ...names, part: 'list', store: PAGE_STORE_VERSION, built, turns, later: laterWork ? held[laterWork[1].sha] : null },
-    reads: { ...names, part: 'reads', store: PAGE_STORE_VERSION, keep: { ...keep, branches: branchList, texts: sorted(held, (sha) => !answers.odd.has(sha)),
+  const reads = { ...names, part: 'reads', store: PAGE_STORE_VERSION, keep: { ...keep, branches: branchList, texts: sorted(held, (sha) => !answers.odd.has(sha)),
       ledger: { ...ledger, texts: {} },
-      ledgerTexts: packLedger(Object.fromEntries(versions.filter((c) => !answers.odd.has(c)).map((c) => [c, { sha: ledgerShas.get(`${c}:${PAGE_LEDGER}`).sha, text: ledger.texts[c] }]))) } } };
+      ledgerTexts: packLedger(Object.fromEntries(versions.filter((c) => !answers.odd.has(c)).map((c) => [c, { sha: ledgerShas.get(`${c}:${PAGE_LEDGER}`).sha, text: ledger.texts[c] }]))) } };
+  const list = { ...names, part: 'list', store: PAGE_STORE_VERSION, built, turns, later: laterWork ? held[laterWork[1].sha] : null };
+  // S-038: what the records are cut by (ready-cut.mjs). With GitHub's open pull requests alone they aren't cut
+  const recs = pageRecords(project.repo, pr, snap);
+  const closed = new Map([...pulls.pages].reverse().flatMap((raw) => JSON.parse(raw).data.repository.pullRequests.nodes).filter(Boolean).map((n) => [n.number, n.closedAt])); // the desk keeps no such time
+  const states = [...tree.keys()].filter((p) => /^status\/P-\d+\.toml$/.test(p)).map((p) => `${head}:${p}`);
+  const done = new Set([...textsAt(git, states)].filter(([, t]) => /^state\s*=\s*"(closed|done)"/m.test(t)).map(([n]) => /P-\d+/.exec(n)[0]));
+  const whole = { closed: done, repo: project.repo, now: nowMs, tree, keep: reads.keep, base: form, records: recs, value: built.value, pages: pulls.open, reads, changes: answers.changes(), pulls: every && every.map((p) => ({ ...p, closedAt: closed.get(p.number) ?? null })),
+    sessions: Object.fromEntries(Object.entries(recs.files).filter(([p]) => SESSION.test(p))) };
+  return { commit: head, left: [...answers.odd].sort(), list, reads, whole };
+}
+
+/** The set with its records cut in two, where they are to be (S-038): `fresh` beside `reads`, which then lack what it holds, and `share`. The same set where not. */
+export function cutSet(set, { leave = null, most } = {}) {
+  const c = set.whole.pulls ? cutToFit({ ...set.whole, leave }, most) : null;
+  return c ? { ...set, reads: c.old, fresh: c.fresh, share: c.share } : set;
 }
 
 /**
@@ -354,11 +374,12 @@ export function listText(list, head) {
   return `${JSON.stringify({ ...names, head }).slice(0, -1)},\n${JSON.stringify({ store, built, turns, later }).slice(1)}`;
 }
 
-/** The set as its two files' bytes, each checked as the phone checks it, and the kept read restored as a phone restores it; and `noHead` ({ why, fault }) where its list has no head and is not a small one. */
+/** The set's files' bytes, each checked as the phone checks it, and the kept read restored as a phone restores it, whole again from its two halves where it is cut; and `noHead` ({ why, fault }) where its list has no head and is not a small one. */
 export async function packSet(set) {
   const files = {};
-  for (const part of ['reads', 'list']) {
-    const v = set[part];
+  for (const part of ['reads', 'new', 'list']) {
+    const v = part === 'new' ? set.fresh : set[part];
+    if (!v) continue;
     const { head, why, fault } = part === 'list' ? headFor(v) : {};
     if (why) files.noHead = { why, fault };
     const bytes = gzipSync(part === 'list' ? listText(v, head) : JSON.stringify(v), { level: 9 });
@@ -369,7 +390,8 @@ export async function packSet(set) {
     if (head) files[part].headEnds = gunzipSync(bytes).indexOf(10) + 1;
   }
   const again = createPageReader({ classOf: pageFileClass, now: () => Date.parse(set.list.made_at) });
-  if (!again.restore(keptReadOf(files.reads.value, files.list.value.built)) || !again.drawable()) throw new Error('the set can\'t be restored as a kept read');
+  const reads = files.new ? joinReads(files.new.value, files.reads.value) : files.reads.value;
+  if (!again.restore(keptReadOf(reads, files.list.value.built)) || !again.drawable()) throw new Error('the set can\'t be restored as a kept read');
   return files;
 }
 
@@ -387,7 +409,10 @@ export function whereDifferent(a, b, most = 20, at = '', out = []) {
 /** The set made again, against the files of it in `folder`, the packed one where it is there: where they differ, none when they are the same. A head that can't be made or proved is told as one (S-032 AC3); one too large, which may be left out, goes to `note`. */
 export function against(set, folder, note = () => {}) {
   const bare = ({ made_at, run, ...rest }) => JSON.parse(JSON.stringify(rest));
-  return ['list', 'reads'].flatMap((part) => {
+  if (!set.fresh && existsSync(join(folder, readyFile(READY_VERSION, set.commit, 'new')))) return ['new: these records are cut in two there, and not in the set made again'];
+  const parts = { list: set.list, ...(set.fresh ? { new: set.fresh } : {}), reads: set.reads };
+  return Object.keys(parts).flatMap((part) => {
+    if (part === 'new' && !existsSync(join(folder, readyFile(READY_VERSION, set.commit, part)))) return ['new: these records are cut in two in the set made again, and not there'];
     const bytes = readFileSync(join(folder, readyFile(READY_VERSION, set.commit, part)));
     let text;
     let there;
@@ -395,9 +420,16 @@ export function against(set, folder, note = () => {}) {
     if (there === null || typeof there !== 'object') return [`${part}: it is not a ready-made list`];
     const { head, why, fault } = part === 'list' ? headFor(set.list) : {};
     if (why && !fault) note(why);
-    return [...(fault ? [`list: ${why}`] : []), ...whereDifferent(bare(there), bare(head ? { ...set.list, head } : set[part])).map((x) => `${part}: ${x}`),
-      ...(packedThere(set, folder, part) && !opensTo(packedThere(set, folder, part), text) ? [`the packed ${part === 'reads' ? 'records: they do' : 'list: it does'} not open to the text of the file beside ${part === 'reads' ? 'them' : 'it'}`] : [])];
+    if (part === 'new' && Array.isArray(there.right)) { const on = new Set(set.fresh.right); const n = there.right.filter((id) => !on.has(id)).length; if (n) note(`${n} confirmed ${n === 1 ? 'step' : 'steps'} would be put right.`); }
+    return [...(fault ? [`list: ${why}`] : []), ...whereDifferent(bare(there), bare(head ? { ...set.list, head } : parts[part])).map((x) => `${part}: ${x}`),
+      ...(packedThere(set, folder, part) && !opensTo(packedThere(set, folder, part), text) ? [`the packed ${part === 'list' ? 'list: it does' : `${part === 'new' ? 'new ' : ''}records: they do`} not open to the text of the file beside ${part === 'list' ? 'it' : 'them'}`] : [])];
   });
+}
+/** What the job and the weekly comparison say of a cut set's newest steps (S-038 AC5): the kind of key its proof failed on, or that under 9 in 10 are named; none where all is well. */
+export function saidOf(set) {
+  if (!set.fresh) return [];
+  if (set.fresh.unproved) return [`The new records of ${set.list.project} failed their proof on a key of the kind ${set.fresh.unproved}, so no phone confirms a step early from this set. The set failed its proof and still goes up: its steps lose their grey once all is read.`];
+  return set.share < 0.9 ? [`The new records of ${set.list.project} alone build ${Math.floor(set.share * 100)}% of its newest steps as the list has them, under 9 in 10: the others stay grey until all is read.`] : [];
 }
 /** The packed file of the set's `part` in `folder`, or null: a set may stand without one (S-033 AC5). */
 const packedThere = (set, folder, part) => { const f = join(folder, packedFile(READY_VERSION, set.commit, part)); return existsSync(f) ? readFileSync(f) : null; };
@@ -405,14 +437,14 @@ const packedThere = (set, folder, part) => { const f = join(folder, packedFile(R
 /** What the project's records at the set's commit say that the desk doesn't know (S-036 AC8). */
 function unknownOf(dir, set) {
   const git = gitIn(dir);
-  const { files } = set.reads.keep;
+  const { keep } = set.whole; const { files } = keep;
   const sessions = git(['ls-tree', '-r', '-z', '--full-tree', '--name-only', set.commit]).toString('utf8').split('\0').filter((p) => /^sessions\/.+\.jsonl$/.test(p));
   const texts = textsAt(git, sessions.map((p) => `${set.commit}:${p}`));
-  const all = Object.fromEntries([...Object.entries(files).map(([p, sha]) => [p, set.reads.keep.texts[sha]]), ...sessions.map((p) => [p, texts.get(`${set.commit}:${p}`)])].filter(([, t]) => typeof t === 'string'));
+  const all = Object.fromEntries([...Object.entries(files).map(([p, sha]) => [p, keep.texts[sha]]), ...sessions.map((p) => [p, texts.get(`${set.commit}:${p}`)])].filter(([, t]) => typeof t === 'string'));
   const bare = set.list.built.value.events;
   const told = new Map(bare.filter((e) => e.kind === 'review').map((e) => [String(e.source).replace(/(?::\d+)?@[0-9a-f]{40}$/, ''), Date.parse(e.recorded_at)]));
-  const added = new Map(Object.entries(set.reads.keep.adding).map(([p, a]) => [p, a.sha]));
-  const when = new Map(set.reads.keep.commits.map((c) => [c.sha, Date.parse(c.commit.committer.date)]));
+  const added = new Map(Object.entries(keep.adding).map(([p, a]) => [p, a.sha]));
+  const when = new Map(keep.commits.map((c) => [c.sha, Date.parse(c.commit.committer.date)]));
   return unknownIn(all, (p) => told.get(p) ?? when.get(added.get(p)) ?? null);
 }
 
@@ -549,11 +581,12 @@ async function main(argv) {
   const t0 = performance.now();
   const pulls = JSON.parse(readFileSync(o.pulls, 'utf8'));
   if (Array.isArray(pulls) && project.model === 'v3') console.error('These pull requests are GitHub\'s open list alone, so the set holds none that were merged or closed.');
-  const set = makeSet({ project, dir: o.clone, commit: o.commit, pulls, at: o.now, run: o.run });
+  const set = cutSet(makeSet({ project, dir: o.clone, commit: o.commit, pulls, at: o.now, run: o.run }), { leave: process.env.READY_LEAVE_OUT || null });
   if (o.against !== undefined) {
     const bad = against(set, o.against, (words) => console.log(`Note: ${words}`));
-    const sign = timeToLeaveOut({ list: packedThere(set, o.against, 'list')?.length, reads: packedThere(set, o.against, 'reads')?.length });
-    if (sign) console.log(sign);
+    const sizeOf = (part) => packedThere(set, o.against, part)?.length ?? 0;
+    const sign = timeToLeaveOut({ list: sizeOf('list'), reads: sizeOf('new') + sizeOf('reads') });
+    for (const words of [sign, ...saidOf(set)].filter(Boolean)) console.log(words);
     const odd = unknownOf(o.clone, set);
     if (odd.length) console.log(`The records hold what the desk doesn't know:\n${odd.join('\n')}`);
     console.log(bad.length ? `Different from the set made again, at:\n${bad.join('\n')}` : 'The same as the set made again.');
@@ -561,16 +594,16 @@ async function main(argv) {
   }
   const { noHead, ...files } = await packSet(set);
   const say = (words) => { console.error(words); if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${words}\n\n`); };
-  if (noHead) say(noHead.why);
+  for (const words of [noHead && noHead.why, ...saidOf(set)].filter(Boolean)) say(words);
   mkdirSync(o.out, { recursive: true });
   for (const f of Object.values(files)) writeFileSync(join(o.out, f.name), f.bytes);
-  const packed = process.env.DESK_PACK === 'no' ? null : packSetTexts({ list: gunzipSync(files.list.bytes), reads: gunzipSync(files.reads.bytes) }, files.list.headEnds);
+  const packed = process.env.DESK_PACK === 'no' ? null : packSetTexts(Object.fromEntries(['list', 'new', 'reads'].filter((x) => files[x]).map((x) => [x, gunzipSync(files[x].bytes)])), files.list.headEnds);
   if (packed) {
-    for (const part of ['list', 'reads']) if (packed[part].bytes) writeFileSync(join(o.out, packedFile(READY_VERSION, set.commit, part)), packed[part].bytes);
-    for (const words of [...packed.words, timeToLeaveOut({ list: packed.list.bytes?.length, reads: packed.reads.bytes?.length })].filter(Boolean)) say(words);
+    for (const part of ['list', 'new', 'reads']) if (packed[part]?.bytes) writeFileSync(join(o.out, packedFile(READY_VERSION, set.commit, part)), packed[part].bytes);
+    for (const words of [...packed.words, timeToLeaveOut({ list: packed.list.bytes?.length, reads: (packed.new?.bytes?.length ?? 0) + (packed.reads.bytes?.length ?? 0) })].filter(Boolean)) say(words);
   }
-  console.log(JSON.stringify({ version: READY_VERSION, commit: set.commit, events: set.list.built.value.events.length, list: files.list.bytes.length, reads: files.reads.bytes.length,
-    ...(packed ? { packed: { list: packed.list.bytes?.length ?? null, reads: packed.reads.bytes?.length ?? null }, level: { list: packed.list.level, reads: packed.reads.level }, packing: packed.seconds } : {}),
+  console.log(JSON.stringify({ version: READY_VERSION, commit: set.commit, events: set.list.built.value.events.length, list: files.list.bytes.length, reads: files.reads.bytes.length, ...(files.new ? { new: files.new.bytes.length, from: set.fresh.from, named: set.fresh.right.length, unproved: set.fresh.unproved || null } : {}),
+    ...(packed ? { packed: { list: packed.list.bytes?.length ?? null, reads: packed.reads.bytes?.length ?? null, ...(packed.new ? { new: packed.new.bytes?.length ?? null } : {}) }, level: { list: packed.list.level, reads: packed.reads.level, ...(packed.new ? { new: packed.new.level } : {}) }, packing: packed.seconds } : {}),
     ...(noHead ? { noHead } : {}), // read by the weekly comparison
     leftForThePhone: set.left.length, seconds: Math.round(performance.now() - t0) / 1000 }));
   return 0;

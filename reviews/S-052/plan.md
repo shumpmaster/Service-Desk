@@ -56,7 +56,7 @@ No fact here came from memory.
 
 # Round 1, as handed over
 
-**Verdict: FAIL**
+**Verdict FAIL**
 
 File: /tmp/claude-0/s/833008158648/scratchpad/df52/specs/S-052.md, draft 1 at 24b9bf1e.
 

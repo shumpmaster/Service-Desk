@@ -6,7 +6,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 
 `S018_CLONES=<folder> S038_BEFORE_DESK=<folder> node --test tests/acceptance/S-038/` from the repository root: each part in a process of its own, one after the other. One part: `node --test tests/acceptance/S-038/s038-page.test.mjs`. One of J2's cases: `S038_CASE="<name>"` before s038-newer.
 
-- **S018_CLONES** holds the clones of the three projects and the portfolio, with every commit of main up to 27 December 2026.
+- **S018_CLONES** holds the clones of the three projects and the portfolio, with every commit of main up to 27 December 2026. s038-meet needs Service-Desk's alone: main's 3d4c7f4f and eaed6a98, and the tips in s038-branches.txt. Newer commits and other branches do no harm, as it takes only those. A tip that is missing stops the run and is named: `git -C <clone> fetch origin <commit>`.
 - **S038_BEFORE_DESK** is a copy of the desk's code as main has it when S-038's build starts, with S-047 and S-049 in it.
 
 | File | What it proves | Red on today's desk because |
@@ -130,10 +130,12 @@ The plan has all the trial's made-up cases run at every change to the reader. Th
 
 ## Two arrivals together
 
-s038-meet.test.mjs, without a browser, about 9 minutes, and 17 where it is red. It holds the page to this: the grey goes though a file ends in the middle of the worker's turn.
+s038-meet.test.mjs, without a browser, about 11 minutes, and 15 or more where it is red. It holds the page to this: the grey goes though a file ends in the middle of the worker's turn.
 
 - **The setting:** Service-Desk's list made at #631, main at #632, nothing on the phone. The small sample didn't show the fault in over 130 openings, so it takes the real history. The small checks file isn't there, and the fault shows without it.
-- **"During" is made certain.** The file's last bytes are held on GitHub's side. What the worker says is held back until the file is in, and for 0.3 to 4 seconds more.
+- **The branches are GitHub's own,** 261 with main, by name and commit (s038-branches.txt). Until 30 December the check took whatever the clone held, so a clone with 474 stayed grey where one with 264 didn't. That was a real fault of the desk's, and has its own case now.
+- **With 301 branches** the grey goes within the minute, in each of five openings with nothing held back. The page asks for branches 100 at a time, so 301 is the first number that takes a fourth page. At 65e8f15c it was still grey in 11 of 13 such openings, and in neither of 2 with 300. The Builder saw it in 2 of 3; at that rate five green in a row would be luck once in 240. The added branches stand on older commits of main and bring no step.
+- **"During" is made certain. The file's last bytes are held on GitHub's side. What the worker says is held back until the file is in, and for 0.3 to 4 seconds more.
 - **Still grey** means 50 seconds after everything was in. The next check of GitHub comes after 60, and could hide the fault. One opening was followed for 150 seconds on 30 December 2026: still grey at 4f298ce2.
 - **The moments that bite at 4f298ce2,** in three runs on 30 December 2026. Pieces of work are counted from the page's opening; the second builds the newest steps with what is newer. Seven moments bit each time, four in some runs, as the machine's own pace decides. 8 to 10 of the 18 were red in a run.
 
@@ -152,9 +154,13 @@ s038-meet.test.mjs, without a browser, about 9 minutes, and 17 where it is red. 
 - **What is compared,** with a list made of all the records at #632:
   - The finished page's twenty rows, by their words.
   - Each step confirmed on the way, by its words and place, at each look. A page still being checked draws older steps too, so the full reading's newest sixty rows are taken, not its twenty.
+  - Of the newest twenty, the first four confirmed have their record opened on the way too, and again at the end. **The other sixteen only at the end:** a wrong source there that is right again by then goes unseen. On the way the step's number in the list isn't compared (AC3, first point).
   - Each such step's record, opened as soon as an older one is confirmed and for all at the end: its words, its links, and in them the state and the sources that the full list's own data gives.
 - **A wrong step is planted for real** among rows 21 to 60: the list and the new records both have other words for it, so the page confirms it. Changed in the list alone it is never confirmed, as the page's own building differs. The wrong state and the wrong source are planted in what the opening gave.
 - **The page keeps a row whose record was opened.** So the older steps this check opens may stand beside the twenty at the end; they are held to the sixty.
+
+- **Some openings confirm nothing on the way,** as everything comes at once: 5 of the 18 at 65e8f15c. They show only that the grey goes. Each part must have at least one opening with confirmed steps on the way, or it stops and says so.
+- **Each opening prints** how many steps were confirmed on the way, when the grey went or that it hadn't, and what the page asked for last.
 
 ## The job's red end, 30 December 2026
 

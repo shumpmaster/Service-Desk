@@ -43,8 +43,20 @@ export const recorded = (row) => row.says; // for messages
 // The page once the newest steps are checked and the old records aren't in, or, with `sure: false`, once it has had the time for it.
 export async function newest(d, { sure = true, most = 60000 } = {}) { for (let i = 0; i * 5000 < most; i += 1) { await d.pass(5000); if (standin || FIRST.test(d.text())) break; } if (sure && !standin && !FIRST.test(d.text())) throw new Error(`nothing says the newest steps are checked: ${d.text().slice(0, 0) || 'the line "Newest steps checked, back to …" never came'}`); await d.unfold(); return d; }
 export async function whole(d, most = 240000) { for (let i = 0; i * 5000 < most && grey(d); i += 1) await d.pass(5000); if (grey(d)) throw new Error('the grey never went, though every file is in'); await d.unfold(); return rowsOf(d); }
-// What a phone with no new records comes to in the end: the full reading, all the grey gone at once.
-export async function truth(s, set, o = {}) { const d = await open(s, set, { ...o, put: { ...o.put, leave: ['new.gz', 'new.br'] } }); try { return await whole(d); } finally { close(); } }
+// The full reading: the page with a list made of all the records as they now stand, nothing of it cut and nothing newer than it.
+// On the desk before this work an opening with the older list ends just so, in every case but one (`strays`); with no list at all
+// some rows come out poorer (README.md, "Four more settings").
+export async function truth(s, set, { at = NOW } = {}) { const all = await make(s.r, { pulls: pullsOf(s), at: new Date(at - 30000).toISOString() }); if (all.code !== 0) throw new Error(`the setting: the maker made no set: ${all.said.slice(-600)}`); const d = await open(s, all, { at }); try { return await whole(d); } finally { close(); } }
+// How a finished page differs from the full reading. `frozen` names a spec's frozen step, for the one case where today's desk
+// differs too (README.md, "Owed"): the commit that froze it has left main's own line. Then three things may differ and no
+// other: its old frozen step lingers, its new one is missing, and so is that commit.
+export function strays(last, end, frozen = null) {
+  const late = frozen ? [...last.keys()].find((id) => frozen(id) && !end.has(id)) : null; const next = late && [...end.keys()].find((id) => frozen(id) && !last.has(id)); const over = new Set(late ? [late] : []); const lost = new Set(late ? [next, late.replace(/\/other\/.*@([0-9a-f]{40}).*$/, '/commit/$1')] : []);
+  const out = []; for (const id of new Set([...last.keys(), ...end.keys()])) { const a = last.get(id); const z = end.get(id); if (a && z ? a.says === z.says : a ? over.has(id) : lost.has(id)) continue; out.push(!z ? `not in the full reading: ${id}` : !a ? `missing: ${id}` : `${id}: "${a.says.slice(0, 200)}", and in full "${z.says.slice(0, 200)}"`); } return out;
+}
+// What the page has asked GitHub for, by kind of address: { <address, its commits' and files' names taken out>: how many }.
+export const kindsAsked = (d) => d.hub.log.reduce((o, e) => { const k = `${e.method} ${e.url} ${e.body || ''}`.replace(/[0-9a-f]{40}/g, '#').replace(/(\/assets\/|\/s027\/)\d+/g, '$1#'); o[k] = (o[k] || 0) + 1; return o; }, {});
+export const moreAsked = (d, was) => Object.entries(d).filter(([k, n]) => n > (was[k] || 0)).map(([k, n]) => `${n}, not ${was[k] || 0}: ${k.slice(0, 200)}`);
 // judge(mid, end): the confirmed rows that the full reading lacks or has otherwise.
 export function judge(mid, end) { const wrong = []; for (const r of mid.values()) { if (!r.checked) continue; const t = end.get(r.id); if (!t) wrong.push(`${r.id.split('/').slice(2).join('/').slice(-60)}: not in the full reading`); else if (t.says !== r.says) wrong.push(`${r.id.split('/').slice(2).join('/').slice(-60)}: "${r.says.slice(0, 150)}", and in full "${t.says.slice(0, 150)}"`); else if (t.place !== r.place) wrong.push(`${r.id.split('/').slice(2).join('/').slice(-60)}: under "${r.place}", and in full under "${t.place}"`); } return wrong; }
 export const checkedOf = (rows) => [...rows.values()].filter((r) => r.checked);

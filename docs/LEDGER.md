@@ -4174,3 +4174,18 @@ options_considered: none; a reading
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "643 verdict applied and merged")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0294 — The "Earlier" line stands in both places (S-052), with the two smaller fixes
+date: 2026-12-30
+type: ruling
+supersedes: [L-0288]
+spec: S-052
+scope: P-005
+expires: never
+asked: "Do you approve A for the "Earlier" line, together with the two smaller fixes?" A, as shown on the sheet of pictures: the button at the top stays, and the same line also stands where the steps are missing. The two fixes: steps no longer drop off the top because newer ones land; the grey goes by itself within 10 seconds of GitHub's last answer.
+decision: "Yes I M". The message is cut off; read as yes to the one question open, so A and both fixes, and the owner was told so at once. S-052 (draft 5, e2e1ff75) is frozen and built after S-038's merge. L-0288 is done: S-049 and the style files are on main, and L-0282 stands.
+licenses_next: S-052's freeze and its locked checks, then its build after S-038's merge
+options_considered: B, the line only at the gap
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Yes I M")
+proposed_by: chief-of-staff
+reversibility: reversible

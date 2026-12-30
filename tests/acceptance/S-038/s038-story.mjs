@@ -27,8 +27,10 @@ export const LARGE = 'specs/S-190.md';
 // `draft`: an old spec, S-106, was never frozen. `read`: the November question was read cold, in two kept
 // rounds. `plans`: three more plans name the recent #613 as a sprint, two of them finished. The first by path places it: P-003,
 // just as the open P-009 does; P-004 between them does otherwise.
+// `soft`: the recent spec, S-105, is still a draft, its day to be the commit's.
+// `ahead`: main's last commit when the list is made is a ruling dated tomorrow, by a wrong clock.
 // `own`: the project keeps no decisions/ folder, as the third doesn't: a question's answer is the owner's words in a review folder.
-export function story({ frozen = '2026-12-12', large = false, own = false, draft = false, plans = false, read = false } = {}) {
+export function story({ frozen = '2026-12-12', large = false, own = false, draft = false, plans = false, read = false, ahead = false, soft = false } = {}) {
   const w = words(38); const c = [start(T(1100))]; const pull = [];
   const main = (h, message, files, x = {}) => c.push({ at: T(h), who: 'chief-of-staff', message, files, ...x });
   // A pull request: its branch's one commit, and its merge with whatever the merge files beside it.
@@ -54,7 +56,7 @@ export function story({ frozen = '2026-12-12', large = false, own = false, draft
   // ---- the newest two weeks
   main(330, say('Start the new session', { session: SID('New') }), { [sessionFile(SID('New'))]: lines(SID('New'), ['start', T(331)], ['end', T(320)]) });
   main(321, say('Hand over the new session', { session: SID('New') }), handover(SID('New'), T(321)));
-  main(310, say('File the recent spec'), { 'specs/S-105.md': specDoc('S-105', 'The recent sample', { day: frozen, ms: 'M2' }) });
+  main(310, say('File the recent spec'), { 'specs/S-105.md': specDoc('S-105', 'The recent sample', { day: soft ? '<commit>' : frozen, ms: 'M2', ...(soft ? { st: 'draft' } : {}) }) });
   pr(611, 300, 'A recent change', { spec: 'S-105' }); main(298, say('Record the verdict of 611'), { 'reviews/611/reviewer.md': verdict('PASS', '611') });
   pr(612, 280, 'A recent change on an old spec', { spec: 'S-101' }); pr(613, 270, 'A recent change that names no spec'); main(268, say('Record the verdict of 613'), { 'reviews/613/reviewer.md': verdict('PASS', '613') });
   main(260, say('Record a second round of S-102'), { 'reviews/S-102/_critic-round2.md': verdict('PASS', 'S-102', { outcome: 'The second round passed' }) });
@@ -65,6 +67,7 @@ export function story({ frozen = '2026-12-12', large = false, own = false, draft
   c.push({ at: T(40), who: 'builder', branch: 'work/live', id: 'live0', message: say('Live work, part 1', { spec: 'S-105' }), files: { 'src/live-0.txt': 'a\n' } }, { at: T(30), who: 'builder', branch: 'work/live', id: 'live1', message: say('Live work, part 2', { spec: 'S-105' }), files: { 'src/live-1.txt': 'a\n' } });
   main(23, say('Open today\'s session', { session: SID('Today') }), { [sessionFile(SID('Today'))]: lines(SID('Today'), ['start', T(23.4)]) });
   main(5, say('The last step before the list'), { 'research/Q-399-memo.md': memo('The last memo') }, { id: 'last' });
+  if (ahead) main(-26, say('File a ruling of tomorrow'), { 'decisions/P-001/tomorrow.md': 'Decision: retry\n\nThe owner said so.\n' });
   if (own) {
     for (const x of c) for (const f of Object.keys(x.files)) if (f.startsWith('decisions/')) { x.files[f.replace('decisions/questions/', 'research/Q-7-').replace('.md', '-memo.md')] = x.files[f]; delete x.files[f]; }
     const at = c.findIndex((x) => x.id === 'last'); const asked = (h, n, t) => ({ at: T(h), who: 'chief-of-staff', message: say(`Ask question ${n}`), files: { [`questions/Q-${n}-shall-we.md`]: question(t) } }); const told = (h, n, folder) => ({ at: T(h), who: 'chief-of-staff', message: say(`Record the answer to Q-${n}`), files: ownWords(n, folder, 'A, yes') });
@@ -83,6 +86,8 @@ export const onBranch = (s, branch, subject, files, { m = 8, at = NOW - m * 6000
 // Main moved behind a merge's second parent: the merge's first is a branch from `from`, so what main got since then is no
 // longer on its own line. Its files stay as they are.
 export function turned(s, from, { m = 6 } = {}) { const d = s.r.dir; const tip = git(d, ['rev-parse', 'main']).trim(); const b = onBranch(s, 'work/turned', 'Work beside main', { 'src/turned.txt': 'a\n' }, { m: m + 3, from }); const x = `${n += 1}`; const sha = add(s.r, [{ id: `turn${x}`, at: NOW - m * 60000, who: 'orchestrator', branch: 'work/turned', merge: tip, message: say('Merge main into the work beside it'), files: git(d, ['diff', '--name-only', '--no-renames', b, tip]).trim().split('\n').filter((f) => f && f !== 'src/turned.txt').reduce((o, f) => { let t = null; try { t = git(d, ['show', `${tip}:${f}`]); } catch { /* gone from main */ } o[f] = t; return o; }, {}) }])[0]; git(d, ['update-ref', 'refs/heads/main', sha]); git(d, ['update-ref', 'refs/remotes/origin/main', sha]); return { sha, first: b, second: tip }; }
+// The same work merged as GitHub merges it: main's own line goes on, and the branch is the second parent.
+export function straight(s, from, { m = 6 } = {}) { const b = onBranch(s, 'work/turned', 'Work beside main', { 'src/turned.txt': 'a\n' }, { m: m + 3, from }); return { sha: add(s.r, [{ id: `straight${n += 1}`, at: NOW - m * 60000, who: 'orchestrator', merge: b, message: say('Merge the work beside it into main'), files: {} }])[0], first: null, second: b }; }
 export const pullOf = (s, number) => s.plain.find((p) => p.number === number);
 // An open pull request merged now, as GitHub merges it, with a merge commit.
 export function mergeNow(s, number, { m = 6, into = 'main', title } = {}) { const p = pullOf(s, number); const at = NOW - m * 60000; const message = merged(number, title || p.title, p.branch); p.merge = add(s.r, [{ id: `x${n += 1}`, at, who: 'orchestrator', branch: into, merge: git(s.r.dir, ['rev-parse', p.branch]).trim(), message, files: {} }])[0]; Object.assign(p, { merged: at, updated: at, message }); return p.merge; }

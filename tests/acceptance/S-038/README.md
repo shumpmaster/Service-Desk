@@ -17,6 +17,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-real.test.mjs | AC2 and AC5 on the three projects' own records; three points of Service-Desk's history; Model-Lab at 40, a spec frozen since; the notes' weight | the same |
 | s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 79 cases, each opened twice | the maker cuts nothing |
 | s038-early.test.mjs | AC3, AC5, AC6 and J1, without a browser: notes that are damaged or of another version, a failed set, something unread, the requests, the log's words, the minute's calls used up | the same |
+| s038-job.test.mjs | AC5: the job's red end, once the set is up and at each later run; the kind named; the small file up all the same; nothing unreadable taken as proved | yes: the workflow is outside the Builder's lane |
 | s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files; AC3's card headings; the line of a step put right in sight at Now | the same; at 2fb64f5e the last two are red, at 65e8f15c green |
 | s038-trial.test.mjs | AC5: the trials' own 147 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
 | s038-weekly.test.mjs | AC5: the weekly report | the same |
@@ -154,6 +155,15 @@ s038-meet.test.mjs, without a browser, about 9 minutes, and 17 where it is red. 
   - Each such step's record, opened as soon as an older one is confirmed and for all at the end: its words, its links, and in them the state and the sources that the full list's own data gives.
 - **A wrong step is planted for real** among rows 21 to 60: the list and the new records both have other words for it, so the page confirms it. Changed in the list alone it is never confirmed, as the page's own building differs. The wrong state and the wrong source are planted in what the opening gave.
 - **The page keeps a row whose record was opened.** So the older steps this check opens may stand beside the twenty at the end; they are held to the sixty.
+
+## The job's red end, 30 December 2026
+
+`S038_WORKFLOW=<file> node --test tests/acceptance/S-038/s038-job.test.mjs`, about three minutes, no browser and no network; without the name it reads this repository's own workflow. It needs `jq` and Python's `yaml`, and a maker that writes `unproved`.
+
+- **The whole job runs, both halves,** each step in turn as GitHub runs it, conditions included (s038-job.mjs). `gh` and the desk's tools are stand-ins (s038-job-hand.mjs) that end the run at anything they don't know. The sets are the real maker's: one passed, one with a kind of key left out, the next commit's, and one not cut.
+- **Fourteen faults** are planted in a small right job written here, not in the real one, so nothing rests on the real file's text. Each must be seen by exactly the demands listed beside it.
+- **A maker that says nothing at all** may end green, as where the stop record stops it, if its set isn't put up then.
+- **The small file waits for the first list,** so the cases that need it start with a set on the release.
 
 ## Two mends to s038-page, 30 December 2026
 

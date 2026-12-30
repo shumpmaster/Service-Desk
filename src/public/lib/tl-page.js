@@ -72,7 +72,7 @@ export const PAGE_WORDS = {
   checkingNewer: 'Checking for anything newer…',
   cantNewer: 'Can’t check for anything newer',
   cantMap: 'Can’t show the map. The list below still works.', filterOff: 'The filter is off.', // S-031 AC8
-  newestChecked: ['Newest steps checked, back to', 'Those in grey are still being checked.'], olderChecking: 'Older steps are still being checked', stepChecking: 'Still being checked', // S-038 AC4
+  newestChecked: ['Newest steps checked, back to', 'Those with a dashed circle are still being checked.'], olderChecking: 'Older steps are still being checked', stepChecking: 'Still being checked', // S-038 AC4
   putRight: (k) => `${k} ${k === 1 ? 'step was' : 'steps were'} put right after the full check.`,
   checkingAsOf: ', checking for anything newer', cantWithdrawn: '. Can’t check whether this list was withdrawn, so it stays grey.',
   everyRecord: 'Reading every record, which can take', halfHour: 'over half an hour', fiveMinutes: 'about 5 minutes',
@@ -1240,14 +1240,18 @@ function olderAt(rows, from) {
 }
 /** Whether a step's row has lost its grey while the rest of its list is checked (S-038). */
 const isChecked = (m, id) => Boolean(m.early && m.early.ok.has(id));
-/** While part of the list is checked, a step that isn't says so to a screen reader, where only its grey says it to the eye: its title's link is described by the page's one hidden line. */
+/** While part of the list is checked, a step that isn't says so: to the eye by a dashed circle (S-055), to a screen reader by its title's link, described by the page's one hidden line. */
 const UNCHECKED = 'tl-unchecked';
 const uncheckedNode = (m) => (m.early ? n('p', { id: UNCHECKED, hidden: true, 'data-k': UNCHECKED }, PAGE_WORDS.stepChecking) : null);
+/** The circle, of the row but in none of its lines: it takes no room. Its place is found on the row as it is drawn (timeline.js markDash). */
+const dashNode = () => n('svg', { class: 'tl-dash', 'data-still': true, 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 14 14', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5' },
+  n('circle', { cx: '7', cy: '7', r: '5.75', pathLength: '40', 'stroke-dasharray': '3 2' }));
 function described(row, m, id) {
   if (!m.early || isChecked(m, id)) return row;
   const link = (x) => (x.children || []).reduce((found, c) => found || (c.tag === 'a' && c.attrs.class === 't' ? c : link(c)), null);
   const a = link(row);
   if (a) a.attrs['aria-describedby'] = UNCHECKED;
+  row.children.push(dashNode());
   return row;
 }
 const olderNode = () => n('p', { class: 'tl-checking tl-still', 'data-k': 'tl-older' }, n('i', { class: 'spin', 'aria-hidden': 'true' }), n('span', {}, PAGE_WORDS.olderChecking));

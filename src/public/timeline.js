@@ -1739,7 +1739,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     tapped = to;
   };
   /** Checklist 16: the long words that run past three lines show their fade and their button. */
-  const markLong = () => {
+  const markLong = () => { cutLong(); markDash(); };
+  const cutLong = () => {
     if (typeof document === 'undefined' || !document.querySelectorAll) return;
     // S-035: a lone row's pull request number takes the line under the kind where it doesn't fit before the time; where the
     // time doesn't fit on the first line either, the two stand together under the kind (`both`), the time last
@@ -1776,6 +1777,39 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       b.classList.remove('cut');
       button.hidden = true;
     }
+  };
+  /**
+   * S-055 AC1: where each dashed circle stands, found on its row as it is drawn: left of the time, or of the pull request's number just
+   * before it, where 18 px are free on that line; else under the row's icon. It is no part of any line, so nothing moves for it.
+   */
+  const DASH = 14; // px across
+  const markDash = () => {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    const all = [...document.querySelectorAll('.tl-list .tl-dash')];
+    if (!all.length) return;
+    let gap = null;
+    // read all, then write all
+    const places = all.map((c) => {
+      const r = c.parentNode.getBoundingClientRect();
+      if (!r.height) return null;
+      const [icon, tx] = [c.parentNode.querySelector('.tl-ki'), c.parentNode.querySelector('.tx')];
+      const line = tx.querySelector('.ln1');
+      const tm = line && line.querySelector('.tm');
+      if (tm) {
+        if (gap == null) gap = (typeof getComputedStyle === 'function' && parseFloat(getComputedStyle(line).columnGap)) || 6; // .ln1's own, 6 px
+        const t = tm.getBoundingClientRect();
+        const on = [...line.children].filter((e) => e !== tm).map((e) => ({ num: e.classList.contains('prn'), b: e.getBoundingClientRect() }))
+          .filter(({ b }) => b.width && Math.min(b.bottom, t.bottom) - Math.max(b.top, t.top) > 0.4 * Math.min(b.height, t.height));
+        const num = on.find(({ num: is, b }) => is && b.right <= t.right && t.left - b.right <= gap + 1);
+        const at = num ? num.b : t;
+        const free = at.left - Math.max(tx.getBoundingClientRect().left, ...on.filter((x) => x !== num && x.b.left < at.left).map((x) => x.b.right));
+        if (free >= DASH + 4 && !on.some(({ b }) => b.left >= t.right - 1)) return [at.left - r.left - DASH - Math.min(4, (free - DASH) / 2), (at.top + at.bottom - DASH) / 2 - r.top];
+      }
+      const i = icon.getBoundingClientRect();
+      const foot = Math.max(i.bottom, ...[...icon.querySelectorAll('.mk')].map((e) => e.getBoundingClientRect().bottom));
+      return [(i.left + i.right - DASH) / 2 - r.left, foot + 1 - r.top];
+    });
+    all.forEach((c, k) => { const p = places[k]; if (p) { c.style.left = `${p[0]}px`; c.style.top = `${p[1]}px`; } });
   };
   /**
    * The smallest of `els` the line at `y` crosses. On a card's heading or a gap between rows, in a level or in none, the
@@ -2135,8 +2169,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       // the window's own change puts the pointer in the middle: what is held through it keeps its row, not its old line
       window.addEventListener('resize', () => { keepCentre(null); for (const x of [read, lost]) if (x) x.y = null; markLong(); seeNote(); }, { passive: true });
       window.addEventListener('resize', noteHeight, { passive: true });
+      if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', markDash); // the words are another width in the page's own letters
       if (watchesHeight) {
-        const seen = new ResizeObserver(() => { seeNote(); heldLate(); noteHeight(); });
+        const seen = new ResizeObserver(() => { markDash(); seeNote(); heldLate(); noteHeight(); });
         for (const el of [document.documentElement, document.body]) if (el) seen.observe(el);
       }
       // piece 11: the map card's window, pan, arrow and taps (src/lib/tl-map.js), kept in this opening's page view

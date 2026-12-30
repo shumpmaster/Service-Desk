@@ -7,7 +7,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { story, copy, push, MADE, CUT, NOW, SD } from './s038-story.mjs';
-import { CASES } from './s038-cases.mjs';
+import { CASES, LOG } from './s038-cases.mjs';
 import { pullsOf, setOf, isCut, open as openPage, whole as wholePage, close as closePage } from './s038-desk.mjs';
 import { prove, kindsOfKey, at } from './s038-prove.mjs';
 import { filesOf, rebuilt, wrongOf, otherwise, namedOf, shareOf, GITHUB, sayNotes } from './s038-door.mjs';
@@ -34,6 +34,14 @@ describe('S-038, the door', { concurrency: 2 }, () => {
     const says = async (now) => { const d = await openPage(s, null, { at: now }); try { return (log((await wholePage(d)).values()).says.match(/Stalled|Running/) || [])[0]; } finally { closePage(); } }; assert.deepEqual([await says(MADE), await says(MADE + 27 * 36e5)], ['Stalled', 'Running'], 'the setting');
     const re = await prove('rebuild', moment(s)); const full = await prove('whole', moment(s)); assert.ok(log(re.steps), 'the setting: no such step'); assert.deepEqual(log(re.steps).row, log(full.steps).row); assert.ok(log(re.steps).notes.some((n) => n.kind === 'now'), 'the step doesn\'t note what is left out for its date (kind "now")');
   });
+  test('AC2 and AC3: a step that notes `now` stays grey on the phone, though nothing is newer than the list', { timeout: 300000 }, async () => {
+    const c = CASES.find((x) => x.story?.ahead); const { whole, phone } = await phoneOn(c); const step = phone.steps.find((x) => x.id.includes(LOG)); assert.ok(step && step.in_list && whole.steps.some((x) => x.id === step.id), 'the setting: the step is in the list and in the full reading'); assert.equal(step.confirmed, false); assert.ok(shareOf(phone, whole, CUT) >= 0.5, 'the rest stays grey with it');
+  });
+  test('L-0292: where main\'s own line no longer leads to the list\'s commit, every step stays grey, the cause is its own, and GitHub is asked for nothing more', { timeout: 600000 }, async () => {
+    const by = (l) => l.reduce((o, x) => ({ ...o, [x.what]: (o[x.what] || 0) + 1 }), {}); const on = async (re) => (await phoneOn(CASES.find((x) => re.test(x.name)))).phone; const turned = await on(/second parent$/); const plain = await on(/^the same work merged as GitHub/);
+    assert.equal(plain.all_grey, null, 'an ordinary merge greys everything'); assert.ok(typeof turned.all_grey === 'string' && /[a-z]{3}/i.test(turned.all_grey), 'no cause'); assert.equal(turned.steps.filter((x) => x.confirmed).length, 0); const revert = await on(/^a revert of a commit that isn't here$/); assert.notEqual(turned.all_grey, revert.all_grey, 'it gives a revert\'s cause');
+    const was = by(plain.asked); assert.deepEqual(Object.entries(by(turned.asked)).filter(([k, n]) => n > (was[k] || 0)), [], `asked for more than after an ordinary merge: ${JSON.stringify(was)}`);
+  });
   test('AC2: a question the door doesn\'t know, or one asked outside any step, stops the reader and is named by its kind, with none of the records\' words', async () => {
     const { s } = await given(); for (const [how, kind] of [['unknown', 'no-such-kind'], ['outside', null]]) { const r = await prove('rebuild', { ...moment(s), ask: how }, { fails: true }); assert.notEqual(r.code, 0, `${how}: the reader went on`); if (kind) assert.match(r.said, new RegExp(kind)); else assert.match(r.said, /outside/i); assert.doesNotMatch(r.said, /sample step|sample memo|A sample/i); }
   });
@@ -46,6 +54,9 @@ describe('S-038, the door', { concurrency: 2 }, () => {
   });
   test('AC3: a phone that forgets the words a changed file held before goes wrong: the check sees it', async () => {
     const l = CASES.filter((c) => c.former); assert.ok(l.length); for (const c of l) { const { whole, phone } = await phoneOn(c, { forget: 'former' }); assert.ok(wrongOf(whole, phone).length, `${c.name}: planted, and nothing goes wrong: this rule is unguarded`); }
+  });
+  for (const c of CASES.filter((x) => x.freeze)) test(`AC3 and AC5: ${c.name}: with the versions since the list unread it goes wrong: the check sees it`, { timeout: 300000 }, async () => {
+    const { whole, phone } = await phoneOn(c, { forget: 'freeze' }); assert.ok(wrongOf(whole, phone).length, 'planted, and nothing goes wrong: the freeze mend\'s first half is unguarded');
   });
   for (const c of CASES.filter((x) => x.untouched)) test(`AC3 and AC5: ${c.name}: what no newer record touches reads the same in full; without "${c.untouched}" in the notes it doesn't`, async () => {
     const { whole, phone } = await phoneOn(c); assert.ok(Array.isArray(phone.untouched) && phone.untouched.length > 10, 'the setting: hardly a step untouched'); assert.deepEqual(otherwise(whole, phone), []); const less = await phoneOn(c, { 'leave-out': c.untouched }); assert.ok(otherwise(less.whole, less.phone).length, `nothing shows that "${c.untouched}" is needed`);

@@ -7,10 +7,12 @@
 //   all              true: every step stays grey
 //   untouched        a kind of key: without it in the notes, a step no newer record touches reads otherwise in the full reading
 //   gone(id)         steps of the list that the full reading no longer has
+//   freeze           true: with the versions since the list unread, the commit that froze the spec is confirmed wrongly
 //   former           true: only the former words of a file that isn't here say that a recent step is touched
-import { push, onBranch, mergeNow, opened, pullOf, show, add, drop, move, git, say, specDoc, memo, verdict, lines, line, sessionFile, handover, question, answer, card, planDoc, SID, T, iso, NOW, HOUR, DAY, LARGE, SD, OWNER, ownWords, turned, sprinted } from './s038-story.mjs';
+import { push, onBranch, mergeNow, opened, pullOf, show, add, drop, move, git, say, specDoc, memo, verdict, lines, line, sessionFile, handover, question, answer, card, planDoc, SID, T, iso, NOW, HOUR, DAY, LARGE, SD, OWNER, ownWords, turned, straight, sprinted } from './s038-story.mjs';
 import { words } from '../S-032/s032-samples.mjs';
 
+export const LOG = 'dispatch-log/2026-12.jsonl:1';
 const MIN = 60000; const commitRow = (sha) => (id) => id.endsWith(`/commit/${sha}`); const row = (x) => (id) => id.includes(x);
 const revert = (s, sha, files) => push(s, '', files, { body: `Revert a step\n\nThis reverts commit ${sha}.\n\nAgent-Session: ${SID('Today')}` });
 const change = (s, p, f, more) => push(s, `Change ${p.split('/').at(-1)}`, { [p]: f(show(s, p)) }, more);
@@ -83,6 +85,8 @@ export const CASES = [
   { name: 'a session passes 24 hours between the list and the opening', at: NOW + 40 * MIN, newer: () => {} },
   // ---- the clock
   { name: 'a record dated later than now', newer: (s) => push(s, 'File a note ahead of its time', { 'research/Q-850-memo.md': memo('A memo ahead') }, { at: NOW + 3 * HOUR }) },
+  // The ruling makes a step of the log read "Running" once its time has come. Till then nothing on the phone may confirm that step (AC2).
+  { name: 'a ruling dated tomorrow, on main already when the list is made', story: { ahead: true }, newer: () => {}, stays: () => row(LOG) },
   // ---- all of it stays grey
   { name: 'a revert of a commit that isn\'t here', all: true, newer: (s) => revert(s, SHA(s, /^Old sample step 7$/), { 'research/Q-206-memo.md': null }) },
   { name: 'a revert of a commit that is here', newer: (s) => revert(s, SHA(s, /^New sample step 3$/), { 'research/Q-302-memo.md': null }) },
@@ -94,6 +98,9 @@ export const CASES = [
   // The trial confirmed a step wrongly here until the versions since the list were read. Of an old spec they can't all be known, so the newer commits stay grey.
   { name: 'a frozen spec that is here, changed since the list', frees: false, newer: (s) => { change(s, 'specs/S-105.md', (t) => `${t}\nOne criterion more.\n`, { m: 12 }); change(s, 'specs/S-105.md', swap('milestones: M2', 'milestones: M1'), { m: 7 }); } },
   { name: 'a spec that is here thawed, frozen again with its day not given, and changed once more', frees: false, newer: (s) => { change(s, 'specs/S-105.md', swap('status: frozen   frozen_at: 2026-12-12', 'status: draft'), { m: 14 }); change(s, 'specs/S-105.md', swap('status: draft', 'status: frozen'), { m: 10 }); change(s, 'specs/S-105.md', (t) => `${t}\nOne criterion more.\n`, { m: 6 }); } },
+  // The first half of the trial's mend: the versions since the list tell which commit froze it. `freeze`: forget them, and that commit stands outside its spec's row.
+  { name: 'a recent draft frozen, its day not given', freeze: true, story: { soft: true }, frees: false, newer: (s) => change(s, 'specs/S-105.md', swap('status: draft', 'status: frozen'), { m: 12 }) },
+  { name: 'a recent draft frozen, its day not given, and changed once more', freeze: true, story: { soft: true }, frees: false, newer: (s) => { change(s, 'specs/S-105.md', swap('status: draft', 'status: frozen'), { m: 12 }); change(s, 'specs/S-105.md', (t) => `${t}\nOne criterion more.\n`, { m: 7 }); } },
   { name: 'an old spec changed, then frozen by newer commits, its day not given', newer: (s) => [change(s, 'specs/S-103.md', swap('status: frozen   frozen_at: 2026-11-05', 'status: draft'), { m: 12 }), change(s, 'specs/S-103.md', swap('status: draft', 'status: frozen'), { m: 7 })], stays: (s, x) => (id) => x.some((sha) => commitRow(sha)(id)) },
   { name: 'an old spec never frozen, changed, then frozen by newer commits, its day not given', story: { draft: true }, newer: (s) => [change(s, 'specs/S-106.md', swap('mechanism: a sample.', 'mechanism: another.'), { m: 12 }), change(s, 'specs/S-106.md', swap('status: draft', 'status: frozen'), { m: 7 })], stays: (s, x) => (id) => x.some((sha) => commitRow(sha)(id)) },
   // ---- an old file, not here, stops telling something a recent step rests on: only its former words say so
@@ -105,8 +112,9 @@ export const CASES = [
   { name: 'the file of a question the owner\'s words answered renamed', untouched: 'q', story: { own: true }, newer: (s) => push(s, 'Rename a question', { 'questions/Q-033-shall-we.md': null, 'questions/Q-033-shall-we-now.md': show(s, 'questions/Q-033-shall-we.md') }) },
   { name: 'the file of a question the owner\'s words answered taken away', untouched: 'q', story: { own: true }, newer: (s) => push(s, 'Take a question away', { 'questions/Q-033-shall-we.md': null }) },
   { name: 'a question answered again in another folder, with a second file for it', untouched: 'q', story: { own: true }, newer: (s) => push(s, 'Answer a question again', { ...ownWords('033', 'S-101', 'B, no'), 'questions/Q-033-again.md': question('Shall we, asked again?') }) },
-  // ---- main's own line can move: the commit that froze a recent spec is no longer on it
-  { name: 'the commit that froze a spec moved behind a merge\'s second parent', frees: false, newer: (s) => turned(s, SHA(s, /^Hand over the new session$/)), gone: (id) => id.includes('specs/S-105.md@') },
+  // ---- main's own line can move: the commit that froze a recent spec is no longer on it, nor is the list's, so all stays grey (docs/LEDGER.md, L-0292)
+  { name: 'the commit that froze a spec moved behind a merge\'s second parent', all: true, newer: (s) => turned(s, SHA(s, /^Hand over the new session$/)), gone: (id) => id.includes('specs/S-105.md@') },
+  { name: 'the same work merged as GitHub merges it', newer: (s) => straight(s, SHA(s, /^Hand over the new session$/)) },
   // ---- many at once
   { name: 'many of them in one push after another', frees: false, newer: (s) => { for (const n of ['an old spec given another milestone', 'an old verdict changed', 'a third round of an old spec, two weeks after the second', 'a question asked in November answered now', 'a pull request opened in November merged now', 'an open branch deleted', 'today\'s session ends', 'a ledger entry put in the middle', 'a recent pull request renamed']) CASES.find((c) => c.name === n).newer(s); } },
 ];

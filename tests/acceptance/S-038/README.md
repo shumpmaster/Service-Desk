@@ -15,7 +15,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-server.test.mjs | AC6 and J1: which file the server sends, and to a desk of which version | it knows no new records |
 | s038-door.test.mjs | AC2, AC3 and AC5 through the command that only prints; J2's cases again, without a page; 9 of them must go wrong with notes and guards left out | there is no such command |
 | s038-real.test.mjs | AC2 and AC5 on the three projects' own records; three points of Service-Desk's history; Model-Lab at 40, a spec frozen since; the notes' weight | the same |
-| s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 73 cases, each opened twice | the maker cuts nothing |
+| s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 77 cases, each opened twice | the maker cuts nothing |
 | s038-early.test.mjs | AC3, AC5, AC6 and J1, without a browser: notes that are damaged or of another version, a failed set, something unread, the requests, the log's words | the same |
 | s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files | the same |
 | s038-trial.test.mjs | AC5: the trials' own 147 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
@@ -75,7 +75,7 @@ They went wrong without the rule in S-037's trial, and not in the repeated one. 
 
 ## Five settings of ours that couldn't bite
 
-The Builder's first run showed them, 29 December 2026. In each the check was set wrongly; none shows a fault in the reader. **Three of the old cases stay among J2's as they were, and only leave the list of those that must bite:**
+The Builder's first run showed them, 29 December 2026. In each the check was set wrongly; none shows a fault in the reader. **Four of the old cases stay among J2's as they were, and only leave the lists of those that must bite.** The Reviewer has passed the reasons (30 December 2026).
 
 | Case | Why it can't bite | What bites in its place |
 | --- | --- | --- |
@@ -86,6 +86,19 @@ The Builder's first run showed them, 29 December 2026. In each the check was set
 | A memo dated tomorrow (for the kind `now`) | It belongs to no piece of work, so no step asks | A ruling of tomorrow on a piece whose last line of the log reads "Stalled" till then |
 
 **One line of the last check is gone, as it was wrong:** that a step dated later than now isn't drawn. The desk's full reading draws it today, and the plan has the list stay word for word. What is left out is its bearing on the other step.
+
+## Four more settings, 30 December 2026
+
+Again the checks were set wrongly. Each was looked at on the desk's code before the build.
+
+| Check | What was wrong, as seen there | Now |
+| --- | --- | --- |
+| s038-real, Model-Lab at 40 | The project is two and a half days old at that point, and three days are the least the new records hold. So by the plan its set stays uncut | A made-up commit of two months before is laid under its first, so there is something old to cut off. Two cases on the small project test the same: a recent draft frozen, its day not given |
+| s038-newer and s038-early, the steps once all is in | The full reading was taken from an opening whose set lacked its new records. **Today's desk, with an older list, ends just as with one made at that moment:** in 74 of 75 cases, whether the old records come at once or late. With no list at all six cases differ: an open pull request loses its "reconstructed", a spec reads "Unknown" and its frozen step is missing | The full reading is the page with a list made of all the records at that moment. The merge case may keep the one leftover named under "Owed" |
+| s038-early, the requests | Today's desk asks for five files' histories with nothing newer: its questions, answers and cards | Those five may be asked for, once each; then one more for each changed spec, and no other |
+| s038-page, the step put right | The damage took the milestone's name and left the step's number, which places it under that milestone. A list without the milestone has neither | The number goes too |
+
+**So a red "once all is in" now means a fault of the build:** the finished page has lost what today's has with the same list.
 
 ## The trial's cases
 
@@ -121,22 +134,22 @@ Alone on the machine, at the Build gate. All need S018_CLONES.
 
 ## The proof
 
-Each check was run against stand-ins, right and faulty: s038-standin.mjs (which steps lose their grey, for s038-newer), s038-standin-maker.mjs, s038-standin-prove.mjs and s038-standin-page.mjs. Their first lines say how. **s038-blind.mjs** is what s038-standin-prove.mjs takes for a phone that ignores its notes: today's reader without the records a phone hasn't got, each step still held against the list. The stand-in before it confirmed everything, and so hid four of the five settings above. With this one those four are quiet, as the Builder saw.
+Each check was run against stand-ins, right and faulty: s038-standin.mjs (which steps lose their grey, for s038-newer), s038-standin-maker.mjs, s038-standin-prove.mjs and s038-standin-page.mjs. Their first lines say how. **s038-newer runs with `S038_STANDIN` alone, without `S038_MAKER`:** today's page doesn't read the list that stand-in maker makes, so wrong phones would pass. With both set it now stops and says so. **s038-blind.mjs** is what s038-standin-prove.mjs takes for a phone that ignores its notes: today's reader without the records a phone hasn't got, each step still held against the list. The stand-in before it confirmed everything, and so hid four of the five settings above. With this one those four are quiet, as the Builder saw.
 
 Run on 28 and 29 December 2026, on the desk's code before the build (src/ of f7944b7c):
 
 | Checks | A right stand-in | Faulty ones |
 | --- | --- | --- |
-| s038-newer | 73 of 73 | `ignore` 24 of the first 59 red, 3 of the next 5, and the merge case (the four `q` cases can't show here), and each of the four newest; `guards` 9 red; `old` 59 red; `none` red wherever a share is asked |
+| s038-newer | 77 of 77 | `ignore` 24 of the first 59 red, 3 of the next 5, and the merge case (the four `q` cases can't show here), and most of the newest; the two of a recent draft show only in s038-door; `guards` 9 red; `old` 59 red; `none` red wherever a share is asked |
 | s038-maker | 19 of 20 in one run; the last, mended in the stand-in, passes alone | each of 16 caught |
-| s038-door | 98 of 99. The red one is "goes wrong: an open pull request, its head unsigned…": this stand-in draws a new row from the full reading, so it can't get one wrong | each of 13 caught, `forgetful` (the plants and the `q` cases show nothing) `untold-touch` (a step called untouched that reads otherwise) and `clockless` (no step notes what is dated ahead). The first 13 were tried before the blind phone came in, and not since |
+| s038-door | 106 of 107. The red one is "goes wrong: an open pull request, its head unsigned…": this stand-in draws a new row from the full reading, so it can't get one wrong | each of 13 caught, `forgetful` (the plants and the `q` cases show nothing) `untold-touch` (a step called untouched that reads otherwise) `clockless` (no step notes what is dated ahead), `unled` and `asks-more` (L-0292's guard missing, or asking GitHub for more). The Reviewer tried the first 13 again with the blind phone |
 | s038-page | 22 of 23, twice, each in one run | each of 11 caught, and nothing else red |
 | s038-trial | all, on real history too | each of 9 caught |
 | s038-real | all three checks in the two smaller projects, and the first in Service-Desk; the rest runs out of time, as the stand-in is slow on its size. Model-Lab at 40, both cases | `forgetful` caught in both; the others not tried |
 
 s038-page's 23rd, the step put right, is red by design with this stand-in. **"The old records fail to come"** was red for a while: the stand-in took a refusal for the records' arrival and stopped drawing the words. The check was right.
 
-**One red run is unexplained:** the case of the draft spec, with `ignore`, once said "the steps once all is in" differ. It hasn't come back in some 30 runs, 27 of them with the right stand-in.
+**One red run** of the never-frozen case said "the steps once all is in" differ. That case is one of the six where a reading without a list comes out poorer, so one of its two openings probably read without the list. It hasn't come back since.
 
 s038-share ends at once today, as it should: "the maker cut nothing". s038-measure runs. Its times are for the finished code alone on the machine.
 
@@ -150,7 +163,7 @@ s038-share ends at once today, as it should: "the maker cut nothing". s038-measu
 - **That our own cases bite.** The 9 in s038-bites.mjs are each like one that bit in the trial, but on our small project only the Builder's code can show it. One that doesn't bite on the first run comes back to the Check author. The first list held 16; those the trial shows not to bite, or has no like of, are out.
 - **That the planted faults show.** The trial's audit planted three and its cases saw none. The checks now plant them on every run, with `--forget`, and must go red. For the first two that is AC5's own test, each step from its notes alone. For the third, a changed file's former words, it is one case: the first of three plans gives up a pull request as its sprint. The full reading moves two recent steps there. **It can still be quiet for a good reason:** if a step's notes name each record that answered, a change to that record touches them without its former words. Then the rule is a second lock, and the case leaves with that reason, reviewed. That each plant shows is seen only with the Builder's code; one that doesn't comes back to the Check author, and its rule is unguarded till then.
 - **Kinds of key no case shows to be needed:** `l`, `ph`, `bh`, `in`, `be`, `has`, `*` and `fz`. Each has its reason in writing (s038-kinds.mjs says where). `*` is kept as the safe answer and is untried: no list in the trials has a step that asks it. `fz` does show when each step is built from its notes alone, and s038-door and s038-real ask that wherever a step has it. `q` is needed: without it a decision nothing newer touches reads otherwise in full (_audit-round2.md). Four cases in s038-door hold that, one of them the audit's own; its row looks the same, only its links change, so the page's checks can't see it.
-- **Main's own line can move:** a merge whose first parent is a branch takes the commit that froze a spec off it, and the spec's step goes from the full reading. One case has that; the step must stay grey. The Builder's guard, that all stays grey once main's own line no longer leads to the list's commit, is allowed by every case here. With it the merge case shows the guard at work and says nothing of `in`.
+- **Main's own line can move:** a merge whose first parent is a branch takes the commit that froze a spec off it, and the spec's step goes from the full reading. One case has that. **By L-0292 every step then stays grey,** with its own cause in `all_grey` and in the device's log, and GitHub is asked for no more than after the same work merged the ordinary way, which must free its steps. So the merge case shows that guard at work and says nothing of `in`.
 - **Rulings made from the ledger stay grey till the full check,** in the third project: the phone never has the ledger. AC2's limit of 1 in 20 is met there now, by the letter; these checks don't show the rest.
 - **The job's red end** (AC5), after the upload and on each later run: it is a change to the three workflow files, which goes to the owner. The check is written when that change is there.
 - **The four sets of 30 points and the reader's own time:** the trial's harness runs these; nothing here does.

@@ -7,6 +7,7 @@
 //   all              true: every step stays grey
 //   untouched        a kind of key: without it in the notes, a step no newer record touches reads otherwise in the full reading
 //   gone(id)         steps of the list that the full reading no longer has
+//   frozen(id)       of those, the spec's frozen step: s038-desk.mjs `strays`
 //   freeze           true: with the versions since the list unread, the commit that froze the spec is confirmed wrongly
 //   former           true: only the former words of a file that isn't here say that a recent step is touched
 import { push, onBranch, mergeNow, opened, pullOf, show, add, drop, move, git, say, specDoc, memo, verdict, lines, line, sessionFile, handover, question, answer, card, planDoc, SID, T, iso, NOW, HOUR, DAY, LARGE, SD, OWNER, ownWords, turned, straight, sprinted } from './s038-story.mjs';
@@ -113,7 +114,7 @@ export const CASES = [
   { name: 'the file of a question the owner\'s words answered taken away', untouched: 'q', story: { own: true }, newer: (s) => push(s, 'Take a question away', { 'questions/Q-033-shall-we.md': null }) },
   { name: 'a question answered again in another folder, with a second file for it', untouched: 'q', story: { own: true }, newer: (s) => push(s, 'Answer a question again', { ...ownWords('033', 'S-101', 'B, no'), 'questions/Q-033-again.md': question('Shall we, asked again?') }) },
   // ---- main's own line can move: the commit that froze a recent spec is no longer on it, nor is the list's, so all stays grey (docs/LEDGER.md, L-0292)
-  { name: 'the commit that froze a spec moved behind a merge\'s second parent', all: true, newer: (s) => turned(s, SHA(s, /^Hand over the new session$/)), gone: (id) => id.includes('specs/S-105.md@') },
+  { name: 'the commit that froze a spec moved behind a merge\'s second parent', all: true, newer: (s) => turned(s, SHA(s, /^Hand over the new session$/)), gone: (id) => id.includes('specs/S-105.md@'), frozen: (id) => /\/specs\/S-105\.md@[0-9a-f]{40}#:120$/.test(id) },
   { name: 'the same work merged as GitHub merges it', newer: (s) => straight(s, SHA(s, /^Hand over the new session$/)) },
   // ---- many at once
   { name: 'many of them in one push after another', frees: false, newer: (s) => { for (const n of ['an old spec given another milestone', 'an old verdict changed', 'a third round of an old spec, two weeks after the second', 'a question asked in November answered now', 'a pull request opened in November merged now', 'an open branch deleted', 'today\'s session ends', 'a ledger entry put in the middle', 'a recent pull request renamed']) CASES.find((c) => c.name === n).newer(s); } },

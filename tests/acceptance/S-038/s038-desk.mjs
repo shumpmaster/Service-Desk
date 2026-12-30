@@ -47,9 +47,16 @@ export async function whole(d, most = 240000) { for (let i = 0; i * 5000 < most 
 // On the desk before this work an opening with the older list ends just so, in every case but one (`strays`); with no list at all
 // some rows come out poorer (README.md, "Four more settings").
 export async function truth(s, set, { at = NOW } = {}) { const all = await make(s.r, { pulls: pullsOf(s), at: new Date(at - 30000).toISOString() }); if (all.code !== 0) throw new Error(`the setting: the maker made no set: ${all.said.slice(-600)}`); const d = await open(s, all, { at }); try { return await whole(d); } finally { close(); } }
-// How a finished page differs from the full reading. `gone`: the one thing that today's desk does as well (README.md, "Owed"): of
-// a spec whose freezing commit has left main's own line, a step may linger, and its new one and that commit be missing.
-export function strays(last, end, gone = null) { const out = []; const spec = gone && [...last.keys(), ...end.keys()].filter(gone); const moved = new Set((spec || []).flatMap((id) => [id, ...(id.match(/@([0-9a-f]{40})/) || []).slice(1).map((sha) => id.replace(/\/other\/.*$/, `/commit/${sha}`))])); for (const id of new Set([...last.keys(), ...end.keys()])) { const a = last.get(id); const z = end.get(id); if (a && z ? a.says === z.says : moved.has(id)) continue; out.push(!z ? `not in the full reading: ${id}` : !a ? `missing: ${id}` : `${id}: "${a.says.slice(0, 200)}", and in full "${z.says.slice(0, 200)}"`); } return out; }
+// How a finished page differs from the full reading. `frozen` names a spec's frozen step, for the one case where today's desk
+// differs too (README.md, "Owed"): the commit that froze it has left main's own line. Then three things may differ and no
+// other: its old frozen step lingers, its new one is missing, and so is that commit.
+export function strays(last, end, frozen = null) {
+  const late = frozen ? [...last.keys()].find((id) => frozen(id) && !end.has(id)) : null; const next = late && [...end.keys()].find((id) => frozen(id) && !last.has(id)); const over = new Set(late ? [late] : []); const lost = new Set(late ? [next, late.replace(/\/other\/.*@([0-9a-f]{40}).*$/, '/commit/$1')] : []);
+  const out = []; for (const id of new Set([...last.keys(), ...end.keys()])) { const a = last.get(id); const z = end.get(id); if (a && z ? a.says === z.says : a ? over.has(id) : lost.has(id)) continue; out.push(!z ? `not in the full reading: ${id}` : !a ? `missing: ${id}` : `${id}: "${a.says.slice(0, 200)}", and in full "${z.says.slice(0, 200)}"`); } return out;
+}
+// What the page has asked GitHub for, by kind of address: { <address, its commits' and files' names taken out>: how many }.
+export const kindsAsked = (d) => d.hub.log.reduce((o, e) => { const k = `${e.method} ${e.url} ${e.body || ''}`.replace(/[0-9a-f]{40}/g, '#').replace(/(\/assets\/|\/s027\/)\d+/g, '$1#'); o[k] = (o[k] || 0) + 1; return o; }, {});
+export const moreAsked = (d, was) => Object.entries(d).filter(([k, n]) => n > (was[k] || 0)).map(([k, n]) => `${n}, not ${was[k] || 0}: ${k.slice(0, 200)}`);
 // judge(mid, end): the confirmed rows that the full reading lacks or has otherwise.
 export function judge(mid, end) { const wrong = []; for (const r of mid.values()) { if (!r.checked) continue; const t = end.get(r.id); if (!t) wrong.push(`${r.id.split('/').slice(2).join('/').slice(-60)}: not in the full reading`); else if (t.says !== r.says) wrong.push(`${r.id.split('/').slice(2).join('/').slice(-60)}: "${r.says.slice(0, 150)}", and in full "${t.says.slice(0, 150)}"`); else if (t.place !== r.place) wrong.push(`${r.id.split('/').slice(2).join('/').slice(-60)}: under "${r.place}", and in full under "${t.place}"`); } return wrong; }
 export const checkedOf = (rows) => [...rows.values()].filter((r) => r.checked);

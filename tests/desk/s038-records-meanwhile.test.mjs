@@ -4,7 +4,8 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { copy, push, story, verdict } from '../acceptance/S-038/s038-story.mjs';
-import { checkedOf, close, grey, isCut, judge, open, rowsOf, setOf, whole } from '../acceptance/S-038/s038-desk.mjs';
+import { checkedOf, close, grey, isCut, judge, open, rowsOf, SD, setOf, whole } from '../acceptance/S-038/s038-desk.mjs';
+import { longList } from './S-038/long-list.mjs';
 import { newestTurn } from '../../src/lib/newest.js';
 import { readTimeline } from '../../src/lib/eventreader.js';
 
@@ -22,4 +23,12 @@ for (const [hold, what] of [[1, 'the first turn, which asks for more'], [2, 'the
   let free; on = { hold, n: 0, until: new Promise((k) => { free = k; }) }; queue = Promise.resolve();
   const d = await open(x, set, { hold: ['reads'] }); for (let i = 0; i < 240 && !on.held; i += 1) await d.pass(250); assert.ok(on.held, 'the setting: that turn is taken'); if (hold === 2) assert.ok(on.held.ok, 'the setting: it confirms');
   d.go(); await d.pass(1000 + secs * 1000); free(); let n = 0; for (; n < 90 && grey(d); n += 1) await d.pass(1000); const mid = checkedOf(rowsOf(d)); assert.ok(n < 90, 'the grey stays'); assert.deepEqual(judge(new Map(mid.map((r) => [r.id, r])), await whole(d)), []); close();
+});
+
+for (const hold of [1, 2]) test(`the whole list takes the place of its head during turn ${hold} on the head: the check goes on with the whole one, and then the grey goes`, { timeout: 300000 }, async () => {
+  let free; on = { hold, n: 0, until: new Promise((k) => { free = k; }) }; queue = Promise.resolve(); let rest; const answer = await longList(set, new Promise((k) => { rest = k; }));
+  const d = await open(x, set, { hold: ['reads'], onCall: (c) => (c.path === '/api/ready' && c.query.part === 'list' && c.query.project.endsWith(SD) ? answer() : null) });
+  for (let i = 0; i < 240 && !on.held; i += 1) await d.pass(250); assert.ok(on.held, 'the setting: that turn is taken on the head'); const n0 = on.n;
+  rest(); await d.pass(3000); free(); for (let i = 0; i < 90 && !(on.n > n0 && checkedOf(rowsOf(d)).length); i += 1) await d.pass(1000); await d.unfold(); const mid = rowsOf(d); assert.ok(on.n > n0, 'the whole list is never checked'); assert.ok(checkedOf(mid).length, 'no step is checked');
+  d.go(); assert.deepEqual(judge(mid, await whole(d)), []); close();
 });

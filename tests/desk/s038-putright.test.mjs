@@ -21,7 +21,7 @@ let on = {}; const sets = new Map();
 globalThis.Worker = class { constructor() { this.again = /builtThen/.test(new Error().stack); setTimeout(() => this.onmessage && this.onmessage({ data: { ready: true } }), 1); }
   postMessage({ id, input }) { const say = (r, until) => { const go = () => this.onmessage && this.onmessage({ data: { id, ok: true, ...r } }); if (until) until.then(go); else setTimeout(go, 1); };
     if (input.newest) { let turn = newestTurn(sets, input.newest); if (turn.ok && on.turn) turn = on.turn(structuredClone(turn), input.newest); say({ turn }); return; }
-    const levels = []; const offMain = []; const r = readTimeline(input, { levels, offMain }); const { again } = this; if (again) on.second = input; say({ events: r.events, sessions: r.sessions, levels, offMain }, again ? on.then : on.list); }
+    const levels = []; const offMain = []; const r = readTimeline(input, { levels, offMain }); const { again } = this; if (again) on.second = input; else if (on.full) on.full(r.events); say({ events: r.events, sessions: r.sessions, levels, offMain }, again ? on.then : on.list); }
   terminate() { this.onmessage = null; } };
 after(() => { close(); delete globalThis.Worker; });
 /** The page with its newest steps checked, a push (or `move`) read after that, and the grey then gone: { d, was (the checked rows), is, l (the log's line) }. */
@@ -66,6 +66,17 @@ test('the second reading never ends: the step stays open in the log, and no line
 });
 test('main stands still and a branch moves under a step confirmed rightly: nothing is said', { timeout: 300000 }, async () => {
   const r = await run({ move: (d, y) => { onBranch(y, 'work/oldopen', 'More on the open branch', { 'src/oldopen.txt': 'b\n' }, { at: NOW + 70000 }); } }); await settle(r.d); assert.doesNotMatch(r.d.text(), /put right/); assert.ok(!log(r.d).at(-1).put_right);
+});
+const PROJECT_OF = 'shumpmaster/Service-Desk';
+for (const held of [true, false]) test(`a push changes the step of a listed branch whose commits share a second, ${held ? '' : 'not '}among the new records: nothing is said, as they stand in GitHub\'s order`, { timeout: 300000 }, async () => {
+  // the desk's own copy of main holds them too: sorted by their times alone they would stand otherwise than in the list
+  const z = copy(x); const at = NOW - 20 * 3600000; for (let i = 0; i < 4; i += 1) onBranch(z, 'work/onesecond', `Part ${i} of one second`, { [`src/part${i}.txt`]: 'a\n' }, { at }); const cut = isCut(await setOf(z)); push(z, 'Newer than that', { 'src/newer.txt': 'a\n' });
+  // the first check confirms that step, the next one, which has read the push, leaves it grey, and the full check has it otherwise
+  const step = `${PROJECT_OF}/branch/work/onesecond`; let first = null; let id = null; on = { then: null, list: null, second: null, full: (l) => { const e = l.find((k) => k.id === step); if (e) e.outcome = 'changed by the push'; },
+    turn: (t, q) => { first ??= q.head; const ok = t.ok.filter((k) => k !== step); return { ...t, ok: q.head === first ? [...ok, step] : ok }; } };
+  const d = await open(z, cut, { hold: ['reads'], put: held ? {} : remade((o) => { assert.ok(o.new.keep.branchCommits['work/onesecond'], 'the setting'); delete o.new.keep.branchCommits['work/onesecond']; })(cut) }); await newest(d); id = checkedOf(rowsOf(d)).map((r) => r.id).find((k) => k.endsWith('/branch/work/onesecond')); assert.ok(id, 'the setting: the branch\'s step is checked');
+  push(z, 'And main', { 'src/main.txt': 'a\n' }, { at: NOW + 71000 }); d.hub.move(SD); for (let i = 0; i < 90 && !checkedOf(rowsOf(d)).some((r) => /And main/.test(r.says)); i += 1) await d.pass(1000); assert.ok(!checkedOf(rowsOf(d)).some((r) => r.id === id), 'the setting: that step is grey again'); d.go();
+  await whole(d); await settle(d); await settle(d); assert.ok(on.second, 'the setting: no second reading'); const l = log(d).at(-1); assert.ok(!l.put_right && !l.put_right_open, JSON.stringify(l)); assert.doesNotMatch(d.text(), /put right/); close();
 });
 test('a push takes away the record a rightly confirmed step stands on: the step goes, and nothing is said', { timeout: 300000 }, async () => {
   const r = await run({ files: { [FILE]: null } }); assert.ok(otherwise(r).length, 'the setting: the push changed no confirmed step'); await settle(r.d); assert.ok(on.second, 'the setting: no second reading'); assert.doesNotMatch(r.d.text(), /put right/); const l = log(r.d).at(-1); assert.ok(!l.put_right && !l.put_right_open, JSON.stringify(l));

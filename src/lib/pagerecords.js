@@ -238,7 +238,13 @@ export function formThen(repo, pr, then, prior, now) {
     // as the list has them while the branch stands where it stood: the page's own reading holds only its head
     const its = then.branches[b.name] && then.branches[b.name].head === b.commit.sha ? then.branches[b.name].commits.filter((c) => !had.has(c.sha)) : null;
     if (!own && !pages.length && !its) return null;
-    const l = !pages.length && its ? its : pages.length ? pages.sort(([x], [y]) => (x.page || 1) - (y.page || 1)).flatMap(([, a]) => a.commits || []).filter((c) => !had.has(c.sha)) : [...own].map((x) => by.get(x) || others.get(x)).sort((x, y) => at(x) - at(y));
+    let l = its;
+    if (!l && pages.length) l = pages.sort(([x], [y]) => (x.page || 1) - (y.page || 1)).flatMap(([, a]) => a.commits || []).filter((c) => !had.has(c.sha));
+    if (!l) {
+      // in the order the reading has them in now, where it has them all, for their times alone may give another
+      const now_ = (base.branch_commits[b.name] || []).filter((c) => own.has(c.sha));
+      l = now_.length === own.size ? now_ : [...own].map((x) => by.get(x) || others.get(x)).sort((x, y) => at(x) - at(y));
+    }
     branch_commits[b.name] = l.length ? l : [b.commit];
   }
   const { record_facts: _, ...rest } = base;

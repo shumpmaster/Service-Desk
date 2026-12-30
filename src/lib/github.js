@@ -872,19 +872,25 @@ async function pageItem(it, { get, post, u, project, optionalFail }) {
   // a missing card's reads are the desk's own (S-023 AC3); every other item is the page's
   const opt = { forWhom: (it.k === 'fileAt' && /^status\//.test(it.path)) || (it.k === 'history' && /^status\//.test(it.path)) ? 'desk' : 'page' };
   if (it.k === 'branches') {
+    // TRIAL: up to four pages in one answer, one after the other here, where GitHub is near
+    const list = []; let { after } = it;
+    for (let n = 0; n < 4; n += 1) {
     const [owner, name] = String(project.repo).split('/');
-    const res = await post(GRAPHQL_URL, { query: BRANCHES_QUERY, variables: { owner, name, after: it.after } }, 'page');
+    const res = await post(GRAPHQL_URL, { query: BRANCHES_QUERY, variables: { owner, name, after } }, 'page');
     if (!res || !res.ok) return failed(res);
     const v = await json(res);
     const refs = v && v.data && v.data.repository && v.data.repository.refs;
     if (!refs || !Array.isArray(refs.nodes)) return { ok: false, status: res.status };
-    return { ok: true, next: refs.pageInfo && refs.pageInfo.hasNextPage ? refs.pageInfo.endCursor : null,
-      list: refs.nodes.filter((b) => b && typeof b.name === 'string').map((b) => {
+    after = refs.pageInfo && refs.pageInfo.hasNextPage ? refs.pageInfo.endCursor : null;
+    list.push(...refs.nodes.filter((b) => b && typeof b.name === 'string').map((b) => {
         const t = b.target && typeof b.target.oid === 'string' ? b.target : null;
         return { name: b.name, commit: t ? { sha: t.oid, parents: ((t.parents && t.parents.nodes) || []).filter((x) => x && x.oid).map((x) => ({ sha: x.oid })),
           commit: { message: typeof t.message === 'string' ? t.message : '', author: { name: (t.author && t.author.name) || null, date: (t.author && t.author.date) || null },
             committer: { date: t.committedDate || null } } } : null };
-      }) };
+      }));
+    if (!after) break;
+    }
+    return { ok: true, next: after, list };
   }
   if (it.k === 'blob' || it.k === 'ledgerAt' || it.k === 'fileAt') {
     const url = it.k === 'blob' ? u.blob(it.sha) : `${u.contents(it.k === 'fileAt' ? it.path : LEDGER_PATH)}?ref=${it.ref}`;

@@ -149,13 +149,13 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
       if (p in held.frozen && !diff.has(p)) frozen[p] = held.frozen[p];
     }
     // the first commit on main's line whose text says frozen (scheduler.js factNeeds): the job's for a spec here; else, of those changed or added
-    // since, the versions main got are read, oldest first. Of an old spec the job's word isn't here, unless the list has its step: its newer commits are then `unsaid`
-    const unsaid = new Set(); const frozenIn = new Set(events.map((e) => (/\/other\/(specs\/.+)@[0-9a-f]{40}#:120$/.exec(e.id) || [])[1]).filter(Boolean));
+    // since, the versions main got are read, oldest first. Of an old spec the job's word isn't here: its newer commits are then `unsaid`, and stay grey
+    const unsaid = new Set();
     for (const [p, h] of history1) {
       if (p in held.frozen) { frozen[p] = held.frozen[p]; continue; }
       if (statusWord(files[p] || '') !== 'frozen' || tests.forget === 'freeze') continue;
       const lines = [...new Map((h || []).filter((s) => over.has(s)).map((s) => [over.get(s).m, over.get(s).n]))].sort((a, b) => a[1] - b[1]).map(([m]) => m);
-      if (!(p in held.files) && (diff.get(p) !== 'A' || (h || []).some((s) => !over.has(s)))) { if (!frozenIn.has(p)) for (const s of [...(h || []), ...lines]) unsaid.add(s); continue; }
+      if (!(p in held.files) && (diff.get(p) !== 'A' || (h || []).some((s) => !over.has(s)))) { for (const s of [...(h || []), ...lines]) unsaid.add(s); continue; }
       for (const [i, m] of lines.entries()) { const t = i === lines.length - 1 ? { text: files[p] } : then(p, m); if (!t) break; if (statusWord(t.text) === 'frozen') { frozen[p] = m; break; } }
     }
     if (want.length) return null;

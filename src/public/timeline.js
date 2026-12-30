@@ -20,7 +20,7 @@ import { readTimeline } from './lib/eventreader.js';
 import { newestTurn } from './lib/newest.js';
 import { putRight, withNewer } from './lib/drawn.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
-import { leftKey, leftUnread, pageForm, pullsOf, sessionFiles } from './lib/pagerecords.js';
+import { formThen, leftKey, leftUnread, pageForm, pullsOf, sameThen, sessionFiles } from './lib/pagerecords.js';
 import { parseWorkflowRuns } from './lib/records.js';
 import { carriersOf } from './lib/pullcommits.js';
 import { endedInList, sessionState } from './lib/sessionevents.js';
@@ -397,6 +397,7 @@ function pageBuilder() {
   start();
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', wait);
   builder = {
+    get busy() { return jobs.size > 0; },
     build(of, input, done) {
       const j = { id: ++seq, input, done };
       jobs.set(of, j);
@@ -533,6 +534,72 @@ function readPage(desk, repo, pr, snap, nowMs) {
   const value = { events: r.events, ...sessionsOf(sessionsRead, r.sessions), levels, offMain, plans };
   keep(value);
   return { value, building: false };
+}
+
+const THEN_MS = 60_000; // a second reading that takes longer is given up: what it was to say stays open
+/**
+ * S-038: a list built again as it stood at an earlier moment, for its content alone: { events, sessions, levels, offMain }, or null
+ * where it can't be had. It waits while any list is being built, and has a worker of its own, which ends with it: it holds up no
+ * list and takes the place of none. Without workers it is built here, as the lists are.
+ */
+function builtThen(input) {
+  return new Promise((done) => {
+    if (typeof window === 'undefined' || typeof Worker === 'undefined') {
+      setTimeout(() => { try { const levels = []; const offMain = []; const r = readTimeline(input, { levels, offMain }); done({ events: r.events, sessions: r.sessions, levels, offMain }); } catch { done(null); } }, 0);
+      return;
+    }
+    const go = () => {
+      const lists = pageBuilder();
+      if (lists && lists.busy) { setTimeout(go, 500); return; }
+      let w = null; let timer = null;
+      const end = (d) => { clearTimeout(timer); try { w.terminate(); } catch { /* gone */ } done(d); };
+      try {
+        w = new Worker(new URL('./tl-build.js', import.meta.url), { type: 'module' });
+        timer = setTimeout(() => end(null), THEN_MS);
+        w.onmessage = (e) => { const d = e.data || {}; if (d.id === 1) end(d.ok ? d : null); };
+        w.onerror = w.onmessageerror = () => end(null);
+        w.postMessage({ id: 1, input });
+      } catch { end(null); }
+    };
+    go();
+  });
+}
+/** A list's value at a later moment: the states time alone changes (`turns`, ready.js eventsAt) as they are then. */
+const laterValue = (value, turns, nowMs) => ({ ...value, events: eventsAt(value.events, turns, nowMs) });
+/**
+ * S-038 AC4: the full check has confirmed steps otherwise, and something newer was read since they were confirmed: `open`, [{ e (what
+ * was drawn at the last check that confirmed them), ids }]. Only the whole reading of what was known at that check says which were
+ * wrong and which the newer thing changed. The steps stand right already; the line and the log follow. Where it can't be made out
+ * they stay open in the log.
+ */
+function tellApart(desk, repo, pr, mark, open) {
+  const all = open.map(({ e, ids }) => ({ e, ids, knew: e.early.knew })); // now: the desk lets go of the last one's once this draw is told
+  setTimeout(async () => { // in a task of its own, after the draw
+    for (const { e, ids, knew } of all) {
+      let right = null;
+      try {
+        const form = knew && formThen(repo, pr, { ...knew, files: e.early.files }, e.from);
+        const d = form && await builtThen({ now: isoOf(knew.now), projects: [form] });
+        if (d) {
+          const plans = Object.fromEntries(Object.entries(form.files).filter(([p]) => /^docs\/projects\/[^/]+\.md$/.test(p)));
+          const then = laterValue({ events: d.events, levels: d.levels, offMain: d.offMain, ...sessionsOf(true, d.sessions), plans }, e.turns, e.at);
+          right = putRight(new Set(ids), laterValue(e.value, e.turns, e.at), then, [e.early.commit], knew.head);
+        }
+      } catch (err) { if (typeof console !== 'undefined') console.error('timeline: a confirmed step', err); }
+      const at = earlyOf(desk).get(repo);
+      if (!at || at.mark !== mark) return;
+      if (!right) continue;
+      earlyOf(desk).set(repo, { ...at, right: at.right + right.length });
+      pr.toldApart(ids, right);
+      if (right.length && typeof desk.redraw === 'function') desk.redraw();
+    }
+  }, 0);
+}
+/** The steps a check that was drawn (`e0`) confirmed and the next one (`early`) doesn't: each keeps the last that confirmed it, so that none is forgotten: id -> what was drawn. */
+function heldFrom(e0, early) {
+  const held = new Map(e0 && e0.held); if (e0 && e0.shown) for (const id of e0.early.ok) held.set(id, e0);
+  for (const id of early.ok) held.delete(id);
+  return held;
 }
 
 const carriedCache = new WeakMap();
@@ -702,7 +769,11 @@ export function deskWorld(built, desk, nowMs) {
       const drawnEarly = desk && typeof desk === 'object' ? earlyOf(desk) : new Map();
       const e0 = drawnEarly.get(repo);
       if (early) {
-        if (!e0 || e0.early !== early || e0.from !== v) drawnEarly.set(repo, { gen: pr.gen || 0, early, from: v, value: v.facts ? v : withNewer(v, early.newer) });
+        const mine = e0 && e0.early && e0.early.commit === early.commit ? e0 : null; // the head of a list, and then the list, are one set
+        // a check already overtaken as it ends is drawn only where none was before it: nothing of it was ever shown checked
+        if (!mine || (mine.early === early ? mine.from !== v : !pr.earlyUnread || !mine.shown)) drawnEarly.set(repo, { gen: pr.gen || 0, early, from: v, value: v.facts ? v : withNewer(v, early.newer), at: nowMs, turns: [...((pr.built && pr.built.turns) || []), ...(early.turns || [])],
+          held: mine && mine.early === early ? mine.held : heldFrom(mine, early), shown: Boolean(mine && mine.early === early && mine.shown) });
+        if (!pr.earlyUnread) drawnEarly.get(repo).shown = true;
         v = drawnEarly.get(repo).value;
         // something newer is known and not read: its rows stay where they are, all of them grey
         if (!pr.earlyUnread) pages[repo].early = { ok: early.ok, from: early.from };
@@ -738,15 +809,22 @@ export function deskWorld(built, desk, nowMs) {
       if (whole) { last.set(repo, { gen: pr.gen || 0, files: pages[repo].files, waiting: [] }); wholeNow.push(repo); }
       const was = last.get(repo);
       pages[repo].lastWhole = v && was && was.gen === (pr.gen || 0) ? was : null;
-      // what the full check has otherwise is put right in the draw that ends the grey, and said (S-038 AC4); not where main moved
-      // on since, for then what is new may be the reason
-      let right = null;
-      if (whole && e0 && e0.gen === (pr.gen || 0) && e0.early) {
-        right = e0.early.head === pr.head ? putRight(e0.early.ok, e0.value, v, [e0.early.commit], pr.head) : [];
-        drawnEarly.set(repo, { gen: e0.gen, right: right.length });
+      // what the full check has otherwise is put right in the draw that ends the grey, and said (S-038 AC4): at once where nothing newer
+      // was read since it was last confirmed on the screen, else once it is known that this isn't the reason (tellApart)
+      let right = null; const open = [];
+      if (whole && e0 && e0.early && e0.early.commit === pr.setCommit) {
+        const by = new Map(e0.shown ? [[e0, e0.early.ok]] : []); right = [];
+        for (const [id, e] of e0.held) { if (!by.has(e)) by.set(e, new Set()); by.get(e).add(id); }
+        for (const [e, ok] of by) {
+          const ids = putRight(ok, laterValue(e.value, e.turns, nowMs), v, [e.early.commit, e.early.head], pr.head);
+          if (!ids.length) continue;
+          if (e.early.knew && sameThen(pr, snap, e.early.knew)) right.push(...ids); else open.push({ e, ids });
+        }
+        const mark = {}; drawnEarly.set(repo, { gen: pr.gen || 0, right: right.length, mark });
+        if (open.length) tellApart(desk, repo, pr, mark, open);
       }
       pages[repo].putRight = whole && (drawnEarly.get(repo) || {}).gen === (pr.gen || 0) ? drawnEarly.get(repo).right || 0 : 0;
-      if (v && typeof pr.drew === 'function') pr.drew(whole, right);
+      if (v && typeof pr.drew === 'function') pr.drew(whole, right, open.flatMap((x) => x.ids));
       // S-036 AC5: the checks and deploys, once the grey has gone here, and on through each later read; never on a grey list
       const small = pages[repo].small = smallOf(desk, name, pages[repo].openHeads);
       if (v && !v.facts && (!pages[repo].asOf || pages[repo].early) && (pages[repo].early || sure || pages[repo].lastWhole || failing)) pages[repo].checks = small;

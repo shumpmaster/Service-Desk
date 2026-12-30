@@ -1532,6 +1532,8 @@ export function createDesk(opts) {
     for (const [p, x] of st.tree) if (recordKind(p, 'v3') === 'cos-session' && then[p] !== x.sha) { const r = records.get(p); out[p] = r && Array.isArray(r.written) ? `${r.written.join('\n')}\n` : null; }
     return out;
   }
+  /** The session files as the desk holds them, by path: those read. */
+  const sessionsRead = (st) => new Map([...recordsFor(st)].filter(([p, r]) => recordKind(p, 'v3') === 'cos-session' && r && Array.isArray(r.lines)));
   /** What a turn is made of, in one short word: while none of it changed, the last turn stands. */
   function earlyOf(st, o, sessions) {
     const p = st.pullsNew;
@@ -1563,7 +1565,8 @@ export function createDesk(opts) {
     const pairs = [...st.tree].map(([p, x]) => [p, x.sha]);
     // what this turn was told of main, the branches and the pull requests: once any of it has moved, its steps are grey again (earlyUnread)
     const p_ = st.pullsNew && st.pullsNew.head === head ? st.pullsNew.v.pulls.map(timelinePull) : [];
-    const knew = { head, all: o.all.slice(), pulls: p_, pages: st.pullRaws || [] };
+    // and all the rest it knew, held (nothing is copied) till the full check: should that have one of its steps otherwise, only this says whether it was wrong (pagerecords.js formThen)
+    const knew = { head, all: o.all.slice(), pulls: p_, pages: st.pullRaws || [], tree: st.tree, now: clock.now(), sessions: sessionsRead(st) };
     e.busy = e.box.turn({ head, tree: e.tree === st.tree ? null : pairs, whole: pairs, answers, pulls: changedPulls(st, e.made), sessions, now: clock.now(), pages: st.pullRaws || [] });
     e.tree = st.tree;
     let r;
@@ -1679,14 +1682,22 @@ export function createDesk(opts) {
   }
 
   /** The page has drawn a project's list (`sure`: confirmed): AC9's line in the device's log, one for a first open. */
-  function drew(st, sure, right = null) {
+  function drew(st, sure, right = null, open = null) {
     if (!sure && earlySaid(st)) { st.early.drawn = true; if (st.log) st.log.early = true; }
-    if (right && st.log) st.log.right = right;
+    if (right && st.log) Object.assign(st.log, { right, open });
+    if (sure && st.early && st.early.said) delete st.early.said.knew; // the page holds it as long as it needs it
     if (sure) {
       st.filled = true;
       if (st.page.set && st.sureOf !== st.page.set.commit) { st.sureOf = st.page.set.commit; st.page.set.sure = true; st.ownRead = null; }
     }
     if (st.log) painted(() => logDrawn(st, st.log, sure));
+  }
+  /** Of the confirmed steps the full check had otherwise, `log.open`, these `ids` are told apart: `right` had been wrong. The log's line says so. */
+  function toldApart(st, ids, right) {
+    const l = st.log;
+    if (!l || !l.open) return;
+    Object.assign(l, { right: [...(l.right || []), ...right], open: l.open.filter((id) => !ids.includes(id)) });
+    if (l.sure != null) writeLog(st, l);
   }
   function logDrawn(st, l, sure) {
     if (!l || !st.pageWanted || (l.sure != null) || (l.rows != null && !sure)) return;
@@ -1698,7 +1709,7 @@ export function createDesk(opts) {
   function writeLog(st, l) {
     const was = l.at;
     l.at = l.at || new Date(clock.now()).toISOString();
-    const line = { at: l.at, event: 'list', project: st.project.repo, rows_ms: l.rows, confirmed_ms: l.sure, set: l.set, refused: setAsk(st).refused ? st.ask.z.refused.map((x) => x.commit) : [], ...(l.sure != null && l.none ? { none_early: l.none } : {}), ...(l.sure != null && l.right && l.right.length ? { put_right: l.right } : {}) };
+    const line = { at: l.at, event: 'list', project: st.project.repo, rows_ms: l.rows, confirmed_ms: l.sure, set: l.set, refused: setAsk(st).refused ? st.ask.z.refused.map((x) => x.commit) : [], ...(l.sure != null && l.none ? { none_early: l.none } : {}), ...(l.sure != null && l.right && l.right.length ? { put_right: l.right } : {}), ...(l.sure != null && l.open && l.open.length ? { put_right_open: l.open } : {}) };
     try {
       const kept = opts.logStore ? opts.logStore.getJSON(LOG_KEY, []) : [];
       const lines = (Array.isArray(kept) ? kept : []).filter((x) => !(was && x && x.at === was && x.event === 'list' && x.project === line.project));
@@ -1979,7 +1990,9 @@ export function createDesk(opts) {
       // the connection stands; and the drawing's word that the list is on the screen (AC9's line in the log)
       setSessions: (reader.set && reader.set.sessions) || null,
       gen: st.gen || 0, asOf: (first || (reader.set && !sure)) && drawable ? { at: reader.set && reader.set.sure ? reader.keptAt : Date.parse((first || reader.set).at), cant: stopState() === 'cant' } : null, sure,
-      readsAll: (setAsk(st).fallback === true && !head) || (st.project.model === 'none' && !holdsList(st)), net: netState(), drew: (sure, right) => drew(st, sure, right),
+      readsAll: (setAsk(st).fallback === true && !head) || (st.project.model === 'none' && !holdsList(st)), net: netState(), drew: (sure, right, open) => drew(st, sure, right, open),
+      // S-038: what a second reading of what was known at a confirmation needs of this read (pagerecords.js formThen), and its outcome
+      textOf: (sha) => reader.state.texts.get(sha), blobs: reader.state.files, past: reader.state.past, setPulls: st.setPulls || null, setCommit: reader.set ? reader.set.commit : null, toldApart: (ids, right) => toldApart(st, ids, right),
       // S-038: the newest steps of a cut set that are checked while the rest is not: { ok, newer, from }
       early: sure ? null : earlySaid(st), earlyUnread: !sure && earlyUnread(st), halves: Boolean(st.early),
       more: false };
@@ -3870,6 +3883,8 @@ export function createPageReader({ classOf, now }) {
     // tree), sure (confirmed once on this device) }), kept as long as the read holds anything of it; why it is refused;
     // whether GitHub has once answered that the head it gave is behind the read; and what today's reading had read before
     set: null, refused: null, behind: false, before: new Map(),
+    // S-038: until that set is confirmed, what is let go of a record that left main or changed: `${path} ${blob}` -> { sha, changes }
+    past: new Map(),
     // whether the kept read, when last whole, had given up on a file
     short: false,
     // S-036, from a set and brought up to date here; each null in a read of this device's own:
@@ -4013,6 +4028,7 @@ export function createPageReader({ classOf, now }) {
     }
     // a file that leaves the tree drops its held history too: added back, it holds none until its history is read again
     // (no event rather than a guess, AC1)
+    if (s.set && !s.set.sure) for (const [p, b] of s.files) if (next.get(p) !== b) s.past.set(`${p} ${b}`, { sha: (s.adding.get(p) || {}).sha || null, changes: s.changes.get(p) || null });
     for (const p of [...s.files.keys()]) {
       if (next.has(p)) continue;
       s.files.delete(p); s.adding.delete(p); s.histLast.delete(p); s.pushed.delete(p);

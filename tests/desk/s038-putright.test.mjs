@@ -1,0 +1,70 @@
+// S-038 AC4: a confirmed step the full check has otherwise was wrong only if the full check of what was known at its last confirmation
+// has it otherwise too; a step a push changed since is no fault. On the Check author's stand-ins (tests/acceptance/S-038/s038-desk.mjs).
+// The page makes its worker once, so one stand-in for it serves every test here; `on` says what it does.
+import { after, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { copy, NOW, onBranch, push, story, verdict } from '../acceptance/S-038/s038-story.mjs';
+import { checkedOf, close, isCut, newest, open, rowsOf, SD, setOf, whole } from '../acceptance/S-038/s038-desk.mjs';
+import { newestTurn } from '../../src/lib/newest.js';
+import { readTimeline } from '../../src/lib/eventreader.js';
+
+// the device's log's "list" lines, as tests/acceptance/S-038/s038-early.test.mjs finds them
+const log = (d) => { const out = new Map(); const walk = (x) => { if (typeof x === 'string') { if (/"event"/.test(x)) for (const l of [x, ...x.split('\n')]) { try { walk(JSON.parse(l)); } catch { /* not one */ } } return; } if (x instanceof Map) { for (const y of x.values()) walk(y); return; } if (x && typeof x === 'object' && !ArrayBuffer.isView(x)) { if (x.event === 'list' && x.at) out.set(JSON.stringify(x), x); else for (const y of Object.values(x)) walk(y); } }; walk(d.store.m); walk(d.base.dbs || new Map()); return [...out.values()]; };
+const LINE = (n) => new RegExp(`\\b${n} step${n === 1 ? ' was' : 's were'} put right after the full check\\.`); const FILE = 'reviews/S-105/new.md';
+const gate = () => { let free; const until = new Promise((k) => { free = k; }); return { until, free }; };
+const s = story(); const set = isCut(await setOf(s)); const x = copy(s); push(x, 'A newer piece of work', { 'src/new.txt': 'a\n', [FILE]: verdict('PASS', 'S-105') });
+let on = {}; const sets = new Map();
+globalThis.Worker = class { constructor() { this.again = /builtThen/.test(new Error().stack); setTimeout(() => this.onmessage && this.onmessage({ data: { ready: true } }), 1); }
+  postMessage({ id, input }) { const say = (r, until) => { const go = () => this.onmessage && this.onmessage({ data: { id, ok: true, ...r } }); if (until) until.then(go); else setTimeout(go, 1); };
+    if (input.newest) { let turn = newestTurn(sets, input.newest); if (turn.ok && on.turn) turn = on.turn(structuredClone(turn), input.newest); say({ turn }); return; }
+    const levels = []; const offMain = []; const r = readTimeline(input, { levels, offMain }); const { again } = this; if (again) on.second = input; say({ events: r.events, sessions: r.sessions, levels, offMain }, again ? on.then : on.list); }
+  terminate() { this.onmessage = null; } };
+after(() => { close(); delete globalThis.Worker; });
+/** The page with its newest steps checked, a push (or `move`) read after that, and the grey then gone: { d, was (the checked rows), is, l (the log's line) }. */
+async function run({ turn = null, then = null, files = null, move = null, seen = false } = {}) {
+  const y = copy(x); const list = gate(); on = { turn, then, list: null, second: null }; const d = await open(y, set, { hold: ['reads'] }); await newest(d); let was = checkedOf(rowsOf(d));
+  const news = async () => { if (files) push(y, 'What came meanwhile', files, { at: NOW + 70000 }); if (move) move(d, y); d.hub.move(SD); const polls = () => d.calls.filter((c) => c.path === '/api/poll' && c.body.project === SD).length; const n = polls(); for (let i = 0; i < 90 && polls() === n; i += 1) await d.pass(1000); await d.pass(1000); };
+  if (seen) { await news(); await newest(d, { most: 90000 }); was = checkedOf(rowsOf(d)); } // the newer thing is read, and the steps confirmed again
+  on.list = list.until; d.go(); await d.pass(3000); if (!seen && (files || move)) await news(); list.free(); on.list = null; // else it comes while the full list is being built
+  const is = await whole(d); await d.pass(5000); return { d, was, is, l: log(d).at(-1) };
+}
+const otherwise = (r) => r.was.filter((a) => { const b = r.is.get(a.id); return !b || b.says !== a.says; }).map((a) => a.id);
+/** The worker's word with one confirmed newer step told wrongly. */
+const wrong = (pick) => (t) => { const e = t.newer.map((n) => n.e).find(pick); if (e) { e.title = `${e.title}, told wrongly`; bad = e.id; } return t; }; let bad = null;
+const NEWS = { [FILE]: verdict('FAIL', 'S-105') };
+const settle = async (d) => { for (let i = 0; i < 40; i += 1) await d.pass(500); };
+
+test('a push changes a step that was confirmed rightly: it changes, and nothing is said', { timeout: 300000 }, async () => {
+  const r = await run({ files: NEWS }); assert.ok(otherwise(r).length, 'the setting: the push changed no confirmed step'); await settle(r.d); assert.ok(on.second, 'the setting: no second reading'); assert.doesNotMatch(r.d.text(), /put right/); const l = log(r.d).at(-1); assert.ok(!l.put_right && !l.put_right_open, JSON.stringify(l));
+});
+test('a push touches one step, and another was confirmed wrongly: the line and the log follow, for that one alone', { timeout: 300000 }, async () => {
+  const r = await run({ files: NEWS, turn: wrong((e) => e.kind === 'commit' && /newer piece/.test(e.title)) }); assert.ok(bad, 'the setting'); await settle(r.d); assert.ok(on.second, 'the setting: no second reading'); assert.ok(!/told wrongly/.test(r.is.get(bad).says), 'it stands right once the grey is gone'); await settle(r.d); assert.match(r.d.text(), LINE(1)); assert.deepEqual(log(r.d).at(-1).put_right, [bad]); assert.ok(!log(r.d).at(-1).put_right_open);
+});
+test('a push touches the very step that was confirmed wrongly: it is counted all the same', { timeout: 300000 }, async () => {
+  const r = await run({ files: NEWS, turn: wrong((e) => e.kind !== 'commit' && String(e.source).includes(FILE)) }); assert.ok(bad, 'the setting: no step of that record'); await settle(r.d); assert.ok(on.second, 'the setting: no second reading'); assert.match(r.d.text(), LINE(1)); assert.deepEqual(log(r.d).at(-1).put_right, [bad]);
+});
+test('nothing newer read since: the line, the log and the count come in the draw that ends the grey', { timeout: 300000 }, async () => {
+  const r = await run({ turn: wrong((e) => e.kind === 'commit') }); assert.equal(on.second, null, 'no second reading'); assert.match(r.d.text(), LINE(1)); assert.deepEqual(r.l.put_right, [bad]); assert.ok(!r.l.put_right_open);
+});
+test('the page reads a push and goes on showing the step it changed as checked, its old words and all: that is wrong, and is said', { timeout: 300000 }, async () => {
+  // a note is missing: the step of FILE is told as it was before the push, by the turn that has read the push
+  let old = null; const r = await run({ files: NEWS, seen: true, turn: (t) => { const i = t.newer.findIndex((n) => n.e.kind !== 'commit' && String(n.e.source).includes(FILE)); if (i < 0) return t; if (!old) old = structuredClone(t.newer[i]); else t.newer[i] = structuredClone(old); return t; } });
+  assert.ok(old, 'the setting'); await settle(r.d); assert.equal(on.second, null, 'nothing newer was read since: no second reading'); assert.match(r.d.text(), LINE(1)); assert.deepEqual(log(r.d).at(-1).put_right, [old.e.id]);
+});
+test('the second reading never ends: the step stays open in the log, and no line says it was wrong', { timeout: 300000 }, async () => {
+  const r = await run({ files: NEWS, turn: wrong((e) => e.kind === 'commit' && /newer piece/.test(e.title)), then: new Promise(() => {}) }); await settle(r.d); assert.ok(on.second); assert.doesNotMatch(r.d.text(), /put right/); const l = log(r.d).at(-1); assert.ok(!l.put_right); assert.ok(l.put_right_open.includes(bad), JSON.stringify(l));
+});
+test('main stands still and a branch moves under a step confirmed rightly: nothing is said', { timeout: 300000 }, async () => {
+  const r = await run({ move: (d, y) => { onBranch(y, 'work/oldopen', 'More on the open branch', { 'src/oldopen.txt': 'b\n' }, { at: NOW + 70000 }); } }); await settle(r.d); assert.doesNotMatch(r.d.text(), /put right/); assert.ok(!log(r.d).at(-1).put_right);
+});
+test('a push takes away the record a rightly confirmed step stands on: the step goes, and nothing is said', { timeout: 300000 }, async () => {
+  const r = await run({ files: { [FILE]: null } }); assert.ok(otherwise(r).length, 'the setting: the push changed no confirmed step'); await settle(r.d); assert.ok(on.second, 'the setting: no second reading'); assert.doesNotMatch(r.d.text(), /put right/); const l = log(r.d).at(-1); assert.ok(!l.put_right && !l.put_right_open, JSON.stringify(l));
+});
+test('main stands still and the open pull requests\' titles change: the steps say so, and nothing is said of them', { timeout: 300000 }, async () => {
+  const r = await run({ move: (d) => { for (const p of d.hub.p[SD].pulls) Object.assign(p, { title: `${p.title}, and more`, updated_at: new Date(NOW + 70000).toISOString() }); } }); assert.ok(otherwise(r).length, 'the setting: no confirmed step of theirs changed'); await settle(r.d); assert.doesNotMatch(r.d.text(), /put right/); const l = log(r.d).at(-1); assert.ok(!l.put_right && !l.put_right_open, JSON.stringify(l));
+});
+test('a step confirmed wrongly, then touched by a push and left grey by the next check: it is counted all the same', { timeout: 300000 }, async () => {
+  // the first check tells it wrongly; those that have read the push leave it out, as its record has changed
+  let first = null; bad = null; const r = await run({ files: NEWS, seen: true, turn: (t, q) => { first ??= q.head; if (q.head === first) return wrong((e) => e.kind !== 'commit' && String(e.source).includes(FILE))(t); return { ...t, ok: t.ok.filter((id) => id !== bad), newer: t.newer.filter((n) => n.e.id !== bad) }; } });
+  assert.ok(bad, 'the setting: no step of that record'); assert.ok(!r.was.some((a) => a.id === bad), 'the setting: the later check confirmed it'); await settle(r.d); const l = log(r.d).at(-1); assert.deepEqual([...(l.put_right || []), ...(l.put_right_open || [])], [bad], JSON.stringify(l)); if (l.put_right) assert.match(r.d.text(), LINE(1));
+});

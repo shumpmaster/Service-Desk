@@ -23,6 +23,12 @@ For S-027 AC9 (specs/S-027.md). The rest of the timeline's notes (S-020 AC45) co
 
 **How long the grey lasts.** On a normal signal it should go within about 20 seconds. The desk makes at most 12 calls a minute while a page fills, and the pull requests' pages ride in the same calls as the check of main and its branches. If those calls run out, the rest goes about a minute later, as calls come free. On a very slow connection it takes as long as the files take to arrive: up to 4 minutes for Service-Desk at 0.4 Mbit/s. The desk gives a download up, and asks again, only once 30 seconds have passed with nothing of it arriving; time with the page hidden doesn't count. On an ordinary connection, grey for about two minutes, with no line saying why, is a fault: tell your Chief of Staff. The one exception is a project where very much waits on you, since that is read first: with 200 questions waiting in a trial, the grey lasted about two minutes.
 
+**What counts as put right** (S-038 AC4, read so by the Definer and the Critic). A step was wrong if the full check, given only what the page had read when it last showed the step as checked, has it otherwise.
+- **Nothing newer read since** (main, branches, pull requests, sessions): the line, the log and the count come in the draw that ends the grey.
+- **Something newer read:** the step is right in that draw. The checked steps turn grey as soon as the page knows of it, and each keeps the last check that confirmed it. The page then builds the list once more, off its own thread, from what it knew at that check and by that check's clock. If the step was wrong, the line follows; if a push changed it, nothing is said.
+- **It can't be told,** because something known then is gone, that second list fails, or the page is closed first: the log keeps the step under `put_right_open`, and the weekly report counts it apart, never as 0.
+- **A lookup nobody noted** isn't looked for here. The tests that build each step from its own notes, the trial's cases and the job's check of each set do that.
+
 **Why the newest steps sometimes stay grey to the end** (S-038). Every step waits for the full check, as before S-038, when the phone can't be sure of any. The device's log gives the cause. The ones to expect:
 - a record over 800 KB is new or changed;
 - something newer reverts a commit that is older than the two weeks;

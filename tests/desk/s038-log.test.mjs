@@ -2,6 +2,10 @@
 // refused and the project read in full; and says nothing of it where no set was cut. On the Check author's stand-ins (s038-desk.mjs).
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { linesOfLogs } from '../../src/tools/ready-weekly.mjs';
 import { copy, push, story } from '../acceptance/S-038/s038-story.mjs';
 import { close, isCut, newest, open, pullsOf, setOf } from '../acceptance/S-038/s038-desk.mjs';
 import { make, remade } from '../acceptance/S-038/s038-set.mjs';
@@ -30,4 +34,13 @@ test('steps were confirmed early, and then the older records are refused: it is 
 test('a refused list that was not cut is no such opening', { timeout: 300000 }, async () => {
   const whole = await make(s.r, { pulls: pullsOf(s) }); assert.ok(!whole.cut, 'the setting'); const l = await lineOf(whole, { put: remade((o) => { o.reads.keep.files = 'x'; })(whole) });
   assert.equal(l.refused.length, 1, 'the setting: it was refused'); assert.ok(!('none_early' in l), l.none_early);
+});
+test('the weekly report counts the steps still to be told apart on a line of their own, never among those put right', () => {
+  const dir = mkdtempSync(join(tmpdir(), 's038-logs-')); const line = (more) => JSON.stringify({ at: '2026-12-21T09:00:00.000Z', event: 'list', project: 'o/r', rows_ms: 5, confirmed_ms: 9, set: 'a'.repeat(40), refused: [], ...more });
+  const said = (...l) => { writeFileSync(join(dir, 'iphone.jsonl'), l.map(line).join('\n')); return linesOfLogs(dir, 'o/r').slice(1); };
+  try {
+    assert.deepEqual(said({ put_right: ['a'] }), ['1 step was put right after the full check on the devices.']);
+    assert.deepEqual(said({ put_right: ['a'], put_right_open: ['b'] }), ['1 step was put right after the full check on the devices.', '1 step was still to be told apart.']);
+    assert.deepEqual(said({ put_right_open: ['b'] }, { put_right_open: ['c', 'd'] }), ['0 steps were put right after the full check on the devices.', '3 steps were still to be told apart.']);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

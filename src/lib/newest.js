@@ -265,7 +265,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     }
     // a step folded into another goes with it
     if (!bare) for (let more = true; more;) { more = false; for (const id of ok) { const to = steps.get(id).e.rolls_into; if (to && !ok.has(to)) { ok.delete(id); more = true; } } }
-    return { ok, steps, all, untouched, any: X.any };
+    return { ok, steps, all, untouched, any: X.any, turns: last.turns };
   }
   function build(now, pages) {
     const { head, tree } = P; const records = recordsWith(repo, P.form, { tree, head, sessions: P.sessions, pulls: P.pulls, pages }); const names = nameable(tree);
@@ -286,7 +286,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
       memo.set(k, yes); return yes;
     };
     const texts = sumsOf(records.files, tree); const was = sumsOf(held.files, tree0); const sums = { text: texts.text, words: texts.words };
-    const { door, book } = makeDoor(records, { names, kept, older: (x) => older.has(x) && !P.commits.has(x), sums }); const steps = drawnThrough(door, now);
+    const { door, book } = makeDoor(records, { names, kept, older: (x) => older.has(x) && !P.commits.has(x), sums }); const turns = []; const steps = drawnThrough(door, now, turns);
     const verdict = (t) => { const w = verdictWords(t); return w && `vw ${sums.words(w)}`; };
     const X = newerThan(P, book, wholeAsks(book.has, book.head(), records.files, (n) => kept(`spr ${n}`)), { sameWords: (t) => `t ${was.text(t)}`, verdict });
     const fresh = closure(book.notes()); const seen = new Map();
@@ -294,7 +294,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     const named = partial ? new Set([...held.commits.map((c) => c.sha), ...ownShas(held), ...P.newShas]) : null; const loose = partial ? new Set([...X.keys].filter((k) => k.includes(' ') && !named.has(valueOf(k))).map(kindOf)) : null;
     const touched = (k) => { if (!seen.has(k)) seen.set(k, k === 'now' ? true : k === '*' ? X.any : valueOf(k)[0] === '?' ? loose.has(kindOf(k)) : X.keys.has(k) || (tests.forget !== 'former' && (J.answers.get(k) || []).some((r) => X.changed.has(r)))); return seen.get(k); };
     const first = (ks, d, is) => { for (const k of ks) if (!d.has(kindOf(k)) && is(k)) return k; return null; };
-    return { now, steps, book, X, touchedBy: (id, d) => first(J.full(id).keys, d, touched), missing: (id, d) => first(fresh(id).miss, d, () => true) };
+    return { now, steps, turns, book, X, touchedBy: (id, d) => first(J.full(id).keys, d, touched), missing: (id, d) => first(fresh(id).miss, d, () => true) };
   }
 
   return {
@@ -326,7 +326,8 @@ const listTime = (part, commit) => { const c = part.keep.commits.find((x) => x.s
  * part }, a set's first turn), answers ([[item, answer]], those come since), head, tree ([[path, sha]], where it changed),
  * pulls, sessions ({ path: text, or null while unread }, those changed since the set), now, pages }. Returns { lost } where it
  * holds no such set (a new worker: all is handed in again), { want } what to read next, { waits } for what the desk is reading
- * already, or { all } why nothing is confirmed, or { ok (ids), newer (drawn steps the list lacks), from }.
+ * already, or { all } why nothing is confirmed, or { ok (ids), newer (drawn steps the list lacks), from, turns (when time
+ * alone changes one of those, ready.js eventsAt) }.
  */
 export function newestTurn(held, q) {
   if (q.over) { held.delete(q.repo); return {}; }
@@ -341,5 +342,5 @@ export function newestTurn(held, q) {
   if (!s.m.ready) return { waits: true };
   const r = s.m.confirm(q.now, q.pages); const lists = new Set(s.m.listed);
   if (r.all || !r.ok.size) return { all: r.all || 'none of its newest steps could be built alone' };
-  return { ok: [...r.ok], newer: [...r.ok].filter((id) => !lists.has(id)).map((id) => r.steps.get(id)), from: s.m.from };
+  return { ok: [...r.ok], newer: [...r.ok].filter((id) => !lists.has(id)).map((id) => r.steps.get(id)), from: s.m.from, turns: r.turns.filter((t) => r.ok.has(t.id) && !lists.has(t.id)) };
 }

@@ -4,7 +4,8 @@
 import { bodyOfWords, openList, PULLS_MAX } from './pulls.js';
 import { lineMerges, mergesOf, pullsOfMerges } from './pullcommits.js';
 import { sessionFilesOf } from './sessionevents.js';
-import { openedFile } from './pagefiles.js';
+import { openedFile, pageFileClass, undatedPageFile } from './pagefiles.js';
+import { statusWord } from './recordevents.js';
 
 const SESSION_FILE = /^sessions\/chief-of-staff\/[^/]+\.jsonl$/;
 
@@ -168,3 +169,75 @@ export function sessionFiles(snap, files = null) {
 }
 /** The sessions a list drawn earlier holds of the files `unread`, as the event reader takes them: [{ path, line, session }]. */
 const heldSessions = (prior, unread) => { const held = sessionFilesOf(prior); return unread.map((path) => held.get(path)).filter(Boolean); };
+
+// ---------- what was known at a confirmation (S-038 AC4) ----------
+const LEDGER = 'docs/LEDGER.md';
+/** The pull requests then: the set's own, and over them those GitHub had otherwise by then. */
+const pullsThen = (pr, then) => { const by = new Map((pr.setPulls || []).map((x) => [x.number, x])); for (const x of then.pulls) by.set(x.number, x); return [...by.values()].sort((a, b) => b.number - a.number); };
+const snapThen = (pr, then) => ({ tree: then.tree, records: then.sessions, head: then.head, pullPages: then.pages, pulls: { list: null, all: pullsThen(pr, then), reach: 'whole', tooMany: false, left: [], current: true, unread: false } });
+/** The branches then: GitHub's list, over its pages. */
+const branchesThen = (then) => then.all.filter(([it, a]) => it.k === 'branches' && a.ok).flatMap(([, a]) => a.list || []).filter((b) => b && b.name && b.name !== 'main' && b.commit);
+/**
+ * Whether the page has read nothing newer since `then` (scheduler.js goEarly's `knew`): main stands where it stood, and so do the branches
+ * and the pull requests. The set's older records are no news. With main's head its files are the same, the session files among them.
+ */
+export function sameThen(pr, snap, then) {
+  if (then.head !== pr.head || !pr.setPulls) return false;
+  const now = pr.form(); const main = new Set(now.commits.map((c) => c.sha)); const heads = (l) => JSON.stringify(l.filter((b) => !main.has(b.commit.sha)).map((b) => [b.name, b.commit.sha]).sort());
+  const told = (s) => JSON.stringify([...pullsOf(s)].sort((a, b) => a.number - b.number).map((x) => Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))));
+  return heads(branchesThen(then)) === heads(now.branches) && told(snapThen(pr, then)) === told(snap);
+}
+/**
+ * The page's whole read as it would have stood `then`, as pageForm has it: every record, the old ones too, and of what is newer only
+ * what was known at that confirmation. Put together from what the page still holds; null where anything of it is gone, for
+ * then nothing may be said of it. `prior`: the list drawn then.
+ */
+export function formThen(repo, pr, then, prior) {
+  if (!pr.setPulls) return null;
+  const base = pr.form(); const { head, tree } = then; const by = new Map(base.commits.map((c) => [c.sha, c]));
+  const answers = then.all.filter(([, a]) => a && a.ok); const others = new Map();
+  for (const c of [...Object.values(base.branch_commits).flat(), ...answers.filter(([it]) => it.k === 'compare').flatMap(([, a]) => a.commits || [])]) if (c && !by.has(c.sha)) others.set(c.sha, c);
+  /** A commit and all before it, but for those in `stop`: null where one isn't here. */
+  const back = (from, stop = null) => { const seen = new Set(); const go = [from]; while (go.length) { const x = go.pop(); if (seen.has(x) || (stop && stop.has(x))) continue; const c = by.get(x) || others.get(x); if (!c) return null; seen.add(x); for (const p of c.parents || []) if (p) go.push(p.sha); } return seen; };
+  const had = back(head); const has = back(base.main); if (!had || !has || !has.has(head)) return null;
+  const newer = new Set([...has].filter((x) => !had.has(x)));
+  // each record main held then: its text, the commit that added it, and a spec's commits
+  const files = {}; const adds = new Map(); const changes = new Map(); const put = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
+  const added = new Map(); const changed = new Map(); for (const c of base.commits) { for (const p of c.adds || []) added.set(p, c.sha); for (const p of c.changes || []) put(changed, p, c.sha); }
+  /** The history of a record as it was asked for then: { sha (the commit that added it), changes }. */
+  const asked = (p) => { const l = answers.filter(([it]) => it.k === 'history' && it.path === p && it.sha === head); const end = l.find(([it, a]) => (it.page || 1) === (a.last || 1)); return end && end[1].oldest ? { sha: end[1].oldest.sha, changes: l.flatMap(([, a]) => a.shas || []) } : null; };
+  for (const [p, { sha }] of tree) {
+    const kind = pageFileClass(p); if (kind == null || p === LEDGER) continue;
+    const still = pr.blobs.get(p) === sha; if (still && !(p in base.files)) continue; // the full reading does without it too
+    const text = still ? base.files[p] : pr.textOf(sha) ?? then.files[p]; if (typeof text !== 'string') return null;
+    files[p] = text; if (undatedPageFile(p)) continue;
+    const now = added.has(p) && had.has(added.get(p)) ? { sha: added.get(p), changes: changed.get(p) || null } : null; const old = still ? now : asked(p) || pr.past.get(`${p} ${sha}`) || now;
+    if (still && !old) continue;
+    if (!old || !old.sha || !had.has(old.sha)) return null;
+    put(adds, old.sha, p);
+    if (kind === 1) { const l = [...new Set([...(old.changes || []), ...(now && now.changes ? now.changes : [])])].filter((x) => had.has(x)); if (!still && !l.length) return null; for (const x of l) put(changes, x, p); }
+  }
+  // the ledger as main had it then: its newest version of those main's line had
+  const versions = Object.keys(base.files_at).filter((x) => !newer.has(x)); const files_at = Object.fromEntries(versions.map((x) => [x, base.files_at[x]]));
+  if (tree.has(LEDGER)) { const last = versions[versions.length - 1]; if (!last) { if (LEDGER in base.files) return null; } else { files[LEDGER] = base.files_at[last][LEDGER]; if (added.has(LEDGER)) put(adds, added.get(LEDGER), LEDGER); } }
+  // the day a spec was frozen on: the same commit, if main had it then; one frozen then and not told of now can't be made out
+  let facts = null;
+  if (base.record_facts) {
+    const { frozen, words } = base.record_facts; facts = { frozen: {}, words: {} };
+    for (const p of Object.keys(files)) { if (p in words) facts.words[p] = words[p]; if (p in frozen && !newer.has(frozen[p])) facts.frozen[p] = frozen[p]; }
+    for (const p of Object.keys(files)) if (pageFileClass(p) === 1 && pr.blobs.get(p) !== (tree.get(p) || {}).sha && statusWord(files[p]) === 'frozen' && !(p in facts.frozen)) return null;
+  }
+  const commits = base.commits.filter((c) => !newer.has(c.sha)).map(({ adds: _, changes: __, ...c }) => ({ ...c, ...(adds.has(c.sha) ? { adds: adds.get(c.sha) } : {}), ...(changes.has(c.sha) ? { changes: changes.get(c.sha) } : {}) }));
+  const branches = branchesThen(then).filter((b) => !had.has(b.commit.sha)); const branch_commits = {};
+  for (const b of branches) {
+    const own = back(b.commit.sha, had); const at = (c) => Date.parse(c.commit.committer.date);
+    const pages = answers.filter(([it]) => it.k === 'compare' && it.base === head && it.head === b.commit.sha);
+    if (!own && !pages.length) return null;
+    const l = pages.length ? pages.sort(([x], [y]) => (x.page || 1) - (y.page || 1)).flatMap(([, a]) => a.commits || []).filter((c) => !had.has(c.sha)) : [...own].map((x) => by.get(x) || others.get(x)).sort((x, y) => at(x) - at(y));
+    branch_commits[b.name] = l.length ? l : [b.commit];
+  }
+  const { record_facts: _, ...rest } = base;
+  const form = { ...rest, main: head, commits, branches, branch_commits, files, files_at, ...(facts ? { record_facts: facts } : {}) };
+  const f = pageForm(repo, { drawable: true, form: () => form, head, lineWhole: true }, snapThen(pr, then), prior);
+  return f && f.form;
+}

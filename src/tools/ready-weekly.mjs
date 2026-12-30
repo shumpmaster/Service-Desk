@@ -549,8 +549,9 @@ export function linesOfLogs(folder, repo) {
   }
   const none = lines.filter((v) => v.none_early); const by = new Map(); for (const v of none) by.set(clean(v.none_early), (by.get(clean(v.none_early)) || 0) + 1);
   const put = lines.reduce((n, v) => n + (Array.isArray(v.put_right) ? v.put_right.length : 0), 0); const days = lines.map((v) => String(v.at).slice(0, 10)).sort();
+  const open = lines.reduce((n, v) => n + (Array.isArray(v.put_right_open) ? v.put_right_open.length : 0), 0);
   return [`${none.length} of ${lines.length} openings confirmed no step early${days.length ? `, ${days[0]} to ${days[days.length - 1]}` : ''}${none.length ? `: ${[...by].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${n} because ${why}`).join('; ')}` : ''}.`,
-    `${put} ${put === 1 ? 'step was' : 'steps were'} put right after the full check on the devices.`, ...(odd ? [`${odd} ${odd === 1 ? 'line' : 'lines'} of the logs can't be read.`] : [])];
+    `${put} ${put === 1 ? 'step was' : 'steps were'} put right after the full check on the devices.`, ...(open ? [`${open} ${open === 1 ? 'step was' : 'steps were'} still to be told apart.`] : []), ...(odd ? [`${odd} ${odd === 1 ? 'line' : 'lines'} of the logs can't be read.`] : [])];
 }
 const short = (v) => { const s = v === undefined ? 'nothing' : JSON.stringify(v); return s.length > 160 ? `${s.slice(0, 157)}…` : s; };
 /** One set's outcome in lines. Nothing is left out: the list is as long as it has to be. */

@@ -168,7 +168,7 @@ jobs:
           if [ ! -s made.json ]; then echo "Nothing was made: the stop record stops it." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           echo "Made: $(cat made.json)" >> "$GITHUB_STEP_SUMMARY"
           # what the maker says of the newest records' own proof, read first: a line that can't be read fails the step
-          unproved=$(jq -r '.unproved // empty' made.json)
+          unproved=$(jq -rn 'input | if type == "object" then .unproved // "" else error("not a line of facts") end' made.json)
           echo "made=true" >> "$GITHUB_OUTPUT"
           # they failed it: the set still goes up, with no step cleared early, and the job's last step fails it
           if [ -n "$unproved" ]; then echo "unproved=true" >> "$GITHUB_OUTPUT"; fi

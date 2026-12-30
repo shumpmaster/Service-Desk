@@ -1783,10 +1783,12 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
    * before it, where 18 px are free on that line; else under the row's icon. It is no part of any line, so nothing moves for it.
    */
   const DASH = 14; // px across
+  let dashSeen = null;
   const markDash = () => {
     if (typeof document === 'undefined' || !document.querySelectorAll) return;
     const all = [...document.querySelectorAll('.tl-list .tl-dash')];
     if (!all.length) return;
+    if (dashSeen) dashSeen.observe(all[0].closest('.tl-list')); // the list as it stands: the text's size alone can change with neither a draw nor a change of the window
     let gap = null;
     // read all, then write all
     const places = all.map((c) => {
@@ -2171,7 +2173,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       window.addEventListener('resize', noteHeight, { passive: true });
       if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', markDash); // the words are another width in the page's own letters
       if (watchesHeight) {
-        const seen = new ResizeObserver(() => { markDash(); seeNote(); heldLate(); noteHeight(); });
+        dashSeen = new ResizeObserver(markDash);
+        const seen = new ResizeObserver(() => { seeNote(); heldLate(); noteHeight(); });
         for (const el of [document.documentElement, document.body]) if (el) seen.observe(el);
       }
       // piece 11: the map card's window, pan, arrow and taps (src/lib/tl-map.js), kept in this opening's page view

@@ -121,8 +121,13 @@ export function keptReadOf(reads, built = null) {
 export const BY_PATH = ['files', 'adding', 'histLast', 'changes', 'histFirst', 'grown', 'dirty', 'readAt', 'pushed'];
 function weave(fresh, old, runs) {
   const out = []; const at = [0, 0]; const from = [fresh, old];
-  runs.forEach((n, i) => { const k = i % 2; for (let j = 0; j < n; j += 1) out.push(from[k][at[k]++]); });
-  if (at[0] !== fresh.length || at[1] !== old.length) throw new Error('the two halves are not of one read');
+  const no = () => { throw new Error('the two halves are not of one read'); };
+  runs.forEach((n, i) => {
+    const k = i % 2;
+    if (!Number.isInteger(n) || n < 0 || n > from[k].length - at[k]) no(); // a file's word, never a loop longer than what it holds
+    for (let j = 0; j < n; j += 1) out.push(from[k][at[k]++]);
+  });
+  if (at[0] !== fresh.length || at[1] !== old.length) no();
   return out;
 }
 /** The records' part whole again, from its two halves. */

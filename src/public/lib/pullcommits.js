@@ -87,6 +87,7 @@ export function handBackOf(message) {
  * `{ number, title, ref, body }`, a part the message does not hold null (`body` ''); null for a message that names none.
  */
 export function pullOfMessage(message) {
+  if (!/^[^\r\n]*#\d/.test(String(message || ''))) return null; // most name none, by their first line
   const [first, ...rest] = String(message || '').replace(/\r\n?/g, '\n').replace(/\s+$/, '').split('\n');
   let m = /^Merge pull request #(\d+)(?: from [^/\s]+\/(\S+)|: (.*\S))?\s*$/.exec(first);
   if (m) {

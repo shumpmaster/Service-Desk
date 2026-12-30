@@ -79,3 +79,42 @@ test('S-038: what tells a verdict from another is its words, white space aside; 
   assert.equal(v('\uFEFFVerdict: FAIL\nNo'), 'Verdict: FAIL No');
   assert.equal(blobOf('é\n'), 'blob 3\0é\n');
 });
+
+// ---- what the Reviewer of part 1 found: the list is the one from before the door, to the word
+const PLAN = '# One\n\n## 3. Milestones\n- First (M1) · phase: Design\n- Second (M2) · phase: Build · sprints: PR #7\n\n## 4. x\n';
+
+test('S-038: a sprint that names the pull request at main\'s head holds that pull request\'s own steps, and those told by a record as main holds it; no others', () => {
+  // main stands at pull request 7's merge, and 8 is another commit straight on main before it
+  const own = { ...C[0], commit: { ...C[0].commit, message: `Start${SAID}\nMilestone: M2` } }; const r = page({ main: sha(4), commits: [own, ...C.slice(1, 4)], branches: [], branch_commits: {}, files: { 'docs/projects/P-001.md': PLAN, 'reviews/7/reviewer.md': FILES['reviews/7/reviewer.md'] } });
+  const { events } = readTimeline({ now: NOW, projects: [r] }); const steps = new Map(events.map((e) => [e.id, e]));
+  const parts = (kind, x) => String(steps.get(id(kind, x)).number).split('.').length;
+  assert.equal(parts('merge', sha(4)), 4, 'the merge itself is in the sprint'); assert.equal(parts('commit', sha(2)), 4, 'a commit its merge brought too');
+  assert.equal(parts('commit', sha(1)), 3, 'a commit of the same milestone that isn\'t its own stays beside the sprint');
+});
+
+test('S-038: a log line that can\'t be read still names the review file its words name, as one whose record stands deeper does', () => {
+  const path = 'reviews/S-001/_critic-checks.md'; const text = '# Review\n\n## Round 1\nVerdict: FAIL\n\n## Round 2\nVerdict: PASS\n';
+  const made = (log) => read(page({ files: { ...FILES, [path]: text, 'dispatch-log/2026-12.jsonl': log } })).events.filter((e) => e.id.includes(path)).length;
+  const none = made('{"action":"x"}\n'); assert.ok(none > 0, 'the file makes steps of its own where no line names it');
+  for (const line of [`{"trigger":"outcome","record":"${path}"`, `{"trigger":"outcome","more":{"record":"${path}"}}`, `["record","${path}"] "record":"${path}"`]) assert.equal(made(`${line}\n`), 0, line);
+  assert.equal(made(`{"trigger":"outcome","record":"${path}x"\n`), none);
+});
+
+test('S-038: a branch\'s commit is done once main\'s own list or a merged pull request holds it, and not before', () => {
+  // main took the branch in by a merge with no pull request, and the page's read of main's commits hasn't the commit yet
+  const six = commit(6, [5], `Six${SAID}`); const merge = commit(7, [5, 6], "Merge branch 'y'"); const word = (commits) => read(page({ main: sha(7), commits, branches: [{ name: 'y', commit: six }], branch_commits: { y: [six] } })).events.find((e) => e.id === id('commit', sha(6))).state_word;
+  assert.equal(word([...C, merge]), 'Unknown'); assert.equal(word([...C, six, merge]), 'Done');
+});
+
+test('S-038: a pull request\'s link finds the session\'s first commit where words follow the session in its trailer', () => {
+  const link = { ...PULL, number: 9, title: 'Nine', merged_at: null, merge_commit_sha: null, state: 'open', created_at: at(1).replace('T01', 'T00'), head: { ref: 'z', sha: sha(8) }, body: 'https://claude.ai/code/session_01ABC', html_url: `https://github.com/${REPO}/pull/9` };
+  const first_ = commit(5, [4], 'Five\n\nAgent-Session: session_01ABC (sessions/chief-of-staff/session_01ABC.jsonl)', {}); first_.commit.author = { ...first_.commit.author, name: 'chief-of-staff' };
+  const { events, notes } = read(page({ commits: [first_, ...C.slice(0, 4).reverse()], branches: [], branch_commits: {}, pulls: [PULL, link] })); const e = events.find((x) => x.id === id('pull request', '9'));
+  assert.equal(e.who, 'chief-of-staff'); assert.ok(notes.get(e.id).keys.has('s session_01ABC'));
+});
+
+test('S-038 AC5: a handover known only by an earlier list\'s session rests on that list, and says so', () => {
+  const path = 'docs/handoff/2026-12-10.md'; const own = { path: 'sessions/chief-of-staff/session_01XYZ.jsonl', line: 1, session: { session: 'session_01XYZ', started_at: at(1), last_work_at: at(2), ended_at: null, handover: null, projects: [], doing: 'Work' } };
+  const of = (over) => { const r = read(page({ files: { ...FILES, [path]: '# Handover\n\nWritten by the Chief of Staff (session_01XYZ)\n' }, ...over })); return { e: r.events.find((x) => x.id === id('handover', path)), notes: r.notes }; };
+  assert.equal(of({}).e, undefined, 'no session names its writer'); const got = of({ sessions_held: [own] }); assert.ok(got.e); assert.ok(got.notes.get(got.e.id).keys.has('*'));
+});

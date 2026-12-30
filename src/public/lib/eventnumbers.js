@@ -93,13 +93,13 @@ function byTime(events) {
 
 /**
  * The pull requests a step's own words name (eventreader.js sprintsOf, asked from the step's side): by their pages, their
- * folders in reviews/, or a commit of theirs, one its merge brought or its merge itself. Main's own head stands in nearly
- * every step's address, so it's asked once for all (`head`).
+ * folders in reviews/, or a commit of theirs, one its merge brought or its merge itself. Main's own head stands in the
+ * address of each step told by a record, so it's asked once for all of those (`head`); a step that doesn't name it isn't its.
  */
 function pullsNamedBy(door, e) {
-  const out = new Set(door.head().map(String));
-  for (const x of [e.id, e.source, ...(e.links || [])]) {
-    if (typeof x !== 'string') continue;
+  const strings = [e.id, e.source, ...(e.links || [])].filter((x) => typeof x === 'string');
+  const out = new Set(strings.some((x) => x.includes(door.main)) ? door.head().map(String) : []);
+  for (const x of strings) {
     for (const m of x.matchAll(/\/pull\/(\d+)(?!\d)|(?:^|\/)reviews\/(\d+)\//g)) out.add(m[1] || m[2]);
     for (const [sha] of x.split(`/blob/${door.main}/`).join('/').replace(new RegExp(`@${door.main}$`), '').matchAll(/[0-9a-f]{40}/g)) {
       for (const p of door.ask(`pm ${sha}`, 'p')) out.add(String(p.number));

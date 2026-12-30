@@ -5,13 +5,19 @@
 //  - A read that has no key is `whole()`: it notes "everything" (`*`).
 //  - What is worked out ahead is filed here with the notes of the working out, and whoever asks for it takes them too.
 //  - A question asked outside any place, or of something the door doesn't know, stops the run.
-import { lineKeys, lines, pathKeys, textKeys, sidOf, hasIn, blobOf, verdictWords } from './filing.js';
+import { lineKeys, lines, pathKeys, textKeys, sidOf, sidLed, hasIn, blobOf, verdictWords } from './filing.js';
 import { filesOf } from './eventbase.js';
 import { everyCommit } from './pullcommits.js';
 
 export const HELD = 'held'; export const NOT_HERE = 'none'; export const KEPT = 'known, but not held';
 const SHA = /^[0-9a-f]{40}$/;
 const own = { c: 'm', p: 'p', b: 'b', f: 'f', l: 'l' };
+/** What each record is filed under, put together only where it's asked for: no page's own reading does. */
+const recordKeys = () => { const by = new Map(); let log = []; return { add(r, keys) { log.push(r, keys); }, all() { for (let i = 0; i < log.length; i += 2) { if (!by.has(log[i])) by.set(log[i], new Set()); for (const k of log[i + 1]) by.get(log[i]).add(k); } log = []; return by; } }; };
+const filer = (index, records) => (r, type, value, keys, notes = null) => {
+  records.add(r, keys); const x = { type, value, notes };
+  for (const k of keys) { const l = index.get(k); if (!l) index.set(k, [x]); else if (l[l.length - 1] !== x) l.push(x); } // a key given twice files it once
+};
 export const newPlace = () => ({ keys: new Set(), miss: new Set(), from: new Set() });
 const join = (to, x) => { for (const k of ['keys', 'miss', 'from']) for (const v of x[k]) to[k].add(v); };
 const pathOf = (s) => (typeof s !== 'string' || s.startsWith('https://') ? null : s.slice(0, s.lastIndexOf('@') < 0 ? undefined : s.lastIndexOf('@')).replace(/#.*$/, '').replace(/:\d+(-\d+)?$/, ''));
@@ -26,12 +32,9 @@ export function makeDoor(read, { names = null, kept = () => false, older = () =>
   const sameWords = (t) => `t ${hash ? hash(blobOf(t)) : t}`; const verdictKeys = new Map();
   const verdict = (t) => { if (!verdictKeys.has(t)) { const w = verdictWords(t); verdictKeys.set(t, w && `vw ${hash ? hash(w) : w}`); } return verdictKeys.get(t); };
   const index = new Map(); // key -> what is filed under it, in the order the read gives it
-  const records = new Map(); // record -> its keys
+  const records = recordKeys(); // record -> its keys
   const held = { c: new Map(), p: new Map(), b: new Map(), f: new Map(), l: new Map() };
-  const file = (r, type, value, keys, notes = null) => {
-    if (!records.has(r)) records.set(r, new Set());
-    for (const k of new Set(keys)) { records.get(r).add(k); if (!index.has(k)) index.set(k, []); index.get(k).push({ type, value, notes }); }
-  };
+  const file = filer(index, records);
 
   // ---- the records, each under the keys it gives by itself
   const files = read.files || {}; const paths = Object.keys(files).sort();
@@ -39,6 +42,7 @@ export function makeDoor(read, { names = null, kept = () => false, older = () =>
   for (const [sha, c] of everyCommit(read)) {
     held.c.set(sha, c); const s = c.commit ? sidOf(c) : '';
     file(`c ${c.sha}`, 'c', c, [`m ${c.sha}`, ...(s ? [`s ${s}`] : []), ...filesOf(c).filter((f) => f && typeof f.filename === 'string').map((f) => `a ${f.filename}`)]);
+    const led = c.commit ? sidLed(c) : null; if (led) file(`c ${c.sha}`, 'led', c, [`s ${led}`]);
   }
   // a pull request's commits, where a read gives them itself (the page's are asked of main's merges, pullcommits.js)
   const given = new Map(Object.entries(read.pull_commits || {}).map(([n, cs]) => [n, (cs || []).filter((c) => c && typeof c.sha === 'string')]));
@@ -61,7 +65,9 @@ export function makeDoor(read, { names = null, kept = () => false, older = () =>
   }
   for (const p of paths.filter((x) => /^dispatch-log\/\d{4}-\d{2}\.jsonl$/.test(x))) lines(files[p]).forEach((raw, i) => {
     const k = raw.trim() ? lineKeys(p, i + 1, raw) : null; if (!k) return;
-    const x = Object.defineProperty({ ...JSON.parse(raw), _path: p, _line: i + 1 }, '_raw', { value: raw }); held.l.set(`${p}:${i + 1}`, x); file(`l ${p}:${i + 1}`, 'l', x, k);
+    let o; try { o = JSON.parse(raw); } catch { o = null; }
+    if (!o || typeof o !== 'object') { file(`l ${p}:${i + 1}`, 'words', { _raw: raw }, k); return; } // a line that can't be read: only its words are looked at
+    const x = Object.defineProperty({ ...o, _path: p, _line: i + 1 }, '_raw', { value: raw }); held.l.set(`${p}:${i + 1}`, x); file(`l ${p}:${i + 1}`, 'l', x, k);
   });
   const all = names || [...new Set([...paths, ...(read.known_paths || [])])];
   for (const p of all) if (!(p in files)) file(`f ${p}`, 'name', { path: p }, pathKeys(p, false));
@@ -178,14 +184,14 @@ export function makeDoor(read, { names = null, kept = () => false, older = () =>
   };
   const shut = new Proxy(Object.freeze(door), { get(o, k) { if (!(k in o)) throw new Error(`the reader asks for ${String(k)}, round the door`); return o[k]; }, ownKeys() { throw new Error('the reader looks through the door'); } });
   const book = {
-    records, has, pulls: () => [...held.p.values()], head: headPulls,
+    get records() { return records.all(); }, has, pulls: () => [...held.p.values()], head: headPulls,
     /** Each step's notes: its keys, those with the third answer, and the steps whose notes it takes on. */
     notes() {
       const out = new Map();
       for (const [id, ps] of seen) { const n = newPlace(); for (const p of ps) join(n, p); n.from.delete(id); out.set(id, { keys: n.keys, miss: n.miss, from: [...n.from] }); }
       return out;
     },
-    answers() { const m = new Map(); for (const [r, ks] of records) for (const k of ks) { if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; },
+    answers() { const m = new Map(); for (const [r, ks] of records.all()) for (const k of ks) { if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; },
   };
   return { door: shut, book };
 }

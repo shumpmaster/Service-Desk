@@ -155,8 +155,8 @@ export function readReviewRounds(door) {
   const repo = door.project;
   const idx = commitIndex(door);
   const out = [];
-  // whether a log line names a record, as a reader would look for it: by the line's own words
-  const logNames = (rec) => door.ask(`lr ${rec}`, 'l').some((l) => l._raw.includes(`"record":"${rec}"`));
+  // whether a log line names a record, as a reader would look for it: by the line's own words, one that can't be read as well
+  const logNames = (rec) => door.ask(`lr ${rec}`).some((l) => l._raw.includes(`"record":"${rec}"`));
   const add = (o) => { const e = makeEvent(door, o); out.push(e); return e; };
   const byWriter = (path) => writtenBy(idx.addedBy(path));
   const roundSource = (path, r) => fileSource(door, path, r && !r.whole ? r.line : null);

@@ -8,6 +8,8 @@ import { handoverWriter } from './sessionevents.js';
 
 export const lines = (t) => String(t || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
 export const sidOf = (c) => sessionIdOf(commitInfo(c).tr['Agent-Session']);
+/** A session a trailer begins with, where more stands after it (`session_X (its file)`): a pull request's link finds it by that alone (events.js), and nothing else does. */
+export const sidLed = (c) => { const m = /^session_[A-Za-z0-9]+/.exec(String(commitInfo(c).tr['Agent-Session'] || '').trim()); return m && m[0] !== sidOf(c) ? m[0] : null; };
 /** A text as Git names it (`blob`): under its sha1, main's tree names an old file's words by itself. */
 export const blobOf = (t) => `blob ${new TextEncoder().encode(String(t)).length}\0${t}`;
 /**
@@ -39,7 +41,7 @@ export function pathKeys(path, record = true) {
 }
 /** The keys a record's own words give. `sameWords` and `verdict`: the two keys that stand for a text's words (door.js). */
 export function textKeys(path, text, { sameWords, verdict }) {
-  const k = []; const t = String(text ?? ''); const l1 = lines(t)[0] || '';
+  const k = []; const t = String(text ?? ''); const l1 = /^\uFEFF?([^\r\n]*)/.exec(t)[1];
   let m = /^queue\/([PQ]-\d{3})-([a-z-]+?)-(\d+)\.md$/.exec(path);
   if (m) { const x = /^item:\s*(\S+)\s+kind:\s*\S+\s+gate:\s*(\S+)\s+card:\s*(\d+)/m.exec(t) || m; k.push(`card ${x[1]}-${x[2]}-${x[3]}`); if (['dor', 'criteria', 'launch'].includes(x[2])) k.push(`gk ${x[1]}-${x[2]}`); }
   m = /^decisions\/questions\/([^/]+)\.md$/.exec(path);
@@ -56,11 +58,12 @@ export function textKeys(path, text, { sameWords, verdict }) {
   }
   return k;
 }
-/** The keys of one line of the dispatch log. */
+/** The keys of one line of the dispatch log, or null for one with none. A line that can't be read still names the records its words name. */
 export function lineKeys(path, n, raw) {
-  let o; try { o = JSON.parse(raw); } catch { return null; }
-  if (!o || typeof o !== 'object') return null;
-  const k = [`l ${path}:${n}`];
+  const named = raw.includes('"record":"') ? [...raw.matchAll(/"record":"([^"]*)"/g)].map((m) => `lr ${m[1]}`) : [];
+  let o; try { o = JSON.parse(raw); } catch { o = null; }
+  const k = [`l ${path}:${n}`, ...named];
+  if (!o || typeof o !== 'object') return named.length ? k : null;
   if (o.item) k.push(`li ${o.item}`);
   if (o.role && o.item && (o.action === 'dispatch' || o.action === 'run-checks')) k.push(`ls ${o.item} ${o.route} ${o.role}`);
   if (o.trigger === 'outcome' && typeof o.session === 'string') { const [a, b] = o.session.split(':'); k.push(`ls ${a} ${b} ${o.role}`); }

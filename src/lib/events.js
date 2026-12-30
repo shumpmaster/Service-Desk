@@ -20,7 +20,7 @@
 
 import { runState, commitStatusState, deploymentState, stateWord } from './states.js';
 import { commitInfo, sessionOf, specMilestones, runOf, withRun, writerOfRole } from './eventbase.js';
-import { onMain, pullOfMerge, pullsOfCommit, commitsOfPull } from './pullcommits.js';
+import { pullOfMerge, pullsOfCommit, commitsOfPull } from './pullcommits.js';
 
 export const NR = 'not recorded';
 
@@ -189,7 +189,7 @@ export function readGithubEvents(door, options = {}) {
     const i = commitInfo(c);
     const t11 = i.tr['Agent-Session'] && i.tr.Outcome && takenBy(slug, i.committerDate);
     const its = pullsOfCommit(door, c.sha);
-    const done = onMain(door, c.sha) || door.listed(c.sha) || its.some((x) => x.merged_at);
+    const done = door.listed(c.sha) || its.some((x) => x.merged_at); // as the read lists main's own, and not worked out further
     const st = done ? 'done' : 'unknown';
     out.push(make({
       kind: 'commit', sourceId: c.sha, source: commitUrl(c.sha),
@@ -264,7 +264,7 @@ export function readGithubEvents(door, options = {}) {
       // The body's session link, where a commit of the read carries that session's trailer.
       const link = /claude\.ai\/code\/(session_[A-Za-z0-9]+)/.exec(String(pr.body || ''));
       // the first commit that carries that session's trailer and names its agent
-      const named = link && door.ask(`s ${link[1]}`, 'c').map(commitInfo).find((i) => i.agent);
+      const named = link && door.ask(`s ${link[1]}`).filter((x) => x.commit).map(commitInfo).find((i) => i.agent);
       if (named) v = { who: named.agent, writer: 'GitHub', reconstructed: true, supported_by: [commitUrl(named.sha)], session: sessionOf(named.tr['Agent-Session']) };
     }
     let st; let word;

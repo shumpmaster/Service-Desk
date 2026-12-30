@@ -231,7 +231,8 @@ export function readSessions(door, input, options = {}) {
   door.each('f', /^docs\/handoff\/[^/]+\.md$/, ({ path, text: words }) => {
     const h = { path, writer: handoverWriter(words) };
     const item = handoverItem(h.path);
-    if (!(h.writer && (held.has(h.writer) || sessionsNamed(door, h.writer).length)) && !item) return; // J16: named by no session's lines and no item in its path
+    // where only an earlier list's sessions name its writer, the step rests on those, and says so (door.earlierSessions)
+    if (!(h.writer && (sessionsNamed(door, h.writer).length || door.earlierSessions().some((x) => x.session.session === h.writer))) && !item) return; // J16: named by no session's lines and no item in its path
     const by = idx.addedBy(h.path);
     const w = writtenBy(by);
     // A handover is a finished record, so it stands where its path names the item, or where the commit that added it or its

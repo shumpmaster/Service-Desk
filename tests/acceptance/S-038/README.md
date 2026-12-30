@@ -27,6 +27,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-again.test.mjs | AC3: a push known and not read turns every step grey again, and both lines go | the same |
 | s038-part.test.mjs, s038-lost.test.mjs | AC3: a part of what is newer isn't read, after a push; and the page's worker lost at that moment (s038-lent.mjs lends one) | the same |
 | s038-apart.test.mjs, s038-lists.test.mjs | S-037 AC4: a step confirmed wrongly gets the line, the log and the count, whatever has landed since and whatever becomes of its list; one changed since gets none | the same |
+| s038-meet.test.mjs | AC1, AC3, S-032 AC5: the old records, or the whole list after its first piece, end before, during and after each turn of the worker, on Service-Desk's own history | red at 4f298ce2 at 8 to 10 of 18 moments ("Two arrivals together") |
 | s038-open.test.mjs | the log's note of a step still to be told apart, `put_right_open`, and the weekly count of them (the owner's yes: L-0295) | the same |
 | s038-rename.test.mjs | S-025 AC6 and S-039 AC1: a record goes and another comes in one push | red without a ready-made list, on main at 7ecd6fdf too; green with one |
 
@@ -125,6 +126,38 @@ The plan has all the trial's made-up cases run at every change to the reader. Th
 - **"A branch rewritten"** gives no branch name twice. GitHub never does. Ours can't: its branches are read from Git.
 
 **The program judges nothing; that its numbers are true is for the Reviewer.**
+
+## Two arrivals together
+
+s038-meet.test.mjs, without a browser, about 9 minutes, and 17 where it is red. It holds the page to this: the grey goes though a file ends in the middle of the worker's turn.
+
+- **The setting:** Service-Desk's list made at #631, main at #632, nothing on the phone. The small sample didn't show the fault in over 130 openings, so it takes the real history. The small checks file isn't there, and the fault shows without it.
+- **"During" is made certain.** The file's last bytes are held on GitHub's side. What the worker says is held back until the file is in, and for 0.3 to 4 seconds more.
+- **Still grey** means 50 seconds after everything was in. The next check of GitHub comes after 60, and could hide the fault. One opening was followed for 150 seconds on 30 December 2026: still grey at 4f298ce2.
+- **The moments that bite at 4f298ce2,** in three runs on 30 December 2026. Pieces of work are counted from the page's opening; the second builds the newest steps with what is newer. Seven moments bit each time, four in some runs, as the machine's own pace decides. 8 to 10 of the 18 were red in a run.
+
+| What ends | When | The worker's words | 4f298ce2 |
+| --- | --- | --- | --- |
+| The old records | as piece 1 is given | from piece 2 on, 4 s after | still grey each time |
+| | as piece 2 is given | 2 and 4 s after | still grey each time |
+| | as piece 2 is given | 0.3 and 1.3 s after | still grey in some runs |
+| | 1.5 s into piece 2 | 4 s after | still grey each time |
+| | as piece 2 is done | not held | still grey in one run |
+| The whole list | as piece 2 is given | 0.3, 1 and 3 s after | still grey each time |
+| | as piece 1 is given | 0.3 s after | still grey in one run |
+| Either | the other 7 moments | | gone each time |
+
+- **What lets go** is a timer from the file's end, never a wait for the worker's rest: held words count as work, so that wait has no end.
+- **What is compared,** with a list made of all the records at #632:
+  - The finished page's twenty rows, by their words.
+  - Each step confirmed on the way, by its words and place, at each look. A page still being checked draws older steps too, so the full reading's newest sixty rows are taken, not its twenty.
+  - Each such step's record, opened as soon as an older one is confirmed and for all at the end: its words, its links, and in them the state and the sources that the full list's own data gives.
+- **A wrong step is planted for real** among rows 21 to 60: the list and the new records both have other words for it, so the page confirms it. Changed in the list alone it is never confirmed, as the page's own building differs. The wrong state and the wrong source are planted in what the opening gave.
+- **The page keeps a row whose record was opened.** So the older steps this check opens may stand beside the twenty at the end; they are held to the sixty.
+
+## The 15 seconds of a second reading
+
+`SECOND_READING` (s038-apart.mjs) is the most seconds from the last grey to the line "put right", where a second reading must tell. The Builder measured it on 30 December 2026, on a weak signal: 7.0, 6.1 and 7.5 seconds alone on the machine, and 12.3 with a list being built beside it. **No check here holds a phone to it.** The checks go by the page's own clock, on this machine; the page itself gives up after 60 seconds.
 
 ## Measured, not tested
 

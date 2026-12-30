@@ -12,7 +12,7 @@ export const WAYS = {
   fails: { at: 3, fail: true, answer: () => { throw new TypeError('Failed to fetch'); } },
   breaks: { at: 3, fail: true, answer: (set) => new Response(new ReadableStream({ start(c) { c.enqueue(new Uint8Array(16)); }, pull(c) { c.error(new TypeError('network error')); } }), { status: 200, headers: { 'content-type': 'application/octet-stream', 'x-ready-commit': set.commit, 'x-ready-run': '77', 'x-ready-made': '2026-12-20T17:42:00Z', 'x-ready-size': '32', 'x-ready-sha256': 'b'.repeat(64) } }) },
   none: { at: 3, fail: true, answer: () => new Response('', { status: 404 }) },
-  rows: { at: 4 }, // the list comes, and the first rows are drawn from it
+  rows: { at: 4, after: 3 }, // the list comes, and the first rows are drawn from it; the new records, the worker's first work, come `after` seconds later
   silent: { at: Infinity }, // it neither comes nor fails
   lost: { at: 0, fails: true }, // the list comes, and the worker's file doesn't
 };
@@ -26,11 +26,11 @@ export async function run(way) {
     if (box && box.document && box.fetch) { const put = (e) => { ask('early.js', e && (e.href || (e.attrs && e.attrs.href))); return e; }; const doc = box.document; doc.createElement = () => ({ attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }); doc.head = { append: (...l) => l.forEach(put), appendChild: put }; const get = box.fetch; box.fetch = (u, i) => { ask('early.js', (u && u.url) || u); return get(u, i); }; box.Worker = class { constructor(u) { ask('early.js', u); } addEventListener() {} postMessage() {} }; }
     return plain.call(vm, text, box, ...a);
   };
-  lend({ ask: (u) => ask('worker', u), fails: !!c.fails }); let free; const gate = new Promise((k) => { free = k; }); let lists = 0; let first = null; let failed = null; const heads = new Set();
-  const d = await open(s, set, { onCall: async (x, p) => { started = true; if (x.path !== '/api/ready' || x.query.part !== 'list') return null; lists += 1; if (c.at && T() < c.at) await p.hold(gate); if (c.fail) { failed ??= T(); return c.answer(set); } return null; } });
+  lend({ ask: (u) => ask('worker', u), fails: !!c.fails }); let free; const gate = new Promise((k) => { free = k; }); let more; const later = new Promise((k) => { more = k; }); let news = null; let given = null; let lists = 0; let first = null; let failed = null; const heads = new Set();
+  const d = await open(s, set, { onCall: async (x, p) => { started = true; if (x.path === '/api/ready' && x.query.part === 'new' && c.after) { news ??= T(); await p.hold(later); return null; } if (x.path !== '/api/ready' || x.query.part !== 'list') return null; lists += 1; if (c.at && T() < c.at) await p.hold(gate); if (c.fail) { failed ??= T(); return c.answer(set); } return null; } });
   started = true; const see = () => { for (const e of d.app.head.children || []) if (!heads.has(e)) { heads.add(e); ask('page', e.href || (e.attrs && e.attrs.href)); } if (first === null && d.rows().length) first = T(); }; see(); const real = () => new Promise((k) => setImmediate(k));
-  for (let i = 0; i < (FOR[way] || 20000) / step; i += 1) { if (T() >= c.at) free(); await d.pass(step); await real(); see(); }
-  const out = { way, asks, first, failed, lists }; if (c.fails) { const last = await whole(d); out.grey = grey(d); out.rows = rowsOf(d).size; close(); lend({}); out.strays = strays(last, await truth(s, set)); }
+  for (let i = 0; i < (FOR[way] || 20000) / step; i += 1) { if (T() >= c.at) free(); if (c.after && given === null && T() >= c.at + c.after) { given = T(); more(); } await d.pass(step); await real(); see(); }
+  const out = { way, asks, first, failed, lists, ...(c.after ? { news, given } : {}) }; if (c.fails) { const last = await whole(d); out.grey = grey(d); out.rows = rowsOf(d).size; close(); lend({}); out.strays = strays(last, await truth(s, set)); }
   close(); stop(); return out;
 }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) { const line = `${JSON.stringify(await run(process.argv[2]))}\n`; process.stdout.write(line, () => process.exit(0)); }

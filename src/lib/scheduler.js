@@ -1684,7 +1684,11 @@ export function createDesk(opts) {
   /** The page has drawn a project's list (`sure`: confirmed): AC9's line in the device's log, one for a first open. */
   function drew(st, sure, right = null, open = null) {
     if (!sure && earlySaid(st)) { st.early.drawn = true; if (st.log) st.log.early = true; }
-    if (right && st.log) Object.assign(st.log, { right, open });
+    if (right && st.log) {
+      Object.assign(st.log, { right, open });
+      // in the draw itself, its times still to come (AC9): a page closed before the next one leaves what is said here, or still open
+      if (right.length || open.length) writeLog(st, st.log);
+    }
     if (sure && st.early && st.early.said) delete st.early.said.knew; // the page holds it as long as it needs it
     if (sure) {
       st.filled = true;
@@ -1699,7 +1703,7 @@ export function createDesk(opts) {
     // two lists may have confirmed one step: it stays open for the one while only the other is told
     const open = [...l.open]; for (const id of ids) if (open.includes(id)) open.splice(open.indexOf(id), 1);
     Object.assign(l, { right: [...(l.right || []), ...right], open });
-    if (l.sure != null) writeLog(st, l);
+    writeLog(st, l);
   }
   function logDrawn(st, l, sure) {
     if (!l || !st.pageWanted || (l.sure != null) || (l.rows != null && !sure)) return;
@@ -1711,7 +1715,7 @@ export function createDesk(opts) {
   function writeLog(st, l) {
     const was = l.at;
     l.at = l.at || new Date(clock.now()).toISOString();
-    const line = { at: l.at, event: 'list', project: st.project.repo, rows_ms: l.rows, confirmed_ms: l.sure, set: l.set, refused: setAsk(st).refused ? st.ask.z.refused.map((x) => x.commit) : [], ...(l.sure != null && l.none ? { none_early: l.none } : {}), ...(l.sure != null && l.right && l.right.length ? { put_right: [...new Set(l.right)] } : {}), ...(l.sure != null && l.open && l.open.length ? { put_right_open: [...new Set(l.open)] } : {}) };
+    const line = { at: l.at, event: 'list', project: st.project.repo, rows_ms: l.rows, confirmed_ms: l.sure, set: l.set, refused: setAsk(st).refused ? st.ask.z.refused.map((x) => x.commit) : [], ...(l.sure != null && l.none ? { none_early: l.none } : {}), ...(l.right && l.right.length ? { put_right: [...new Set(l.right)] } : {}), ...(l.open && l.open.length ? { put_right_open: [...new Set(l.open)] } : {}) };
     try {
       const kept = opts.logStore ? opts.logStore.getJSON(LOG_KEY, []) : [];
       const lines = (Array.isArray(kept) ? kept : []).filter((x) => !(was && x && x.at === was && x.event === 'list' && x.project === line.project));

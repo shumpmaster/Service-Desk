@@ -92,3 +92,14 @@ test('the list is refused, and the page reads for itself: the line and the log f
   assert.ok((r.l.put_right_open || []).every((id) => /\/(branch|commit)\//.test(id) && id !== bad), JSON.stringify(r.l)); });
 test('a newer list takes its place, and a push came meanwhile: the wrong step is named, and none the push changed', { timeout: 600000 }, async () => { const r = await replaced({ later: newer, news: NEWS }); assert.ok(otherwise(r).some((id) => id.includes(FILE)), 'the setting: the push changed no confirmed step'); assert.ok([...(r.l.put_right || []), ...(r.l.put_right_open || [])].includes(bad), JSON.stringify(r.l)); assert.deepEqual((r.l.put_right || []).filter((id) => id !== bad), []); });
 test('the list is refused, a push came meanwhile, and the page reads for itself: the wrong step is named, and none the push changed', { timeout: 1200000 }, async () => { const r = await replaced({ news: NEWS }); assert.ok([...(r.l.put_right || []), ...(r.l.put_right_open || [])].includes(bad), JSON.stringify(r.l)); assert.deepEqual((r.l.put_right || []).filter((id) => id !== bad), []); });
+
+test('in the very draw that ends the grey the log has the note, before its times: a page closed there leaves it open, or put right', { timeout: 600000 }, async () => {
+  const grey = (d) => d.all((e) => /\breading\b/.test(e.className || '')).length > 0;
+  for (const news of [NEWS, null]) {
+    const y = copy(x); const list = gate(); on = { turn: wrong((e) => e.kind === 'commit' && /newer piece/.test(e.title)), then: new Promise(() => {}), list: null, second: null }; const d = await open(y, set, { hold: ['reads'] }); await newest(d);
+    on.list = list.until; d.go(); await d.pass(3000); if (news) { push(y, 'What came meanwhile', news, { at: NOW + 70000 }); d.hub.move(SD); } await d.pass(75000); assert.ok(grey(d), 'the setting: the grey is there');
+    // step by step of the page's clock: the first look at a page with no grey is the draw's own
+    list.free(); on.list = null; for (let i = 0; i < 4000 && grey(d); i += 1) { await d.settle(); if (grey(d)) await d.app.advance(5); }
+    assert.ok(!grey(d)); const l = log(d).at(-1); assert.equal(l.confirmed_ms, null, 'the setting: its times are still to come'); assert.ok((news ? l.put_right_open : l.put_right || []).includes(bad), JSON.stringify(l)); close();
+  }
+});

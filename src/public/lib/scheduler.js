@@ -1217,6 +1217,7 @@ export function createDesk(opts) {
       st.ask = createReadySet({ repo: st.project.repo, clock, shown: () => st.pageWanted === true && isVisible(), online: isOnline, usable,
         withdrawn: (id) => withdrawn(st, id),
         headAllowed: (id, h) => headAllowed(st, id, h),
+        yields: () => Boolean(st.early && !st.early.over && !st.early.at && st.head && st.treeGot && !(st.opening && st.opening.commit === st.early.commit && st.opening.all.length)),
         noSets: () => Boolean(stop.record && stop.record.withdrawn.some((w) => w.project === st.project.repo && w.version === READY_VERSION && w.commit === 'all')),
         ask: opts.ready && Object.assign(async (q) => {
           const on = homeLists && homeLists.join(st.project.name, q); // S-036 J3: home asked for it already
@@ -1343,7 +1344,9 @@ export function createDesk(opts) {
     while (!bad && nearOf(st) && st.pageWanted) {
       const items = openingItems(st);
       // S-038: then what its newest steps' own check asks of what is newer, where its new records are in. Its turn is no call: it is taken with none left too
-      if (!items.length && await goEarly(st)) continue;
+      if (!items.length && (await goEarly(st) || openingItems(st).length)) continue;
+      // its first turn goes beside the calls for the branches' further pages, which its texts needn't wait for
+      if (st.early && !st.early.at && items.length && items.every((it) => it.k === 'branches')) goEarly(st).catch(() => {});
       if (!items.length || callsLeft(st) <= 0) break;
       const got = await openingCall(st, items);
       bad = no(got);
@@ -1389,8 +1392,31 @@ export function createDesk(opts) {
     let after = null;
     for (let a; (a = o.got.get(itemKey({ k: 'branches', after }))) && a.next;) after = a.next;
     want({ k: 'branches', after });
-    if (st.early) for (const it of st.early.want) want(it);
+    if (st.early) for (const it of [...st.early.want, ...ledgerItems(st, o)]) want(it);
     return out;
+  }
+  const ofLedger = (it) => it.k === 'ledgerAt' || (it.k === 'history' && it.path === PAGE_LEDGER);
+  /**
+   * What the page's own reads will ask of the ledger once a cut set's older records are here, where main's has changed since:
+   * asked for beside the newest steps' check, its history in the calls for that check and its new versions after it. The grey
+   * would wait a minute for them: the calls of an opening are spent by then (AC8).
+   */
+  function ledgerItems(st, o) {
+    const tree = o.got.get(itemKey({ k: 'tree', sha: o.commit }));
+    const main = st.tree.get(PAGE_LEDGER);
+    if (st.early.over || !tree || !main || o.commit === st.head || (tree.blobs || []).some(([p, sha]) => p === PAGE_LEDGER && sha === main.sha)) return [];
+    const first = { k: 'history', path: PAGE_LEDGER, sha: st.head, page: 1 };
+    const history = o.got.get(itemKey(first));
+    if (!st.early.at || (history && !st.early.said)) return [];
+    if (!history) return [first];
+    // main's own line through the newer commits, oldest first: each of its commits that brought one of the history's
+    const newer = new Map(o.all.filter(([it, a]) => it.k === 'compare' && it.base === o.commit && a.ok).flatMap(([, a]) => a.commits || []).map((c) => [c.sha, c]));
+    const parents = (c) => ((c && c.parents) || []).map((p) => p.sha);
+    const line = [];
+    for (let c = newer.get(st.head); c && !line.includes(c); c = newer.get(parents(c)[0])) line.unshift(c);
+    const seen = new Set();
+    const brings = (sha) => { if (!newer.has(sha) || seen.has(sha)) return false; seen.add(sha); return parents(newer.get(sha)).map(brings).includes(true) || (history.shas || []).includes(sha); };
+    return line.filter((c) => brings(c.sha)).map((c) => ({ k: 'ledgerAt', ref: c.sha }));
   }
   const itemKey = (it) => [it.k, it.sha, it.base, it.head, it.path, it.ref, it.after, it.page].map((x) => x ?? '').join(' ');
   /** The comparison's answers held for the set at `commit`; another set's, or an earlier opening's, are not used. */
@@ -1406,6 +1432,7 @@ export function createDesk(opts) {
     const { res } = await blobCall(st, missing(st), { blobs: [], history: [], compare: [], page: own, into, ...(pl ? { pulls: pl } : {}) });
     // the set's records came meanwhile: these answers join its comparison
     if (st.page.set) takeOpening(st);
+    if (st.ask) st.ask.turn(); // the older records wait for this answer no longer
     if (!res.ok) return res;
     if (res.json.state !== 'ok') return { ok: false, reason: res.json.reason || 'github', retryAfter: res.json.retryAfter };
     return { ok: into.any };
@@ -1476,7 +1503,7 @@ export function createDesk(opts) {
   /** What a turn is made of, in one short word: while none of it changed, the last turn stands. */
   function earlyOf(st, o, sessions) {
     const p = st.pullsNew;
-    return [st.head, o.all.length, p && p.head === st.head ? 'pulls' : '', Object.values(sessions).filter((t) => t !== null).length].join(' ');
+    return [st.head, o.all.filter(([it]) => !ofLedger(it)).length, p && p.head === st.head ? 'pulls' : '', Object.values(sessions).filter((t) => t !== null).length].join(' ');
   }
   /** Whether the newest steps' check may go on: something is to be asked for, with a call left for it, or handed in. */
   function earlyDue(st) {
@@ -1488,7 +1515,7 @@ export function createDesk(opts) {
   async function goEarly(st) {
     const e = st.early;
     if (!e || e.over || !st.head || !st.treeGot) return false;
-    if (e.busy) await e.busy;
+    if (e.busy) { try { await e.busy; } catch { /* said there */ } if (st.early === e && openingItems(st).length) return true; }
     if (st.early !== e || e.over) return false;
     const o = opening(st, e.commit);
     const sessions = changedSessions(st);
@@ -1498,7 +1525,7 @@ export function createDesk(opts) {
     // a text the desk's own reads or the page's have brought already is not asked for again
     const { texts } = pageOf_(st).state;
     for (const it of e.want) if (it.k === 'blob' && !o.got.has(itemKey(it)) && texts.has(it.sha)) { const a = { ok: true, text: texts.get(it.sha) }; o.got.set(itemKey(it), a); o.all.push([it, a]); }
-    const answers = o.all.slice(e.at);
+    const answers = o.all.slice(e.at).filter(([it]) => !ofLedger(it));
     e.at = o.all.length;
     const pairs = [...st.tree].map(([p, x]) => [p, x.sha]);
     e.busy = e.box.turn({ head: st.head, tree: e.tree === st.tree ? null : pairs, whole: pairs, answers, pulls: changedPulls(st, e.made), sessions, now: clock.now(), pages: st.pullRaws || [] });

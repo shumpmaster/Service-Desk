@@ -13,12 +13,15 @@ const SESSION_ITEMS = new Set(['session start', 'handover']);
 export const lastTimeOf = (e) => Math.max(...[e.occurred_at, e.recorded_at].map((x) => Date.parse(x)).filter(Number.isFinite), 0);
 
 /** The name a milestone has in the first of some plans that gives it one (tl-page.js planNames), or null. */
+const NAMES = new WeakMap(); // by the plans they stand in, which one list's steps share
 function milestoneName(files, code) {
+  if (NAMES.has(files)) return NAMES.get(files).get(code) ?? null;
+  const names = new Map(); NAMES.set(files, names);
   for (const path of Object.keys(files).sort()) {
     const text = String(files[path]); const a = text.indexOf('## 3.'); if (a < 0) continue; const b = text.indexOf('## 4.', a + 1);
-    for (const m of text.slice(a, b < 0 ? undefined : b).matchAll(/^- (.*?) \((M[0-9A-Z]+)\) · (.*)$/gm)) if (m[2] === code && !/ · dropped\b/.test(m[3])) return m[1].trim();
+    for (const m of text.slice(a, b < 0 ? undefined : b).matchAll(/^- (.*?) \((M[0-9A-Z]+)\) · (.*)$/gm)) if (!names.has(m[2]) && !/ · dropped\b/.test(m[3])) names.set(m[2], m[1].trim());
   }
-  return null;
+  return names.get(code) ?? null;
 }
 /** Where a step stands, by the levels its number names: { phase, milestone, sprint }, a milestone and a sprint by their codes. */
 function placer(levels) {
@@ -53,13 +56,14 @@ export function drawnThrough(door, now, turns = null) {
 
 /** The same from a list as built (`value`: { events, sessions, levels, offMain, plans }); what a card opens and the owner's words only where `files` holds the text; of the steps `only` alone, where it is given. */
 export function drawnIn(value, files = {}, only = null) {
+  const plans = value.plans || {};
   const off = new Set(value.offMain); const place = placer(value.levels); const sessions = value.sessions || value.sessionsSoFar || []; const shown = new Set(listedEvents(value.events, sessions)); const out = new Map();
   for (const e of value.events) {
     if (only && !only.has(e.id)) continue;
     const x = { e, place: place(e), session: null, listed: SESSION_ITEMS.has(e.kind) ? shown.has(e) : true, off: off.has(e.id), opens: null, said: ownerWordsOf(e, files) };
     if (e.kind === 'session start') x.session = sessions.find((s) => s.session === e.session.id) || null;
     if (e.kind === 'handover') { const h = handoverOf(e, sessions); x.session = h.session; x.opens = h.path ? files[h.path] ?? null : null; }
-    if (x.place.milestone) x.place.name = milestoneName(value.plans || {}, x.place.milestone);
+    if (x.place.milestone) x.place.name = milestoneName(plans, x.place.milestone);
     out.set(e.id, x);
   }
   return out;

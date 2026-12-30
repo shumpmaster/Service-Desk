@@ -184,11 +184,13 @@ export function createReadySet(o) {
   const settle = () => { const now = clock.now(); if (mark != null) waited += now - mark; mark = counts() ? now : null; if (seen != null) stood += now - seen; seen = z.on && !z.over && z.head && o.shown() ? now : null; };
   // S-038: a set cut in two. Its new records are asked for as soon as its head is in, beside the rest of the list; its old
   // ones once those are in, or once nothing of them has come for HOLD_MS. `side`: that second request at a time
-  const side = { busy: null, next: 0, fails: 0, moved: null, of: null, gone: null };
+  const side = { busy: null, next: 0, fails: 0, moved: null, of: null, gone: null, at: null };
   const isCut = () => { const s = z.first || (gone ? null : z.head); return Boolean(s && !z.newest && (s.cut || (z.old && z.old.cut))); };
   const newDue = () => isCut() && !z.fresh;
   const holdsOld = () => newDue() && (side.moved == null || clock.now() - side.moved < HOLD_MS);
-  const due = () => (!z.first || z.newest ? 'list' : !z.old && !holdsOld() ? 'reads' : null);
+  // and they leave the line to main's first answer about what is newer, where that is due or under way (`o.yields`), for HOLD_MS at the most
+  const yields = () => Boolean(z.fresh && side.at != null && clock.now() - side.at < HOLD_MS && o.yields && o.yields());
+  const due = () => (!z.first || z.newest ? 'list' : !z.old && !holdsOld() && !yields() ? 'reads' : null);
   const noRecords = () => { Object.assign(z, { fresh: null, old: null, second: null }); if (side.busy) side.busy.abort(); Object.assign(side, { busy: null, next: 0, fails: 0, moved: null }); };
   /** The request under way is let go: its set was dropped, or today's reading was done first. Else it would share a slow line with the next. */
   const drop = () => { const was = busy; busy = null; if (was) was.abort(); noRecords(); };
@@ -214,6 +216,7 @@ export function createReadySet(o) {
     const at = [];
     if (part && !busy && o.shown() && o.online() && next > now) at.push(next);
     if (more && side.next > now) at.push(side.next);
+    if (z.first && !z.old && !busy && yields()) at.push(side.at + HOLD_MS);
     if (z.first && !z.old && !busy && holdsOld() && side.moved != null) at.push(side.moved + HOLD_MS);
     if (mark != null) at.push(now + FALLBACK_MS - waited);
     if (seen != null) at.push(now + HEAD_MS - stood);
@@ -364,6 +367,7 @@ export function createReadySet(o) {
     else if (r.bad) { if (z.first) refuse(r.bad); else refuseHead(r.bad); return; } else if (r.value) {
       side.fails = 0;
       z.fresh = r.value;
+      side.at = clock.now();
       o.change('new');
       both();
     } else {

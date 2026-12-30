@@ -75,7 +75,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
   const pre = `${repo}/`; const { commit } = list; const { events } = list.built.value; const listed = new Map(events.map((e) => [e.id, e]));
   const listAt = listTime(part, commit); const from = Date.parse(part.from); const drop = new Set(tests.drop || []); const skip = new Set(tests.skip || []);
   let grey = part.unproved ? `the job's own proof of this list failed, on ${part.unproved}` : part.reader !== READER ? 'the notes are another version\'s' : null; // told in the device's log
-  let base; let held; let J = null; let tree0 = null; const got = new Map(); const failed = new Map(); let P = null; let last = null;
+  let base; let held; let J = null; let tree0 = null; const got = new Map(); const failed = new Map(); let P = null; let last = null; let drawnThen = null;
   try { ({ base, held } = readPart(repo, part)); } catch { grey ||= 'the new records can\'t be read'; }
   const key = (it) => JSON.stringify(it); const older = held ? olderOf(events, held) : new Set(); const merged = new Set(partial && held ? held.said.merged : []); const mine = held ? new Map(held.commits.map((c) => [c.sha, c])) : new Map();
 
@@ -102,7 +102,8 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     const by = new Map(newer.map((c) => [c.sha, c])); let end = head; for (let c = by.get(end); c; c = by.get(end)) { by.delete(end); end = parentsOf(c)[0]; }
     const moved = head !== commit && !want.some((x) => x.k === 'compare') && end !== commit; if (moved && !tests.on) { grey = MOVED; return null; }
     const branchList = []; for (let after = null; ;) { const a = ask({ k: 'branches', after }); if (!a) break; branchList.push(...(a.list || [])); if (!a.next) break; after = a.next; }
-    if (want.length || !ctx.pulls) return null;
+    // the texts and histories below need no branch: they are asked for while the pages of branches still come
+    if (want.some((x) => x.k !== 'branches')) return null;
 
     const newShas = new Set(newer.map((c) => c.sha));
     // the records main's tree shows to have changed: added, changed, gone
@@ -130,6 +131,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     }
     // a branch whose head the phone doesn't know is main's, or has commits of its own: compared with main. One main holds, by the list or the
     // commits here, is no branch of its own; else it is open if the new records hold it so, or if its head is newer than the list
+    if (!ctx.pulls || want.some((x) => x.k === 'branches')) return null;
     const onMain = (s) => mine.has(s) || newShas.has(s) || older.has(s) || merged.has(s.slice(0, 12)); const known = new Map(held.branches.map((b) => [`${b.name} ${b.commit.sha}`, held.own[b.name]])); const own = {}; const off = [];
     for (const b of branchList) {
       if (!b || !b.name || b.name === 'main' || !b.commit || onMain(b.commit.sha)) continue;
@@ -213,7 +215,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     if (grey) return { ok: new Set(), steps: new Map(), all: grey, untouched: [] };
     if (!P) throw new Error('something is still to be read');
     if (!last || last.now !== now) last = build(now, pages); const { steps, touchedBy, missing, X } = last;
-    const L = new Map(eventsAt(events, list.turns, now).map((e) => [e.id, e])); const drawnThen = (last.then ??= drawnIn(list.built.value)); const listStep = (id) => ({ ...drawnThen.get(id), e: L.get(id) });
+    const L = new Map(eventsAt(events, list.turns, now).map((e) => [e.id, e])); drawnThen ??= drawnIn(list.built.value); const listStep = (id) => ({ ...drawnThen.get(id), e: L.get(id) });
     const changedFile = (x) => textsOf(x).some((p) => P.diff.has(p) || P.sessionDiff.includes(p));
     const guards = {}; // why everything stays grey
     const ownNew = P.branches.flatMap((b) => P.own[b.name]);
@@ -292,7 +294,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
 
   return {
     get grey() { return grey; }, listed: [...listed.keys()], from: part.from, held, part, notes: () => J, tree: () => tree0, confirm, answers: got,
-    needs(ctx) { if (grey) return []; const want = []; P = gather(ctx, want); last = null; return grey ? [] : want; },
+    needs(ctx) { if (grey) return []; const want = []; P = gather(ctx, want); last = null; if (want.length) drawnThen ??= drawnIn(list.built.value); /* while its answers come */ return grey ? [] : want; },
     get ready() { return Boolean(grey || P); },
     take(it, a) {
       if (a && a.ok) { got.set(key(it), a); return; }

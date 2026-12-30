@@ -52,5 +52,5 @@ export function putCut(gh, repo, s, { at = Date.parse(s.at), change = {}, leave 
 }
 // The device's log, its "list" line: today's seven fields and the plan's two, and no other. S-018/d3-j9's own check of
 // this can't run until its adapter is mended (README.md), so every line these checks read goes through here.
-export const FIELDS = ['at', 'event', 'project', 'rows_ms', 'confirmed_ms', 'set', 'refused', 'none_early', 'put_right'];
+export const FIELDS = ['at', 'event', 'project', 'rows_ms', 'confirmed_ms', 'set', 'refused', 'none_early', 'put_right', 'put_right_open'];
 export const strange = (lines) => [...new Set(lines.flatMap((l) => Object.keys(l).filter((k) => !FIELDS.includes(k))))];

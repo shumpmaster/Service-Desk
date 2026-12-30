@@ -27,8 +27,8 @@ export async function world(t, o = {}) {
   const packed = (b) => !(b[0] === 0x1f && b[1] === 0x8b); const late = o.opens === false || o.whole ? 0 : (o.late ?? 3 * 8192) + 8192; const line = await startLine(desk.url, { now, speed, headEnd: (b) => headOf(b) + (packed(b) ? late : 0) }); if (o.how) line.how = o.how; const phones = []; t.after(async () => { for (const p of phones) await p.close().catch(() => {}); await line.close(); await desk.close(); });
   const w = { ...k, gh, desk, line, now, speed, phones,
     async phone(x = {}) { const p = await phone({ url: line.url, start: now(), speed }); phones.push(p); await p.context.addInitScript(lookAt); if (process.env.S038_PAGE) await (await import('./s038-standin-page.mjs')).shim(p.context, w, process.env.S038_PAGE); const lent = { late: x.late ?? o.late, whole: x.whole ?? o.whole }; if (o.opens !== false) { desk.workers = await openerOf(lent); await lendPage(p.context, lent); } return p; },
-    // Makes a set at main's head and puts it on the release. `damage(s)`: what to put otherwise (s038-set.mjs, putCut).
-    async put({ at, damage = null, cut = true } = {}) { const x = { pulls: k.pulls, ...(at ? { at } : {}) }; const s = await make(k.sample, cut ? { ...x, limit: await cutLimit(k.sample, { pulls: k.pulls }) } : x); if (s.code !== 0) throw new Error(`the setting: the maker made no set: ${s.said.slice(-500)}`); putCut(gh, SD, s, damage ? damage(s) : {}); return s; },
+    // Makes a set at main's head and puts it on the release. `damage(s)`: what to put otherwise (s038-set.mjs, putCut); `sound`: that is a good set too.
+    async put({ at, damage = null, cut = true, sound = false } = {}) { const x = { pulls: k.pulls, ...(at ? { at } : {}) }; const s = await make(k.sample, cut ? { ...x, limit: await cutLimit(k.sample, { pulls: k.pulls }) } : x); if (s.code !== 0) throw new Error(`the setting: the maker made no set: ${s.said.slice(-500)}`); const d = damage ? damage(s) : {}; putCut(gh, SD, s, d); if (sound) Object.assign(s.files, d.change); return s; },
     held: [], hold(part, s = w.set) { const go = gh.hold(fileOf(gh, SD, s.commit, part)); let end; w.held.push({ part, until: new Promise((k) => { end = k; }) }); return () => { go(); end(); }; },
     push(files, message = 'A later sample step', at = now() - 60000) { const sha = commitTo(k.sample, files, at, message); gh.move(SD); return sha; },
     asks: (part) => line.asks.filter((a) => a.part === part && a.project === `${OWNER}/${SD}`),
@@ -37,7 +37,8 @@ export async function world(t, o = {}) {
 }
 // In the page: how each row is drawn, so that a check can tell a greyed row from one that has lost its grey, whatever
 // marks it. `__s038()` gives for each row its look: the colours of its words, its icon, its tags and its ground, and what
-// every element above and in it takes away (opacity, filter). A step's number, which stays grey, is left out by its text.
+// every element above and in it takes away (opacity, filter). A step's number, which stays grey, is left out by its text;
+// so is the dashed circle of a step still being checked (`data-still`, S-055), so that the grey is judged by itself.
 export const lookAt = () => {
   const vis = (e) => e.getClientRects().length > 0; const clear = (c) => /rgba\(0, 0, 0, 0\)|transparent/.test(c);
   // How the line that says what is folded in a row is drawn.
@@ -45,7 +46,7 @@ export const lookAt = () => {
   window.__s038 = () => {
     const l = document.querySelector('[data-k="tl-list"]'); if (!l) return []; const fades = (e, top) => { const f = []; for (let x = e; x && x !== top && x.nodeType === 1; x = x.parentElement) { const c = getComputedStyle(x); if (c.opacity !== '1') f.push(`o${Number(c.opacity).toFixed(2)}`); if (c.filter !== 'none') f.push(c.filter); } return f.join(' '); };
     return [...l.querySelectorAll('[data-event]')].filter(vis).map((r) => {
-      const says = new Set(); const above = fades(r.parentElement, null); for (const e of [r, ...r.querySelectorAll('*')]) { if (e.closest('[data-event]') !== r || e.closest('[data-roll]') || /(^| )tl-dot( |$)/.test(e.className?.baseVal ?? e.className) || !vis(e) || /^#?\d[\d.]*$/.test(e.textContent.trim())) continue; const c = getComputedStyle(e); const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()); const at = `${e.tagName}.${[...e.classList].filter((x) => x === 'tl-ki' || x === 'ki').join('.')}`; if (own || e.tagName === 'svg') says.add(`${at} ${fades(e, r.parentElement)} ${c.color}`); if (!clear(c.backgroundColor)) says.add(`${at} on ${c.backgroundColor}`); }
+      const says = new Set(); const above = fades(r.parentElement, null); for (const e of [r, ...r.querySelectorAll('*')]) { if (e.closest('[data-event]') !== r || e.closest('[data-still]') || e.closest('[data-roll]') || /(^| )tl-dot( |$)/.test(e.className?.baseVal ?? e.className) || !vis(e) || /^#?\d[\d.]*$/.test(e.textContent.trim())) continue; const c = getComputedStyle(e); const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()); const at = `${e.tagName}.${[...e.classList].filter((x) => x === 'tl-ki' || x === 'ki').join('.')}`; if (own || e.tagName === 'svg') says.add(`${at} ${fades(e, r.parentElement)} ${c.color}`); if (!clear(c.backgroundColor)) says.add(`${at} on ${c.backgroundColor}`); }
       return { id: r.dataset.event, y: r.getBoundingClientRect().top + scrollY, look: `${above} | ${[...says].sort().join(' ; ')}`, text: r.textContent.replace(/\s+/g, ' ').trim().slice(0, 90), checked: r.hasAttribute('data-checked'), fold: roll(r) };
     });
   };
@@ -53,7 +54,7 @@ export const lookAt = () => {
 export const rows = (s) => s.page.evaluate(() => window.__s038());
 export const flat = async (s) => (await s.text()).replace(/\s+/g, ' ');
 export { stopRecord };
-export const FIRST = /Newest steps checked, back to (\d{1,2} [A-Z][a-z]+)\. Those in grey are still being checked\./; export const OLDER = 'Older steps are still being checked'; export const WHOLE = /Read just now/;
+export const FIRST = /Newest steps checked, back to (\d{1,2} [A-Z][a-z]+)\. Those with a dashed circle are still being checked\./; export const OLDER = 'Older steps are still being checked'; export const WHOLE = /Read just now/;
 const asks = (w) => w.line.asks.map((a) => `${a.part}${a.query.packed ? ', packed' : ''}: ${a.status || 'no answer yet'}`).join('; ') || 'nothing asked for';
 // The page once the newest steps are confirmed and the old records aren't in: by AC4's own words.
 export const newest = async (w, s, ms = 9000) => { try { return await s.until('"Newest steps checked, back to …" while the old records are still coming', (o) => FIRST.test(o.text.replace(/\s+/g, ' ')), ms); } catch (e) { throw new Error(`${e.message}\n    asked for: ${asks(w)}`); } };

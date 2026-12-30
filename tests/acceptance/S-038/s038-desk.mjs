@@ -14,7 +14,7 @@ export const pullsOf = (s, commit = head(s.r)) => { const gh = makeGitHub({ [SD]
 export async function setOf(s, o = {}) { const x = { pulls: pullsOf(s), ...o }; const set = standin ? await make(s.r, x) : await cutSet(s.r, x); if (set.code !== 0) throw new Error(`the setting: the maker made no set: ${set.said.slice(-600)}`); return set; }
 export const isCut = (set) => { if (!set.cut && !standin) throw new Error(`the maker cut nothing, so no step can lose its grey early: it made ${set.names.map((n) => n.slice(43)).join(', ')}, of version ${set.version}`); return set; };
 
-export const FIRST = /Newest steps checked, back to (\d{1,2} [A-Z][a-z]+)\. Those in grey are still being checked\./; export const OLDER = 'Older steps are still being checked';
+export const FIRST = /Newest steps checked, back to (\d{1,2} [A-Z][a-z]+)\. Those with a dashed circle are still being checked\./; export const OLDER = 'Older steps are still being checked';
 export const grey = (d) => d.all((e) => /\breading\b/.test(e.className || '')).length > 0;
 // open(s, set): a phone with nothing kept opens the project. `hold`: the parts held back until `go(part)`; `leave`, `change`
 // and the rest are putCut's; `before(gh)`: more of GitHub's; `at`: the moment.

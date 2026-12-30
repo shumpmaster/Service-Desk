@@ -32,6 +32,18 @@ test('a newer record GitHub never gives: nothing is confirmed, it is asked for o
   assert.ok(most(d) <= 12); fail = false; d.go(); await whole(d); await d.pass(5000); const l = log(d); assert.equal(l.length, 1); assert.equal(l[0].none_early, 'something newer can\'t be read'); close();
 });
 
+test('a newer record GitHub fails to give at first, and the older records are in before it is asked for again: the log has both as why', { timeout: 600000 }, async () => {
+  const x = copy(s); push(x, 'A verdict', { 'reviews/S-105/late.md': '# Review\n\nVerdict: PASS\n' }); const sha = execFileSync('git', ['-C', x.r.dir, 'rev-parse', 'main:reviews/S-105/late.md'], { encoding: 'utf8' }).trim();
+  for (const fails of [true, false]) {
+    // without a failure its text is only slow to come: that is the older records' being first, and nothing else
+    const asked = []; let fail = fails; let free; const slow = new Promise((k) => { free = k; });
+    const d = await open(x, set, { hold: ['reads'], before: failing((u) => fail && u.pathname.endsWith(`/blobs/${sha}`), 502, asked), onCall: (c, p) => (!fails && c.path === '/api/blobs' && (c.body.page || []).some((i) => i.k === 'tree') ? p.hold(slow) : null) });
+    for (let i = 0; i < 20; i += 1) await d.pass(1000); if (fails) assert.ok(asked.length, 'the setting: it is asked for and refused'); assert.ok(!FIRST.test(d.text()));
+    d.go(); await d.pass(5000); fail = false; free(); await whole(d); await d.pass(5000); const l = log(d); assert.equal(l.length, 1);
+    assert.equal(l[0].none_early, fails ? 'something newer can\'t be read, and the older records were in first' : 'the older records were in first'); close();
+  }
+});
+
 test('a whole call that brings nothing, as with the connection lost: it is made once more in that check, and no more before the next', { timeout: 300000 }, async () => {
   const x = copy(s); push(x, 'A newer piece of work', { 'src/new.txt': 'a\n' }); const compares = (c) => c.path === '/api/blobs' && (c.body.page || []).some((i) => i.k === 'tree');
   for (const lost of [1, Infinity]) {

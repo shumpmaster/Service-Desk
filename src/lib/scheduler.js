@@ -1434,7 +1434,7 @@ export function createDesk(opts) {
    * moved on, the branches as they were read before: they are read again (the rest is asked for by its commits, and stays true).
    */
   function opening(st, commit) {
-    if (!st.opening || st.opening.commit !== commit) st.opening = { commit, head: st.head, got: new Map(), all: [], failed: new Map() };
+    if (!st.opening || st.opening.commit !== commit) st.opening = { commit, head: st.head, got: new Map(), all: [], failed: new Map(), missed: new Set() };
     const o = st.opening;
     if (o.head !== st.head) {
       o.head = st.head;
@@ -1448,8 +1448,9 @@ export function createDesk(opts) {
   async function openingCall(st, items) {
     const o = opening(st, nearOf(st).commit);
     const { head } = st;
+    const failed = (it, a) => { o.failed.set(itemKey(it), { polls: st.polls, a }); o.missed.add(itemKey(it)); };
     // branches read while main moved on are asked for again: they count for no answer
-    const into = { apply(own, answers) { let any = false; own.forEach((it, i) => { const a = answers && answers[i]; if (a && it.k === 'branches' && st.head !== head) { any = true; return; } if (a) o.all.push([it, a]); if (a && a.ok) { o.got.set(itemKey(it), a); o.failed.delete(itemKey(it)); any = true; } else if (a) o.failed.set(itemKey(it), { polls: st.polls, a }); }); into.any = any; return any; } };
+    const into = { apply(own, answers) { let any = false; own.forEach((it, i) => { const a = answers && answers[i]; if (a && it.k === 'branches' && st.head !== head) { any = true; return; } if (a) o.all.push([it, a]); if (a && a.ok) { o.got.set(itemKey(it), a); o.failed.delete(itemKey(it)); o.missed.delete(itemKey(it)); any = true; } else if (a) failed(it, a); }); into.any = any; return any; } };
     const pl = pullsRide(st);
     const own = items.slice(0, BLOB_BATCH - (pl ? PULLS_COST : 0));
     const { res } = await blobCall(st, missing(st), { blobs: [], history: [], compare: [], page: own, into, ...(pl ? { pulls: pl } : {}) });
@@ -1463,7 +1464,7 @@ export function createDesk(opts) {
     const some = into.any || own.some(answered);
     if (said || !some) {
       o.lost = { polls: st.polls, n: o.lost && o.lost.polls === st.polls ? o.lost.n + 1 : 1 };
-      if (o.lost.n > 1) own.filter((it) => !answered(it)).forEach((it) => o.failed.set(itemKey(it), { polls: st.polls, a: null }));
+      if (o.lost.n > 1) own.filter((it) => !answered(it)).forEach((it) => failed(it, null));
       else if (pl && !st.j12.rate) st.j12.wait = null; // the pull requests' page it carried goes with it once more
     }
     return said || { ok: some };
@@ -1633,7 +1634,10 @@ export function createDesk(opts) {
       const last = (setAsk(st).refused || []).filter((x) => x.cut || x.commit === l.cut).pop();
       return last ? `its list was refused: ${last.why}` : l.cut ? 'its new records were not here' : null;
     }
-    return (e.said && e.said.all) || (e.said ? 'the stop record was not read in time' : 'the older records were in first');
+    if (e.said) return e.said.all || 'the stop record was not read in time';
+    // what GitHub did not give of what is newer kept it waiting till then: both are why (`missed`: asked for by its comparison and never had)
+    const missed = st.opening && st.opening.commit === e.commit && st.opening.missed.size > 0;
+    return missed ? 'something newer can\'t be read, and the older records were in first' : 'the older records were in first';
   }
 
   /** The page's reads, and the pull requests' pages its grey waits for, go on between checks, within the calls left (AC8), waiting for no next minute (AC4, AC7). */

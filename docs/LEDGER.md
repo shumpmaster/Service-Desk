@@ -4144,3 +4144,18 @@ options_considered: none; a reading
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "Verdict applied and merged")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0292 — S-038 gets one cause more for keeping every step grey: main's own line no longer leads to the list's commit
+date: 2026-12-30
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: The Builder found that a merge whose first parent is another branch can move the commit that froze a plan off main's own line, and that a step was then confirmed wrongly. S-038 AC3 lists when all steps stay grey, and this isn't on the list. May it be added?
+decision: Yes, as an addition to AC3. If main's first-parent line, as far as the phone can follow it with what it has, doesn't lead to the list's commit, every step stays grey until the full check ends. It gives its cause in `all_grey` and in the device's log, asks GitHub for nothing more, and counts as all grey in the bound of 3 in 30. It can only leave steps grey, never confirm one. GitHub's merge button doesn't cause it; one such merge was found on Service-Desk's line since 1 October. The owner is told.
+licenses_next: the guard in S-038's build
+options_considered: leaving it out, which confirmed a step wrongly in one made-up case
+decided_by: chief-of-staff (L-0070; the Reviewer found it safe)
+proposed_by: builder
+reversibility: reversible

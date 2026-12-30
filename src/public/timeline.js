@@ -810,7 +810,7 @@ export function deskWorld(built, desk, nowMs) {
     const hl = desk && typeof desk.homeList === 'function' ? desk.homeList(b.project.name) : null;
     if (hl && hl.list && !(p_.strip && Date.parse(p_.strip.at) >= Date.parse(hl.list.at))) {
       const v = hl.list.value.built.value;
-      Object.assign(p_, { strip: { events: stripEvents(r.value.events), at: hl.list.at, grey: true }, work: workOf(r.value, repo, snap, nowMs) });
+      Object.assign(p_, { strip: { events: stripEvents(v.events), at: hl.list.at, grey: true }, work: workOf(v, repo, snap, nowMs) });
     }
     p_.stripChecking = Boolean(hl && hl.checking && !p_.strip);
     soFar(repo, p_, false);

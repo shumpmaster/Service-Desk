@@ -4220,3 +4220,34 @@ options_considered: B, the same limits with the trial's changes (about 1 s soone
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Approve A")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0297 — A dashed circle marks steps still being checked; S-038 merges without the year's 30 seconds
+date: 2026-12-30
+type: ruling
+supersedes: [L-0261]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve both: adding the dashed circle with the new top line, and merging S-038 without the 30-second limit for a history five times as long, with the fix planned right after the "Earlier" line (A)?" Shown with the first: a picture, light and dark, of a commit still being checked beside a checked one, as built and with the circle. As told: the circle stands left of the time, only while some steps are checked and others aren't; the top line's second sentence becomes "Those with a dashed circle are still being checked." Told with the second: in one valid opening on a weak signal the first of the head's newest steps was checked at about 48 s and 9 in 10 at 61 (limit 30); the fix changes the loading order and by estimate only just reaches 30. The slow grey with many branches is not part of this.
+decision: "Yes both approved". (1) The circle and the sentence go into S-038, before its merge; S-037 AC4's "Those in grey are still being checked." changes in those words only. (2) S-038 merges with S-037 AC2's and S-038 AC1's year ahead missed and recorded; the limit isn't dropped, and its fix gets a plan of its own after S-052, together with S-050. L-0261 is done, S-036 being on main: its three texts stand, and a phone without a ready-made list still leaves some steps out.
+licenses_next: a short spec with both, its checks and build; S-038's merge still comes to the owner
+options_considered: 1: as built, by grey alone. 2: B, build the fix now and hold the merge for it
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Yes both approved")
+proposed_by: design-reviewer (1); chief-of-staff (2)
+reversibility: reversible
+
+## L-0298 — The list job's workflow file belongs to S-038's change
+date: 2026-12-30
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+extends_scope: .github/workflows/desk-ready-list.yml
+asked: S-038's plan names .github/workflows/desk-ready-list.yml as outside the Builder's lane, "put to the owner" (specs/S-038.md:151), and not among the areas it touches. May Service-Desk's file change in S-038's pull request?
+decision: Yes, in that request only, which the owner decides on. The job learns to put up the newest records, ends red when they fail their proof, and starts from the last version's small file. The code it runs stays at today's approved commit. Moving it, here and in the other two projects, comes to the owner on its own after S-038's merge.
+licenses_next: the job's change in S-038's pull request
+options_considered: a pull request of its own, one merge more for the owner
+decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
+proposed_by: definer
+reversibility: reversible

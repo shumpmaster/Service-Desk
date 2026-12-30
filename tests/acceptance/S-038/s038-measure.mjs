@@ -3,7 +3,8 @@
 // Service-Desk's list is made at 3d4c7f4f (#631) and main is one push on. Run it alone on the machine, at the Build gate.
 // Check author, from specs/S-038.md (frozen 2026-12-27, AC1). README.md, "Measured, not tested".
 //   S018_CLONES=<folder> [S038_SMALL=<folder>] node tests/acceptance/S-038/s038-measure.mjs [--project Service-Desk] [--signal weak] [--runs 5]
-//   --year       Service-Desk's list made five times as long: 9 in 10 of the steps confirmed early within 30 s on weak
+//   --year       Service-Desk's list made five times as long: on weak the first rows within 7 s, and 9 in 10 of the newest steps its head holds confirmed
+//                within 30 (s038-year.mjs). Say --signal weak too: the year has no limit on normal, and such a run always ends with 1
 //   S018_CLONES  its clones must hold 26 December's commits (PINS below)
 //   S038_SMALL   S-036's small files: <folder>/<project>/<version>-checks-<run>.json.gz
 //   S038_PUSHES=5        five pushes after the list, reported (specs/S-038.md, first step 6), and not called AC1's

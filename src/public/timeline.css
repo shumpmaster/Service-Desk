@@ -353,6 +353,14 @@ html.tl-page .tl .tl-menu-row { width: 100%; display: flex; align-items: center;
 /* ProjectStates' line for a page that keeps no list (the portfolio): .tl-checking's words, with no being-read dot */
 .tl-pstate { font: 400 13px/18px var(--font-sans); color: var(--text-2); }
 .tl-pp > .tl-pstate { margin: 4px 4px 8px; }
+/* S-038 AC4: "2 steps were put right…", at the map card's foot. Empty it takes no room, and stays in the page, so a screen reader hears
+   its words come. The words stand in the free part of the row over them, clear of a line that wraps, so the card is no taller for them
+   and Now, at the pointer, doesn't move; a tap on them is the line's. Folded, or with a filter on, the row has no such room */
+.tl-pstate.tl-put:empty { margin: 0; }
+.tl-mc > .tl-put:not(:empty) { position: relative; margin: -12px 52px -4px var(--space-16); pointer-events: none; font: 600 12px/16px var(--font-sans); color: var(--text-1); }
+html.tl-page .tl .tl-mc:not(.folded) > .tl-mrow:has(+ .tl-put:not(:empty)) > a.tl-sum { padding: 13px 0; }
+.tl-mc:is(.norow, .filtering) > .tl-put:not(:empty) { margin: -4px 52px 0 var(--space-16); }
+.tl-mc.folded > .tl-put:not(:empty) { margin: -4px 0 0; }
 /* S-027 AC10: the line right above Now for a step with no row, and the steps the commit at the pointer filed */
 .tl-norow { margin: 10px 4px 0 0; padding: 10px 12px; border-radius: var(--radius-12); background: var(--fill); font: 400 14px/19px var(--font-sans); color: var(--text-2-on-field); overflow-wrap: anywhere; }
 .tl-filed { font: 400 13px/18px var(--font-sans); color: var(--text-2); overflow-wrap: anywhere; }

@@ -72,7 +72,7 @@ export const PAGE_WORDS = {
   checkingNewer: 'Checking for anything newer…',
   cantNewer: 'Can’t check for anything newer',
   cantMap: 'Can’t show the map. The list below still works.', filterOff: 'The filter is off.', // S-031 AC8
-  newestChecked: ['Newest steps checked, back to', 'Those in grey are still being checked.'], olderChecking: 'Older steps are still being checked', // S-038 AC4
+  newestChecked: ['Newest steps checked, back to', 'Those in grey are still being checked.'], olderChecking: 'Older steps are still being checked', stepChecking: 'Still being checked', // S-038 AC4
   putRight: (k) => `${k} ${k === 1 ? 'step was' : 'steps were'} put right after the full check.`,
   checkingAsOf: ', checking for anything newer', cantWithdrawn: '. Can’t check whether this list was withdrawn, so it stays grey.',
   everyRecord: 'Reading every record, which can take', halfHour: 'over half an hour', fiveMinutes: 'about 5 minutes',
@@ -1240,6 +1240,16 @@ function olderAt(rows, from) {
 }
 /** Whether a step's row has lost its grey while the rest of its list is checked (S-038). */
 const isChecked = (m, id) => Boolean(m.early && m.early.ok.has(id));
+/** While part of the list is checked, a step that isn't says so to a screen reader, where only its grey says it to the eye: its title's link is described by the page's one hidden line. */
+const UNCHECKED = 'tl-unchecked';
+const uncheckedNode = (m) => (m.early ? n('p', { id: UNCHECKED, hidden: true, 'data-k': UNCHECKED }, PAGE_WORDS.stepChecking) : null);
+function described(row, m, id) {
+  if (!m.early || isChecked(m, id)) return row;
+  const link = (x) => (x.children || []).reduce((found, c) => found || (c.tag === 'a' && c.attrs.class === 't' ? c : link(c)), null);
+  const a = link(row);
+  if (a) a.attrs['aria-describedby'] = UNCHECKED;
+  return row;
+}
 const olderNode = () => n('p', { class: 'tl-checking tl-still', 'data-k': 'tl-older' }, n('i', { class: 'spin', 'aria-hidden': 'true' }), n('span', {}, PAGE_WORDS.olderChecking));
 export const levelsReading = (m) => !m.parts.events || m.line || Boolean(m.asOf);
 /**
@@ -1417,7 +1427,9 @@ function gapsDrawn(rows, gaps, m) {
 function cardNodes({ pull, items }, m) {
   const pr = pullEvent(pull, m.events);
   const title = pr && titleOf(pr) !== NR ? titleOf(pr) : null;
-  const parts = [items.length > 1 ? n('p', { class: `tl-chd${isChecked(m, items[0].event.id) ? ' ck' : ''}`, 'data-k': `tl-chd ${items[0].event.id}`, role: 'heading', 'aria-level': '4', 'aria-label': `Pull request ${pull}${title ? `, ${title}` : ''}` }, n('b', {}, title || 'Pull request'), n('span', {}, `#${pull}`)) : null,
+  // S-038 AC3: the heading loses its grey with the pull request's own row; with the first one where the card doesn't show that
+  const own = (pr && items.find((x) => x.event.id === pr.id)) || items[0];
+  const parts = [items.length > 1 ? n('p', { class: `tl-chd${isChecked(m, own.event.id) ? ' ck' : ''}`, 'data-k': `tl-chd ${items[0].event.id}`, role: 'heading', 'aria-level': '4', 'aria-label': `Pull request ${pull}${title ? `, ${title}` : ''}` }, n('b', {}, title || 'Pull request'), n('span', {}, `#${pull}`)) : null,
     items.map((x) => eventNode(x.row, m, items.length > 1 ? null : pull))].flat(3).filter(Boolean);
   const waits = parts.some((x) => [x, ...x.children].some((y) => y.attrs && / c-wait/.test(y.attrs.class)));
   parts.forEach((x, i) => { x.attrs.class += ` cd${i ? '' : ' cd1'}${i < parts.length - 1 ? '' : ' cdn'}${waits ? ' cdw' : ''}`; });
@@ -1598,11 +1610,11 @@ const restNode = (m) => n('p', { class: 'tl-checking tl-still', 'data-k': 'tl-re
 function rolledNode(event, m) {
   const y = asListed(event, m);
   const at = y.id === m.pointer;
-  return n('div', { class: `tl-ev rolled${weightOf(y, m)}${rowColour(y)}${at ? ' is-centre' : ''}${isChecked(m, y.id) ? ' ck' : ''}`, 'data-checked': isChecked(m, y.id) ? 'yes' : null, 'data-row': y.number || y.id, 'data-event': y.id, 'data-k': `tl-ev ${y.id}` },
+  return described(n('div', { class: `tl-ev rolled${weightOf(y, m)}${rowColour(y)}${at ? ' is-centre' : ''}${isChecked(m, y.id) ? ' ck' : ''}`, 'data-checked': isChecked(m, y.id) ? 'yes' : null, 'data-row': y.number || y.id, 'data-event': y.id, 'data-k': `tl-ev ${y.id}` },
     kindMark({ item: 'event', event }, m),
     n('div', { class: 'tx' }, eventHead(y, timeOf(y), m),
       n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: y.id } }) }, titleOf(y)),
-      at ? outcomeNode(y, m) : null, filedNode(y.id, m), whoNode(y, at ? outcomeMore(y, m) : null)));
+      at ? outcomeNode(y, m) : null, filedNode(y.id, m), whoNode(y, at ? outcomeMore(y, m) : null))), m, y.id);
 }
 
 /** SessionItem's handover (AC51): the full card in the list, its title opening the card's own sheet. */
@@ -1643,6 +1655,7 @@ function eventNode(r, m, pull = null) {
       // RolledUp's line: what is rolled into this step, and Show or Hide at its end
       r.rolled.length || lines.length ? n('button', { type: 'button', class: 'tl-roll', 'data-roll': e.id, 'data-k': `tl-roll ${e.id}`, 'aria-expanded': roll.on ? 'true' : 'false' },
         n('span', { class: 'w' }, foldLine(lines, r.rolled.length ? rolledWords(r.rolled.map((y) => asListed(y, m))) : null)), n('b', {}, roll.on ? PAGE_WORDS.hide : PAGE_WORDS.show)) : null));
+  described(row, m, e.id);
   if (!roll.on) return row;
   const more = roll.hidden ? n('button', { type: 'button', class: 'tl-earlier', 'data-roll-more': e.id }, icon('up'), n('span', {}, `${PAGE_WORDS.show} ${plural(roll.hidden, 'more step', 'more steps')}`)) : null;
   return [row, n('div', { class: 'tl-rolls', role: 'group', 'data-k': `tl-rolls ${e.id}`, 'aria-label': `Rolled into ${titleOf(e)}` }, lines.map((l) => checkLine(l, m)), roll.runs[0].map((y) => rolledNode(y, m)), more, roll.runs[1].map((y) => rolledNode(y, m)))];
@@ -1671,6 +1684,9 @@ const silentWords = (s, m) => { const st = s ? sessionState(s, m.now) : null; re
 
 /** The page's read state above the list (ProjectStates): being read, or can't read with what that means. */
 function stateNode(m) {
+  return [readStateNode(m), m.mapless ? putRightNode(m) : null];
+}
+function readStateNode(m) {
   // what is being read is said in the map card's row (S-031 AC6); here only on a page with no map
   const said = m.mapless ? checkingNode(m) : null;
   if (m.state === 'cant' && m.asOf) return [said, cantNode(m)];
@@ -1678,8 +1694,26 @@ function stateNode(m) {
   // ProjectStates' line, for a page that keeps no list: said once, with no being-read dot
   if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `The desk keeps no list of ${noListName(m)}’s events.`);
   // a greyed ready-made list says in the card's row that its pull requests can't be read, so not here as well
-  if (m.state !== 'cant' && m.state !== 'error') return m.asOf ? null : pullsCantNode(m) || (m.putRight ? n('p', { class: 'tl-pstate', role: 'status', 'data-k': 'tl-put-right' }, PAGE_WORDS.putRight(m.putRight)) : null);
+  if (m.state !== 'cant' && m.state !== 'error') return m.asOf ? null : pullsCantNode(m);
   return cantNode(m);
+}
+
+/**
+ * S-038 AC4: how many checked steps the full check put right, under the line at the map card's foot, so it is in sight wherever the list
+ * stands; above the list on a page with no map. The element is there from the first drawing, empty: a screen reader says only the words
+ * that come into a status it already holds. Null on a page that keeps no list.
+ */
+function putRightNode(m) {
+  if (m.noList) return null;
+  const said = m.putRight && !m.asOf && m.state !== 'cant' && m.state !== 'error';
+  return n('p', { class: 'tl-pstate tl-put', role: 'status', 'data-k': 'tl-put-right' }, said ? PAGE_WORDS.putRight(m.putRight) : null);
+}
+/** The map card with that line, right after the row at its foot. */
+function withPutRight(card, m) {
+  const line = putRightNode(m);
+  const at = card.children.findIndex((x) => x.attrs && /^tl-mrow\b/.test(x.attrs.class)) + 1 || card.children.length;
+  if (line) card.children.splice(at, 0, line);
+  return card;
 }
 
 /**
@@ -1865,7 +1899,7 @@ export function pageNode(m, banners = []) {
     // ProjectSummary's line (AC52): once the project is read, in the map card (tl-map.js `summaryShown`), in its own slot
     // under the top row only where no card is drawn
     band, card ? null : summaryShown(m) ? summaryNode(m) : null, banners, stateNode(m),
-    n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items),
+    n('div', { class: 'tl-list', 'data-k': 'tl-list' }, items), uncheckedNode(m),
     n('i', { class: 'tl-centre', 'aria-hidden': 'true' }),
     sheet ? [n('a', { class: 'tl-scrim', href: m.closeTo || pageHref(m.project), 'aria-label': 'Close the sheet', tabindex: '-1' }), sheet] : null);
 }
@@ -1876,6 +1910,9 @@ export function pageNode(m, banners = []) {
  */
 export function mapCardNode(m, look) {
   if (m.mapless) return null; // the portfolio's page has its map card once it has steps (S-036 AC7)
+  return withPutRight(cardNode(m, look), m);
+}
+function cardNode(m, look) {
   const v = m.view.map && typeof m.view.map === 'object' ? m.view.map : (m.view.map = {});
   const said = checkingNode(m);
   if (m.mm) {

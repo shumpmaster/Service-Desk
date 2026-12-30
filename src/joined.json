@@ -83,7 +83,7 @@
         "timeline.js",
         "tl-float.js"
       ],
-      "sha256": "80deb0b6f71fd25899f4843fab9b6e9f15019a8f42de1d82ffb8709ddaab6880"
+      "sha256": "72800b11c6ffbd52148187a727aa46ddf8d34f25772d2c377c5271052687d888"
     },
     "early.js": {
       "from": [
@@ -101,7 +101,7 @@
       "sha256": "796f5d322eaf1294b11329f59f2ef25fbee66c9d491291af11f4f9feda02b666"
     },
     "timeline.css": {
-      "sha256": "7a8b8532831680505c2eedd9991e7299b06cc01e078e4e7f6cadcf3c33430769"
+      "sha256": "5bcaa58371df1c85c96f2d01b440a8087055763302f002502940de894d58c8b8"
     },
     "tl-build.js": {
       "from": [

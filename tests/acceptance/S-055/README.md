@@ -17,9 +17,9 @@ The checks also find a row's parts by names the page has today: `.ln1` or `.meta
 | Who has one, and when | None while all is grey. Half checked, one on each unchecked step's row, older ones and those behind "Show" too, and nowhere else: headings, map, "At work now", the plan ahead. None at the end. Every frame drawn is looked at, so it comes and goes in the same draw as the row's state |
 | After a push | Every step grey again, no circle, in no frame |
 | Its place | Worked out for each row from how it stands without the circle, by (a) to (d), at 320, 360, 390 and 414 px, and at 320 and 390 with text at 150%, one after the other on the same page. A row where neither place fits is red, "the work stops" |
-| No room taken | Every word, tag, icon and row stands to the half pixel as it does without the circle; and as high, with the same words, once all is checked |
+| No room taken | Every word, tag, icon and row stands to the half pixel as it does without the circle; and as high, with the same words at the same places in it, once all is checked. So room kept on unchecked rows alone is seen too |
 | 3:1, dashed | Two pictures of its place, with it and without: at least 12 dots at 3:1 against what lies under them, and four gaps or more. One row of each kind and place at 390 and 320 px, and the blue row at the pointer in both places, light and dark |
-| Not heard, no tap | What a screen reader is given is the same with and without it; each such row says "still being checked" once; a tap goes through |
+| Not heard, no tap | What a screen reader is given is the same with and without it, compared both ways. The browser adds to it for a while by itself, so each reading waits until two in a row are the same, 40 at most, and the one with the circles must come back the same; each such row says "still being checked" once; a tap goes through |
 
 **My readings, where the plan leaves a measure open:** "about 14 px" is 12 to 16. "Left of" is within 12 px. "The line's usual gap" is the first line's own column gap. "Large text" is 150%.
 
@@ -31,12 +31,12 @@ The checks also find a row's parts by names the page has today: `.ln1` or `.meta
 
 ## Proof
 
-The stand-in (s055-standin.mjs) lays the circle over a build that has the early end of the grey and no circle, here 65e8f15c: `S055_PAGE=right`, or one fault. All six are green with `right`. Each fault was run against the one check that should see it, and seen:
+The stand-in (s055-standin.mjs) lays the circle over a build that has the early end of the grey and no circle, at first 65e8f15c, and 5549e831 after the review of b03951f9: `S055_PAGE=right`, or one fault. All six are green with `right`. Each fault was run against the one check that should see it, and seen:
 
 | Check | Faults |
 | --- | --- |
 | Who and when | no circle; on checked rows too; on a heading; on the map; not behind "Show"; while all is grey; a second late; one left at the end; the old sentence |
-| Its place, no room | between the number and the time; always left; always under; not found again at another width; set in the line; 9 px |
+| Its place, no room | between the number and the time; always left; always under; not found again at another width; set in the line; 9 px; room kept beside the time on unchecked rows |
 | As drawn | faint; faded with the icon; not dashed |
 | Heard, tapped | named for a screen reader; taking the tap |
 

@@ -1340,11 +1340,11 @@ export function createDesk(opts) {
   async function compare_(st) {
     const no = (x) => (x && !x.ok && refused(x) ? x : null);
     let bad = null;
-    while (!bad && nearOf(st) && st.pageWanted && callsLeft(st) > 0) {
+    while (!bad && nearOf(st) && st.pageWanted) {
       const items = openingItems(st);
-      // S-038: then what its newest steps' own check asks of what is newer, where its new records are in
+      // S-038: then what its newest steps' own check asks of what is newer, where its new records are in. Its turn is no call: it is taken with none left too
       if (!items.length && await goEarly(st)) continue;
-      if (!items.length) break;
+      if (!items.length || callsLeft(st) <= 0) break;
       const got = await openingCall(st, items);
       bad = no(got);
       if (!got.ok) break;
@@ -1478,11 +1478,11 @@ export function createDesk(opts) {
     const p = st.pullsNew;
     return [st.head, o.all.length, p && p.head === st.head ? 'pulls' : '', Object.values(sessions).filter((t) => t !== null).length].join(' ');
   }
-  /** Whether the newest steps' check may go on: something is to be asked for, or handed in. */
+  /** Whether the newest steps' check may go on: something is to be asked for, with a call left for it, or handed in. */
   function earlyDue(st) {
     const e = st.early;
     if (!e || e.over || e.busy || !nearOf(st) || !st.head || !st.treeGot) return false;
-    return openingItems(st).length > 0 || e.of !== earlyOf(st, opening(st, e.commit), changedSessions(st));
+    return openingItems(st).length > 0 ? callsLeft(st) > 0 : e.of !== earlyOf(st, opening(st, e.commit), changedSessions(st));
   }
   /** One turn, where there is anything new to hand in. Returns whether it asks for more. */
   async function goEarly(st) {
@@ -1535,12 +1535,13 @@ export function createDesk(opts) {
     if (!opts.ready || st.pending || !st.pageWanted || !desk.running || !isVisible() || !st.head || !st.treeGot || clock.now() < st.retryUntil || !(filling(st) || setAsk(st).fallback)) return;
     if (st.fillTimer != null) clock.clearTimeout(st.fillTimer);
     st.fillTimer = null;
-    if (!(pageReading(st) && !waitsForSet(st)) && !pullsWait(st) && !earlyDue(st)) return;
-    if (callsLeft(st) > 0) {
+    const early = Boolean(st.early && !st.early.over && !st.early.busy && nearOf(st) && openingItems(st).length); // it waits for a call
+    if (!(pageReading(st) && !waitsForSet(st)) && !pullsWait(st) && !early && !earlyDue(st)) return;
+    if (callsLeft(st) > 0 || earlyDue(st)) {
       if (pullsWait(st) || earlyDue(st) || pagePart(st, 1, missing(st), true)) fill(st);
       return;
     }
-    if (!filling(st)) return;
+    if (!filling(st) && !early) return;
     // the oldest call of the last 60 seconds makes room as it leaves them
     const at = Math.min(...[...states.keys()].flatMap(lately)) + FILL_WINDOW_MS;
     st.fillTimer = clock.setTimeout(() => { st.fillTimer = null; moreFill(st); }, Number.isFinite(at) ? Math.max(1, at - clock.now() + 1) : 1000);

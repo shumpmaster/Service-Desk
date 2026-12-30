@@ -119,6 +119,25 @@ jobs:
           if [ "$n" = 2 ]; then
             echo "there=true" >> "$GITHUB_OUTPUT"
             echo "Main has not moved since its set was made, so the list was not made again." >> "$GITHUB_STEP_SUMMARY"
+            # did that set fail its proof when it was made? Then this run ends red too, until a set passes (S-038 AC5). A set with
+            # no new records has no such proof; one whose new records can't be read, tried twice, isn't taken as proved
+            new=$(jq -r --arg f "$version-$COMMIT-new.json.gz" '[.assets[]? | select(.state == "uploaded" and .uploader.login == "github-actions[bot]" and .name == $f) | .id] | last // empty' <<< "$here")
+            if [ -n "$new" ]; then
+              proof=unread
+              for try in 1 2; do
+                if gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$new" > new.json.gz &&
+                  kind=$(gunzip -c new.json.gz | jq -r 'if type == "object" and has("right") then .unproved // "" else error("not the new records") end'); then
+                  proof=passed
+                  if [ -n "$kind" ]; then
+                    proof=failed
+                    kind=${kind//[^A-Za-z0-9_ -]/}
+                    echo "That set failed its proof, on a key of the kind ${kind:0:40}." >> "$GITHUB_STEP_SUMMARY"
+                  fi
+                  break
+                fi
+              done
+              echo "proof=$proof" >> "$GITHUB_OUTPUT"
+            fi
           fi
           # the newest small file, whose settled lines needn't be read again; without it, or with a bad one, all are
           # (where this version has none yet, the last version's: the tool takes it only if the file's form is still the same)
@@ -195,10 +214,18 @@ jobs:
           echo "::error title=The list was not made::Reading the pull requests, or making the files, failed. No list goes up and nothing is cleared."
           exit 1
       # After the upload, so that the set and the small file still go up (S-038 AC5): the second job runs also after this end
+      # and so does each later run that finds that set still the newest
       - name: Fail the job where the newest records failed their proof
-        if: steps.make.outputs.unproved == 'true'
+        if: steps.make.outputs.unproved == 'true' || steps.there.outputs.proof == 'failed'
         run: |
-          echo "::error title=The newest records failed their proof::The set still goes up, but no phone clears a step early from it. The summary names the kind of key."
+          echo "The newest records failed their proof. The set is up, but no phone clears a step early from it until a new set passes." >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=The newest records failed their proof::The set is up, but no phone clears a step early from it until a new set passes. The run that made it names the kind of key."
+          exit 1
+      - name: Fail the job where the newest records can't be read
+        if: steps.there.outputs.proof == 'unread'
+        run: |
+          echo "The newest records of the set that is up could not be read, so it isn't known whether they passed their proof." >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=The newest records can't be read::It isn't known whether the set that is up passed its proof."
           exit 1
 
   publish:

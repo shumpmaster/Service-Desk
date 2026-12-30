@@ -18,7 +18,7 @@ import { LIST, AFTER, PINS } from './s038-points.mjs';
 const ours = new URL('./s038-measured.mjs', import.meta.url).href; const theirs = new URL('../S-027/s027-measure.mjs', import.meta.url).href; if (!process.argv.includes('--code')) process.argv.push('--code', 'one'); if (process.argv.includes('--year')) { process.env.S038_YEAR = 'yes'; if (!process.argv.includes('--project')) process.argv.push('--project', 'Service-Desk'); } const main = AFTER[Number(process.env.S038_PUSHES || 1) - 1];
 const swap = (t, a, b) => { const x = t.replace(a, b); if (x === t) throw new Error(`S-027's measurement no longer reads as this one expects: ${a}`); return x; };
 registerHooks({
-  resolve: (x, c, next) => (c.parentURL === theirs && /^\.\/s027-(github|phone|standin|pulls|set)\.mjs$/.test(x) ? { url: ours, shortCircuit: true } : next(x, c)),
+  resolve: (x, c, next) => (c.parentURL === theirs && /^\.\/s027-(desk|github|phone|standin|pulls|set)\.mjs$/.test(x) ? { url: ours, shortCircuit: true } : next(x, c)),
   load: (u, c, next) => { if (u !== theirs) return next(u, c); let t = fs.readFileSync(fileURLToPath(u), 'utf8'); for (const [k, pin] of [['SD', main], ['ML', PINS['Model-Lab']], ['PO', PINS['Personal-Org-Operating-Model']]]) t = swap(t, new RegExp(`(\\[${k}\\]: ')[0-9a-f]{40}`), `$1${pin}`);
     t = swap(t, "at: '2026-12-22T15:30:00Z'", "at: '2026-12-26T15:30:00Z'"); t = swap(t, 'const commit = behind(samples[r].dir);', `const commit = r === SD ? '${LIST}' : behind(samples[r].dir);`); return { format: 'module', source: t, shortCircuit: true }; },
 });

@@ -22,6 +22,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-weekly.test.mjs | AC5: the weekly report | the same |
 | s038-turns.test.mjs | the turns, without a browser, on made-up openings: S-049's rule on the two weak rows, how many rounds, and what the end says | it isn't red |
 | s038-judge.test.mjs | the measuring's own, without a browser: which openings count, the known error, too few of them, and the turns' differences | it isn't red |
+| s038-year.test.mjs | the measuring's own: what the year ahead counts, on a small page, with other steps than the head's confirmed first | it isn't red |
 | s038-grey.test.mjs | the measuring's own: what counts as the last grey, and a worker started from the desk's address and as slow as the page | it isn't red: it tries our tools, not the desk |
 
 ## What the Builder provides
@@ -125,7 +126,7 @@ The plan has all the trial's made-up cases run at every change to the reader. Th
 Alone on the machine, at the Build gate. All need S018_CLONES.
 
 - **s038-share.mjs:** AC1's share, 1 and 5 pushes after #631's list.
-- **s038-measure.mjs:** AC1's times at 1 push. `S038_PUSHES=5` for 5 pushes: a report, not called AC1's. `--year` for the year ahead. **Model-Lab's and the operating model's first rows on weak can't be proven with it,** and such a run says so and ends with 1.
+- **s038-measure.mjs:** AC1's times at 1 push. `S038_PUSHES=5` for 5 pushes: a report, not called AC1's. `--year` for the year ahead: 30 s on weak for 9 in 10 of the newest steps **the head holds** (S-037 AC2), not of the newest two weeks (s038-year.mjs). Of these it counts those drawn as rows; the older steps the head carries round what waits on the owner aren't newest. Each opening says how many, when the first was confirmed, and how many before the whole list landed. **Model-Lab's and the operating model's first rows on weak can't be proven with it,** and such a run says so and ends with 1.
 - **Those two rows go by turns** (s038-turns.mjs, s038-slower.mjs). L-0282 took away their 6.0 and 5.5 seconds: they must be no slower than the code before, timed in turns on one day. S-049's rule judges that (L-0286), read out of its locked script as S-051 reads it:
   - 16 rounds, and on to 32, 48 and 64 while they can't tell. One opening of each goes first, uncounted.
   - Any slowdown the turns can show is a miss. A pass rules out more than 0.15 s, with the known error added.

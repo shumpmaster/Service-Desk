@@ -5,17 +5,20 @@
 //   Only true openings count. No proof, and red: a median over its limit; one whose limit lies within the known error; fewer
 // than five true openings; and any opening that isn't true, whatever the others say.
 export const LEAST = 5; const SD = 'Service-Desk';
-// The owner's 6.0 for Model-Lab's first rows on weak is L-0275's.
-export const LIMITS = { [SD]: { normal: { rows: 3.5, whole: 4, newest: 15, all: 20 }, weak: { rows: 7, whole: 12, newest: 30, all: 60 } }, 'Model-Lab': { normal: { rows: 3.5, all: 20 }, weak: { rows: 6, all: 40 } }, other: { normal: { rows: 3.5, all: 20 }, weak: { rows: 5.5, all: 40 } } };
+// The other two projects' first rows on weak have no seconds: they go by turns (L-0282, L-0286; s038-slower.mjs). One code's
+// times alone can't prove them, and say so.
+export const byTurns = (signal, repo) => signal === 'weak' && ['Model-Lab', 'Personal-Org-Operating-Model'].includes(repo);
+export const LIMITS = { [SD]: { normal: { rows: 3.5, whole: 4, newest: 15, all: 20 }, weak: { rows: 7, whole: 12, newest: 30, all: 60 } }, 'Model-Lab': { normal: { rows: 3.5, all: 20 }, weak: { all: 40 } }, other: { normal: { rows: 3.5, all: 20 }, weak: { all: 40 } } };
 export const mid = (l) => { const o = [...l].sort((x, y) => x - y); const h = o.length >> 1; return !o.length ? NaN : o.length % 2 || o[h - 1] === o[h] ? o[h] : (o[h - 1] + o[h]) / 2; };
-const time = (g, what) => (what === 'newest' && !g.early ? Infinity : g[what] ?? Infinity);
+export const time = (g, what) => (what === 'newest' && !g.early ? Infinity : g[what] ?? Infinity);
 // { bad, what: { rows: { median, sure, most, is } … }, true: n, untrue: [why], notes }. `sure`: the median with each opening's
-// error added. `is`: 'met', 'MISSED', 'NOT PROVEN' or 'NONE TRUE'. `limits` for another table than AC1's.
-export function judge(list, { limits } = {}) {
-  const good = list.filter((g) => !g.untrue); const [{ signal, repo } = {}] = list; const table = limits || (LIMITS[repo] || LIMITS.other)[signal] || {}; const out = { bad: 0, what: {}, true: good.length, untrue: [...new Set(list.filter((g) => g.untrue).map((g) => g.untrue))], notes: [] };
+// error added. `void`: openings aren't true, or too few. `turns`: the caller judges by turns what goes by turns. `is`: 'met', 'MISSED', 'NOT PROVEN' or 'NONE TRUE'. `limits` for another table than AC1's.
+export function judge(list, { limits, turns = false } = {}) {
+  const good = list.filter((g) => !g.untrue); const [{ signal, repo } = {}] = list; const table = limits || (LIMITS[repo] || LIMITS.other)[signal] || {}; const out = { bad: 0, void: false, what: {}, true: good.length, untrue: [...new Set(list.filter((g) => g.untrue).map((g) => g.untrue))], notes: [] };
   for (const [what, most] of Object.entries(table)) { const median = mid(good.map((g) => time(g, what))); const sure = mid(good.map((g) => time(g, what) + ((g.short || {})[what] || 0))); const is = !good.length ? 'NONE TRUE' : !(median <= most) ? 'MISSED' : !(sure <= most) ? 'NOT PROVEN' : 'met'; out.what[what] = { median, sure, most, is }; if (is !== 'met') out.bad = 1; }
-  if (out.untrue.length) { out.bad = 1; out.notes.push(`VOID: ${list.length - good.length} of ${list.length} openings left out: ${out.untrue.join('; ')}`); }
-  if (good.length < LEAST) { out.bad = 1; out.notes.push(`no proof: ${good.length} true openings, and AC1 asks for medians of ${LEAST}`); } return out;
+  if (out.untrue.length) { out.bad = 1; out.void = true; out.notes.push(`VOID: ${list.length - good.length} of ${list.length} openings left out: ${out.untrue.join('; ')}`); }
+  if (good.length < LEAST) { out.bad = 1; out.void = true; out.notes.push(`no proof: ${good.length} true openings, and AC1 asks for medians of ${LEAST}`); }
+  if (!turns && !limits && byTurns(signal, repo)) { out.bad = 1; out.notes.push(`its first rows, median ${mid(good.map((g) => time(g, 'rows'))).toFixed(2)} s, can't be proven here: they must be no slower than the code before, timed in turns (L-0282; s038-turns.mjs)`); } return out;
 }
 // What the same round says of one code against another, `other` less `first`, void openings' rounds left out: the middle, and
 // how much later it may be at the most, with 95 in 100 sure, by the order of the differences alone (null: too few rounds).

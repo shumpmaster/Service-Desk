@@ -13,7 +13,7 @@ import * as desks from '../S-027/s027-desk.mjs';
 import { lendPage, openerOf, servesWorkers } from './s038-worker.mjs';
 import { can, slowWorkers, short, spin } from './s038-slow.mjs';
 import { greys, ending } from './s038-grey.mjs';
-import { judge, mid } from './s038-judge.mjs';
+import { judge, mid, byTurns } from './s038-judge.mjs';
 import { marks, kept, told } from './s038-marks.mjs';
 import { LIST_AT } from './s038-points.mjs';
 
@@ -25,7 +25,7 @@ const SD = 'Service-Desk'; const SLOWED = 4; const PIECES = process.env.S038_PIE
 // slow as its page: where this machine can't hold it back, or a worker ran that wasn't, no time here is a weak phone's.
 // For comparison alone, S038_WORKER=free leaves the worker at full speed; =refused has the page's rule refuse it, all else
 // alike; =none is S-037's own opener in the page, untouched, whose worker the rule refuses too.
-const LENT = { slowed: SLOWED, pieces: PIECES }; const AS = process.env.S038_WORKER || ''; const SLOW = AS ? { ok: false, why: `asked for with S038_WORKER=${AS}, to set beside the true ones` } : can(); let untrue = SLOW.ok ? null : SLOW.why; if (!SMALL) untrue ||= 'without S-036\'s small file (S038_SMALL): the phone loads less than a real one'; let ratio = null; let desk = null; if (!SLOW.ok) console.log(`The worker can't be slowed: ${SLOW.why}. The times that follow are NOT a weak phone's`);
+const LENT = { slowed: SLOWED, pieces: PIECES }; const AS = process.env.S038_WORKER || ''; const SLOW = AS ? { ok: false, why: `asked for with S038_WORKER=${AS}, to set beside the true ones` } : can(); const PUSHES = Number(process.env.S038_PUSHES || 1); let untrue = SLOW.ok ? null : SLOW.why; if (PIECES) untrue ||= 'asked for with S038_PIECES=1: the phone\'s own unpacking isn\'t charged'; if (!SMALL) untrue ||= 'without S-036\'s small file (S038_SMALL): the phone loads less than a real one'; let ratio = null; let desk = null; if (!SLOW.ok) console.log(`The worker can't be slowed: ${SLOW.why}. The times that follow are NOT a weak phone's`);
 // Several codes in turns (s038-turns.mjs): each opening waits for its word, <S038_GATE>/go-<n>, and leaves its times in done-<n>.
 const GATE = process.env.S038_GATE; let turn = 0; const word = async () => { if (!GATE) return; turn += 1; fs.writeFileSync(path.join(GATE, `ready-${turn}`), ''); while (!fs.existsSync(path.join(GATE, `go-${turn}`))) await new Promise((k) => { setTimeout(k, 200); }); }; const tell = (r) => { if (GATE) { fs.writeFileSync(path.join(GATE, `half-${turn}`), JSON.stringify(r)); fs.renameSync(path.join(GATE, `half-${turn}`), path.join(GATE, `done-${turn}`)); } };
 export async function startDesk(o) { await word(); desk = servesWorkers(await desks.startDesk(o)); if (AS !== 'none') desk.workers = await openerOf(LENT); return desk; }
@@ -89,17 +89,15 @@ export async function browser() {
       console.log(trips ? `    the opener's trips, in those times: ${trips.length}, ${r.trips.all.toFixed(2)} s in all; ${r.trips.rows.toFixed(2)} before the first rows, ${r.trips.whole.toFixed(2)} before the whole list, ${r.trips.grey.toFixed(2)} before all was confirmed. Each, ms: ${trips.map(([a, z]) => z - a).join(' ') || 'none'}. Whole files: ${opened.map((x) => (x.failed ? 'failed' : `${kb(x.bytes)} KB ${(x.ms / 1000).toFixed(2)} s`)).join(', ') || 'none'}\n    the phone's own unpacking, charged in those times: ${PIECES || !work.length ? 'none' : `${r.work.all.toFixed(2)} s in all; ${r.work.rows.toFixed(2)} before the first rows, ${r.work.whole.toFixed(2)} before the whole list, ${r.work.grey.toFixed(2)} before all was confirmed`}` : '    the opener\'s trips could not be read'); tell({ ...r, slowed: s && { ...s, course: undefined, first: s.course.length ? (s.course[0][0] - t0) / 1000 : null } }); return close(); }; return c;
   } };
 }
-// S-038 AC1's table (s038-judge.mjs). S038_BEFORE=<a run's lines kept> sets the code before beside it: in the other two
-// projects no build may be slower there, the same day.
+// S-038 AC1's table (s038-judge.mjs). With S038_PUSHES=5 it is a report, and not AC1's, which is timed at 1 push.
 export function verdict() {
-  const before = process.env.S038_BEFORE ? JSON.parse(fs.readFileSync(process.env.S038_BEFORE, 'utf8')) : {}; const kinds = [...new Set(got.map((g) => `${g.signal} ${g.repo}`))]; const of = (k) => got.filter((g) => `${g.signal} ${g.repo}` === k); let bad = got.length ? 0 : 1; const out = []; const keep = {};
+  const kinds = [...new Set(got.map((g) => `${g.signal} ${g.repo}`))]; const of = (k) => got.filter((g) => `${g.signal} ${g.repo}` === k); let bad = got.length ? 0 : 1; const out = []; const AC1 = PUSHES === 1 ? 'AC1' : `reported ${PUSHES} pushes after the list, NOT AC1`;
   for (const k of kinds) {
-    const l = of(k); const [{ signal, repo }] = l; const j = judge(l, YEAR ? { limits: { newest: signal === 'weak' ? 30 : Infinity } } : {}); if (j.bad) bad = 1; keep[k] = mid(l.filter((g) => !g.untrue).map((g) => g.rows)); const row = { opening: k, runs: `${j.true} of ${l.length}`, 'without a head': l.filter((g) => !g.head).length };
-    for (const [what, x] of Object.entries(j.what)) { const was = what === 'rows' && repo !== SD ? before[k] : null; const slower = was && x.median > was; if (slower) bad = 1; row[what] = x.is === 'NONE TRUE' ? 'no true opening' : `${x.median.toFixed(3)} of ${x.most}${x.is === 'met' ? '' : x.is === 'MISSED' ? ' MISSED' : ` NOT PROVEN, may be ${x.sure.toFixed(3)}`}${was ? `, before ${was.toFixed(3)}${slower ? ' SLOWER' : ''}` : ''}`; }
-    row['worker / page'] = ratio ? ratio.toFixed(2) : 'not held back'; out.push(row); for (const n of j.notes) console.log(`NO PROOF OF AC1, ${k}: ${n}`);
+    const l = of(k); const [{ signal, repo }] = l; const j = judge(l, YEAR ? { limits: { newest: signal === 'weak' ? 30 : Infinity } } : {}); if (j.bad) bad = 1; const row = { opening: k, runs: `${j.true} of ${l.length}`, 'without a head': l.filter((g) => !g.head).length };
+    for (const [what, x] of Object.entries(j.what)) { row[what] = x.is === 'NONE TRUE' ? 'no true opening' : `${x.median.toFixed(3)} of ${x.most}${x.is === 'met' ? '' : x.is === 'MISSED' ? ' MISSED' : ` NOT PROVEN, may be ${x.sure.toFixed(3)}`}`; } if (byTurns(signal, repo)) row.rows = 'by turns alone';
+    row['worker / page'] = ratio ? ratio.toFixed(2) : 'not held back'; out.push(row); for (const n of j.notes) console.log(`NO PROOF, ${k}: ${n}`);
   }
-  if (process.env.S038_KEEP) fs.writeFileSync(process.env.S038_KEEP, JSON.stringify(keep));
-  console.log('S-038 AC1: medians, in seconds, of each limit'); console.table(out);
+  console.log(`S-038, ${AC1}: medians, in seconds, of each limit`); console.table(out);
   if (PIECES) console.log('With S038_PIECES=1: the lent opener as it was before 28 December 2026, a trip for each piece of the first 128 KB and no unpacking charged');
   for (const [what, k] of [['The opener\'s trips between page and Node, which no phone makes', 'trips'], ['The phone\'s own unpacking, charged to the page (s037-opener.mjs)', 'work']]) {
     console.log(`${what}: medians, in seconds, a record only. They are in the times above`);

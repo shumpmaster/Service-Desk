@@ -29,8 +29,9 @@ export const LARGE = 'specs/S-190.md';
 // just as the open P-009 does; P-004 between them does otherwise.
 // `soft`: the recent spec, S-105, is still a draft, its day to be the commit's.
 // `ahead`: main's last commit when the list is made is a ruling dated tomorrow, by a wrong clock.
+// `froze`: two specs, the old S-107 and the recent S-108, were filed as drafts and frozen by a later commit, no day given.
 // `own`: the project keeps no decisions/ folder, as the third doesn't: a question's answer is the owner's words in a review folder.
-export function story({ frozen = '2026-12-12', large = false, own = false, draft = false, plans = false, read = false, ahead = false, soft = false } = {}) {
+export function story({ frozen = '2026-12-12', large = false, own = false, draft = false, plans = false, read = false, ahead = false, soft = false, froze = false } = {}) {
   const w = words(38); const c = [start(T(1100))]; const pull = [];
   const main = (h, message, files, x = {}) => c.push({ at: T(h), who: 'chief-of-staff', message, files, ...x });
   // A pull request: its branch's one commit, and its merge with whatever the merge files beside it.
@@ -39,6 +40,7 @@ export function story({ frozen = '2026-12-12', large = false, own = false, draft
   main(1050, say('File the finished plan'), { 'docs/projects/P-002.md': planDoc('P-002', 'the finished sample', [['The third sample milestone', 'M3', 'Build']]).replace(/(\(M3\) .*)$/m, '$1 · sprints: PR #602 · reached: 2026-11-20'), 'status/P-002.toml': status({ state: 'closed', stage: 6 }), 'status/P-001.toml': status({}) });
   if (plans) main(1045, say('File three plans that name one sprint'), { ...Object.fromEntries([['P-003', 'M1', 'The first sample milestone'], ['P-004', 'M3', 'The third sample milestone'], ['P-009', 'M1', 'The first sample milestone']].map(([id, ms, name]) => [`docs/projects/${id}.md`, sprinted(id, ms, name, '613')])), 'status/P-003.toml': status({ state: 'closed', stage: 6 }), 'status/P-004.toml': status({ state: 'closed', stage: 6 }), 'status/P-009.toml': status({}) });
   main(1040, say('File the old specs'), { 'specs/S-101.md': specDoc('S-101', 'Old, and named again since'), 'specs/S-102.md': specDoc('S-102', 'Old, with rounds', { ms: 'M2' }), 'specs/S-103.md': specDoc('S-103', 'Old, and not named since', { ms: 'M2' }), 'specs/S-104-first.md': specDoc('S-104', 'One number, the first'), 'specs/S-104-second.md': specDoc('S-104', 'One number, the second', { ms: 'M2' }), ...(draft ? { 'specs/S-106.md': specDoc('S-106', 'Old, and never frozen', { ms: 'M2', st: 'draft', day: '' }) } : {}), ...(large ? { [LARGE]: specDoc('S-190', 'The large one', { ms: 'M2', more: w(900000).replace(/(.{100})/g, '$1\n') }) } : {}) });
+  if (froze) for (const [id, h, title] of [['S-107', 1035, 'Old, and frozen by a commit'], ['S-108', 305, 'Recent, and frozen by a commit']]) for (const [i, st] of ['draft', 'frozen'].entries()) main(h - i * 20, say(`${i ? 'Freeze' : 'Draft'} ${id}`), { [`specs/${id}.md`]: specDoc(id, title, { ms: 'M2', day: '<commit>', st }) });
   main(1030, say('Open the old session', { session: SID('Old') }), { [sessionFile(SID('Old'))]: lines(SID('Old'), ['start', T(1031)], ['end', T(1000)]) });
   main(1001, say('Hand over the old session', { session: SID('Old') }), handover(SID('Old'), T(1001)));
   pr(601, 950, 'The first old change', { spec: 'S-101' }); main(948, say('Record the verdict of 601'), { 'reviews/601/reviewer.md': verdict('PASS', '601') });

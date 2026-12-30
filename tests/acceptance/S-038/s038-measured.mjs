@@ -1,6 +1,7 @@
 // What s038-measure.mjs puts in the place of S-027's own: S-037's measurement (s037-measured.mjs), with sets of six files,
 // four times read in the page, and S-038 AC1's limits. Check author, from specs/S-038.md (frozen 2026-12-27). Not a test file.
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import * as github from '../S-027/s027-github.mjs';
 import * as phone from '../S-027/s027-phone.mjs';
@@ -8,11 +9,21 @@ import * as sets from './s038-set.mjs';
 import zlib from 'node:zlib';
 import { fiveTimes } from '../S-032/s032-samples.mjs';
 import { lend, under } from '../S-037/s037-opener.mjs';
+import * as desks from '../S-027/s027-desk.mjs';
+import { lendPage, openerOf, servesWorkers } from './s038-worker.mjs';
+import { can, slowWorkers, spin } from './s038-slow.mjs';
+import { greys, ending } from './s038-grey.mjs';
+import { LIST_AT } from './s038-points.mjs';
 
 export * from '../S-027/s027-github.mjs'; export * from '../S-027/s027-pulls.mjs'; export { standin } from '../S-027/s027-standin.mjs';
 export { closeBrowser, lookScript } from '../S-027/s027-phone.mjs'; export const MAKER = sets.MAKER; export const makerThere = () => fs.existsSync(MAKER);
 const SD = 'Service-Desk'; const SLOWED = 4; const PIECES = process.env.S038_PIECES === '1'; const YEAR = !!process.env.S038_YEAR; const got = []; // SLOWED: how many times slower S-027's measurement makes the phone's processor
- const kb = (n) => Math.round(n / 1000); const SMALL = process.env.S038_SMALL;
+ const kb = (n) => Math.round(n / 1000); const SMALL = process.env.S038_SMALL; const DAY = 864e5;
+// The desk, its worker started from its own address with the lent opener in it (s038-worker.mjs). A phone's worker is as
+// slow as its page: where this machine can't hold it back, or a worker ran that wasn't, no time here is a weak phone's.
+// S038_WORKER=free leaves the worker at full speed, and =none has the page's rule refuse it, as before: for comparison alone.
+const LENT = { slowed: SLOWED, pieces: PIECES }; const AS = process.env.S038_WORKER || ''; const SLOW = AS ? { ok: false, why: `asked for with S038_WORKER=${AS}, to set beside the true ones` } : can(); let untrue = SLOW.ok ? null : SLOW.why; let desk = null; if (!SLOW.ok) console.log(`The worker can't be slowed: ${SLOW.why}. The times that follow are NOT a weak phone's`);
+export async function startDesk(o) { desk = servesWorkers(await desks.startDesk(o)); if (AS !== 'none') desk.workers = await openerOf(LENT); return desk; }
 // The list five times as long, with the head the desk's own function makes of it, in both forms, the head packed first as the
 // job packs it: the new records then share the line with a much longer list.
 async function grown(s) {
@@ -28,17 +39,19 @@ export function makeGitHub(...a) {
   gh.putSet = (repo, set, o) => {
     if (inside || !set.files) return put.call(gh, repo, set, o); inside = true; try { sets.putCut(gh, repo, set, o); } finally { inside = false; }
     const dir = SMALL && path.join(SMALL, repo); const f = dir && fs.existsSync(dir) ? fs.readdirSync(dir).find((n) => /^\d+-checks-\d+\.json\.gz$/.test(n)) : null; if (SMALL && !f) throw new Error(`S038_SMALL holds no small file of ${repo}: ${path.join(SMALL, repo)}/<version>-checks-<run>.json.gz`);
-    if (f) { const at = new Date(o.at).toISOString().replace(/\.\d+Z/, 'Z'); gh.p[repo].releases.find((r) => r.tag === 'desk-ready-list').assets.push({ id: id += 1, name: f, bytes: fs.readFileSync(path.join(dir, f)), at, label: `${f.match(/checks-(\d+)/)[1]} ${at}` }); }
+    if (f) { // of this set's own version and day, or the desk finds none, or one older than its list
+      const z = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, f)))); const v = Number(f.match(/^\d+/)[0]); if (v !== set.version || z.version !== set.version) throw new Error(`${path.join(dir, f)} is of version ${z.version}, and the set of version ${set.version}: make it again (s038-small.mjs)`); const off = Date.parse(z.made_at) - Date.parse(LIST_AT); if (!(Math.abs(off) <= DAY / 2)) throw new Error(`${path.join(dir, f)} was made at ${z.made_at}, and the set at ${LIST_AT}: make it again (s038-small.mjs)`); const at = new Date(o.at).toISOString().replace(/\.\d+Z/, 'Z'); gh.p[repo].releases.find((r) => r.tag === 'desk-ready-list').assets.push({ id: id += 1, name: f, bytes: fs.readFileSync(path.join(dir, f)), at, label: `${f.match(/checks-(\d+)/)[1]} ${at}` }); }
     return set;
   }; return gh;
 }
 // In the page, at each draw: the rows of a head, the whole list, the newest steps, and the end of all the grey. The newest
 // are confirmed when AC4's words stand and 9 in 10 of the steps that ever lose their grey early have (their share of the
-// newest two weeks is s038-share.mjs's count); all are, when no word of a part stands and nothing is greyed.
+// newest two weeks is s038-share.mjs's count); all are, when no word of a part stands and nothing is greyed. What is grey,
+// and that "At work now" isn't, is s038-grey.mjs's rule; the end is taken only once the steps' looks stand still.
 const watch = () => {
-  window.__s038t = { n: [] }; let asked = false;
+  window.__s038t = { n: [] }; let asked = false; const end = window.__s038Ending(window.__s038t);
   const note = () => { asked = false; const t = window.__s038t; const p = document.querySelector('[data-k="tl-page"]'); if (!p || t.all || !p.querySelector('[data-k="tl-list"] [data-event]')) return; const now = Date.now(); if (p.hasAttribute('data-head')) t.head ||= now; else t.whole ||= now;
-    const x = p.textContent; const said = x.includes('Newest steps checked, back to') || x.includes('Older steps are still being checked'); const k = p.querySelectorAll('[data-event][data-checked]').length; if (said) t.n.push([now, k]); if (t.whole && !said && !document.querySelector('.reading')) t.all = now; };
+    const x = p.textContent; const said = x.includes('Newest steps checked, back to') || x.includes('Older steps are still being checked'); const k = p.querySelectorAll('[data-event][data-checked]').length; if (said) t.n.push([now, k]); end(!!t.whole && !said && !window.__s038Greys().length && !window.__s038Marked()); };
   new MutationObserver(() => { if (!asked) { asked = true; requestAnimationFrame(note); } }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-head', 'class', 'data-checked'] });
 };
 // S-027's own measurement asks for frames and ends at the first ungreyed one: it is told of the end of all the grey.
@@ -48,13 +61,24 @@ export function screen(page) {
     const l = f.map((y) => (y.grey === false ? { ...y, grey: null } : y)); if (t.all && f.length) l.push({ ...f.at(-1), t: t.all, grey: false }); return l;
   } };
 }
+// Before the first opening: the same fixed work, in a page slowed as the phone's and in a worker of its own, first as it
+// comes and then held back. The two must take as long as each other, within a fifth.
+async function proved(b) {
+  const page = await b.newPage(); const url = await servedSpin(); try {
+    await page.goto(url.at); const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: SLOWED }); const three = async (x) => { const l = []; for (let i = 0; i < 3; i += 1) l.push((await x.evaluate(spin))[0]); return l.sort((p, q) => p - q)[1]; }; const start = async () => { const w = page.waitForEvent('worker'); await page.evaluate(() => { window.w = new Worker('/w.js'); }); return w; };
+    const inPage = await three(page); const free = await three(await start()); await page.evaluate(() => window.w.terminate()); let held = null; if (SLOW.ok) { const s = slowWorkers(SLOWED); const w = await start(); s.now(); held = await three(w); s.end(); }
+    const ratio = held && held / inPage; console.log(`The slowing, by a fixed piece of work: ${Math.round(inPage)} ms in the page, ${Math.round(free)} in a worker left alone${held ? `, ${Math.round(held)} in one held back` : ''}`); if (held && !(ratio > 0.8 && ratio < 1.25)) untrue = `the worker is ${ratio.toFixed(2)} times as slow as the page, not the same`;
+  } finally { await page.close(); await url.close(); }
+}
+async function servedSpin() { const s = http.createServer((q, r) => { r.writeHead(200, { 'content-type': q.url === '/w.js' ? 'text/javascript' : 'text/html' }); r.end(q.url === '/w.js' ? 'self.onmessage = () => {};' : '<!doctype html><title>.</title>'); }); await new Promise((k) => { s.listen(0, '127.0.0.1', k); }); return { at: `http://127.0.0.1:${s.address().port}/`, close: () => new Promise((k) => { s.closeAllConnections(); s.close(k); }) }; }
 export async function browser() {
-  const b = await phone.browser(); return { newContext: async (o) => {
-    const c = await b.newContext(o); await lend(c, { slowed: SLOWED, pieces: PIECES }); await c.addInitScript(watch); const n = c.newPage.bind(c); let t0 = null; let repo = null; let weak = false; const asks = []; c.on('response', (r) => { const m = r.url().match(/\/api\/ready\?.*\bpart=(\w+)/); if (m) asks.push(`${m[1]} ${r.headers()['x-ready-packed'] === '1' ? 'packed' : r.status() === 200 ? 'not packed' : r.status()}`); });
-    c.newPage = async () => { const p = await n(); const go = p.goto.bind(p); p.goto = (u, x) => { repo = u.split('/p/')[1]; t0 = Date.now(); return go(u, x); }; return p; }; const cdp = c.newCDPSession.bind(c); c.newCDPSession = async (p) => { const s = await cdp(p); const send = s.send.bind(s); s.send = (m, x) => { if (m === 'Emulation.setCPUThrottlingRate' && x.rate !== SLOWED) throw new Error(`the processor is slowed ${x.rate} times, and the lent opener charges for ${SLOWED}`); if (m === 'Network.emulateNetworkConditions') weak = x.latency >= 300; return send(m, x); }; return s; };
-    const close = c.close.bind(c); c.close = async () => { const t = c.pages()[0].__times || {}; const sec = (x) => (x ? (x - t0) / 1000 : Infinity); const r = { signal: weak ? 'weak' : 'normal', repo, rows: sec(t.first), whole: sec(t.whole), newest: Math.min(sec(t.newest), sec(t.all)), early: t.most || 0, all: sec(t.all), head: !!t.head };
+  const b = await phone.browser(); await proved(b); return { newContext: async (o) => {
+    const c = await b.newContext(o); await (AS === 'none' ? lend : lendPage)(c, LENT); await c.addInitScript(greys); await c.addInitScript(ending); await c.addInitScript(watch); let slow = null; let workers = 0; const n = c.newPage.bind(c); let t0 = null; let repo = null; let weak = false; const asks = []; c.on('response', (r) => { const m = r.url().match(/\/api\/ready\?.*\bpart=(\w+)/); if (m) asks.push(`${m[1]} ${r.headers()['x-ready-packed'] === '1' ? 'packed' : r.status() === 200 ? 'not packed' : r.status()}`); });
+    c.newPage = async () => { const p = await n(); p.on('worker', () => { workers += 1; if (slow) slow.now(); }); const go = p.goto.bind(p); p.goto = (u, x) => { repo = u.split('/p/')[1]; if (SLOW.ok) slow = slowWorkers(SLOWED); t0 = Date.now(); return go(u, x); }; return p; }; const cdp = c.newCDPSession.bind(c); c.newCDPSession = async (p) => { const s = await cdp(p); const send = s.send.bind(s); s.send = (m, x) => { if (m === 'Emulation.setCPUThrottlingRate' && x.rate !== SLOWED) throw new Error(`the processor is slowed ${x.rate} times, and the lent opener charges for ${SLOWED}`); if (m === 'Network.emulateNetworkConditions') weak = x.latency >= 300; return send(m, x); }; return s; };
+    const close = c.close.bind(c); c.close = async () => { const t = c.pages()[0].__times || {}; const s = slow && slow.end(); const sec = (x) => (x ? (x - t0) / 1000 : Infinity); const r = { signal: weak ? 'weak' : 'normal', repo, rows: sec(t.first), whole: sec(t.whole), newest: Math.min(sec(t.newest), sec(t.all)), early: t.most || 0, all: sec(t.all), head: !!t.head };
       // The opener's own time (S-033 AC2), read once the times are taken: it is in them, and nothing is taken off.
-      const [trips, opened, work] = await c.pages()[0].evaluate(() => [window.__s037Trips || [], window.__s033dOpened || [], window.__s037Work || []]).catch(() => [null, [], []]); const parts = (l) => ({ n: l.length, all: under(l), rows: under(l, t.first), whole: under(l, t.whole), grey: under(l, t.all) }); r.trips = trips && parts(trips); r.work = trips && parts(work); got.push(r); console.log(`  ${r.signal} ${repo}: rows ${r.rows.toFixed(1)} s${r.head ? ', from a head' : ''}; whole list ${r.whole.toFixed(1)}; ${r.early ? `newest confirmed ${r.newest.toFixed(1)}, ${r.early} steps` : 'NONE CONFIRMED EARLY'}; all ${r.all.toFixed(1)}. Asked for: ${asks.join(', ')}`);
+      const [trips, opened, work] = await c.pages()[0].evaluate(() => [window.__s037Trips || [], window.__s033dOpened || [], window.__s037Work || []]).catch(() => [null, [], []]); const parts = (l) => ({ n: l.length, all: under(l), rows: under(l, t.first), whole: under(l, t.whole), grey: under(l, t.all) }); r.trips = trips && parts(trips); r.work = trips && parts(work); r.worker = workers; r.late = t.late || []; got.push(r); console.log(`  ${r.signal} ${repo}: rows ${r.rows.toFixed(1)} s${r.head ? ', from a head' : ''}; whole list ${r.whole.toFixed(1)}; ${r.early ? `newest confirmed ${r.newest.toFixed(1)}, ${r.early} steps` : 'NONE CONFIRMED EARLY'}; all ${r.all.toFixed(1)}. Asked for: ${asks.join(', ')}`); if (r.late.length) console.log(`    ${r.late.length} steps still changed their look after the last mark of grey was gone; the end is counted from the last of them: ${r.late.slice(0, 3).join(', ')}`);
+      const lent = desk ? desk.lentTo.length : 0; if (workers && (!s || s.threads < workers || !lent)) untrue ||= lent ? 'a worker ran at full speed' : 'a worker ran without the lent opener'; console.log(`    the desk's worker: ${workers ? `${workers} started, from ${[...new Set(desk.lentTo)].join(', ') || 'no address of the desk\'s'}; ${s ? `${s.threads} held back to one part in ${SLOWED}: ran ${(s.ran / 1000).toFixed(2)} s, held ${(s.held / 1000).toFixed(2)} s, and ${Math.round(s.before)} ms of its start ran free` : 'NOT held back'}` : 'none ran: the page built all by itself'}`);
       console.log(trips ? `    the opener's trips, in those times: ${trips.length}, ${r.trips.all.toFixed(2)} s in all; ${r.trips.rows.toFixed(2)} before the first rows, ${r.trips.whole.toFixed(2)} before the whole list, ${r.trips.grey.toFixed(2)} before all was confirmed. Each, ms: ${trips.map(([a, z]) => z - a).join(' ') || 'none'}. Whole files: ${opened.map((x) => (x.failed ? 'failed' : `${kb(x.bytes)} KB ${(x.ms / 1000).toFixed(2)} s`)).join(', ') || 'none'}\n    the phone's own unpacking, charged in those times: ${PIECES || !work.length ? 'none' : `${r.work.all.toFixed(2)} s in all; ${r.work.rows.toFixed(2)} before the first rows, ${r.work.whole.toFixed(2)} before the whole list, ${r.work.grey.toFixed(2)} before all was confirmed`}` : '    the opener\'s trips could not be read'); return close(); }; return c;
   } };
 }
@@ -62,9 +86,10 @@ export async function browser() {
 // before beside it: in the other two projects no build may be slower there, the same day.
 const LIMITS = { [SD]: { normal: { rows: 3.5, whole: 4, newest: 15, all: 20 }, weak: { rows: 7, whole: 12, newest: 30, all: 60 } }, 'Model-Lab': { normal: { rows: 3.5, all: 20 }, weak: { rows: 6, all: 40 } }, other: { normal: { rows: 3.5, all: 20 }, weak: { rows: 5.5, all: 40 } } };
 export function verdict() {
-  const before = process.env.S038_BEFORE ? JSON.parse(fs.readFileSync(process.env.S038_BEFORE, 'utf8')) : {}; if (process.env.S038_KEEP) fs.writeFileSync(process.env.S038_KEEP, JSON.stringify(Object.fromEntries([...new Set(got.map((g) => `${g.signal} ${g.repo}`))].map((k) => { const v = got.filter((g) => `${g.signal} ${g.repo}` === k).map((g) => g.rows).sort((x, y) => x - y); return [k, v[Math.floor(v.length / 2)]]; })))); let bad = got.length ? 0 : 1; const out = []; for (const k of new Set(got.map((g) => `${g.signal} ${g.repo}`))) {
+  const before = process.env.S038_BEFORE ? JSON.parse(fs.readFileSync(process.env.S038_BEFORE, 'utf8')) : {}; if (process.env.S038_KEEP) fs.writeFileSync(process.env.S038_KEEP, JSON.stringify(Object.fromEntries([...new Set(got.map((g) => `${g.signal} ${g.repo}`))].map((k) => { const v = got.filter((g) => `${g.signal} ${g.repo}` === k).map((g) => g.rows).sort((x, y) => x - y); return [k, v[Math.floor(v.length / 2)]]; })))); let bad = got.length && !untrue ? 0 : 1; const out = []; for (const k of new Set(got.map((g) => `${g.signal} ${g.repo}`))) {
     const l = got.filter((g) => `${g.signal} ${g.repo}` === k); const [{ signal, repo }] = l; const row = { opening: k, runs: l.length, 'without a head': l.filter((g) => !g.head).length }; for (const [what, most] of Object.entries(YEAR ? { newest: signal === 'weak' ? 30 : Infinity } : (LIMITS[repo] || LIMITS.other)[signal])) { const v = l.map((g) => g[what]).sort((x, y) => x - y); const mid = v[Math.floor(v.length / 2)]; const miss = !(mid <= most); const was = what === 'rows' && repo !== SD ? before[`${signal} ${repo}`] : null; const slower = was && mid > was; if (miss || slower) bad = 1; row[what] = `${mid.toFixed(3)} of ${most}${miss ? ' MISSED' : ''}${was ? `, before ${was.toFixed(3)}${slower ? ' SLOWER' : ''}` : ''}`; } if (l.length < 5) row.note = 'fewer than five'; out.push(row);
   }
+  if (untrue) console.log(`NOT A WEAK PHONE'S TIMES, and no proof of AC1: ${untrue}`); for (const o of out) o.worker = got.filter((g) => `${g.signal} ${g.repo}` === o.opening).every((g) => g.worker) ? (untrue ? 'NOT SLOWED' : 'slowed') : 'NONE RAN';
   console.log('S-038 AC1: medians, in seconds, of each limit'); console.table(out);
   if (PIECES) console.log('With S038_PIECES=1: the lent opener as it was before 28 December 2026, a trip for each piece of the first 128 KB and no unpacking charged');
   const mid = (l) => l.sort((x, y) => x - y)[Math.floor(l.length / 2)];

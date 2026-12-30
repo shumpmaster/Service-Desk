@@ -15,11 +15,12 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-server.test.mjs | AC6 and J1: which file the server sends, and to a desk of which version | it knows no new records |
 | s038-door.test.mjs | AC2, AC3 and AC5 through the command that only prints; J2's cases again, without a page; 9 of them must go wrong with notes and guards left out | there is no such command |
 | s038-real.test.mjs | AC2 and AC5 on the three projects' own records; three points of Service-Desk's history; Model-Lab at 40, a spec frozen since; the notes' weight | the same |
-| s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 77 cases, each opened twice | the maker cuts nothing |
-| s038-early.test.mjs | AC3, AC5, AC6 and J1, without a browser: notes that are damaged or of another version, a failed set, something unread, the requests, the log's words | the same |
+| s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 79 cases, each opened twice | the maker cuts nothing |
+| s038-early.test.mjs | AC3, AC5, AC6 and J1, without a browser: notes that are damaged or of another version, a failed set, something unread, the requests, the log's words, the minute's calls used up | the same |
 | s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files | the same |
 | s038-trial.test.mjs | AC5: the trials' own 147 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
 | s038-weekly.test.mjs | AC5: the weekly report | the same |
+| s038-grey.test.mjs | the measuring's own: what counts as the last grey, and a worker started from the desk's address and as slow as the page | it isn't red: it tries our tools, not the desk |
 
 ## What the Builder provides
 
@@ -123,6 +124,9 @@ Alone on the machine, at the Build gate. All need S018_CLONES.
 
 - **s038-share.mjs:** AC1's share, 1 and 5 pushes after #631's list.
 - **s038-measure.mjs:** AC1's times at 1 push, with 6.0 seconds for Model-Lab's first rows on weak (L-0275). `S038_PUSHES=5` for 5 pushes, reported. `--year` for the year ahead. `S038_KEEP=<file>` with the code before and `S038_BEFORE=<file>` with the new one, the same day, name a build slower than before in the other two projects.
+- **s038-small.mjs** makes the small files that the timed set needs (`S038_SMALL`), of its own day and version, with the job's own code from what GitHub said on 26 December. The measurement stops where a file is of another version, or made more than half a day from the set. Its first lines say what is recorded and what is made up.
+- **The end of all the grey is the list's** (s038-grey.mjs). Every `.reading` counts but what stands in "At work now", whose dot tells of the desk's own reading of GitHub and may go on for minutes. It is taken only once no step or fold's line changes its look any more, so a grey by another name moves the end and is named.
+- **The desk's worker runs, and as slowly as the page** (s038-worker.mjs, s038-slow.mjs). It comes from the desk's own address with the lent opener put before it, some kilobytes more than a phone loads. Chromium slows no worker, so Linux holds its thread back to one part in four, as Chromium does the page's. Before the first opening a fixed piece of work is timed in both. **Where the machine can't do that, or a worker ran at full speed, the run says "NOT A WEAK PHONE'S TIMES" and ends with 1.** It needs a process that may write `/sys/fs/cgroup/cpu`.
 - The five pushes after that list all exist and none changes a record over 800 KB, so #631 stands (s038-points.mjs).
 
 ## How the words are read
@@ -131,6 +135,22 @@ Alone on the machine, at the Build gate. All need S018_CLONES.
 - **"One request more"** is counted on the desk's own server, S-036's small file apart.
 - **The new records missing from the release:** the page says nothing of the newest steps and never that all is checked in the 25 seconds after.
 - **A sprint's heading** is compared by name, as AC3 says, so an old pull request renamed can grey a step.
+
+## Three measuring faults, 30 December 2026
+
+The Builder reported them, and each was looked into anew. No limit moved.
+
+| What | Before | Now |
+| --- | --- | --- |
+| The end of all the grey | No `.reading` anywhere on the page, so "At work now" was waited for | The list's, the map's and the page's |
+| The worker | S-037's opener starts it from a "blob:" address, which the page's rule on scripts refuses. The page built everything itself | From the desk's own address, held back like the page. The page's checks run so too |
+| The small files | Made for S-037's runs: version 2, of 22 December, and by a script with drawn numbers, not by the job's code | Version 3, of 26 December, by the job's code |
+
+**Two more points of the same day:**
+- **The minute's calls** (s038-early). As many questions wait as fill the twelve calls, the comparison with GitHub among them. Nothing is left to ask, so the newest steps must be confirmed before the next minute. A small phone that asks for a free call first goes red in the same file. Where the comparison itself doesn't fit in the twelve, S-027 AC4 puts what waits before it, and nothing is judged.
+- **A spec frozen already in the list, thawed and frozen again** keeps the day it was first frozen. Two cases more have that, for an old and a recent spec frozen by a commit, and each such case now makes sure that the list shows the frozen step. For the two old ones no line of the plan keeps the newer commits grey, so that was taken out of "an old spec changed, then frozen by newer commits"; a commit confirmed otherwise than in full still turns it red. For a spec never frozen before it stays asked.
+
+**Every timing with S-033's or S-037's opener has the second fault:** those of S-033, S-037, S-036's joined code, S-049 and S-051. The locked files stay as they are.
 
 ## The proof
 

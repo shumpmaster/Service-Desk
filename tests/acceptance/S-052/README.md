@@ -55,8 +55,8 @@ read helped to choose them, so look here first for a check that leans on it:
 - "With every part folded" and no step outside a part: the sample always has steps that belong to no milestone. The same
   rule is checked by a filter that leaves no step, and by a list whose newest steps are all the owner's.
 - The focus once a push has landed: the desk draws the rows anew then, and the focus is lost with the old ones (seen on
-  the desk with the stand-in). The plan doesn't speak of it. In the case of a push as the line is pressed, the check asks
-  only that the press put the focus right.
+  the desk with the stand-in). The plan doesn't speak of it. In the case of a push as the line is pressed, the check reads
+  the focus in the last picture before the pushed step is drawn.
 - A day heading: the page draws none in this sample. The check lets one stand between the line and the step.
 
 ## The proof

@@ -6,9 +6,8 @@
 //   --year       Service-Desk's list made five times as long: 9 in 10 of the steps confirmed early within 30 s on weak
 //   S018_CLONES  its clones must hold 26 December's commits (PINS below)
 //   S038_SMALL   S-036's small files: <folder>/<project>/<version>-checks-<run>.json.gz
-//   S038_KEEP=<file>     keeps the first rows' medians there; run so with the code before, the same day
-//   S038_BEFORE=<file>   and names a build slower than those in the other two projects
-//   S038_PUSHES=5        five pushes after the list, reported (specs/S-038.md, first step 6)
+//   S038_PUSHES=5        five pushes after the list, reported (specs/S-038.md, first step 6), and not called AC1's
+// Model-Lab's and the operating model's first rows on weak can't be proven here: they go by turns (L-0282, s038-turns.mjs).
 // It ends with 1 when a median misses a limit. The share of the newest steps is s038-share.mjs's.
 import { registerHooks } from 'node:module';
 import fs from 'node:fs';

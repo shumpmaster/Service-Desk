@@ -20,6 +20,8 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files | the same |
 | s038-trial.test.mjs | AC5: the trials' own 147 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
 | s038-weekly.test.mjs | AC5: the weekly report | the same |
+| s038-turns.test.mjs | the turns, without a browser, on made-up openings: S-049's rule on the two weak rows, how many rounds, and what the end says | it isn't red |
+| s038-judge.test.mjs | the measuring's own, without a browser: which openings count, the known error, too few of them, and the turns' differences | it isn't red |
 | s038-grey.test.mjs | the measuring's own: what counts as the last grey, and a worker started from the desk's address and as slow as the page | it isn't red: it tries our tools, not the desk |
 | s038-early-cases.test.mjs | AC3, AC5, AC6: what GitHub never gives, a list given up for a newer one, main moving under the first check | written with the build under way, 30 December 2026, as are the six below |
 | s038-again.test.mjs | AC3: a push known and not read turns every step grey again, and both lines go | the same |
@@ -129,12 +131,18 @@ The plan has all the trial's made-up cases run at every change to the reader. Th
 Alone on the machine, at the Build gate. All need S018_CLONES.
 
 - **s038-share.mjs:** AC1's share, 1 and 5 pushes after #631's list.
-- **s038-measure.mjs:** AC1's times at 1 push, with 6.0 seconds for Model-Lab's first rows on weak (L-0275). `S038_PUSHES=5` for 5 pushes, reported. `--year` for the year ahead. `S038_KEEP=<file>` with the code before and `S038_BEFORE=<file>` with the new one, the same day, name a build slower than before in the other two projects.
+- **s038-measure.mjs:** AC1's times at 1 push. `S038_PUSHES=5` for 5 pushes: a report, not called AC1's. `--year` for the year ahead. **Model-Lab's and the operating model's first rows on weak can't be proven with it,** and such a run says so and ends with 1.
+- **Those two rows go by turns** (s038-turns.mjs, s038-slower.mjs). L-0282 took away their 6.0 and 5.5 seconds: they must be no slower than the code before, timed in turns on one day. S-049's rule judges that (L-0286), read out of its locked script as S-051 reads it:
+  - 16 rounds, and on to 32, 48 and 64 while they can't tell. One opening of each goes first, uncounted.
+  - Any slowdown the turns can show is a miss. A pass rules out more than 0.15 s, with the known error added.
+  - "Can't tell" at 64 ends with 2. It is no pass, goes to the owner, and isn't run again for a better answer.
+  - The measured difference goes into the report, passed or not.
+  - **One departure from S-049:** its rule leaves no round out, and here a round that ran beside other work is thrown away and run again. The choice is made by what else ran, for the whole round, never by its times. The middle difference of the thrown-away rounds stands beside the result; where it differs clearly from the kept ones', that goes into the report to the owner.
 - **s038-small.mjs** makes the small files that the timed set needs (`S038_SMALL`), of its own day and version, with the job's own code from what GitHub said on 26 December. The measurement stops where a file is of another version, or made more than half a day from the set. Its first lines say what is recorded and what is made up.
 - **The end of all the grey is the list's** (s038-grey.mjs). Every `.reading` counts but what stands in "At work now", whose dot tells of the desk's own reading of GitHub and may go on for minutes. It is taken only once no step or fold's line changes its look any more, so a grey by another name moves the end and is named.
 - **The desk's worker runs, and as slowly as the page** (s038-worker.mjs, s038-slow.mjs). It comes from the desk's own address with the lent opener put before it, some kilobytes more than a phone loads. Chromium slows no worker, so Linux holds its thread back to one part in four, as Chromium does the page's. Before the first opening a fixed piece of work is timed in both. **Where the machine can't do that, or a worker ran at full speed, the run says "NOT A WEAK PHONE'S TIMES" and ends with 1.** It needs a process that may write `/sys/fs/cgroup/cpu`. The kernel's shortest turn is 1 ms in 4, so short bursts are held back a little too little, never too much; each line says by how much its times can be too good at the most.
 - **The code must be joined as a deploy joins it:** in a copy that is thrown away, `node src/tools/join.mjs --write --tool .github/deploy-tools/node_modules/esbuild`. As many files, Service-Desk's first rows on weak came about a second later (30 December). A run on code that isn't joined says so and ends with 1.
-- **s038-turns.mjs** times two or more joined checkouts in turns, main's first, and throws away a round that ran beside other work.
+- **s038-turns.mjs** times two or more joined checkouts in turns, main's first, and throws away a round that ran beside other work. Main's own misses are printed and don't count; its void openings do. **First rows that never show in any opening of this work are a miss,** in the uncounted first one and in a thrown-away round too, in all three projects; in main's the setting is broken and the run stops. Its first lines name the commit each checkout stands at. `--try` never ends with 0.
 - **Where the time goes** (s038-marks.mjs), a line for each opening: when the list came, was read and was drawn, the other answers, the worker's messages and the page's long tasks. A record only. `S038_NO_MARKS=1` leaves it out.
 - The five pushes after that list all exist and none changes a record over 800 KB, so #631 stands (s038-points.mjs).
 
@@ -164,6 +172,18 @@ The Builder reported them, and each was looked into anew. No limit moved.
 **Two checks of s038-early asked more than the plan does,** seen on the finished code the same day:
 - **Neither file of the new records on the release:** it also asked that the phone had asked for them. AC6 says what the owner sees then, all the grey going at once, and not whether the phone asks. That demand is gone. What is seen stays asked, and so does the cause in the device's log (AC5: it notes each opening where no step was confirmed early).
 - **One request more for each changed spec:** it was counted with the new and the old records coming as they liked. With the old ones in first, no history is needed. Now the old ones wait. It asks for at most one request for each changed spec, and no other; and that at least one was made, or nothing was tried.
+
+**Four mends in the timing tools, after the review of fdfc5ce1:**
+- **Void openings never count.** A run or a turn on code that isn't joined, without the small file, with no worker, with one that failed or never answered, with one at full speed, or with a proof outside 0.8 to 1.25 is VOID. It is left out of the medians, named, and the run ends with 1. s038-judge.mjs judges for s038-measure and s038-turns alike; s038-judge.test.mjs tries it without a browser.
+- **The known error counts against the limit.** A median within it is "NOT PROVEN", and red.
+- **Fewer than five true openings** are no proof, and red.
+- **The worker's time by the page's** stands beside the medians.
+
+Of the lesser points: `asread` counts as grey; a look that still changes within the 1.2 s of a fade adds to the known error of "all confirmed"; a thirteenth call inside the minute is red; the cases of a spec frozen again check in the full reading that it keeps its first day, and that no spec was frozen on or after the newer commits' day. **Not mended:** a grey by another name is found on steps and their folds only, not on headings or the map.
+
+**After the review of cb735ca8:** the two weak rows go by turns, above; `S038_PIECES=1` is void; 5 pushes aren't called AC1's; main's own misses don't count in the turns. **After that of 318c8e66:** first rows that never show count wherever they happen; the thrown-away rounds' difference and the commits are printed.
+
+**Dropped or loosened on 30 December, all in one place:** that the phone asks for the new records when they aren't there; that the newer commits stay grey where a frozen spec is thawed and frozen again; and one request for each changed spec became at most one each, at least one in all ("stay within", AC6).
 
 ## The proof
 

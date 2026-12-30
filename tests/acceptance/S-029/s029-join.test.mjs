@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { FOUR, CODE, EARLY, JOIN, TOOL_ARG, HERE, copy, joinedCopy, sync, build, join, must, has, read, write, record, sha, shaOf, snapshot, changed, closure, plant, toolVersion, packages, scratch, run } from './s029-copy.mjs';
+import { WORKER, wrong } from '../S-027/s027-early.mjs';
 
 const OURS = FOUR.map((f) => `src/public/${f}`).sort();
 const tail = (r) => r.out.trim().split('\n').slice(-12).join('\n');
@@ -57,7 +58,9 @@ describe('S-029 the join', { concurrency: 1 }, () => {
     const file = (l) => (l.match(/^\s*<link rel="modulepreload"[^>]*href="\/?([^"]+)">$/) || [])[1];
     assert.deepEqual(gone.filter((l) => l.trim() && !inside.has(file(l))), [], 'lines taken out that ask for no file now inside app.js');
     assert.deepEqual(is.map(file).filter((f) => f && inside.has(f)), [], 'early lines left for files now inside app.js');
-    for (const f of CODE) assert.ok(is.some((l) => (l.includes(`href="${f}"`) || l.includes(`href="/${f}"`) || l.includes(`src="${f}"`) || l.includes(`src="/${f}"`))), `no line asks for ${f}`);
+    // As the owner changed it under S-038: early.js asks for the worker's file, by whether a ready-made list is on its way; no line does.
+    assert.deepEqual(is.filter((l) => l.includes(WORKER)), [], `index.html still asks for ${WORKER}`); assert.ok(read(dir, 'src/public/app.js').includes(WORKER), `app.js never asks for ${WORKER}`); assert.deepEqual(await wrong(read(dir, `src/public/${EARLY}`)), []);
+    for (const f of CODE.filter((x) => x !== WORKER)) assert.ok(is.some((l) => (l.includes(`href="${f}"`) || l.includes(`href="/${f}"`) || l.includes(`src="${f}"`) || l.includes(`src="/${f}"`))), `no line asks for ${f}`);
     assert.ok(is.some((l) => /http-equiv="Content-Security-Policy"/.test(l) && /script-src 'self';/.test(l)));
     for (const f of CODE) assert.deepEqual(read(dir, `src/public/${f}`).match(/(?:^|[;}\n])\s*(?:import|export)\s*(?:["'{*]|[\w$]+\s+from)[^;]{0,60}|\bimport\s*\(/g), null, `${f}, joined, takes in another file`);
   });

@@ -12,10 +12,11 @@
 // Check author, written blind to the build. Not a test file.
 import { log, said } from './s038-early-cases.mjs';
 
-// The most seconds from the draw to the line where a second reading is needed. TO BE SET once it has been measured. The page
-// these checks open has a clock of its own, which stands still while the page works: it shows how long the page waits, not how
-// long a phone needs. So the measuring takes a browser, and the number then belongs in a check there too.
-export const SECOND_READING = null;
+// The most seconds from the draw to the line where a second reading is needed, in the usual case. Measured on 30 December 2026 on
+// a weak signal and a quiet machine: 7.0, 6.1 and 7.5 s, and 12.3 s with a full list built beside it. The page gives the
+// reading up after 60 s, and may then leave the note. The page these checks open has a clock of its own, which stands still while
+// the page works: it shows how long the page waits, not how long a phone needs.
+export const SECOND_READING = 15;
 export const WATCHED = Math.max(60, (SECOND_READING || 0) + 10); // seconds after the draw that the page is looked at
 const LINE = /\b(\d+) steps? (?:was|were) put right after the full check\./i;
 export const settled = (l) => l.flatMap((x) => [].concat(x.put_right || []));

@@ -18,11 +18,12 @@ function judge({ asks, first, failed }, { again = false } = {}) {
   const e = []; const early_ = asks.filter((x) => x.before); if (early_.length) e.push('asked for before app.js runs, with a list on its way');
   const ends = [['the request for the list ended', failed], ['the first rows were drawn', first], ['app.js had run for 10 seconds', LATEST]].filter(([, t]) => t !== null).sort((a, b) => a[1] - b[1]); const [why, by] = ends[0]; const at = asks.find((x) => !x.before);
   if (!at) e.push(`never asked for, though ${why} at ${by} s`); else if (at.t > by + STEP) e.push(`asked for at ${at.t} s, and ${why} at ${by} s`);
-  // A line put into the page and the worker that then starts from it are one asking; two workers, or two lines, are two.
-  for (const k of ['line', 'worker']) { const n = asks.filter((x) => (x.by === 'worker') === (k === 'worker')).length; if (n > 1 && !again) e.push(`asked for ${n} times, by a ${k}`); } return e;
+  // A line put into the page and the worker that then starts from it are one asking; two workers, or two lines, are two, and so is
+  // a line after the worker's start. The page is looked at each half second, so within one look the order can't be told.
+  for (const k of ['line', 'worker']) { const n = asks.filter((x) => (x.by === 'worker') === (k === 'worker')).length; if (n > 1 && !again) e.push(`asked for ${n} times, by a ${k}`); } const started = asks.find((x) => x.by === 'worker'); const late = started && asks.find((x) => x.by !== 'worker' && x.t > started.t); if (late && !again) e.push(`its worker started at ${started.t} s, and a line asks for it again at ${late.t} s`); return e;
 }
 const planted = (o, faults) => { for (const [what, x] of Object.entries(faults)) assert.ok(judge(x).length, `the check itself: the planted fault "${what}" isn't found`); assert.deepEqual(judge({ ...o, asks: [{ t: Math.min(o.first ?? 99, o.failed ?? 99, LATEST), before: false, by: 'worker' }] }), [], 'the check itself'); };
-const at = (t, before = false) => [{ t, before, by: 'worker' }];
+const at = (t, before = false) => [{ t, before, by: 'worker' }]; const line = (t) => ({ t, before: false, by: 'page' });
 
 describe('S-053 AC1, the worker\'s file', { concurrency: 1 }, () => {
   test('before app.js runs: the request for the list fails, breaks off, or is told there is none: it is asked for at once, once', { timeout: 120000 }, async () => {
@@ -34,7 +35,7 @@ describe('S-053 AC1, the worker\'s file', { concurrency: 1 }, () => {
     planted(o, { 'waits for the first rows or the 10 seconds': { ...o, first: null, asks: at(LATEST) }, never: { ...o, asks: [] }, 'before app.js': { ...o, asks: at(0, true) }, twice: { ...o, asks: [...at(o.failed), ...at(o.failed)] } }); assert.deepEqual(judge(o), []);
   });
   test('the latest moment: the list comes after 4 seconds, and it is asked for as the first rows are drawn', { timeout: 300000 }, async (t) => {
-    const o = await open('rows'); t.diagnostic(JSON.stringify(o)); assert.ok(o.first >= 4 && o.first < LATEST - 1, `the setting: the first rows at ${o.first} s`); planted(o, { 'a second later': { ...o, asks: at(o.first + 1) }, 'at 10 seconds': { ...o, asks: at(LATEST) }, never: { ...o, asks: [] } }); assert.deepEqual(judge(o), []);
+    const o = await open('rows'); t.diagnostic(JSON.stringify(o)); assert.ok(o.first >= 4 && o.first < LATEST - 1, `the setting: the first rows at ${o.first} s`); planted(o, { 'a second later': { ...o, asks: at(o.first + 1) }, 'at 10 seconds': { ...o, asks: at(LATEST) }, never: { ...o, asks: [] }, 'a line once more at 10 seconds': { ...o, asks: [...at(o.first), line(LATEST)] } }); assert.deepEqual(judge({ ...o, asks: [line(o.first), ...at(o.first)] }), [], 'the check itself: a line, and the worker from it'); assert.deepEqual(judge(o), []);
   });
   test('the list neither comes nor fails: it is asked for 10 seconds after app.js started, at the latest', { timeout: 300000 }, async (t) => {
     const o = await open('silent'); t.diagnostic(JSON.stringify(o)); assert.ok(o.failed === null && (o.first === null || o.first > LATEST + 1), `the setting: rows at ${o.first} s, the request's end at ${o.failed}`); planted(o, { 'with today\'s reading, after 30 seconds': { ...o, asks: at(30) }, never: { ...o, asks: [] }, 'early all the same': { ...o, asks: at(0, true) } }); assert.deepEqual(judge(o), []);

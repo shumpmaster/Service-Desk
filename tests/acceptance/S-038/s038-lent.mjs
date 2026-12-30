@@ -8,21 +8,23 @@ import { make } from './s038-set.mjs';
 
 const RUN = `const { parentPort, workerData } = require('node:worker_threads'); const Real = Date; let off = 0; const now = () => Real.now() + off;
 globalThis.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(now()); } static now() { return now(); } };
-const on = []; globalThis.self = globalThis; globalThis.onmessage = null; globalThis.addEventListener = (t, f) => { if (t === 'message') on.push(f); }; globalThis.removeEventListener = () => {}; globalThis.postMessage = (m) => parentPort.postMessage({ m }); globalThis.close = () => process.exit(0);
+const on = []; globalThis.self = globalThis; globalThis.onmessage = null; globalThis.addEventListener = (t, f) => { if (t === 'message') on.push(f); }; globalThis.removeEventListener = () => {}; globalThis.postMessage = (m, t) => { const l = Array.isArray(t) ? t : (t && t.transfer) || []; parentPort.postMessage({ m }, l); }; globalThis.close = () => process.exit(0);
 const box = []; const give = ({ at, m }) => { off = at - Real.now(); const e = { data: m, type: 'message' }; for (const f of on) f(e); if (globalThis.onmessage) globalThis.onmessage(e); }; let ready = false; parentPort.on('message', (x) => { if (ready) { give(x); parentPort.postMessage({ took: true }); } else box.push(x); });
 import(workerData).then(() => { ready = true; for (const x of box.splice(0)) { give(x); parentPort.postMessage({ took: true }); } });`;
 const wait = globalThis.setTimeout;
-const w = { all: [], out: 0, last: 0, trap: null, sprung: 0, ask: null, fails: false };
-// From now on the process has a worker to lend. `ask(url)`: told of each one the page starts; `fails`: its file never comes.
-export function lend({ ask = null, fails = false } = {}) { w.ask = ask; w.fails = fails; Object.defineProperty(globalThis, 'Worker', { value: Lent, configurable: true, writable: true }); return w; }
+const w = { all: [], out: 0, last: 0, trap: null, sprung: 0, ask: null, fails: false, still: null, watch: () => {} };
+// From now on the process has a worker to lend. `ask(url)`: told of each one the page starts; `fails`: its file never comes;
+// `still()`: gives a promise while what the worker says is to be held back, in its order; `watch(what)`: told of each "start", "told",
+// "took" and "heard", before the page is.
+export function lend({ ask = null, fails = false, still = null, watch = () => {} } = {}) { Object.assign(w, { ask, fails, still, watch }); Object.defineProperty(globalThis, 'Worker', { value: Lent, configurable: true, writable: true }); return w; }
 class Lent {
   constructor(url) {
-    this.on = { message: [], error: [] }; this.url = String(url); this.told = 0; this.heard = 0; this.gone = false; this.owed = 0; w.all.push(this); if (w.ask) w.ask(this.url); if (w.fails) { this.gone = true; setImmediate(() => this.fire('error', { message: 'the worker\'s file did not come' })); return; } this.t = new Thread(RUN, { eval: true, workerData: this.url });
-    this.t.on('message', (x) => { if (this.gone) return; w.last = performance.now(); if (x.took) { w.out -= 1; this.owed -= 1; return; } this.heard += 1; this.fire('message', { data: x.m }); }); this.t.on('error', (e) => { this.fell = String(e); if (!this.gone) this.lose({}); }); this.t.unref();
+    this.on = { message: [], error: [] }; this.url = String(url); this.told = 0; this.heard = 0; this.gone = false; this.owed = 0; w.all.push(this); w.watch('start'); if (w.ask) w.ask(this.url); if (w.fails) { this.gone = true; setImmediate(() => this.fire('error', { message: 'the worker\'s file did not come' })); return; } this.t = new Thread(RUN, { eval: true, workerData: this.url });
+    const hear = (x) => { if (this.gone) return; w.last = performance.now(); if (x.took) { w.out -= 1; this.owed -= 1; w.watch('took'); return; } this.heard += 1; w.watch('heard'); this.fire('message', { data: x.m }); }; let line = Promise.resolve(); this.t.on('message', (x) => { const until = w.still && w.still(this); if (until) { line = line.then(() => until).then(() => hear(x)); } else line = line.then(() => hear(x)); }); this.t.on('error', (e) => { this.fell = String(e); if (!this.gone) this.lose({}); }); this.t.unref();
   }
   fire(k, e) { const ev = { type: k, target: this, preventDefault() {}, ...e }; for (const f of this.on[k] || []) (f.handleEvent || f).call(f.handleEvent ? f : this, ev); if (typeof this[`on${k}`] === 'function') this[`on${k}`](ev); }
   addEventListener(k, f) { (this.on[k] ||= []).push(f); } removeEventListener(k, f) { this.on[k] = (this.on[k] || []).filter((x) => x !== f); }
-  postMessage(m) { if (this.gone) return; if (w.trap) { const how = w.trap; w.trap = null; w.sprung += 1; globalThis.queueMicrotask(() => this.lose(how)); return; } this.told += 1; this.owed += 1; w.out += 1; w.last = performance.now(); this.t.postMessage({ at: Date.now(), m: structuredClone(m) }); }
+  postMessage(m, t) { const over = Array.isArray(t) ? t : (t && t.transfer) || []; if (this.gone) return; if (w.trap) { const how = w.trap; w.trap = null; w.sprung += 1; globalThis.queueMicrotask(() => this.lose(how)); return; } this.told += 1; this.owed += 1; w.out += 1; w.last = performance.now(); this.t.postMessage({ at: Date.now(), m: structuredClone(m, { transfer: over }) }); w.watch('told'); }
   terminate() { if (this.gone || !this.t) return; this.gone = true; w.out -= this.owed; this.owed = 0; this.t.terminate(); }
   lose({ silent = false }) { this.terminate(); if (!silent) this.fire('error', { message: 'the worker is gone' }); }
 }

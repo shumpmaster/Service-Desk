@@ -1438,7 +1438,7 @@ export function createDesk(opts) {
       o.head = st.head;
       const stays = ([it]) => it.k !== 'branches';
       for (const [it] of o.all) if (!stays([it])) o.got.delete(itemKey(it));
-      if (st.early) st.early.at = o.all.slice(0, st.early.at).filter(stays).length;
+      if (st.early) Object.assign(st.early, { at: o.all.slice(0, st.early.at).filter(stays).length, want: [] }); // what it asked for was of the head before
       o.all = o.all.filter(stays);
     }
     return o;
@@ -1557,14 +1557,17 @@ export function createDesk(opts) {
     for (const it of e.want) if (it.k === 'blob' && !o.got.has(itemKey(it)) && texts.has(it.sha)) { const a = { ok: true, text: texts.get(it.sha) }; o.got.set(itemKey(it), a); o.all.push([it, a]); }
     const answers = o.all.slice(e.at).filter(([it]) => !ofLedger(it));
     e.at = o.all.length;
+    const { head } = st;
     const pairs = [...st.tree].map(([p, x]) => [p, x.sha]);
-    e.busy = e.box.turn({ head: st.head, tree: e.tree === st.tree ? null : pairs, whole: pairs, answers, pulls: changedPulls(st, e.made), sessions, now: clock.now(), pages: st.pullRaws || [] });
+    e.busy = e.box.turn({ head, tree: e.tree === st.tree ? null : pairs, whole: pairs, answers, pulls: changedPulls(st, e.made), sessions, now: clock.now(), pages: st.pullRaws || [] });
     e.tree = st.tree;
     let r;
     try { r = await e.busy; } catch { r = { all: 'they could not be built here' }; } finally { e.busy = null; }
     if (st.early !== e) return false;
+    // main moved on while it was at work: it speaks of the head before, and one more turn is taken for the new one
+    if (st.head !== head) { Object.assign(e, { of: null, want: [] }); return !e.over; }
     e.want = r.want || [];
-    if (r.ok || r.all) { e.said = { ...r, ...(r.ok ? { ok: new Set(r.ok), head: st.head, commit: e.commit, files: earlyFiles(st, e, o) } : {}) }; desk.redraw(); }
+    if (r.ok || r.all) { e.said = { ...r, ...(r.ok ? { ok: new Set(r.ok), head, commit: e.commit, files: earlyFiles(st, e, o) } : {}) }; desk.redraw(); }
     return e.want.length > 0;
   }
   /** The records' texts its steps' cards open: the set's new ones, and those read since, by path. */

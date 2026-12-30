@@ -37,7 +37,7 @@ export function told(looks, { wrong, by = 'draw' }) {
   return e;
 }
 
-// ---------- the log's field `put_right_open`, which waits for the owner's yes: s038-open.test.mjs alone uses these ----------
+// ---------- the log's field `put_right_open` (the owner's yes: L-0295) ----------
 export const unsettled = (l) => l.flatMap((x) => [].concat(x.put_right_open || []));
 // The log as it stood after each writing, from the end of the grey on: a step confirmed wrongly is in it each time, as put right
 // or as still to be told apart, never as both; and at the end nothing is left open.

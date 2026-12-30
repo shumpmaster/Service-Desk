@@ -29,7 +29,7 @@ export const second = (s) => push(s, 'File a second S-190', { 'specs/S-190-secon
 export async function watched(d, end, step) {
   for (let i = 0; i < 240000 / step && grey(d); i += 1) await d.pass(step); assert.ok(!grey(d), 'the grey never went, though every file is in');
   const t0 = performance.now(); const looks = [{ ...glance(d, 0), ms: 0 }]; await d.unfold(); const drawn = strays(rowsOf(d), end); for (let i = 1; i <= WATCHED; i += 1) { await d.pass(1000); looks.push({ ...glance(d, i), ms: Math.round(performance.now() - t0) }); }
-  const l = looks.at(-1).log; assert.deepEqual(drawn, [], 'the steps in that draw'); assert.equal(l.length, 1, 'the setting: one line of the log for a first opening'); assert.deepEqual(strange(l).filter((k) => k !== 'put_right_open'), [], 'fields the log may not hold'); return looks; // that one field: s038-open.test.mjs
+  const l = looks.at(-1).log; assert.deepEqual(drawn, [], 'the steps in that draw'); assert.equal(l.length, 1, 'the setting: one line of the log for a first opening'); assert.deepEqual(strange(l), [], 'fields the log may not hold'); return looks;
 }
 // One opening. `later(s)`: what lands after the newest steps are confirmed; none: nothing does. `onHub(hub, s)`: what of it isn't
 // in Git. The desk's check meets it with the old records still out; GitHub's records are held back till those are coming, so that

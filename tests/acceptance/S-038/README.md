@@ -27,7 +27,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-again.test.mjs | AC3: a push known and not read turns every step grey again, and both lines go | the same |
 | s038-part.test.mjs, s038-lost.test.mjs | AC3: a part of what is newer isn't read, after a push; and the page's worker lost at that moment (s038-lent.mjs lends one) | the same |
 | s038-apart.test.mjs, s038-lists.test.mjs | S-037 AC4: a step confirmed wrongly gets the line, the log and the count, whatever has landed since and whatever becomes of its list; one changed since gets none | the same |
-| s038-open.test.mjs | the log's note of a step still to be told apart, `put_right_open`: it waits for the owner | the same |
+| s038-open.test.mjs | the log's note of a step still to be told apart, `put_right_open`, and the weekly count of them (the owner's yes: L-0295) | the same |
 | s038-rename.test.mjs | S-025 AC6 and S-039 AC1: a record goes and another comes in one push | red without a ready-made list, on main at 7ecd6fdf too; green with one |
 
 ## What the Builder provides
@@ -40,7 +40,7 @@ The plan leaves these names open, so the checks fix them.
 4. **What the maker says of a failed set,** printed or in `GITHUB_STEP_SUMMARY`: that it failed its proof, and on which kind of key. It still ends with 0, so the set goes up.
 5. **`READY_LEAVE_OUT=<kind>`**, for the tests alone: the maker leaves that kind out of what the phone gets, and the set must fail its proof. The job never sets it.
 6. **`data-checked`** on a row (`data-event`) that has lost its grey while the rest is still being checked. It goes with the last grey. The browser check holds it against how the row is really drawn.
-7. **The device's log,** in its "list" line: `none_early`, a few words with the cause, where a set was cut and no step was confirmed early; `put_right`, a list of the ids put right. Neither stands otherwise.
+7. **The device's log,** in its "list" line: `none_early`, a few words with the cause, where a set was cut and no step was confirmed early; `put_right`, a list of the ids put right; `put_right_open`, a list of the ids still to be told apart (L-0295). None stands otherwise.
 8. **The weekly report:** "N sets failed their proof" ("1 set failed its proof"), with the kinds; and with `--logs <folder of the devices' logs, .jsonl>`, "N of M openings had no step confirmed early", with how often each cause came, and "N steps put right".
 
 **One older test sets a limit here.** S-027/s027-keep.test.mjs:30 allows the log's line today's fields alone, and the plan doesn't name it. Its set isn't cut, so it stays green as long as the two new fields appear only as in 7.

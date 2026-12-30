@@ -11,6 +11,9 @@ For S-027 AC9 (specs/S-027.md). The rest of the timeline's notes (S-020 AC45) co
 | "As of 11:42 am, checking for anything newer", grey rows | This is the ready-made list, true at that time. Your phone is reading what came after it. |
 | "Some steps here are still loading…" | Only the front of a long list is here: its newest steps, and those round each step that waits on you. The rest is on its way, and takes its place by itself. Every count on the page is already the whole list's. |
 | "still loading", on home, the bell, a plan or the AI sessions | The same: what is missing comes with the rest of the list. Nothing is counted until then. |
+| "Newest steps checked, back to 16 December. Those in grey are still being checked." | Service-Desk only, so far (S-038). The newest two weeks lose their grey before the older records have come. A step still grey among them is one that something newer may have changed. |
+| "Older steps are still being checked" | From here down the rows are the ready-made list's, not checked yet. |
+| "1 step was put right after the full check." | A step had lost its grey, and the full check then found it otherwise. The row is right now. It should never happen: your Chief of Staff counts it, and tells you the same day. |
 | Rows no longer grey | Everything newer has been read in, and the list has not been withdrawn. |
 | "As of 11:42 am. Can't check whether this list was withdrawn, so it stays grey." | The desk can't read the record that says which lists to distrust. The rows were true at that time; don't rely on them for what is newest. |
 | "As of 11:42 am. Can't read Service-Desk's pull requests since 11:43 am, so it stays grey." | GitHub is not giving the desk that project's pull requests, so one merged since may be missing. The desk keeps asking, and the grey goes once it has them. |
@@ -20,6 +23,13 @@ For S-027 AC9 (specs/S-027.md). The rest of the timeline's notes (S-020 AC45) co
 
 **How long the grey lasts.** On a normal signal it should go within about 20 seconds. The desk makes at most 12 calls a minute while a page fills, and the pull requests' pages ride in the same calls as the check of main and its branches. If those calls run out, the rest goes about a minute later, as calls come free. On a very slow connection it takes as long as the files take to arrive: up to 4 minutes for Service-Desk at 0.4 Mbit/s. The desk gives a download up, and asks again, only once 30 seconds have passed with nothing of it arriving; time with the page hidden doesn't count. On an ordinary connection, grey for about two minutes, with no line saying why, is a fault: tell your Chief of Staff. The one exception is a project where very much waits on you, since that is read first: with 200 questions waiting in a trial, the grey lasted about two minutes.
 
+**Why the newest steps sometimes stay grey to the end** (S-038). Every step waits for the full check, as before S-038, when the phone can't be sure of any. The device's log gives the cause. The ones to expect:
+- a record over 800 KB is new or changed;
+- something newer reverts a commit that is older than the two weeks;
+- over 100 pull requests changed since the list was made;
+- **main's own line no longer leads to the list's commit** (L-0292). A merge names the line it was made on first, and the phone follows those names back from main's newest commit. They stop leading to the list when someone merges main into a branch and then puts that branch on main as it is, with no merge on GitHub. A plan may then have been frozen on another day than the list says. GitHub's merge button never does this. It lasts until the job has made the next list.
+- the job's own proof of the list failed (below, "If a job fails").
+
 **Known limits.**
 - **With a ready-made list of version 2 or later** (S-036) every pull request is in it. **Without one** the phone reads the newest 300 in full (S-001 J12). Of an older one it sees whether it is open, and its merge on main. If an older one was renamed after its merge, or closed without merging, the page does not say so.
 - **A phone that reads every record itself, with no list, shows less than one with a list,** because reading the rest would take tens of requests more. An open branch's row holds its newest commit alone. A spec's "frozen" step is dated by GitHub's shortened history of the file, so it may be missing or late. In Personal-Org-Operating-Model a pull request closed without merging has no row. The page does not say this.
@@ -27,11 +37,15 @@ For S-027 AC9 (specs/S-027.md). The rest of the timeline's notes (S-020 AC45) co
 - **One step for each deploy run.** A run that made two deployments to a place shows the newest of them.
 
 ## Where the lists are
-Each project's repository has a job, `desk-ready-list`, and a release of the same name that holds two to four files a set:
+Each project's repository has a job, `desk-ready-list`, and a release of the same name that holds two to six files a set:
 - `<version>-<commit>-list.json.gz`, the list;
 - `<version>-<commit>-reads.json.gz`, the records;
 - `<version>-<commit>-list.json.br`, the list packed tighter (S-037), for the phones that take the packed records;
 - `<version>-<commit>-reads.json.br`, the same records packed tighter (S-033). An iPhone from iOS 18.4 on gets this one, about 56% of the size for Service-Desk; any other phone gets the one above. A project has it once its job's change for S-033 is merged.
+
+**Records that pass 1.5 MB, packed, are cut in two** (S-038): so far only Service-Desk's. Then a set has two files more:
+- `<version>-<commit>-new.json.gz` and `.br`: the records that reached main in the newest two weeks, in fewer days (three at least) where those are too heavy. They also hold the names of the steps they alone build right, and the notes that say what each of those steps rests on.
+- `reads` then holds only the older records. Neither half can be used without the other for the full check.
 
 **A long list starts with a head** (S-032): its newest 300 steps, and what else the page needs to draw them right. A phone draws it, grey, while the rest of the same file arrives. If the rest has not come and passed its checks after 90 seconds, the phone takes those rows away and reads every record itself. A list under 150 KB has no head, and needs none; from S-037 the limit is 200 KB as sent, packed. Service-Desk's job has made one since 21375b97, on main since 25 December 2026; it now runs the desk's code at f4de2f75, the merge of #630 (L-0216). The other two projects' jobs make none yet.
 
@@ -95,7 +109,11 @@ A wrong small file tells a wrong word on every phone that holds it, and the job 
 It counts as stopped for every project. Every job fails with "No list was made", and lists already on phones stay grey. Put the file back from Git's history.
 
 ### If a job fails
-The desk sends no alert today. The project's older list stays in use and phones read more from GitHub, so opening gets slower but nothing on it is untrue. Look at the run on the project's Actions page.
+**First see whether a list went up all the same.** A red run means one of two things (S-038):
+- **"The list was not made"**: no new list went up, and what follows holds.
+- **"The new records failed their proof"**: the fresh list is up, and it is true. But no step loses its grey early from it: the grey goes all at once, as before S-038. Each later run is red too, until main moves and a set passes. Give the Builder the kind of key the run names: it is a fault in the desk's code. Nothing needs withdrawing.
+
+The desk sends no alert today. When no list was made, the project's older list stays in use and phones read more from GitHub, so opening gets slower but nothing on it is untrue. Look at the run on the project's Actions page.
 
 ### What the job's summary may say of the packed records
 None of these stops the job, and the set is good in each case.
@@ -120,6 +138,9 @@ The weekly check finds a head that differs, one that should be there and isn't, 
 ### Go back to a list without a head
 Undo the desk's change (S-032): its page then takes the same files as before, head or none, so nothing on a release needs deleting.
 
+### Go back to uncut records
+Undo the desk's change (S-038) and put each project's job back to the code before it. Phones then take the sets of the version before: the release keeps the newest three of those too. Nothing needs deleting.
+
 ### Go back to two files
 Undo the desk's change (S-033, part 2): phones then get the older files. If a project's job is put back as well, first delete its `-reads.json.br` files from the release by hand, since the old job doesn't clear them.
 
@@ -128,7 +149,17 @@ Once a week, every set on the three releases is made again as things stood when 
 
 `node src/tools/ready-weekly.mjs --project <owner>/<repo> --clone <the project's copy> --desk <Service-Desk's copy> --report <file>`
 
+With `--logs <folder>` it also reads the devices' logs (below).
+
 It also opens each set's packed records and holds them against the records beside them. One that differs or won't open is a difference like any other.
+
+**Of a set cut in two it compares both halves,** the names of the steps and the notes behind them (S-038). It then always says two counts, and both should be 0:
+- **"confirmed steps would be put right":** steps the set names that the new records don't build right. A phone would have taken their grey off too early. The aim is 0: tell the owner the same day.
+- **"sets failed their proof",** with the kind of key. See "If a job fails".
+
+It also says when a set names under 9 in 10 of its newest steps. That is no fault: the others stay grey a little longer. If it goes on for a week, tell the Builder.
+
+**The devices' logs** show how often the newest steps really lose their grey early. Each device keeps its last lines (200 at most) under the name `desk-device-log-v1` in the browser's storage. To count them, save each device's as one file ending in `.jsonl`, a line for each entry, in a folder outside every repository, and name it with `--logs <folder>`. The report then says how many openings confirmed no step early, with each cause, and how many steps were put right.
 
 **Last, it reads the newest small file of checks again from GitHub** (S-036), every pull request's line of it, and says how many lines differ. A check run again since the file was made is counted as changed, not as a difference. A difference there alone withdraws no set, but the file must not stay up: replace it the same day (below). The job's own workflow file must name any extra workflow it counts as `--also <file>`, since the weekly check takes it from there.
 

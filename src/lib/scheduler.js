@@ -3,9 +3,8 @@
 // calls its tree change needs. A failed or rate-limited read is never retried before the next
 // scheduled poll; a rate-limited project isn't polled again before its retryAfter.
 
-import { LATER_WORK_PATH } from './workahead.js';
+import { LATER_WORK_PATH, openedFile, pageFileClass, undatedPageFile } from './pagefiles.js';
 import { versionsNeeded, waitBegan, waitsOnCard } from './tl-waiting.js';
-import { GATE_CASE_RE } from './j11.js';
 import { DECISION_GATES, missingCards, neededReads, newestHold, openCards, parseRecord, recordKind, buildModel, canRecord, recordingAnswers } from './model.js';
 import { parseTree, treeToKeep, treeFromKept, parseHistory, parseCardPath, compareStatus, parsePulls, questionName, questionAnswerName, classifyPull } from './records.js';
 import { parseFilePages, splitChanges, recordedAnswers, closedCanEnd, verdictFiles, parseCommitPages } from './prfiles.js';
@@ -16,7 +15,7 @@ import { newJobsState, partDue, runPhase, pollPart, applyPollAnswer, jobsPossibl
 import { RISK_PATHS_PATH, OWNER, listAt, ownerCheckHeads, ownerChecksApply, ownerCheckFrom, judgeFiles, verdictPath, ownBranch, verdictOf } from './j22.js';
 import { portfolioKind, parsePortfolioRecord, PORTFOLIO_BLOB_MAX } from './portfolio.js';
 import { broughtBy, broughtNeed, entriesOfModel, openQuestionNames, portfolioWaitingPaths, questionEntries } from './tl-waiting.js';
-import { STOP_PATH, STOP_REPO, READY_VERSION, isWithdrawn, keptReadOf, stopRecordOf } from './ready.js';
+import { STOP_PATH, STOP_REPO, READY_VERSION, isWithdrawn, joinReads, keptReadOf, stopRecordOf } from './ready.js';
 import { createReadySet, HOLD_MS } from './readyset.js';
 import { createHomeLists } from './homeask.js';
 import { createSmallFiles } from './smallask.js';
@@ -72,31 +71,7 @@ const ACTIVE_PRICE = 3;
 // S-025 AC4: the page's read is kept on the device when it is whole, and at most this often while it is being read.
 const PAGE_SAVE_MS = 5 * 60_000;
 const TREE_WAIT_MS = 500; // S-047 AC2: a kept file list not here by then stands aside, and the check asks as on a new phone
-/**
- * Round 3 (Reviewer B3, Design B1): whether a path is a record file the event reader needs for a project's page, and in
- * which order it is read: 0 the plans, 1 the specs (their headers give the levels), 2 the cards, rulings, the dispatch
- * log and the ledger, 3 the verdict files, research, experiments, triage, the handoffs and the library. null for any
- * other path (the session lines are the desk's own records).
- */
-const NO_ROUND = /\.(?:jsonl?|log|py|[cm]?js|ts|css|html?|svg|png|jpe?g|gif|webp|pdf|csv|tsv|toml|ya?ml|zip|gz)$/i;
-export function pageFileClass(path) {
-  if (/^docs\/projects\/[^/]+\.md$/.test(path)) return /_TEMPLATE/.test(path) ? null : 0;
-  if (/^specs\/S-\d+(?:-[^/]*)?\.md$/.test(path)) return 1;
-  if (/^queue\/[PQ]-\d{3}-[a-z-]+-\d+\.md$/.test(path) || /^decisions\/.+\.md$/.test(path) || /^dispatch-log\/\d{4}-\d{2}\.jsonl$/.test(path)
-    || path === 'docs/LEDGER.md' || path === 'governance/OPERATING_MODEL_VERSION' || undatedPageFile(path)) return 2;
-  // S-036 AC4: any file under reviews/ may hold a round, whatever its name; code, data and pictures hold none
-  if (/^reviews\/.+\/?[^/]+$/.test(path)) return NO_ROUND.test(path) ? null : 3;
-  if (/^library\/(?:.+\/)?(?!README|_)[^/]+\.md$/.test(path)) return 3; // S-036 AC5: the facts and patterns
-  if (/^research\/[^/]+\.md$/.test(path) || /^experiments\/[^/_][^/]*\.md$/.test(path)
-    || /^triage\/[^/]+\.md$/.test(path) || path === 'docs/PROJECT.md' || /^docs\/handoff\/[^/]+\.md$/.test(path)) return 3;
-  return null;
-}
-/** A file the page reads whose text alone it draws (Ahead's "Not milestones yet", S-020 AC52, AC55): it makes no event, so the commit that added it is never asked for. */
-export function undatedPageFile(path) {
-  return path === LATER_WORK_PATH;
-}
-/** A record the page's list names but whose text it does not read for the list: a gate's case and a question's file. Read when the owner opens it (S-020 AC13). */
-export const openedFile = (path) => GATE_CASE_RE.test(path) || /^questions\/[^/]+\.md$/.test(path);
+export { openedFile, pageFileClass, undatedPageFile };
 // AC77 (2026-10-18; draft 7): what this device keeps of questions asked in a session, per project:
 // `recorded`, each question whose answer's pull request it saw recording, with that pull request's
 // number; `ended`, those it found closed unmerged; `here`, those the owner chose to answer here
@@ -888,7 +863,7 @@ export function createDesk(opts) {
     st.pageSavedBuilt = reader.built;
     st.pageSavedAt = clock.now();
     try {
-      const kept = first ? { ...(reader.keep() || { v: PAGE_STORE_VERSION }), first: { set: idOf(first), value: first.value } } : reader.keep();
+      const kept = first ? { ...(reader.keep() || { v: PAGE_STORE_VERSION }), first: { set: { ...idOf(first), ...(first.cut ? { cut: true } : {}) }, value: first.value } } : reader.keep();
       Promise.resolve(pageStore.save(pageStoreName(st.project.name), kept)).catch(() => {});
     } catch {
       // a store that refuses writes keeps nothing: the next opening reads as a first open
@@ -1041,6 +1016,8 @@ export function createDesk(opts) {
   const setAsk = (st) => (st.ask ? st.ask.z : NO_ASK);
   const idOf = (x) => ({ commit: x.commit, version: x.version, run: x.run, at: x.at });
   const setOf = (st) => setAsk(st).first || (st.page && st.page.set) || null;
+  /** S-038: the set compared with main before all its records are here: the one whose list is drawn, or its head once its new records are in. */
+  const nearOf = (st) => setAsk(st).first || (st.early && setAsk(st).head) || null;
   const ofMain = (x) => x.k === 'list' || x.k === 'compare';
   const usable = (v) => Boolean(v && typeof v === 'object' && v.store === PAGE_STORE_VERSION && v.built && v.built.value && (opts.builtForm == null || v.built.form === opts.builtForm));
   /** Whether the page's own reading of every record waits: a set may still come, or is only half here. */
@@ -1279,6 +1256,7 @@ export function createDesk(opts) {
       if (st.log) st.log.set = commit;
     } else if (what === 'headless') {
       // its rows go; nothing was kept of it, and nothing read on top of it
+      endEarly(st, true);
       Object.assign(st, { headBuilt: null, gen: (st.gen || 0) + 1 });
       if (st.log) Object.assign(st.log, { rows: null, sure: null, set: null });
     } else if (what === 'first') {
@@ -1289,10 +1267,16 @@ export function createDesk(opts) {
       st.filled = false;
       if (st.log) st.log.set = st.ask.z.first.commit;
       painted(() => { if (setAsk(st).first) savePage(st, true); });
+      startEarly(st);
       obeyStop();
       readStop();
+    } else if (what === 'new') {
+      startEarly(st);
     } else if (what === 'second') {
-      const { first, second } = st.ask.z;
+      const { first, fresh } = st.ask.z;
+      let { second } = st.ask.z;
+      if (second.cut) { try { second = joinReads(fresh, second); } catch { st.ask.refuse('its records are not in their form'); return; } }
+      endEarly(st);
       const reader = newReader();
       if (!reader.restore(keptReadOf(second, st.firstBuilt))) { st.ask.refuse('its records are not in their form'); return; }
       reader.fromSet(idOf(first), st.page.state);
@@ -1309,6 +1293,7 @@ export function createDesk(opts) {
       if (!st.pending) moreFill(st); else if (desk.countIn(st.project.name)) comparePhase(st);
     } else if (what === 'dropped') {
       // its rows go, and all that was read on top of them
+      endEarly(st, true);
       Object.assign(st, { firstBuilt: null, gen: (st.gen || 0) + 1, pageAsOf: null, pageAsOfVersion: null, pageSavedVersion: null, sureOf: null });
       if (st.page.set) st.page = st.ownRead || newReader();
       st.ownRead = null;
@@ -1355,8 +1340,10 @@ export function createDesk(opts) {
   async function compare_(st) {
     const no = (x) => (x && !x.ok && refused(x) ? x : null);
     let bad = null;
-    while (!bad && setAsk(st).first && st.pageWanted && callsLeft(st) > 0) {
+    while (!bad && nearOf(st) && st.pageWanted && callsLeft(st) > 0) {
       const items = openingItems(st);
+      // S-038: then what its newest steps' own check asks of what is newer, where its new records are in
+      if (!items.length && await goEarly(st)) continue;
       if (!items.length) break;
       const got = await openingCall(st, items);
       bad = no(got);
@@ -1390,10 +1377,10 @@ export function createDesk(opts) {
   }
   /** What a set's comparison with main still asks GitHub, before the set's records are here: main's tree at its commit, main's commits since, the branches. */
   function openingItems(st) {
-    const { commit } = st.ask.z.first;
+    const { commit } = nearOf(st);
     const o = opening(st, commit);
     const out = [];
-    const want = (it) => { if (!o.got.has(itemKey(it))) out.push(it); };
+    const want = (it) => { if (!o.got.has(itemKey(it)) && !out.some((x) => itemKey(x) === itemKey(it))) out.push(it); };
     want({ k: 'tree', sha: commit });
     if (commit !== st.head) {
       const one = o.got.get(itemKey({ k: 'compare', base: commit, head: st.head, page: 1 }));
@@ -1402,17 +1389,18 @@ export function createDesk(opts) {
     let after = null;
     for (let a; (a = o.got.get(itemKey({ k: 'branches', after }))) && a.next;) after = a.next;
     want({ k: 'branches', after });
+    if (st.early) for (const it of st.early.want) want(it);
     return out;
   }
-  const itemKey = (it) => (it.k === 'tree' ? `tree:${it.sha}` : it.k === 'compare' ? `cmp:${it.base}:${it.head}:${it.page}` : it.k === 'branches' ? `branches:${it.after || ''}` : null);
+  const itemKey = (it) => [it.k, it.sha, it.base, it.head, it.path, it.ref, it.after, it.page].map((x) => x ?? '').join(' ');
   /** The comparison's answers held for the set at `commit`; another set's, or an earlier opening's, are not used. */
   function opening(st, commit) {
-    if (!st.opening || st.opening.commit !== commit) st.opening = { commit, got: new Map() };
+    if (!st.opening || st.opening.commit !== commit) st.opening = { commit, got: new Map(), all: [] };
     return st.opening;
   }
   async function openingCall(st, items) {
-    const o = opening(st, st.ask.z.first.commit);
-    const into = { apply(own, answers) { let any = false; own.forEach((it, i) => { const a = answers && answers[i]; if (a && a.ok) { o.got.set(itemKey(it), a); any = true; } }); into.any = any; return any; } };
+    const o = opening(st, nearOf(st).commit);
+    const into = { apply(own, answers) { let any = false; own.forEach((it, i) => { const a = answers && answers[i]; if (a) o.all.push([it, a]); if (a && a.ok) { o.got.set(itemKey(it), a); any = true; } }); into.any = any; return any; } };
     const pl = pullsRide(st);
     const own = items.slice(0, BLOB_BATCH - (pl ? PULLS_COST : 0));
     const { res } = await blobCall(st, missing(st), { blobs: [], history: [], compare: [], page: own, into, ...(pl ? { pulls: pl } : {}) });
@@ -1437,21 +1425,119 @@ export function createDesk(opts) {
     const reader = st.page;
     if (!o || !reader.set || o.commit !== reader.set.commit) return;
     while (!reader.refused) {
-      const items = reader.plan(BLOB_BATCH, { cycle: st.polls, head: st.head, tree: st.tree }).filter((it) => o.got.has(itemKey(it)));
+      const items = reader.plan(Infinity, { cycle: st.polls, head: st.head, tree: st.tree }).filter((it) => o.got.has(itemKey(it)));
       if (!items.length) break;
       reader.apply(items, items.map((it) => o.got.get(itemKey(it))), st.polls);
       for (const it of items) o.got.delete(itemKey(it));
     }
     afterPage(st, reader);
   }
+  // ---------- a cut set's newest steps, checked before its old records are in (S-038) ----------
+  /**
+   * Its new records are in, with its list: its newest steps are built from them and what is newer on GitHub, in the page's
+   * worker (lib/newest.js), and those that stand lose their grey. st.early: { commit, box (timeline.js newestOf), at (how many
+   * of the comparison's answers it was handed), want (what it asks for next), of (what its last turn was made of), said (what
+   * that turn said: `ok`, `newer`, `from`, or `all`, why none), drawn }.
+   */
+  function startEarly(st) {
+    const { first, head, fresh } = setAsk(st);
+    const list = first || head;
+    const was = st.early;
+    const partial = !first;
+    if (!opts.newest || !list || !fresh || fresh.commit !== list.commit || (was && was.commit === list.commit && was.partial === partial)) return;
+    // the head of the list tells of the steps nothing newer touches; the whole of it, once here, of the rest: with the same answers
+    if (was) endEarly(st);
+    st.early = { commit: list.commit, partial, made: Date.parse(list.at), box: opts.newest(st.project.repo, { list: { commit: list.commit, built: list.value.built, turns: list.value.turns }, part: fresh, partial }), texts: fresh.keep.texts || {}, at: 0, want: [], of: null, said: was ? was.said : null, busy: null, drawn: Boolean(was && was.drawn) };
+    if (!st.pending) moreFill(st); else if (desk.countIn(st.project.name)) comparePhase(st);
+  }
+  /** Nothing more is asked for it: its old records are in, and its steps stay as they were found till all is read; or, with `gone`, its rows go. */
+  function endEarly(st, gone = false) {
+    const e = st.early;
+    if (!e) return;
+    e.over = true;
+    e.box.over();
+    if (gone) st.early = null;
+  }
+  /** What the pull requests' newest page says of those changed since the set was made: { changed, more }, or null while it is not read at this head. */
+  function changedPulls(st, made) {
+    const p = st.pullsNew;
+    if (!p || p.head !== st.head) return null;
+    return { changed: p.v.pulls.filter((x) => p.v.updated[x.number] >= made).map(timelinePull), more: p.v.hasNext && !(p.v.oldest < made) };
+  }
+  /** The session files main has otherwise than at the set's commit, or that are new, with their texts; null for one still to be read. */
+  function changedSessions(st) {
+    const then = setSessions(st);
+    const out = {};
+    if (!then) return out;
+    const records = recordsFor(st);
+    for (const [p, x] of st.tree) if (recordKind(p, 'v3') === 'cos-session' && then[p] !== x.sha) { const r = records.get(p); out[p] = r && Array.isArray(r.written) ? `${r.written.join('\n')}\n` : null; }
+    return out;
+  }
+  /** What a turn is made of, in one short word: while none of it changed, the last turn stands. */
+  function earlyOf(st, o, sessions) {
+    const p = st.pullsNew;
+    return [st.head, o.all.length, p && p.head === st.head ? 'pulls' : '', Object.values(sessions).filter((t) => t !== null).length].join(' ');
+  }
+  /** Whether the newest steps' check may go on: something is to be asked for, or handed in. */
+  function earlyDue(st) {
+    const e = st.early;
+    if (!e || e.over || e.busy || !nearOf(st) || !st.head || !st.treeGot) return false;
+    return openingItems(st).length > 0 || e.of !== earlyOf(st, opening(st, e.commit), changedSessions(st));
+  }
+  /** One turn, where there is anything new to hand in. Returns whether it asks for more. */
+  async function goEarly(st) {
+    const e = st.early;
+    if (!e || e.over || !st.head || !st.treeGot) return false;
+    if (e.busy) await e.busy;
+    if (st.early !== e || e.over) return false;
+    const o = opening(st, e.commit);
+    const sessions = changedSessions(st);
+    const of = earlyOf(st, o, sessions);
+    if (of === e.of) return false;
+    e.of = of;
+    // a text the desk's own reads or the page's have brought already is not asked for again
+    const { texts } = pageOf_(st).state;
+    for (const it of e.want) if (it.k === 'blob' && !o.got.has(itemKey(it)) && texts.has(it.sha)) { const a = { ok: true, text: texts.get(it.sha) }; o.got.set(itemKey(it), a); o.all.push([it, a]); }
+    const answers = o.all.slice(e.at);
+    e.at = o.all.length;
+    const pairs = [...st.tree].map(([p, x]) => [p, x.sha]);
+    e.busy = e.box.turn({ head: st.head, tree: e.tree === st.tree ? null : pairs, whole: pairs, answers, pulls: changedPulls(st, e.made), sessions, now: clock.now(), pages: st.pullRaws || [] });
+    e.tree = st.tree;
+    let r;
+    try { r = await e.busy; } catch { r = { all: 'they could not be built here' }; } finally { e.busy = null; }
+    if (st.early !== e) return false;
+    e.want = r.want || [];
+    if (r.ok || r.all) { e.said = { ...r, ...(r.ok ? { ok: new Set(r.ok), head: st.head, commit: e.commit, files: earlyFiles(st, e, o) } : {}) }; desk.redraw(); }
+    return e.want.length > 0;
+  }
+  /** The records' texts its steps' cards open: the set's new ones, and those read since, by path. */
+  function earlyFiles(st, e, o) {
+    const files = {};
+    for (const [p, x] of st.tree) {
+      const a = o.got.get(itemKey({ k: 'blob', sha: x.sha }));
+      const t = Object.hasOwn(e.texts, x.sha) ? e.texts[x.sha] : a && a.text;
+      if (typeof t === 'string') files[p] = t;
+    }
+    return files;
+  }
+  /** What of it may be drawn now: only once the stop record is read and allows the set. */
+  const earlySaid = (st) => { const e = st.early; const id = nearOf(st) || setOf(st); return e && e.said && e.said.ok && id && id.commit === e.commit && stop.state === 'read' && stop.record && !stop.record.stopped.includes(st.project.repo) && !withdrawn(st, id) ? e.said : null; };
+  /** Why a cut set's opening had no step checked early, for the device's log, or null where one was, or nothing was cut. */
+  function noneEarly(st) {
+    const e = st.early;
+    if (e ? e.drawn : !(st.page && st.page.set && st.page.set.cut)) return null;
+    if (!e) return 'its new records were not here';
+    return (e.said && e.said.all) || (e.said ? 'the stop record was not read in time' : 'the older records were in first');
+  }
+
   /** The page's reads, and the pull requests' pages its grey waits for, go on between checks, within the calls left (AC8), waiting for no next minute (AC4, AC7). */
   function moreFill(st) {
     if (!opts.ready || st.pending || !st.pageWanted || !desk.running || !isVisible() || !st.head || !st.treeGot || clock.now() < st.retryUntil || !(filling(st) || setAsk(st).fallback)) return;
     if (st.fillTimer != null) clock.clearTimeout(st.fillTimer);
     st.fillTimer = null;
-    if (!(pageReading(st) && !waitsForSet(st)) && !pullsWait(st)) return;
+    if (!(pageReading(st) && !waitsForSet(st)) && !pullsWait(st) && !earlyDue(st)) return;
     if (callsLeft(st) > 0) {
-      if (pullsWait(st) || pagePart(st, 1, missing(st), true)) fill(st);
+      if (pullsWait(st) || earlyDue(st) || pagePart(st, 1, missing(st), true)) fill(st);
       return;
     }
     if (!filling(st)) return;
@@ -1464,6 +1550,7 @@ export function createDesk(opts) {
     try {
       // what waits on the owner first, after the first minute too (AC4, AC6)
       if (opts.j11 && !desk.countIn(st.project.name)) await countPhase(st);
+      if (earlyDue(st)) { const no = await comparePhase(st); if (no && no.reason === 'rate-limit' && no.retryAfter) st.retryUntil = clock.now() + no.retryAfter * 1000; }
       while (callsLeft(st) > 0 && isVisible() && pageReading(st) && !waitsForSet(st)) {
         const own = await pageOnlyCall(st, missing(st), pullsWait(st) ? pullsRide(st) : null);
         if (own && !own.ok && own.reason === 'rate-limit' && own.retryAfter) st.retryUntil = clock.now() + own.retryAfter * 1000;
@@ -1488,7 +1575,9 @@ export function createDesk(opts) {
   }
 
   /** The page has drawn a project's list (`sure`: confirmed): AC9's line in the device's log, one for a first open. */
-  function drew(st, sure) {
+  function drew(st, sure, right = null) {
+    if (!sure && earlySaid(st)) st.early.drawn = true;
+    if (right && st.log) st.log.right = right;
     if (sure) {
       st.filled = true;
       if (st.page.set && st.sureOf !== st.page.set.commit) { st.sureOf = st.page.set.commit; st.page.set.sure = true; st.ownRead = null; }
@@ -1499,13 +1588,13 @@ export function createDesk(opts) {
     if (!l || !st.pageWanted || (l.sure != null) || (l.rows != null && !sure)) return;
     const now = clock.now();
     if (l.rows == null) l.rows = Math.round(now - l.from);
-    if (sure) l.sure = Math.round(now - l.from);
+    if (sure) Object.assign(l, { sure: Math.round(now - l.from), none: noneEarly(st) });
     writeLog(st, l);
   }
   function writeLog(st, l) {
     const was = l.at;
     l.at = l.at || new Date(clock.now()).toISOString();
-    const line = { at: l.at, event: 'list', project: st.project.repo, rows_ms: l.rows, confirmed_ms: l.sure, set: l.set, refused: setAsk(st).refused ? st.ask.z.refused.map((x) => x.commit) : [] };
+    const line = { at: l.at, event: 'list', project: st.project.repo, rows_ms: l.rows, confirmed_ms: l.sure, set: l.set, refused: setAsk(st).refused ? st.ask.z.refused.map((x) => x.commit) : [], ...(l.sure != null && l.none ? { none_early: l.none } : {}), ...(l.sure != null && l.right && l.right.length ? { put_right: l.right } : {}) };
     try {
       const kept = opts.logStore ? opts.logStore.getJSON(LOG_KEY, []) : [];
       const lines = (Array.isArray(kept) ? kept : []).filter((x) => !(was && x && x.at === was && x.event === 'list' && x.project === line.project));
@@ -1786,7 +1875,9 @@ export function createDesk(opts) {
       // the connection stands; and the drawing's word that the list is on the screen (AC9's line in the log)
       setSessions: (reader.set && reader.set.sessions) || null,
       gen: st.gen || 0, asOf: (first || (reader.set && !sure)) && drawable ? { at: reader.set && reader.set.sure ? reader.keptAt : Date.parse((first || reader.set).at), cant: stopState() === 'cant' } : null, sure,
-      readsAll: (setAsk(st).fallback === true && !head) || (st.project.model === 'none' && !holdsList(st)), net: netState(), drew: (sure) => drew(st, sure),
+      readsAll: (setAsk(st).fallback === true && !head) || (st.project.model === 'none' && !holdsList(st)), net: netState(), drew: (sure, right) => drew(st, sure, right),
+      // S-038: the newest steps of a cut set that are checked while the rest is not: { ok, newer, from }
+      early: sure ? null : earlySaid(st), halves: Boolean(st.early),
       more: false };
   };
   /**
@@ -2038,7 +2129,7 @@ export function createDesk(opts) {
     // S-036 AC6: a project's page whose list came with every pull request asks for those changed since, and for no others.
     // While that list's records are still coming, the first page alone: they say how far back to go on (seedPulls)
     if (all) return all.more ? { after: all.more.after, all: true, head: all.more.head } : all.head === st.head && everySeen(st) ? null : { after: null, all: true, head: st.head };
-    if (st.pageWanted && setAsk(st).first) return st.pullsEarly && st.pullsEarly.head === st.head ? null : { after: null, early: true, head: st.head };
+    if (st.pageWanted && nearOf(st)) return st.pullsEarly && st.pullsEarly.head === st.head ? null : { after: null, early: true, head: st.head };
     if (j.cold) return { after: j.cold.after, cold: true, head: st.head };
     if (j.pulls == null || j.day !== dayKey(new Date(now), config.ownerTimeZone)) return { after: null, cold: true, head: st.head };
     if (j.head !== st.head) return { after: null, cold: false, head: st.head };
@@ -2097,6 +2188,7 @@ export function createDesk(opts) {
     j.wait = null;
     j.step = 0;
     j.fieldError = v.fieldError;
+    if ((asked.all || asked.early) && !asked.after) st.pullsNew = { v, head: asked.head }; // S-038: those changed since a set was made
     if (asked.all || asked.early) {
       if (asked.early && !everyPull(st)) st.pullsEarly = { v, head: asked.head };
       else if (everyPull(st)) takeEvery(st, v, asked.head, asked.after);

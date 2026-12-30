@@ -34,6 +34,7 @@
 //    sprint's name, with the sprint's branch (T16);
 //  - a step that no longer waits, opened at its address: its sheet as done, with its record (J13, AC24).
 
+import { pullEvent, pullOf } from './pullof.js';
 import { addressOf, place, repoName } from './tl-address.js';
 import { clockWords, countWords, agoWords, holdsUpWords, readStateOf, TZ, HOME_WORDS } from './tl-home.js';
 import { STANDARD_MILESTONES } from './timeline.js';
@@ -71,6 +72,8 @@ export const PAGE_WORDS = {
   checkingNewer: 'Checking for anything newer…',
   cantNewer: 'Can’t check for anything newer',
   cantMap: 'Can’t show the map. The list below still works.', filterOff: 'The filter is off.', // S-031 AC8
+  newestChecked: ['Newest steps checked, back to', 'Those in grey are still being checked.'], olderChecking: 'Older steps are still being checked', // S-038 AC4
+  putRight: (k) => `${k} ${k === 1 ? 'step was' : 'steps were'} put right after the full check.`,
   checkingAsOf: ', checking for anything newer', cantWithdrawn: '. Can’t check whether this list was withdrawn, so it stays grey.',
   everyRecord: 'Reading every record, which can take', halfHour: 'over half an hour', fiveMinutes: 'about 5 minutes',
   slow: 'The connection is slow, and the desk is still trying.', offline: 'There is no connection. The desk goes on once there is one.',
@@ -534,6 +537,7 @@ export function pageModel(input) {
   const line = state === 'checking' && (!parts.events || input.unfinished === true);
   // S-027 AC2: a list from a ready-made set stays greyed, whatever else the desk can or can't read, until it is confirmed
   const asOf = !noList && input.asOf && Number.isFinite(ms(input.asOf.at)) ? { at: input.asOf.at, cant: input.asOf.cant === true } : null;
+  const early = asOf && !asOf.cant && input.early ? input.early : null; // S-038: { ok (the steps whose grey has gone), from }
   const { events, tree, rows } = lp;
   const view = input.view || {};
   // the folds open: every one ("open folds"), the ones the owner opened, and the one holding the newest event, unless
@@ -656,12 +660,12 @@ export function pageModel(input) {
   try {
     if (!noList) mm = mapModel(mapBase({ lp: { ...lp, rows: lp.stations }, phase, plan: plans.size > 0, from: win.from, to: win.to, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
     offMain, carriers: input.carriers instanceof Map ? input.carriers : null, drafts: list(input.drafts), plans, facts: lp.facts }), mapState(lp.facts ? { map: { ...view.map, cut: 'all', off: new Set(), panel: false, listed: false } } : view), // a filter waits for the whole list (S-032 AC4)
-    { auto, waiting });
+    { auto, waiting, early });
   } catch (err) {
     mapFailed = true;
     mapFault(err, view);
   }
-  return { now, tz, project, view, mapFailed, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, asOf, net: input.net || null, readsAll: input.readsAll === true, mapless: noList || (input.direct === true && !main), mm, lpRows: rows, noList,
+  return { now, tz, project, view, mapFailed, name: repoName(project), url: input.url || `https://github.com/${project}`, state, parts, line, asOf, early, olderAt: early ? olderAt(visible.filter((x) => inWindow(x.row)).map((x) => x.row), early.from) : null, putRight: asOf ? 0 : input.putRight || 0, net: input.net || null, readsAll: input.readsAll === true, mapless: noList || (input.direct === true && !main), mm, lpRows: rows, noList,
     lastMoved: noList && Number.isFinite(ms(input.lastMoved)) ? ms(input.lastMoved) : null,
     read: input.read || null, keptAt: input.keptAt || null, listAt: typeof input.listAt === 'string' ? input.listAt : null, pullsFailed: input.pullsFailed || null, tree, levels: lp.levels, closed, late: [...late].some((h) => foldHidden.has(h)), window: win, isOpen, auto, inWindow, target: named && target ? target.row.event.id : null,
     waiting, stepsAt: tally(waiting.map((x) => heldEvent(events, x.event)).filter(Boolean)), soFar, offMain, quiet, atWork, sessions: mine, openSessions: open_, status: input.status || null,
@@ -1218,6 +1222,25 @@ function sprintLineOf(r, m) {
  * S-025 AC6: while a part of the events is unread, or the page is greyed for its check, no milestone says a state the unread
  * records could change, and nothing is "not recorded". The runs at work and the session lines, read later, change neither.
  */
+/**
+ * S-038 AC4: the step above which the list says that the older ones are still being checked: the first since `from` after one
+ * from before it, where the days turn once and not back and forth (the longest run on both sides). Null with none in view.
+ */
+function olderAt(rows, from) {
+  const day = rows.filter((r) => r.time != null).map((r) => ({ id: r.event.id, new: r.time >= Date.parse(from) }));
+  let [best, most, run, i] = [null, 0, 0, 0];
+  while (i < day.length) {
+    let j = i;
+    while (j < day.length && day[j].new === day[i].new) j += 1;
+    if (day[i].new && i && Math.min(run, j - i) > most) { best = day[i].id; most = Math.min(run, j - i); }
+    run = j - i;
+    i = j;
+  }
+  return best;
+}
+/** Whether a step's row has lost its grey while the rest of its list is checked (S-038). */
+const isChecked = (m, id) => Boolean(m.early && m.early.ok.has(id));
+const olderNode = () => n('p', { class: 'tl-checking tl-still', 'data-k': 'tl-older' }, n('i', { class: 'spin', 'aria-hidden': 'true' }), n('span', {}, PAGE_WORDS.olderChecking));
 export const levelsReading = (m) => !m.parts.events || m.line || Boolean(m.asOf);
 /**
  * The lines under a sprint's name (v56 .pw-what): what it is (T12: its pull request's `## Purpose`, from that pull
@@ -1343,42 +1366,8 @@ export const countEvents = (r) => {
 };
 
 // ---------- the list's cards (S-035, J1): which pull request a row belongs to, by its own record alone, and which rows share
-// a card. The one place that says so, for a list's first 300 steps and the whole list alike ----------
-const PULL = /\/pull\/(\d+)$/;
-const COMMIT = /\/commit\/([0-9a-f]{40})$/;
-const only = (xs) => { const v = new Set(xs.filter(Boolean)); return v.size === 1 ? [...v][0] : null; };
-const linked = (e) => only(list(e.links).map((l) => (PULL.exec(l) || [])[1]));
-
-// what is looked up in a list, worked out once for each list: { merges: commit -> its pull request, pulls: number -> its event }
-const known = new WeakMap();
-function lookup(events) {
-  let v = known.get(events);
-  if (!v) {
-    known.set(events, v = { merges: new Map(), pulls: new Map() });
-    for (const e of events) {
-      const m = e.kind === 'merge' ? COMMIT.exec(e.source) : e.kind === 'pull request' ? PULL.exec(e.source) : null;
-      if (m && e.kind === 'pull request') v.pulls.set(m[1], e);
-      else if (m && linked(e)) v.merges.set(m[1], linked(e));
-    }
-  }
-  return v;
-}
-
-/**
- * The number of the pull request an event belongs to, or null: it is that pull request; it is a review filed under its
- * number; its record links to that one alone; or its record links to the commit `events` hold as that one's merge. A
- * session's start or handover belongs to none, and nothing is worked out from a title, a time or a neighbour.
- */
-export function pullOf(e, events) {
-  if (e.kind === 'session start' || e.kind === 'handover') return null;
-  if (e.kind === 'pull request') return (PULL.exec(e.source) || [])[1] || null;
-  const filed = /\/review\/reviews\/(\d+)\//.exec(e.id);
-  if (filed) return filed[1];
-  const { merges } = lookup(events);
-  return linked(e) || only([e.source, ...list(e.links)].map((l) => merges.get((COMMIT.exec(l) || [])[1])));
-}
-/** A pull request's own event among `events`, by its number, or undefined. */
-export const pullEvent = (pull, events) => lookup(events).pulls.get(pull);
+// a card (pullof.js). For a list's first 300 steps and the whole list alike ----------
+export { pullOf, pullEvent };
 
 /**
  * What is drawn at one level of the list, in its order, each `{ event }` for a step's row and anything else for what ends
@@ -1406,6 +1395,7 @@ function rowsNodes(rows, gaps, m, where) {
   const line = (k) => { if (at.has(k)) items.push({ node: stillNode(m, `${where} ${k}`) }); };
   rows.forEach((r, i) => {
     line(i);
+    if (!r.children && m.olderAt === r.event.id) items.push({ node: olderNode() });
     const node = r.children ? levelNode(r, m) : null;
     if (node) items.push({ node });
     else if (!r.children && drawnRow(r, m)) items.push({ row: r, event: r.event });
@@ -1427,7 +1417,7 @@ function gapsDrawn(rows, gaps, m) {
 function cardNodes({ pull, items }, m) {
   const pr = pullEvent(pull, m.events);
   const title = pr && titleOf(pr) !== NR ? titleOf(pr) : null;
-  const parts = [items.length > 1 ? n('p', { class: 'tl-chd', 'data-k': `tl-chd ${items[0].event.id}`, role: 'heading', 'aria-level': '4', 'aria-label': `Pull request ${pull}${title ? `, ${title}` : ''}` }, n('b', {}, title || 'Pull request'), n('span', {}, `#${pull}`)) : null,
+  const parts = [items.length > 1 ? n('p', { class: `tl-chd${isChecked(m, items[0].event.id) ? ' ck' : ''}`, 'data-k': `tl-chd ${items[0].event.id}`, role: 'heading', 'aria-level': '4', 'aria-label': `Pull request ${pull}${title ? `, ${title}` : ''}` }, n('b', {}, title || 'Pull request'), n('span', {}, `#${pull}`)) : null,
     items.map((x) => eventNode(x.row, m, items.length > 1 ? null : pull))].flat(3).filter(Boolean);
   const waits = parts.some((x) => [x, ...x.children].some((y) => y.attrs && / c-wait/.test(y.attrs.class)));
   parts.forEach((x, i) => { x.attrs.class += ` cd${i ? '' : ' cd1'}${i < parts.length - 1 ? '' : ' cdn'}${waits ? ' cdw' : ''}`; });
@@ -1521,7 +1511,7 @@ function kindMark(r, m) {
 }
 
 /** The checks and deploys folded into a row (S-036 AC5; tl-checks.js). */
-const linesOf = (r, m) => (m.checks && m.checks.by.get(r.event.id)) || [];
+const linesOf = (r, m) => (m.checks && (!m.asOf || isChecked(m, r.event.id)) && m.checks.by.get(r.event.id)) || [];
 /**
  * RolledUp's Show and Hide: which of the steps rolled into a row are drawn back in place, as the owner left it
  * (`m.rolls`: the pages of them asked for, 0 where they hid them), and always the page around the one an address opens
@@ -1608,7 +1598,7 @@ const restNode = (m) => n('p', { class: 'tl-checking tl-still', 'data-k': 'tl-re
 function rolledNode(event, m) {
   const y = asListed(event, m);
   const at = y.id === m.pointer;
-  return n('div', { class: `tl-ev rolled${weightOf(y, m)}${rowColour(y)}${at ? ' is-centre' : ''}`, 'data-row': y.number || y.id, 'data-event': y.id, 'data-k': `tl-ev ${y.id}` },
+  return n('div', { class: `tl-ev rolled${weightOf(y, m)}${rowColour(y)}${at ? ' is-centre' : ''}${isChecked(m, y.id) ? ' ck' : ''}`, 'data-checked': isChecked(m, y.id) ? 'yes' : null, 'data-row': y.number || y.id, 'data-event': y.id, 'data-k': `tl-ev ${y.id}` },
     kindMark({ item: 'event', event }, m),
     n('div', { class: 'tx' }, eventHead(y, timeOf(y), m),
       n('a', { class: 't', href: pageHref(m.project, { sheet: { kind: 'event', id: y.id } }) }, titleOf(y)),
@@ -1638,7 +1628,7 @@ function eventNode(r, m, pull = null) {
   const lines = linesOf(r, m);
   // the step an address opens is at the pointer itself where its row is drawn, else the row it is rolled into
   const centre = m.target === e.id && !(roll.on && r.rolled.some((y) => y.id === m.pointer));
-  const row = n('div', { class: `tl-ev${plain ? weightOf(e, m) : ' session'}${e.kind === 'merge' && !m.offMain.has(e.id) ? ' mg' : ''}${rowColour(e)}${centre ? ' is-centre' : ''}`, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
+  const row = n('div', { class: `tl-ev${plain ? weightOf(e, m) : ' session'}${e.kind === 'merge' && !m.offMain.has(e.id) ? ' mg' : ''}${rowColour(e)}${centre ? ' is-centre' : ''}${isChecked(m, e.id) ? ' ck' : ''}`, 'data-checked': isChecked(m, e.id) ? 'yes' : null, 'data-row': e.number || e.id, 'data-event': e.id, 'data-k': `tl-ev ${e.id}` },
     kindMark(r, m),
     n('div', { class: 'tx' },
       plain ? eventHead(e, r.time, m, pull)
@@ -1688,7 +1678,7 @@ function stateNode(m) {
   // ProjectStates' line, for a page that keeps no list: said once, with no being-read dot
   if (m.noList && m.state !== 'cant' && m.state !== 'error') return n('p', { class: 'tl-pstate', 'data-k': 'tl-page-nolist' }, `The desk keeps no list of ${noListName(m)}’s events.`);
   // a greyed ready-made list says in the card's row that its pull requests can't be read, so not here as well
-  if (m.state !== 'cant' && m.state !== 'error') return m.asOf ? null : pullsCantNode(m);
+  if (m.state !== 'cant' && m.state !== 'error') return m.asOf ? null : pullsCantNode(m) || (m.putRight ? n('p', { class: 'tl-pstate', role: 'status', 'data-k': 'tl-put-right' }, PAGE_WORDS.putRight(m.putRight)) : null);
   return cantNode(m);
 }
 
@@ -1697,6 +1687,8 @@ function stateNode(m) {
  * else "Checking <project>…", with how long every record can take once the desk reads them one by one (AC5); and how the
  * connection stands where nothing comes (AC3), in place of "checking for anything newer" (S-031 AC6).
  */
+/** The day a set's new records begin with, in full ("6 December"): the job counts whole days of UTC (tools/ready-cut.mjs). */
+const longDay = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 function checkingNode(m) {
   // no list to draw, and nothing to read one with, beside the summary's word on the desk's own read (S-032 AC6)
   const cut = m.state === 'cant' && !m.asOf && !m.parts.main && m.readsAll && m.net === 'offline';
@@ -1707,7 +1699,7 @@ function checkingNode(m) {
   let said;
   if (m.asOf) {
     const as = `As of ${clockWords(m.asOf.at, m.now, m.tz)}`;
-    said = m.asOf.cant ? `${as}${PAGE_WORDS.cantWithdrawn}` : m.pullsFailed ? `${as}. ${cantPullsWords(m)}, so it stays grey.` : net ? `${as}. ${net}` : `${as}${PAGE_WORDS.checkingAsOf}`;
+    said = m.asOf.cant ? `${as}${PAGE_WORDS.cantWithdrawn}` : m.pullsFailed ? `${as}. ${cantPullsWords(m)}, so it stays grey.` : m.early ? `${PAGE_WORDS.newestChecked[0]} ${longDay(m.early.from)}. ${PAGE_WORDS.newestChecked[1]}${net ? ` ${net}` : ''}` : net ? `${as}. ${net}` : `${as}${PAGE_WORDS.checkingAsOf}`;
   } else if (cut) said = PAGE_WORDS.offline;
   else {
     const long = m.readsAll ? ` ${PAGE_WORDS.everyRecord} ${m.name === 'Service-Desk' ? PAGE_WORDS.halfHour : PAGE_WORDS.fiveMinutes}` : '';

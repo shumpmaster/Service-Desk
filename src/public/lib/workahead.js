@@ -12,7 +12,7 @@ export const PLAN_PATH_RE = new RegExp(`^docs/planning/(${PLAN_NAME})\\.md$`);
 export const PLAN_NAME_RE = new RegExp(`^${PLAN_NAME}$`);
 export const PLAN_HEADER = ['Order', 'Project', 'Milestone'];
 export const ESTIMATES_PATH = 'intake/estimates.jsonl';
-export const LATER_WORK_PATH = 'intake/later-work.md';
+export { LATER_WORK_PATH } from './pagefiles.js';
 export const ASKS_DIR = 'intake/milestone-asks/';
 /** J15's ask: `intake/milestone-asks/<W-id>-<YYYY-MM-DD>T<HHMM>Z.md`, the tap's minute in UTC. */
 export const ASK_PATH_RE = /^intake\/milestone-asks\/(W[0-9]+)-([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2})([0-9]{2})Z\.md$/;

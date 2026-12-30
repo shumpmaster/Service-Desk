@@ -80,7 +80,7 @@ export function createReadyReader({ fetch, early = null, store = null, page = nu
     const q = new URLSearchParams({ project: repo, version: String(READY_VERSION), part });
     if (commit) q.set('commit', commit); else if (refused.length) q.set('refused', refused.join(','));
     const began = first && first.repo === repo && part === 'list' && !refused.length ? first : null;
-    const namedOf = (headers) => { const h = (k) => headers.get(k) || ''; return { project: repo, version: READY_VERSION, part, commit: h(H.commit), run: h(H.run), made_at: h(H.at), sha256: h(H.sha256), packed: h(H.packed) === '1' }; };
+    const namedOf = (headers) => { const h = (k) => headers.get(k) || ''; return { project: repo, version: READY_VERSION, part, commit: h(H.commit), run: h(H.run), made_at: h(H.at), sha256: h(H.sha256), packed: h(H.packed) === '1', cut: h(H.cut) === '1' }; };
     let reader = null;
     // S-032: the pieces of a first part are read for its head as they come
     const reads = part !== 'list' || have || !onHead ? null : (headers) => {
@@ -88,7 +88,7 @@ export function createReadyReader({ fetch, early = null, store = null, page = nu
       reader = createHeadReader(named, (head) => onHead({ named, head }));
       return reader.piece;
     };
-    const packed = packs && (part === 'reads' || (part === 'list' && pieces));
+    const packed = packs && (part !== 'list' || pieces);
     const url = `/api/ready?${q}`;
     let r;
     if (began) {
@@ -158,12 +158,12 @@ const FAILS = 3; // failed so many times running, what is asked for can't be had
  * One project's asking. `o`: { repo, ask, clock, shown() (its page is on the screen), online(), usable(value) (a first
  * part this desk can draw), withdrawn(id) (the stop record, as read so far, names it), noSets() (it withdraws them all),
  * headAllowed(id, head) (a list's head may be drawn), change(what) }, `what` being
- * 'head' (the head of a first part to draw while the rest of it comes, S-032), 'headless' (its rows go), 'first' (a first part to draw), 'second' (its second part landed), 'dropped' (its rows go), 'fallback' (today's
+ * 'head' (the head of a first part to draw while the rest of it comes, S-032), 'headless' (its rows go), 'first' (a first part to draw), 'new' (the newest records of a set cut in two landed, S-038), 'second' (all its records are in), 'dropped' (its rows go), 'fallback' (today's
  * reading starts), 'failing' (what is asked for can't be had now) or 'free' (the other reads wait no longer).
  */
 export function createReadySet(o) {
   const { clock } = o;
-  const z = { on: false, over: false, head: null, first: null, second: null, refused: [], fallback: false, newest: false, failed: false };
+  const z = { on: false, over: false, head: null, first: null, fresh: null, old: null, second: null, refused: [], fallback: false, newest: false, failed: false };
   let busy = null;
   let timer = null;
   let next = 0;
@@ -182,9 +182,16 @@ export function createReadySet(o) {
   let soon = 0;
   const counts = () => z.on && !z.over && !z.first && !z.head && !z.fallback && o.shown() && o.online();
   const settle = () => { const now = clock.now(); if (mark != null) waited += now - mark; mark = counts() ? now : null; if (seen != null) stood += now - seen; seen = z.on && !z.over && z.head && o.shown() ? now : null; };
-  const due = () => (!z.first || z.newest ? 'list' : !z.second ? 'reads' : null);
+  // S-038: a set cut in two. Its new records are asked for as soon as its head is in, beside the rest of the list; its old
+  // ones once those are in, or once nothing of them has come for HOLD_MS. `side`: that second request at a time
+  const side = { busy: null, next: 0, fails: 0, moved: null, of: null, gone: null };
+  const isCut = () => { const s = z.first || (gone ? null : z.head); return Boolean(s && !z.newest && (s.cut || (z.old && z.old.cut))); };
+  const newDue = () => isCut() && !z.fresh;
+  const holdsOld = () => newDue() && (side.moved == null || clock.now() - side.moved < HOLD_MS);
+  const due = () => (!z.first || z.newest ? 'list' : !z.old && !holdsOld() ? 'reads' : null);
+  const noRecords = () => { Object.assign(z, { fresh: null, old: null, second: null }); if (side.busy) side.busy.abort(); Object.assign(side, { busy: null, next: 0, fails: 0, moved: null }); };
   /** The request under way is let go: its set was dropped, or today's reading was done first. Else it would share a slow line with the next. */
-  const drop = () => { const was = busy; busy = null; if (was) was.abort(); };
+  const drop = () => { const was = busy; busy = null; if (was) was.abort(); noRecords(); };
   const free = () => { if (!released) { released = true; o.change('free'); } };
 
   function turn() {
@@ -202,8 +209,12 @@ export function createReadySet(o) {
     const part = due();
     const asks = part && !busy && o.shown() && o.online();
     if (asks && now >= next) go(part);
+    const more = newDue() && !side.busy && o.shown() && o.online();
+    if (more && now >= side.next) goNew();
     const at = [];
     if (part && !busy && o.shown() && o.online() && next > now) at.push(next);
+    if (more && side.next > now) at.push(side.next);
+    if (z.first && !z.old && !busy && holdsOld() && side.moved != null) at.push(side.moved + HOLD_MS);
     if (mark != null) at.push(now + FALLBACK_MS - waited);
     if (seen != null) at.push(now + HEAD_MS - stood);
     if (!released && moved != null) at.push(Math.max(moved + HOLD_MS, looked === moved ? soon : 0));
@@ -223,7 +234,7 @@ export function createReadySet(o) {
   /** The head of the list under way is whole: its rows are drawn, unless a list or another head is, its set was refused, or a head's time ran out. */
   function takeHead({ named, head }) {
     if (!z.on || z.over || z.first || z.head || ranOut || heads.has(named.commit) || z.refused.some((x) => x.commit === named.commit)) return;
-    const id = { version: named.version, commit: named.commit, run: named.run, at: named.made_at };
+    const id = { version: named.version, commit: named.commit, run: named.run, at: named.made_at, cut: named.cut === true };
     if (!o.headAllowed || !o.headAllowed(id, head)) return;
     heads.add(id.commit);
     z.head = { ...id, value: head };
@@ -238,6 +249,7 @@ export function createReadySet(o) {
   /** The whole file has not come in the time its head may stand (S-032 AC5): its rows go and today's reading starts. The request goes on. */
   function endHead() {
     noHead();
+    noRecords();
     ranOut = true;
     const was = z.fallback;
     z.fallback = true;
@@ -249,6 +261,7 @@ export function createReadySet(o) {
   function badHead(commit) {
     if (!z.head || z.head.commit !== commit) return;
     noHead();
+    noRecords();
     waited = 0;
     o.change('headless');
   }
@@ -308,20 +321,71 @@ export function createReadySet(o) {
       badHead(r.named.commit);
       if (z.refused.length > MAX_REFUSED) startFallback();
     } else if (part === 'reads') {
-      z.second = r.value;
-      o.change('second');
+      z.old = r.value;
+      both();
     } else {
-      const got = { version: r.named.version, commit: r.named.commit, run: r.named.run, at: r.named.made_at, landed: now, value: r.value };
+      const got = { version: r.named.version, commit: r.named.commit, run: r.named.run, at: r.named.made_at, cut: r.named.cut === true, landed: now, value: r.value };
       next = now;
       if (o.withdrawn(got)) { z.refused.push({ commit: got.commit, why: 'withdrawn' }); badHead(got.commit); }
       else { take(got); free(); o.change('first'); }
     }
     turn();
   }
+  /**
+   * The new records of a set cut in two (S-038 J1): asked for beside the list. A fault in them is the set's; not there, the
+   * newest set is looked for, and one that still has none is refused, as it can't be read whole.
+   */
+  async function goNew() {
+    const token = (side.busy = new AbortController());
+    const { commit } = z.first || z.head;
+    const started = clock.now();
+    side.moved = started;
+    side.of = commit;
+    let r;
+    try {
+      r = await o.ask({ repo: o.repo, part: 'new', commit, onBytes: () => { side.moved = clock.now(); }, signal: token.signal });
+      if (r.ok) {
+        const c = await checkReady(r.bytes, r.named);
+        r = c.shut ? { shut: true } : c.ok ? { value: c.value } : { bad: c.why };
+      }
+    } catch {
+      r = { failed: true };
+    }
+    if (side.busy !== token) return;
+    side.busy = null;
+    const now = clock.now();
+    side.next = now;
+    if (r.failed) {
+      side.fails += 1;
+      side.next = r.retryAfter != null ? now + r.retryAfter * 1000 : side.fails === 1 ? now : now + AGAIN_MS;
+      if (!o.online()) { side.next = now; side.fails = 0; }
+      if (side.fails === FAILS) o.change('failing');
+    } else if (r.shut) o.ask.plain();
+    else if (r.bad) { if (z.first) refuse(r.bad); else refuseHead(r.bad); return; } else if (r.value) {
+      side.fails = 0;
+      z.fresh = r.value;
+      o.change('new');
+      both();
+    } else {
+      // gone: the newest set's list is asked for; the same one, it is looked for once more, and then refused
+      if (side.gone === commit) { if (z.first) refuse('its new records are gone'); else refuseHead('its new records are gone'); return; }
+      side.gone = commit;
+      side.next = now + LATE_MS;
+      if (z.first) { z.newest = true; next = now; }
+    }
+    turn();
+  }
+  /** All the records of the set drawn are in: the two halves of one cut in two, or its one file. */
+  function both() {
+    if (!z.first || !z.old || newDue()) return;
+    z.second = z.old;
+    o.change('second');
+  }
   function take(got) {
     noHead();
+    if (side.of !== got.commit) noRecords(); // else the new records asked for with its head are its own
+    Object.assign(z, { old: null, second: null });
     z.first = got;
-    z.second = null;
     z.newest = false;
     z.fallback = false;
     z.failed = false;
@@ -331,7 +395,7 @@ export function createReadySet(o) {
   function refuse(why, id = z.first) {
     if (id && !z.refused.some((x) => x.commit === id.commit)) z.refused.push({ commit: id.commit, why });
     noHead();
-    Object.assign(z, { on: true, over: false, first: null, second: null, newest: false, fallback: false });
+    Object.assign(z, { on: true, over: false, first: null, newest: false, fallback: false });
     drop();
     next = clock.now();
     fails = 0;
@@ -340,20 +404,20 @@ export function createReadySet(o) {
     o.change('dropped');
     turn();
   }
+  /** The set whose head is drawn is refused: its rows go, and the requests for it are let go. */
+  function refuseHead(why) {
+    if (!z.head) return;
+    z.refused.push({ commit: z.head.commit, why });
+    drop();
+    next = clock.now();
+    fails = 0;
+    badHead(z.head.commit);
+    turn();
+  }
   return {
-    z, turn, refuse,
+    z, turn, refuse, refuseHead,
     /** What it still needs was asked for three times running and not had, though it is asked for again. */
-    failing: () => fails >= FAILS && z.on && !z.over && due() !== null,
-    /** The stop record, read since, names the set whose head is drawn: its rows go, and the request for it is let go. */
-    refuseHead(why) {
-      if (!z.head) return;
-      z.refused.push({ commit: z.head.commit, why });
-      drop();
-      next = clock.now();
-      fails = 0;
-      badHead(z.head.commit);
-      turn();
-    },
+    failing: () => z.on && !z.over && ((fails >= FAILS && due() !== null) || (side.fails >= FAILS && newDue())),
     /** The page is shown on a device that keeps no whole read: the first part is asked for; `kept`, a first part kept from an earlier opening, is drawn instead. */
     begin(kept = null) {
       if (z.on || z.over) { turn(); return; }
@@ -365,7 +429,7 @@ export function createReadySet(o) {
       turn();
     },
     /** Nothing more is asked for: a list is held, or today's reading is done first. */
-    end() { noHead(); Object.assign(z, { over: true, first: null, second: null, fallback: false, newest: false }); drop(); settle(); free(); if (timer != null) clock.clearTimeout(timer); timer = null; },
+    end() { noHead(); Object.assign(z, { over: true, first: null, fallback: false, newest: false }); drop(); settle(); free(); if (timer != null) clock.clearTimeout(timer); timer = null; },
     /** AC4: whether the desk's other reads still wait for the first part. */
     /** The list itself is on its way to this device now, for a page that is shown or was just left. */
     get listOnWay() { return Boolean(busy) && !z.first; },

@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -280,6 +281,15 @@ test('S-038: where the lists\' version rises and the small file\'s form stays, a
   assert.ok(next.asked <= MAX_REQUESTS, String(next.asked)); assert.equal(next.v.version, READY_VERSION);
   assert.deepEqual([next.v.main, next.v.deploys, next.v.left, next.v.pulls.map((l) => l.slice(0, 3))], [v.main, v.deploys, 0, v.pulls.map((l) => l.slice(0, 3))]);
   for (const bad of [file(SMALL_SINCE - 1), file(READY_VERSION + 1), file(READY_VERSION - 1, { project: 'other/project' }), file(READY_VERSION - 1, { main: [{}] }), Buffer.from('no file')]) assert.equal(beforeOf(bad, SD), null);
+});
+
+// by the version the form began at (`SMALL_SINCE`): what the file of the sample project weighs in one word, and its words for a conclusion
+const FORMS = { 2: '172fb1411a5c6743' };
+test('S-038: whoever changes the small file\'s form or a word in it raises SMALL_SINCE, so that no run goes on from a file of the form before', async () => {
+  const { version: _, made_at: __, run: ___, ...v } = (await read(github(serviceDesk()), { limit: 1000 })).v;
+  const words = ['success', 'failure', 'timed_out', 'cancelled', 'action_required', 'neutral', 'skipped', 'stale', 'startup_failure', null].map((c) => [c, wordOfChecks([{ conclusion: c, status: c ? 'completed' : 'in_progress' }])]);
+  const now = createHash('sha256').update(JSON.stringify([v, words])).digest('hex').slice(0, 16);
+  assert.equal(now, FORMS[SMALL_SINCE], `the small file has another form or another word than version ${SMALL_SINCE} began with. If that is meant: raise READY_VERSION, set SMALL_SINCE (src/lib/smallfile.js) to it, and add ${now} here under that number`);
 });
 
 test('S-036 J4: the count goes on past a part GitHub refuses, and says for each kind its codes, points, seconds, sizes and halves', async () => {

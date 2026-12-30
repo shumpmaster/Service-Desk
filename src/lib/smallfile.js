@@ -90,7 +90,7 @@ export function wordOfDeploy({ status, conclusion }, reviews) {
 /**
  * The first version of the ready-made lists whose small file has the form it has now. The version may rise for the lists alone, and
  * the job then goes on from the small file of the version before (tools/ready-checks.mjs beforeOf). Whoever changes the form or a
- * word here sets this to the version it changes at: the job then begins from nothing.
+ * word here sets this to the version it changes at: the job then begins from nothing. A test reminds them (tests/desk/s036-small-file.test.mjs).
  */
 export const SMALL_SINCE = 2;
 

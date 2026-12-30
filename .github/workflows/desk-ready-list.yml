@@ -148,9 +148,11 @@ jobs:
           # it ends well with nothing made where the stop record stops it; what is wrong with the packed records alone it says in the summary itself
           if [ ! -s made.json ]; then echo "Nothing was made: the stop record stops it." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           echo "Made: $(cat made.json)" >> "$GITHUB_STEP_SUMMARY"
+          # what the maker says of the newest records' own proof, read first: a line that can't be read fails the step
+          unproved=$(jq -r '.unproved // empty' made.json)
           echo "made=true" >> "$GITHUB_OUTPUT"
-          # the newest records failed their own proof: the set still goes up, with no step cleared early, and the job's last step fails it
-          if [ -n "$(jq -r '.unproved // empty' made.json)" ]; then echo "unproved=true" >> "$GITHUB_OUTPUT"; fi
+          # they failed it: the set still goes up, with no step cleared early, and the job's last step fails it
+          if [ -n "$unproved" ]; then echo "unproved=true" >> "$GITHUB_OUTPUT"; fi
       # On every start, also where main hasn't moved. The maker makes none for a project the stop record stops. Without a new
       # one the phones keep the one before, with the time it was read, so its failure never holds up the list
       - name: Make the small file of checks and deploys

@@ -54,15 +54,16 @@ read helped to choose them, so look here first for a check that leans on it:
 - VoiceOver itself. A script's press stands in for it; it is tried once on a real iPhone after the deploy (AC2).
 - "With every part folded" and no step outside a part: the sample always has steps that belong to no milestone. The same
   rule is checked by a filter that leaves no step, and by a list whose newest steps are all the owner's.
-- The focus once a push has landed: the desk draws the rows anew then, and the focus is lost with the old ones (seen on
-  the desk with the stand-in). The plan doesn't speak of it. In the case of a push as the line is pressed, the check asks
-  only that the press put the focus right.
 - A day heading: the page draws none in this sample. The check lets one stand between the line and the step.
 
 ## The proof
 `S052_DESK=right` lays the line and the mended presses over the desk (s052-standin.mjs), and the checks pass. Any name in
 `FAULTS` there lays the same with one fault. `S052_DESK=nomend` is the line with the presses as the desk makes them today.
 The stand-in is no part of the desk and no design for it.
+
+A step takes the focus by a `tabindex`. One that the desk doesn't draw itself goes at its next drawing, within about a
+minute or when a push lands, and the focus goes with it. The fault `focusundrawn` is just that, and only the case of a push
+as the line is pressed shows it: AC2's place is read there once the push has landed (J1).
 
 The fault `eager` loads steps before the pointer has reached the line. The check says just that, that steps came in too
 soon, or that the line was never passed. It doesn't name an early load as the cause.

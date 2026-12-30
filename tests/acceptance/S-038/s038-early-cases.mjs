@@ -12,18 +12,20 @@ export const cause = (l) => (l && typeof l.none_early === 'string' && /[a-z]{3}/
 // One look at the page: the steps that have lost their grey (all of them, once no grey is left), each step's address as often
 // as it is drawn, and what the page says.
 export async function look(d, what) { await d.unfold(); const rows = rowsOf(d); const g = grey(d); return { what, grey: g, sure: (g ? checkedOf(rows) : [...rows.values()]).map((r) => ({ ...r, checked: true })), ids: d.rows().map((r) => r.attrs['data-event']), text: said(d) }; }
-// Follows, in the order they happen, the desk's checks of the project ("poll") and what is asked of GitHub that `match` finds.
-export function trace(match) {
-  const l = []; const own = (c) => String((c.body || c.query || {}).project || '').endsWith(`/${SD}`);
-  return { l, call: (c) => { if (c.path === '/api/poll' && own(c)) l.push({ poll: true }); }, on: (gh) => { const was = gh.fetch; gh.fetch = async (i, o = {}, k) => { const url = String((i && i.url) || i).replace('https://api.github.com', ''); const e = { url, body: typeof o.body === 'string' ? o.body : '' }; if (match(e)) l.push({ ask: `${url} ${e.body}`.trim() }); return was(i, o, k); }; } };
+// Follows, in the order they happen, the desk's checks of the project ("poll"), the page's questions for one thing, known by its
+// `sha`, with who asks ("ask": the page's own read, or the desk's read of what waits, which ask apart, as before this work),
+// and each time GitHub is asked for it ("github"), as `match` finds it.
+export function trace(sha, match) {
+  const l = []; const own = (c) => String((c.body || c.query || {}).project || '').split('/').pop() === SD;
+  return { l, call: (c) => { if (c.path === '/api/poll' && own(c)) l.push({ poll: true }); if (c.path !== '/api/blobs') return; const b = c.body || {}; if (JSON.stringify(b.page || []).includes(sha)) l.push({ ask: 'the page\'s read' }); if (JSON.stringify({ ...b, page: null }).includes(sha)) l.push({ ask: 'the desk\'s own read' }); }, on: (gh) => { const was = gh.fetch; gh.fetch = async (i, o = {}, k) => { const url = String((i && i.url) || i).replace('https://api.github.com', ''); if (match({ url, body: typeof o.body === 'string' ? o.body : '' })) l.push({ github: true }); return was(i, o, k); }; } };
 }
 export const blobCalls = (d) => d.calls.filter((c) => c.path === '/api/blobs').map((c) => c.at);
 
 // ---------- the judges: each gives what is wrong, in words ----------
 // S-027 AC8 (specs/S-027.md:62): at most 12 of these calls in any 60 seconds.
 export function tooMany(at) { const l = [...at].sort((a, b) => a - b); const i = l.findIndex((t, k) => k >= MOST && t - l[k - MOST] < MINUTE); return i < 0 ? [] : [`${l.filter((t) => t >= l[i - MOST] && t < l[i - MOST] + MINUTE).length} calls to GitHub's records in the 60 seconds from the ${i - MOST + 1}th call`]; }
-// S-001 J1, "Retries", and A2: what failed isn't asked for again before the desk's next check.
-export function tooSoon(l) { const e = []; const waits = new Set(); for (const x of l) { if (x.poll) { waits.clear(); continue; } if (waits.has(x.ask)) e.push(`asked for again before the next check: ${x.ask.slice(0, 160)}`); waits.add(x.ask); } return [...new Set(e)]; }
+// S-001 J1, "Retries" (:14704): a failed read is never retried within one call, or sooner than the desk's next check.
+export function tooSoon(l) { const e = []; let asks = []; let github = 0; const end = () => { if (github > asks.length) e.push(`GitHub was asked ${github} times for ${asks.length} questions between two checks`); asks = []; github = 0; }; for (const x of l) { if (x.poll) end(); else if (x.github) github += 1; else { if (asks.includes(x.ask)) e.push(`asked for again before the next check, by ${x.ask}`); asks.push(x.ask); } } end(); return [...new Set(e)]; }
 // AC3 and The bounds, "Wrong: 0": what has lost its grey is as the full reading has it.
 export const wrongly = (looks, end) => looks.flatMap((x) => judge(new Map(x.sure.map((r) => [r.id, r])), end).map((w) => `${x.what}: ${w}`));
 // S-027 AC5: the newer list takes the first one's place, so a step stands once.

@@ -38,7 +38,7 @@ export async function watched(d, end, step) {
 export async function between({ wrong = false, later = null, onHub = () => {}, step = 1000, own = {} }) {
   const { s: first, set } = await given(); const still = await before(); const then = copy(first); if (later) later(then); const end = await truth(then, set, { at: NOW_END }); const { put, bad } = wrong ? spoil(set) : { put: {}, bad: null };
   const s = copy(first); let free; const gate = new Promise((k) => { free = k; }); let shut = false; let polls = 0;
-  const d = await open(s, set, { hold: ['reads'], put, own, onCall: async (c, p) => { if (shut && c.path === '/api/poll' && String((c.body || c.query || {}).project || '').endsWith(`/${SD}`)) polls += 1; if (shut && c.path === '/api/blobs') await p.hold(gate); return null; } });
+  const d = await open(s, set, { hold: ['reads'], put, own, onCall: async (c, p) => { if (shut && c.path === '/api/poll' && String((c.body || c.query || {}).project || '').split('/').pop() === SD) polls += 1; if (shut && c.path === '/api/blobs') await p.hold(gate); return null; } });
   await newest(d); const { sure } = await look(d, 'the newest steps checked'); assert.deepEqual(otherwise(sure, still).map((r) => r.id), bad ? [bad] : [], 'the setting: the steps confirmed wrongly before anything newer');
   if (later) {
     while (Date.now() < AT + 5000) await d.pass(5000); later(s); const head = (x) => git(x.r.dir, ['rev-parse', 'main']).trim(); assert.equal(head(s), head(then), 'the setting: main moved in two ways'); shut = true; d.hub.move(SD); onHub(d.hub, s);

@@ -4159,3 +4159,18 @@ options_considered: leaving it out, which confirmed a step wrongly in one made-u
 decided_by: chief-of-staff (L-0070; the Reviewer found it safe)
 proposed_by: builder
 reversibility: reversible
+
+## L-0293 — #643 is merged: the style files go out without their notes, and S-033's check is corrected
+date: 2026-12-30
+type: reading
+supersedes: []
+spec: S-051
+scope: P-005
+expires: never
+asked: The owner's verdict on #643 (S-051's build, one line of S-029's test, two lines of S-033's check).
+decision: "643 verdict applied and merged". PASS, merged at 00:25 UTC as 7ecd6fdf. #642's preview deploy went through before it, by 00:18 UTC.
+licenses_next: S-038's build, already begun, as the next merge
+options_considered: none; a reading
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "643 verdict applied and merged")
+proposed_by: chief-of-staff
+reversibility: reversible

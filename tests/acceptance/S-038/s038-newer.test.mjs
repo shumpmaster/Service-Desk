@@ -17,7 +17,7 @@ const only = process.env.S038_CASE || '';
 const CUT = Date.parse('2026-12-06T17:42:00Z');
 export async function run(c) {
   const { s: was, set } = await base(c.story); const s = copy(was); const x = c.newer(s); const at = { ...(c.at ? { at: c.at } : {}) };
-  const end = await truth(s, set, at); isCut(set);
+  const end = await truth(s, set, at); isCut(set); if (c.shown) assert.ok(set.open('list').built.value.events.some((e) => c.shown(e.id)), 'the setting: the list already shows the spec as frozen');
   const gone = c.gone ? set.open('list').built.value.events.map((e) => e.id).filter(c.gone) : [];
   const when = new Map(set.open('list').built.value.events.map((e) => [e.id, Date.parse(e.recorded_at) || Date.parse(e.occurred_at)])); const recent = (r) => !when.has(r.id) || when.get(r.id) >= CUT;
   const d = await open(s, set, { hold: ['reads'], ...at }); await newest(d, { sure: !c.all && !!c.most }); const mid = rowsOf(d); if (standin) confirm(mid, end, recent, { all: c.all, stays: c.stays ? c.stays(s, x) : c.gone ? (id) => gone.includes(id) : undefined }); const said = d.text(); assert.ok(grey(d), 'the setting: the old records are held back, and nothing is greyed'); d.go(); const last = await whole(d); const errors = d.app.errors || []; close();

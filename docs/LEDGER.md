@@ -4235,3 +4235,19 @@ options_considered: 1: as built, by grey alone. 2: B, build the fix now and hold
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Yes both approved")
 proposed_by: design-reviewer (1); chief-of-staff (2)
 reversibility: reversible
+
+## L-0298 — The list job's workflow file belongs to S-038's change
+date: 2026-12-30
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+extends_scope: .github/workflows/desk-ready-list.yml
+asked: S-038's plan names .github/workflows/desk-ready-list.yml as outside the Builder's lane, "put to the owner" (specs/S-038.md:151), and not among the areas it touches. May Service-Desk's file change in S-038's pull request?
+decision: Yes, in that request only, which the owner decides on. The job learns to put up the newest records, ends red when they fail their proof, and starts from the last version's small file. The code it runs stays at today's approved commit. Moving it, here and in the other two projects, comes to the owner on its own after S-038's merge.
+licenses_next: the job's change in S-038's pull request
+options_considered: a pull request of its own, one merge more for the owner
+decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
+proposed_by: definer
+reversibility: reversible

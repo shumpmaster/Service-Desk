@@ -417,14 +417,19 @@ const setsHere = new Map(); // without a worker, the sets whose newest steps are
  * in again, with every answer so far; where one is silent or fails, the page does it itself, as it does a list. Of those answers, the
  * branches read before main's head moved are let go of, as the check lets go of its own (newest.js `at`).
  */
+let boxes = 0;
 export function newestOf(repo, start) {
+  // its own place in the worker's line, and one more for its end: put in a turn's place, the end would leave that turn without an answer for good
+  const mine = `newest ${repo} ${boxes += 1}`;
   let begun = false;
+  let busy = false; // a turn is out
+  let ended = false; // nothing more is handed in: a turn that was out ends as it is
   let here = false; // no worker does it: the page does, as it builds a list
   let all = [];
   let head;
-  const once = (q) => new Promise((done) => {
+  const once = (q, as = mine) => new Promise((done) => {
     const b = here ? null : pageBuilder();
-    if (b) b.build(`newest ${repo}`, { newest: { repo, ...q } }, (d) => done(d ? d.turn : null));
+    if (b) b.build(as, { newest: { repo, ...q } }, (d) => done(d ? d.turn : null));
     else done(newestTurn(setsHere, { repo, ...q }));
   });
   return {
@@ -433,13 +438,15 @@ export function newestOf(repo, start) {
       head = q.head;
       all.push(...q.answers);
       const again = { ...q, start, answers: all, tree: q.whole };
+      busy = true;
       let r = await once(begun ? q : again);
-      if (r && r.lost) r = await once(again);
-      if (!r) { here = true; r = await once(again); }
+      if (r && r.lost && !ended) r = await once(again);
+      if (!r && !ended) { here = true; r = await once(again); }
       begun = true;
-      return r;
+      busy = false;
+      return r || {};
     },
-    over() { if (begun) once({ over: true }); },
+    over() { ended = true; if (begun || busy) once({ over: true }, `${mine} over`); },
   };
 }
 

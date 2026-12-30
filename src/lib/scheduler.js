@@ -40,6 +40,7 @@ const SLOW_MS = 15_000; // S-027 AC3: no answer for this long, and the page says
 const SET_SAVE_MS = 20_000; // a set's records wait this long at most for their list's confirmation before they are kept
 const sessionShas = (answer) => Object.fromEntries((answer.blobs || []).filter(([path]) => recordKind(path, 'v3') === 'cos-session'));
 const PART_MS = 300;
+const EARLY_KEEP = 3;
 const NEWER_CALLS = 3; // the calls that read what is newer than a set before the desk's other reads
 export const LOG_KEY = 'desk-device-log-v1'; // S-020 J9's log on this device; its first event is S-027 AC9's "list"
 const LOG_LINES = 200;
@@ -1350,20 +1351,21 @@ export function createDesk(opts) {
   async function compare_(st) {
     const no = (x) => (x && !x.ok && refused(x) ? x : null);
     let bad = null;
+    const keep = () => (desk.countIn(st.project.name) ? 0 : EARLY_KEEP);
     while (!bad && nearOf(st) && st.pageWanted) {
       const items = openingItems(st);
       // S-038: then what its newest steps' own check asks of what is newer, where its new records are in. Its turn is no call: it is taken with none left too
       if (!items.length && (await goEarly(st) || openingItems(st).length)) continue;
       // its first turn goes beside the calls for the branches' further pages, which its texts needn't wait for
       if (st.early && !st.early.at && items.length && items.every((it) => it.k === 'branches')) goEarly(st).catch(() => {});
-      if (!items.length || callsLeft(st) <= 0) break;
+      if (!items.length || callsLeft(st) <= keep()) break;
       const got = await openingCall(st, items);
       bad = no(got);
       if (!got.ok) break;
     }
     // what is newer is read here while it is little (AC4: then the rest); a set far behind goes on with the page's reads
     let more = NEWER_CALLS;
-    while (!bad && st.page && st.page.set && st.pageWanted && callsLeft(st) > 0 && (st.page.opening || (unsure(st) && !st.page.done() && more > 0))) {
+    while (!bad && st.page && st.page.set && st.pageWanted && callsLeft(st) > keep() && (st.page.opening || (unsure(st) && !st.page.done() && more > 0))) {
       if (!st.page.opening) more -= 1;
       const own = await pageOnlyCall(st, missing(st), pullsRide(st));
       bad = no(own);
@@ -3105,8 +3107,9 @@ export function createDesk(opts) {
       }));
       // S-038: every source of what waits is in, and what is asked for here only adds to it: the comparison with main starts beside
       // these calls, once they are out, and need not wait for a set's new records (S-027 AC4: after what waits, before the rest)
-      if (!compared && anySet(st) && allIn(st)) {
-        compared = true;
+      // TRIAL: the comparison starts beside the first of these calls, as main's state is known; what waits keeps EARLY_KEEP calls
+      if (!compared && anySet(st) && !st.comparing) {
+        compared = allIn(st);
         st.compared = st.polls;
         st.compareNo = null;
         if (st.project.repo === STOP_REPO) readStop().catch(() => {}); // its own call first, as after these reads
@@ -3133,7 +3136,7 @@ export function createDesk(opts) {
     } else if (st.movesLate) movesPhase(st).catch(() => {});
     // S-027 AC9, AC4: then the stop record, and the page's comparison with main and its branches, in calls of their own
     if (st.project.repo === STOP_REPO) await readStop(counting && !st.pageWanted);
-    const no = st.compared === st.polls && !st.comparing ? st.compareNo : await comparePhase(st); // not at once again where it was made beside the reads above: what refused it then stands
+    const no = st.compared === st.polls && !st.comparing && !(nearOf(st) && openingItems(st).length) ? st.compareNo : await comparePhase(st); // not at once again where it was made beside the reads above: what refused it then stands
     if (no) return no;
     // S-026 AC1: the desk's own reads are placed first in each call; the page's part takes what is left of the call's 25
     // within the room above the raised floor

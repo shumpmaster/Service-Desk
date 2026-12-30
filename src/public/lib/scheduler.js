@@ -39,6 +39,7 @@ const FILL_WINDOW_MS = 61_000;
 const SLOW_MS = 15_000; // S-027 AC3: no answer for this long, and the page says the connection is slow
 const SET_SAVE_MS = 20_000; // a set's records wait this long at most for their list's confirmation before they are kept
 const sessionShas = (answer) => Object.fromEntries((answer.blobs || []).filter(([path]) => recordKind(path, 'v3') === 'cos-session'));
+const PART_MS = 300;
 const NEWER_CALLS = 3; // the calls that read what is newer than a set before the desk's other reads
 export const LOG_KEY = 'desk-device-log-v1'; // S-020 J9's log on this device; its first event is S-027 AC9's "list"
 const LOG_LINES = 200;
@@ -1456,7 +1457,10 @@ export function createDesk(opts) {
     const into = { apply(own, answers) { let any = false; own.forEach((it, i) => { const a = answers && answers[i]; if (a && it.k === 'branches' && st.head !== head) { any = true; return; } if (a) o.all.push([it, a]); if (a && a.ok) { o.got.set(itemKey(it), a); o.failed.delete(itemKey(it)); had(it, a); any = true; } else if (a) failed(it, a); }); into.any = any; return any; } };
     const pl = pullsRide(st);
     const own = items.slice(0, BLOB_BATCH - (pl ? PULLS_COST : 0));
-    const { res } = await blobCall(st, missing(st), { blobs: [], history: [], compare: [], page: own, into, ...(pl ? { pulls: pl } : {}) });
+    // the changed session files ride in the room that is left: read only after the full list, they would have it built twice
+    const need = missing(st);
+    const files = Object.entries(changedSessions(st)).filter(([, t]) => t === null).map(([p]) => st.tree.get(p).sha).filter((sha) => !st.blobFailed.has(sha) && ![...(st.out || [])].some((x) => x.has.has(sha))).slice(0, BLOB_BATCH - own.length - (pl ? PULLS_COST : 0));
+    const { res } = await blobCall(st, need, { blobs: files, history: [], compare: [], page: own, into, ...(pl ? { pulls: pl } : {}) });
     // the set's records came meanwhile: these answers join its comparison
     if (st.page.set) takeOpening(st);
     if (st.ask) st.ask.turn(); // the older records wait for this answer no longer
@@ -3061,11 +3065,15 @@ export function createDesk(opts) {
    * them (S-027 AC6), side by side where one does not wait for another's answer, each answer drawn as it lands. Within
    * the cycle's cap. Null once done or the cap is reached; a failure where a needed read's call failed, as blobPhase's.
    */
+  let partTimer = null; // several parts that land close together are drawn once
   async function countPhase(st) {
     const tried = new Set();
     let compared = !st.pageWanted; // S-038: whether the page's comparison with main has begun, and what refused it
     let refusal = null;
-    const part = () => { try { if (opts.onPart) opts.onPart(); } catch { /* the cycle's end draws it */ } };
+    const part = () => {
+      if (!opts.onPart || partTimer != null) return;
+      partTimer = clock.setTimeout(() => { partTimer = null; try { opts.onPart(); } catch { /* the cycle's end draws it */ } }, PART_MS);
+    };
     for (;;) {
       const left = callsLeft(st) - (st.pageWanted ? 1 : 0);
       if (left <= 0) return null;

@@ -4205,3 +4205,18 @@ options_considered: loading it early as today, which misses the first limit; a l
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Yes I approve")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0296 — S-038 is kept as built, and four of Service-Desk's limits are loosened
+date: 2026-12-30
+type: ruling
+supersedes: [L-0289]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve A: keeping S-038 as built, with Service-Desk's limits at 5 seconds for the whole list, 20 for the newest steps and 28 for all steps on a normal signal, and 33 for the newest steps on a weak one?" As told, medians of three on 30 December: on a normal signal the whole list takes 4.3 s (limit 4), the newest steps are checked at 18.8 (15; in one of three openings not early at all) and all at 24.9 (20; today's desk 26.3); on a weak one the newest at 29.1 (30) and all at 48.1 (60; today's desk 80.4). What waits on them settles about 0.7 s later than today on a normal signal. The other two projects weren't timed on a normal signal; a miss there comes back.
+decision: "Approve A". Service-Desk, first rows / whole list / newest / all: normal 3.5 / 5 / 20 / 28, weak 7 / 12 / 33 / 60. The other two projects' limits stay as they are, L-0282 included. The trial's changes (fewer redraws, the branches in one answer) are not taken. L-0289 is done: S-051 landed with #643, and the words it changed stand in S-051; each project's workflow change still comes to the owner.
+licenses_next: a short spec extending S-038 with the four limits, the timing tools' limits, then the final timing; S-038's merge still comes to the owner
+options_considered: B, the same limits with the trial's changes (about 1 s sooner on normal, 2 s later for all on weak); C, today's limits and a bigger change first, which might still miss 20
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Approve A")
+proposed_by: chief-of-staff
+reversibility: reversible

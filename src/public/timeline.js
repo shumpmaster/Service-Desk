@@ -20,7 +20,7 @@ import { readTimeline } from './lib/eventreader.js';
 import { newestTurn } from './lib/newest.js';
 import { putRight, withNewer } from './lib/drawn.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
-import { formThen, leftKey, leftUnread, pageForm, pullsOf, sameThen, sessionFiles } from './lib/pagerecords.js';
+import { formThen, knownThen, leftKey, leftUnread, pageForm, pullsOf, sameThen, sessionFiles } from './lib/pagerecords.js';
 import { parseWorkflowRuns } from './lib/records.js';
 import { carriersOf } from './lib/pullcommits.js';
 import { endedInList, sessionState } from './lib/sessionevents.js';
@@ -576,28 +576,52 @@ const laterValue = (value, turns, nowMs) => ({ ...value, events: eventsAt(value.
  * wrong and which the newer thing changed. The steps stand right already; the line and the log follow. Where it can't be made out
  * they stay open in the log.
  */
-function tellApart(desk, repo, pr, mark, open) {
+function tellApart(desk, repo, pr, snap, mark, open) {
   const all = open.map(({ e, ids }) => ({ e, ids, knew: e.early.knew })); // now: the desk lets go of the last one's once this draw is told
   setTimeout(async () => { // in a task of its own, after the draw
     for (const { e, ids, knew } of all) {
-      let right = null;
+      let right = null; let unsaid = [];
       try {
-        const form = knew && formThen(repo, pr, { ...knew, files: e.early.files }, e.from);
+        const form = knew && formThen(repo, pr, { ...knew, files: e.early.files }, e.from, snap);
         const d = form && await builtThen({ now: isoOf(knew.now), projects: [form] });
         if (d) {
           const plans = Object.fromEntries(Object.entries(form.files).filter(([p]) => /^docs\/projects\/[^/]+\.md$/.test(p)));
           const then = laterValue({ events: d.events, levels: d.levels, offMain: d.offMain, ...sessionsOf(true, d.sessions), plans }, e.turns, e.at);
           right = putRight(new Set(ids), laterValue(e.value, e.turns, e.at), then, [e.early.commit], knew.head);
+          unsaid = beyond(pr, knew, right, e.value, then);
         }
       } catch (err) { if (typeof console !== 'undefined') console.error('timeline: a confirmed step', err); }
       const at = earlyOf(desk).get(repo);
       if (!at || at.mark !== mark) return;
       if (!right) continue;
-      earlyOf(desk).set(repo, { ...at, right: at.right + right.length });
-      pr.toldApart(ids, right);
-      if (right.length && typeof desk.redraw === 'function') desk.redraw();
+      const said = right.filter((id) => !unsaid.includes(id));
+      earlyOf(desk).set(repo, { ...at, right: new Set([...at.right, ...said]) });
+      pr.toldApart(ids.filter((id) => !unsaid.includes(id)), said);
+      if (said.length && typeof desk.redraw === 'function') desk.redraw();
     }
   }, 0);
+}
+/**
+ * Of the steps `ids`, those of which nothing can be said against `full`, the reading they are held against. Those that name, there or as they
+ * were drawn (`was`), a pull request the page didn't know at their confirmation. And where the page read for itself, all but main's own
+ * commits: it has no more of a branch than its head, and not the day a spec was frozen, so that a right step looks otherwise there too.
+ */
+function beyond(pr, knew, ids, was, full) {
+  const known = knownThen(pr, knew); if (!known) return [];
+  return ids.filter((id) => {
+    const [a, b] = [was, full].map((v) => v.events.find((e) => e.id === id));
+    if (!pr.setCommit && !(b && b.kind === 'commit' && pr.commits.has(id.slice(id.lastIndexOf('/') + 1)))) return true;
+    return [a, b].some((e) => e && [...JSON.stringify(e).matchAll(/(?:\/pull\/|#)(\d+)/g)].some((m) => !known.has(Number(m[1]))));
+  });
+}
+/**
+ * Every step confirmed so far in what was drawn (`e0`), by what was drawn as it was last confirmed: [{ e, ok }]. Those of a list that
+ * another one, or today's reading, has taken the place of are kept apart (`before`): that one's word on the same step doesn't undo them.
+ */
+function confirmed(e0) {
+  const by = new Map(e0.shown ? [[e0, new Set(e0.early.ok)]] : []);
+  for (const [id, e] of e0.held) { if (!by.has(e)) by.set(e, new Set()); by.get(e).add(id); }
+  return [...e0.before, ...[...by].map(([e, ok]) => ({ e, ok }))];
 }
 /** The steps a check that was drawn (`e0`) confirmed and the next one (`early`) doesn't: each keeps the last that confirmed it, so that none is forgotten: id -> what was drawn. */
 function heldFrom(e0, early) {
@@ -627,7 +651,7 @@ function carriers(events, pr, repo) {
 }
 
 // S-038: what was drawn of a cut set's newest steps before the rest of its records were in, per desk, by project: { gen, early
-// (scheduler.js earlySaid), from (the list as built), value (that list with the newer steps) }, and once all is read how many
+// (scheduler.js earlySaid), from (the list as built), value (that list with the newer steps) }, and once all is read those
 // of them the full check put right in this opening ({ gen, right })
 const earlyDrawn = new WeakMap();
 function earlyOf(desk) {
@@ -775,7 +799,7 @@ export function deskWorld(built, desk, nowMs) {
       if (early) {
         const mine = e0 && e0.early && e0.early.commit === early.commit ? e0 : null; // the head of a list, and then the list, are one set
         // a check already overtaken as it ends is drawn only where none was before it: nothing of it was ever shown checked
-        if (!mine || (mine.early === early ? mine.from !== v : !pr.earlyUnread || !mine.shown)) drawnEarly.set(repo, { gen: pr.gen || 0, early, from: v, value: v.facts ? v : withNewer(v, early.newer), at: nowMs, turns: [...((pr.built && pr.built.turns) || []), ...(early.turns || [])],
+        if (!mine || (mine.early === early ? mine.from !== v : !pr.earlyUnread || !mine.shown)) drawnEarly.set(repo, { gen: pr.gen || 0, early, from: v, value: v.facts ? v : withNewer(v, early.newer), at: nowMs, turns: [...((pr.built && pr.built.turns) || []), ...(early.turns || [])], before: mine ? mine.before : e0 && e0.early ? confirmed(e0) : [],
           held: mine && mine.early === early ? mine.held : heldFrom(mine, early), shown: Boolean(mine && mine.early === early && mine.shown) });
         if (!pr.earlyUnread) drawnEarly.get(repo).shown = true;
         v = drawnEarly.get(repo).value;
@@ -816,18 +840,20 @@ export function deskWorld(built, desk, nowMs) {
       // what the full check has otherwise is put right in the draw that ends the grey, and said (S-038 AC4): at once where nothing newer
       // was read since it was last confirmed on the screen, else once it is known that this isn't the reason (tellApart)
       let right = null; const open = [];
-      if (whole && e0 && e0.early && e0.early.commit === pr.setCommit) {
-        const by = new Map(e0.shown ? [[e0, e0.early.ok]] : []); right = [];
-        for (const [id, e] of e0.held) { if (!by.has(e)) by.set(e, new Set()); by.get(e).add(id); }
-        for (const [e, ok] of by) {
+      if (whole && e0 && e0.early) {
+        right = []; const untold = [];
+        for (const { e, ok } of confirmed(e0)) {
           const ids = putRight(ok, laterValue(e.value, e.turns, nowMs), v, [e.early.commit, e.early.head], pr.head);
           if (!ids.length) continue;
-          if (e.early.knew && sameThen(pr, snap, e.early.knew)) right.push(...ids); else open.push({ e, ids });
+          if (!e.early.knew || !sameThen(pr, snap, e.early.knew)) { open.push({ e, ids }); continue; }
+          const unsaid = beyond(pr, e.early.knew, ids, e.value, v);
+          right.push(...ids.filter((id) => !unsaid.includes(id))); if (unsaid.length) untold.push({ e, ids: unsaid });
         }
-        const mark = {}; drawnEarly.set(repo, { gen: pr.gen || 0, right: right.length, mark });
-        if (open.length) tellApart(desk, repo, pr, mark, open);
+        const mark = {}; drawnEarly.set(repo, { gen: pr.gen || 0, right: new Set(right), mark });
+        if (open.length) tellApart(desk, repo, pr, snap, mark, [...open]);
+        open.push(...untold);
       }
-      pages[repo].putRight = whole && (drawnEarly.get(repo) || {}).gen === (pr.gen || 0) ? drawnEarly.get(repo).right || 0 : 0;
+      pages[repo].putRight = whole && (drawnEarly.get(repo) || {}).gen === (pr.gen || 0) ? (drawnEarly.get(repo).right || []).size || 0 : 0;
       if (v && typeof pr.drew === 'function') pr.drew(whole, right, open.flatMap((x) => x.ids));
       // S-036 AC5: the checks and deploys, once the grey has gone here, and on through each later read; never on a grey list
       const small = pages[repo].small = smallOf(desk, name, pages[repo].openHeads);

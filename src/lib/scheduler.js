@@ -1506,7 +1506,7 @@ export function createDesk(opts) {
     if (!opts.newest || !list || !fresh || fresh.commit !== list.commit || (was && was.partial === partial)) return;
     // the head of the list tells of the steps nothing newer touches; the whole of it, once here, of the rest: with the same answers
     if (st.early) endEarly(st);
-    st.early = { commit: list.commit, partial, made: Date.parse(list.at), box: opts.newest(st.project.repo, { list: { commit: list.commit, built: list.value.built, turns: list.value.turns }, part: fresh, partial }), texts: fresh.keep.texts || {}, at: 0, want: [], of: null, said: was ? was.said : null, busy: null, drawn: Boolean(was && was.drawn) };
+    st.early = { commit: list.commit, partial, made: Date.parse(list.at), box: opts.newest(st.project.repo, { list: { commit: list.commit, built: list.value.built, turns: list.value.turns }, part: fresh, partial }), texts: fresh.keep.texts || {}, pulls: (fresh.keep.pulls || {}).list || [], at: 0, want: [], of: null, said: was ? was.said : null, busy: null, drawn: Boolean(was && was.drawn) };
     if (!st.pending) moreFill(st); else if (desk.countIn(st.project.name)) comparePhase(st);
   }
   /** Nothing more is asked for it: its old records are in, and its steps stay as they were found till all is read; or, with `gone`, its rows go. */
@@ -1566,7 +1566,7 @@ export function createDesk(opts) {
     // what this turn was told of main, the branches and the pull requests: once any of it has moved, its steps are grey again (earlyUnread)
     const p_ = st.pullsNew && st.pullsNew.head === head ? st.pullsNew.v.pulls.map(timelinePull) : [];
     // and all the rest it knew, held (nothing is copied) till the full check: should that have one of its steps otherwise, only this says whether it was wrong (pagerecords.js formThen)
-    const knew = { head, all: o.all.slice(), pulls: p_, pages: st.pullRaws || [], tree: st.tree, now: clock.now(), sessions: sessionsRead(st) };
+    const knew = { commit: e.commit, part: e.pulls, head, all: o.all.slice(), pulls: p_, pages: st.pullRaws || [], tree: st.tree, now: clock.now(), sessions: sessionsRead(st) };
     e.busy = e.box.turn({ head, tree: e.tree === st.tree ? null : pairs, whole: pairs, answers, pulls: changedPulls(st, e.made), sessions, now: clock.now(), pages: st.pullRaws || [] });
     e.tree = st.tree;
     let r;
@@ -1696,7 +1696,9 @@ export function createDesk(opts) {
   function toldApart(st, ids, right) {
     const l = st.log;
     if (!l || !l.open) return;
-    Object.assign(l, { right: [...(l.right || []), ...right], open: l.open.filter((id) => !ids.includes(id)) });
+    // two lists may have confirmed one step: it stays open for the one while only the other is told
+    const open = [...l.open]; for (const id of ids) if (open.includes(id)) open.splice(open.indexOf(id), 1);
+    Object.assign(l, { right: [...(l.right || []), ...right], open });
     if (l.sure != null) writeLog(st, l);
   }
   function logDrawn(st, l, sure) {
@@ -1709,7 +1711,7 @@ export function createDesk(opts) {
   function writeLog(st, l) {
     const was = l.at;
     l.at = l.at || new Date(clock.now()).toISOString();
-    const line = { at: l.at, event: 'list', project: st.project.repo, rows_ms: l.rows, confirmed_ms: l.sure, set: l.set, refused: setAsk(st).refused ? st.ask.z.refused.map((x) => x.commit) : [], ...(l.sure != null && l.none ? { none_early: l.none } : {}), ...(l.sure != null && l.right && l.right.length ? { put_right: l.right } : {}), ...(l.sure != null && l.open && l.open.length ? { put_right_open: l.open } : {}) };
+    const line = { at: l.at, event: 'list', project: st.project.repo, rows_ms: l.rows, confirmed_ms: l.sure, set: l.set, refused: setAsk(st).refused ? st.ask.z.refused.map((x) => x.commit) : [], ...(l.sure != null && l.none ? { none_early: l.none } : {}), ...(l.sure != null && l.right && l.right.length ? { put_right: [...new Set(l.right)] } : {}), ...(l.sure != null && l.open && l.open.length ? { put_right_open: [...new Set(l.open)] } : {}) };
     try {
       const kept = opts.logStore ? opts.logStore.getJSON(LOG_KEY, []) : [];
       const lines = (Array.isArray(kept) ? kept : []).filter((x) => !(was && x && x.at === was && x.event === 'list' && x.project === line.project));

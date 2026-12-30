@@ -5,6 +5,8 @@ import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { copy, NOW, onBranch, push, story, verdict } from '../acceptance/S-038/s038-story.mjs';
 import { checkedOf, close, isCut, newest, open, rowsOf, SD, setOf, whole } from '../acceptance/S-038/s038-desk.mjs';
+import { putCut, remade } from '../acceptance/S-038/s038-set.mjs';
+import { READY_HEADERS as H } from '../../src/lib/ready.js';
 import { newestTurn } from '../../src/lib/newest.js';
 import { readTimeline } from '../../src/lib/eventreader.js';
 
@@ -13,6 +15,7 @@ const log = (d) => { const out = new Map(); const walk = (x) => { if (typeof x =
 const LINE = (n) => new RegExp(`\\b${n} step${n === 1 ? ' was' : 's were'} put right after the full check\\.`); const FILE = 'reviews/S-105/new.md';
 const gate = () => { let free; const until = new Promise((k) => { free = k; }); return { until, free }; };
 const s = story(); const set = isCut(await setOf(s)); const x = copy(s); push(x, 'A newer piece of work', { 'src/new.txt': 'a\n', [FILE]: verdict('PASS', 'S-105') });
+const newer = isCut(await setOf(x));
 let on = {}; const sets = new Map();
 globalThis.Worker = class { constructor() { this.again = /builtThen/.test(new Error().stack); setTimeout(() => this.onmessage && this.onmessage({ data: { ready: true } }), 1); }
   postMessage({ id, input }) { const say = (r, until) => { const go = () => this.onmessage && this.onmessage({ data: { id, ok: true, ...r } }); if (until) until.then(go); else setTimeout(go, 1); };
@@ -68,3 +71,24 @@ test('a step confirmed wrongly, then touched by a push and left grey by the next
   let first = null; bad = null; const r = await run({ files: NEWS, seen: true, turn: (t, q) => { first ??= q.head; if (q.head === first) return wrong((e) => e.kind !== 'commit' && String(e.source).includes(FILE))(t); return { ...t, ok: t.ok.filter((id) => id !== bad), newer: t.newer.filter((n) => n.e.id !== bad) }; } });
   assert.ok(bad, 'the setting: no step of that record'); assert.ok(!r.was.some((a) => a.id === bad), 'the setting: the later check confirmed it'); await settle(r.d); const l = log(r.d).at(-1); assert.deepEqual([...(l.put_right || []), ...(l.put_right_open || [])], [bad], JSON.stringify(l)); if (l.put_right) assert.match(r.d.text(), LINE(1));
 });
+
+// the list whose steps were checked goes, and another list, or the page's own reading, takes its place: those steps are still held against the full check
+const GONE = () => new Response('{"reason":"gone"}', { status: 404, headers: { 'content-type': 'application/json', [H.refused]: 'gone' } });
+/** As `run`, the first list taken away then. `later`: the newer list that takes its place, its older records being gone; without one its older records are not in their form, it is refused, and the page reads for itself; `news`: files pushed after the steps were checked. */
+async function replaced({ later = null, news = null } = {}) {
+  const y = copy(x); on = { list: null, second: null, then: null, turn: (t, q) => (q.start && q.start.list.commit !== set.commit ? t : wrong((e) => e.kind === 'commit' && /newer piece/.test(e.title))(t)) };
+  const d = await open(y, set, { hold: ['reads'], put: later ? {} : remade((o) => { o.reads.keep.commits = 'none'; })(set), onCall: (c) => (c.path === '/api/ready' && later && c.query.part === 'reads' && c.query.commit === set.commit ? GONE() : null) });
+  await newest(d); const was = checkedOf(rowsOf(d)); assert.ok(was.some((a) => a.id === bad), 'the setting: the wrong step is shown checked');
+  const polls = () => d.calls.filter((c) => c.path === '/api/poll' && c.body.project === SD).length;
+  if (news) { push(y, 'What came meanwhile', news, { at: NOW + 70000 }); d.hub.move(SD); const k = polls(); for (let i = 0; i < 90 && polls() === k; i += 1) await d.pass(1000); await d.pass(3000); } // read before that list goes
+  if (later) putCut(d.hub, SD, later);
+  d.go(); let n = 0; const grey = () => d.all((e) => /\breading\b/.test(e.className || '')).length > 0; for (; n < 240 && (grey() || !log(d).some((l) => l.confirmed_ms != null)); n += 1) await d.pass(5000); if (n === 240) throw new Error('the grey stayed 20 minutes');
+  await settle(d); await d.unfold(); return { d, was, is: rowsOf(d), l: log(d).at(-1), s: n * 5 };
+}
+const told = (r) => { assert.ok(!/told wrongly/.test(r.is.get(bad)?.says || ''), 'it stands right once the grey is gone'); assert.deepEqual([...(r.l.put_right || []), ...(r.l.put_right_open || [])], [bad], JSON.stringify(r.l)); if (r.l.put_right) assert.match(r.d.text(), LINE(1)); else assert.doesNotMatch(r.d.text(), /put right/); };
+test('a newer list takes the place of the one a step was confirmed wrongly from: the line and the log follow all the same', { timeout: 600000 }, async () => { const r = await replaced({ later: newer }); assert.equal(r.l.set, newer.commit, 'the setting: another list'); told(r); assert.ok(r.l.put_right, 'it can be told here'); });
+test('the list is refused, and the page reads for itself: the line and the log follow all the same', { timeout: 1200000 }, async () => { const r = await replaced(); assert.equal(r.l.set, null, 'the setting: no list'); assert.ok(!/told wrongly/.test(r.is.get(bad).says)); assert.deepEqual(r.l.put_right, [bad]); assert.match(r.d.text(), LINE(1));
+  // its reading has less of a branch than a list: of those steps it can't be said, and they stay open
+  assert.ok((r.l.put_right_open || []).every((id) => /\/(branch|commit)\//.test(id) && id !== bad), JSON.stringify(r.l)); });
+test('a newer list takes its place, and a push came meanwhile: the wrong step is named, and none the push changed', { timeout: 600000 }, async () => { const r = await replaced({ later: newer, news: NEWS }); assert.ok(otherwise(r).some((id) => id.includes(FILE)), 'the setting: the push changed no confirmed step'); assert.ok([...(r.l.put_right || []), ...(r.l.put_right_open || [])].includes(bad), JSON.stringify(r.l)); assert.deepEqual((r.l.put_right || []).filter((id) => id !== bad), []); });
+test('the list is refused, a push came meanwhile, and the page reads for itself: the wrong step is named, and none the push changed', { timeout: 1200000 }, async () => { const r = await replaced({ news: NEWS }); assert.ok([...(r.l.put_right || []), ...(r.l.put_right_open || [])].includes(bad), JSON.stringify(r.l)); assert.deepEqual((r.l.put_right || []).filter((id) => id !== bad), []); });

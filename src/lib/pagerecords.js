@@ -1,7 +1,7 @@
 // A project's page reads as the event reader takes them (moved out of the page's timeline.js for S-038, unchanged): the
 // whole read a list is built from (pageForm), and the records behind the reader's door (pageRecords, recordsWith). Used by
 // the page, by the worker that confirms a set's newest steps, and by the job. No network, no storage, no DOM.
-import { bodyOfWords, openList, PULLS_MAX } from './pulls.js';
+import { bodyOfWords, openList, PULLS_MAX, timelinePull } from './pulls.js';
 import { lineMerges, mergesOf, pullsOfMerges } from './pullcommits.js';
 import { sessionFilesOf } from './sessionevents.js';
 import { openedFile, pageFileClass, undatedPageFile } from './pagefiles.js';
@@ -172,9 +172,13 @@ const heldSessions = (prior, unread) => { const held = sessionFilesOf(prior); re
 
 // ---------- what was known at a confirmation (S-038 AC4) ----------
 const LEDGER = 'docs/LEDGER.md';
-/** The pull requests then: the set's own, and over them those GitHub had otherwise by then. */
-const pullsThen = (pr, then) => { const by = new Map((pr.setPulls || []).map((x) => [x.number, x])); for (const x of then.pulls) by.set(x.number, x); return [...by.values()].sort((a, b) => b.number - a.number); };
-const snapThen = (pr, then) => ({ tree: then.tree, records: then.sessions, head: then.head, pullPages: then.pages, pulls: { list: null, all: pullsThen(pr, then), reach: 'whole', tooMany: false, left: [], current: true, unread: false } });
+/** The pull requests of the list that was drawn then, as far as the page has them: every one while that list still stands, else the few its new records brought. */
+const itsPulls = (pr, then) => (pr.setPulls && pr.setCommit === then.commit ? pr.setPulls : null);
+/** The pull requests then: the list's own, and over them those GitHub had otherwise by then. One not known of then (`knownThen`) stands as it is now, in `now`. */
+const pullsThen = (pr, then, now) => { const own = itsPulls(pr, then); const by = new Map([...(own ? [] : pullsOf(now)), ...(own || then.part), ...then.pulls].map((x) => [x.number, x])); return [...by.values()].sort((a, b) => b.number - a.number); };
+/** The numbers of the pull requests the page knew then, where another list or today's reading has taken that one's place; null where it knew them all. Of a step that names another one nothing can be said. */
+export const knownThen = (pr, then) => (itsPulls(pr, then) ? null : new Set([...then.part, ...then.pulls, ...openPulls(then.pages)].map((x) => x.number)));
+const snapThen = (pr, then, now) => ({ tree: then.tree, records: then.sessions, head: then.head, pullPages: then.pages, pulls: { list: null, all: pullsThen(pr, then, now), reach: 'whole', tooMany: false, left: [], current: true, unread: false } });
 /** The branches then: GitHub's list, over its pages. */
 const branchesThen = (then) => then.all.filter(([it, a]) => it.k === 'branches' && a.ok).flatMap(([, a]) => a.list || []).filter((b) => b && b.name && b.name !== 'main' && b.commit);
 /**
@@ -182,18 +186,17 @@ const branchesThen = (then) => then.all.filter(([it, a]) => it.k === 'branches' 
  * and the pull requests. The set's older records are no news. With main's head its files are the same, the session files among them.
  */
 export function sameThen(pr, snap, then) {
-  if (then.head !== pr.head || !pr.setPulls) return false;
+  if (then.head !== pr.head) return false; const known = knownThen(pr, then);
   const now = pr.form(); const main = new Set(now.commits.map((c) => c.sha)); const heads = (l) => JSON.stringify(l.filter((b) => !main.has(b.commit.sha)).map((b) => [b.name, b.commit.sha]).sort());
-  const told = (s) => JSON.stringify([...pullsOf(s)].sort((a, b) => a.number - b.number).map((x) => Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))));
-  return heads(branchesThen(then)) === heads(now.branches) && told(snapThen(pr, then)) === told(snap);
+  const told = (s) => JSON.stringify([...pullsOf(s)].filter((x) => !known || known.has(x.number)).sort((a, b) => a.number - b.number).map((x) => Object.entries(known ? timelinePull(x) : x).sort(([a], [b]) => (a < b ? -1 : 1))));
+  return heads(branchesThen(then)) === heads(now.branches) && told(snapThen(pr, then, snap)) === told(snap);
 }
 /**
  * The page's whole read as it would have stood `then`, as pageForm has it: every record, the old ones too, and of what is newer only
  * what was known at that confirmation. Put together from what the page still holds; null where anything of it is gone, for
- * then nothing may be said of it. `prior`: the list drawn then.
+ * then nothing may be said of it. `prior`: the list drawn then; `now`: the desk's read of the project as it is drawn.
  */
-export function formThen(repo, pr, then, prior) {
-  if (!pr.setPulls) return null;
+export function formThen(repo, pr, then, prior, now) {
   const base = pr.form(); const { head, tree } = then; const by = new Map(base.commits.map((c) => [c.sha, c]));
   const answers = then.all.filter(([, a]) => a && a.ok); const others = new Map();
   for (const c of [...Object.values(base.branch_commits).flat(), ...answers.filter(([it]) => it.k === 'compare').flatMap(([, a]) => a.commits || [])]) if (c && !by.has(c.sha)) others.set(c.sha, c);
@@ -238,6 +241,6 @@ export function formThen(repo, pr, then, prior) {
   }
   const { record_facts: _, ...rest } = base;
   const form = { ...rest, main: head, commits, branches, branch_commits, files, files_at, ...(facts ? { record_facts: facts } : {}) };
-  const f = pageForm(repo, { drawable: true, form: () => form, head, lineWhole: true }, snapThen(pr, then), prior);
+  const f = pageForm(repo, { drawable: true, form: () => form, head, lineWhole: true }, snapThen(pr, then, now), prior);
   return f && f.form;
 }

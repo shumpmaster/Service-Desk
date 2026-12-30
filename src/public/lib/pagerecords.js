@@ -36,7 +36,10 @@ export function pageForm(repo, pr, snap, prior = null) {
 /**
  * S-038: the page's records as the door takes them (src/lib/door.js). What pageForm works out over main's merges (a merged pull
  * request's head and commits, withMerges; the pull requests past the list, pullsOfMerges) is asked through the door instead
- * (pullcommits.js commitsOfPull, madePulls); `pulls_past` says which numbers no read gives.
+ * (pullcommits.js commitsOfPull, madePulls); `pulls_past` says which numbers no read gives. An earlier list's sessions, which
+ * pageForm adds for files not read yet (`sessions_held`), have no place here: the newest steps are built only once every session
+ * file changed since the set is read (newest.js `waits`), and a step that asks for a session of another file finds the job's
+ * mark for it and stays grey.
  */
 export function pageRecords(repo, pr, snap) {
   const base = pr.form(); const files = { ...base.files }; sessionFiles(snap, files); // one main's tree names and the page doesn't hold is the door's to say

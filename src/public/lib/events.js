@@ -263,8 +263,9 @@ export function readGithubEvents(door, options = {}) {
     if (v.who === NR && (opened || !head)) {
       // The body's session link, where a commit of the read carries that session's trailer.
       const link = /claude\.ai\/code\/(session_[A-Za-z0-9]+)/.exec(String(pr.body || ''));
-      // the first commit that carries that session's trailer and names its agent
-      const named = link && door.ask(`s ${link[1]}`).filter((x) => x.commit).map(commitInfo).find((i) => i.agent);
+      // the first commit whose trailer begins with that session and names its agent: one that gives the session as a path is
+      // filed under it too, and isn't meant here; a link cut short finds none (no real one is)
+      const named = link && door.ask(`s ${link[1]}`).filter((x) => x.commit).map(commitInfo).find((i) => i.agent && String(i.tr['Agent-Session'] || '').startsWith(link[1]));
       if (named) v = { who: named.agent, writer: 'GitHub', reconstructed: true, supported_by: [commitUrl(named.sha)], session: sessionOf(named.tr['Agent-Session']) };
     }
     let st; let word;

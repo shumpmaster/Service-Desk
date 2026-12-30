@@ -108,8 +108,10 @@ test('S-038: a branch\'s commit is done once main\'s own list or a merged pull r
 test('S-038: a pull request\'s link finds the session\'s first commit where words follow the session in its trailer', () => {
   const link = { ...PULL, number: 9, title: 'Nine', merged_at: null, merge_commit_sha: null, state: 'open', created_at: at(1).replace('T01', 'T00'), head: { ref: 'z', sha: sha(8) }, body: 'https://claude.ai/code/session_01ABC', html_url: `https://github.com/${REPO}/pull/9` };
   const first_ = commit(5, [4], 'Five\n\nAgent-Session: session_01ABC (sessions/chief-of-staff/session_01ABC.jsonl)', {}); first_.commit.author = { ...first_.commit.author, name: 'chief-of-staff' };
-  const { events, notes } = read(page({ commits: [first_, ...C.slice(0, 4).reverse()], branches: [], branch_commits: {}, pulls: [PULL, link] })); const e = events.find((x) => x.id === id('pull request', '9'));
-  assert.equal(e.who, 'chief-of-staff'); assert.ok(notes.get(e.id).keys.has('s session_01ABC'));
+  const of = (c) => { const { events, notes } = read(page({ commits: [c, ...C.slice(0, 4).reverse()], branches: [], branch_commits: {}, pulls: [PULL, link] })); return { e: events.find((x) => x.id === id('pull request', '9')), notes }; };
+  const { e, notes } = of(first_); assert.equal(e.who, 'chief-of-staff'); assert.ok(notes.get(e.id).keys.has('s session_01ABC'));
+  // one that gives the session as a path isn't what the link means, as before
+  assert.notEqual(of({ ...first_, commit: { ...first_.commit, message: 'Five\n\nAgent-Session: sessions/chief-of-staff/session_01ABC.jsonl' } }).e.who, 'chief-of-staff');
 });
 
 test('S-038 AC5: a handover known only by an earlier list\'s session rests on that list, and says so', () => {

@@ -6,7 +6,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 
 `S018_CLONES=<folder> S038_BEFORE_DESK=<folder> node --test tests/acceptance/S-038/` from the repository root: each part in a process of its own, one after the other. One part: `node --test tests/acceptance/S-038/s038-page.test.mjs`. One of J2's cases: `S038_CASE="<name>"` before s038-newer.
 
-- **S018_CLONES** holds the clones of the three projects and the portfolio, with every commit of main up to 27 December 2026.
+- **S018_CLONES** holds the clones of the three projects and the portfolio, with every commit of main up to 27 December 2026, and the tips of the branches GitHub had on 26 December (s038-branches.txt); a fresh clone of each has them all. **The operating model and the portfolio are private:** cloning them takes access. The names of the operating model's branches stand nowhere in this public repository. Their list, a line `<name> <tip>` for each but main, sorted by bytes, lies beside the clones as `<S018_CLONES>/s038-branches-Personal-Org-Operating-Model.txt`; here are only its number and fingerprint (s038-branches.mjs). Missing or different, it stops the run, which says so.
 - **S038_BEFORE_DESK** is a copy of the desk's code as main has it when S-038's build starts, with S-047 and S-049 in it.
 
 | File | What it proves | Red on today's desk because |
@@ -22,6 +22,8 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-weekly.test.mjs | AC5: the weekly report | the same |
 | s038-turns.test.mjs | the turns, without a browser, on made-up openings: S-049's rule on the two weak rows, how many rounds, and what the end says | it isn't red |
 | s038-judge.test.mjs | the measuring's own, without a browser: which openings count, the known error, too few of them, and the turns' differences | it isn't red |
+| s038-year.test.mjs | the measuring's own: what the year ahead counts, on a small page, with other steps than the head's confirmed first | it isn't red |
+| s038-branches.test.mjs | the measuring's own, without a browser: the page is told of GitHub's branches alone, with a local one planted; with S018_CLONES, the three real projects' numbers too | it isn't red |
 | s038-grey.test.mjs | the measuring's own: what counts as the last grey, and a worker started from the desk's address and as slow as the page | it isn't red: it tries our tools, not the desk |
 
 ## What the Builder provides
@@ -125,7 +127,7 @@ The plan has all the trial's made-up cases run at every change to the reader. Th
 Alone on the machine, at the Build gate. All need S018_CLONES.
 
 - **s038-share.mjs:** AC1's share, 1 and 5 pushes after #631's list.
-- **s038-measure.mjs:** AC1's times at 1 push. `S038_PUSHES=5` for 5 pushes: a report, not called AC1's. `--year` for the year ahead. **Model-Lab's and the operating model's first rows on weak can't be proven with it,** and such a run says so and ends with 1.
+- **s038-measure.mjs:** AC1's times at 1 push. `S038_PUSHES=5` for 5 pushes: a report, not called AC1's. `--year` for the year ahead: 30 s on weak for 9 in 10 of the newest steps **the head holds** (S-037 AC2), not of the newest two weeks (s038-year.mjs). The older steps the head carries round what waits on the owner aren't newest: they are left out, and every report says so. The page shows only of drawn rows whether they are confirmed, 20 of 305 in the first opening: where 9 in 10 of those come too late the run says MISSED, though of the 305 that is no proof, and ones in time prove nothing of the rest, so it then says NOT PROVEN. Both end with 1. **The 30 seconds alone don't stop S-038's merge (S-055 AC2).** The last words name all that was judged, and what isn't excused: the first rows over 7 s (S-032 AC2), rows, a whole list or an end of the grey that never come in any opening, and a run that isn't true or is too short. Say `--signal weak`: there is no limit on normal, and a run with it ends with 1. Each opening says how many, when the first was confirmed, and how many before the whole list landed. The page is told of exactly the branches GitHub had (261, 81 and 74 with main; s038-branches.mjs), and each opening prints how many it was told of. Any other number, or one that can't be read, makes it void. **Model-Lab's and the operating model's first rows on weak can't be proven with it,** and such a run says so and ends with 1.
 - **Those two rows go by turns** (s038-turns.mjs, s038-slower.mjs). L-0282 took away their 6.0 and 5.5 seconds: they must be no slower than the code before, timed in turns on one day. S-049's rule judges that (L-0286), read out of its locked script as S-051 reads it:
   - 16 rounds, and on to 32, 48 and 64 while they can't tell. One opening of each goes first, uncounted.
   - Any slowdown the turns can show is a miss. A pass rules out more than 0.15 s, with the known error added.

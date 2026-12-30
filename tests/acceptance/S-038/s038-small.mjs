@@ -17,6 +17,7 @@ import { makeHub, job } from '../S-036/s036-github.mjs';
 import { makeSmall, makerThere, MAKER } from '../S-036/s036-small.mjs';
 import { ofMain } from '../S-027/s027-pulls.mjs';
 import { git, scratch, SD, OWNER } from '../S-027/s027-projects.mjs';
+import { githubs } from './s038-branches.mjs';
 import { LIST, LIST_AT, PINS } from './s038-points.mjs';
 
 const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? null : process.argv[i + 1]; }; const facts = arg('facts'); const to = arg('out'); const clones = process.env.S018_CLONES;
@@ -26,7 +27,7 @@ const NOW = Date.parse(LIST_AT); const table = (f) => fs.readFileSync(path.join(
 const FLOW = { governance: 'governance', 'owner-signal': 'governance', build: 'desk-build', proof: 'scrub-proof', 'pr-body': 'pr-body' };
 try {
   for (const [name, pin] of Object.entries({ [SD]: LIST, ...PINS })) {
-    const from = path.join(clones, name); const dir = path.join(scratch(), `small-${name}`); execFileSync('git', ['clone', '-q', '--shared', '--no-checkout', from, dir]); git(dir, ['fetch', '-q', from, '+refs/remotes/origin/*:refs/remotes/origin/*']); for (const r of ['heads', 'remotes/origin']) git(dir, ['update-ref', `refs/${r}/main`, pin]); git(dir, ['checkout', '-q', '--detach', pin]);
+    const from = path.join(clones, name); const dir = path.join(scratch(), `small-${name}`); execFileSync('git', ['clone', '-q', '--shared', '--no-checkout', from, dir]); git(dir, ['fetch', '-q', from, '+refs/remotes/origin/*:refs/remotes/origin/*']); for (const r of ['heads', 'remotes/origin']) git(dir, ['update-ref', `refs/${r}/main`, pin]); git(dir, ['checkout', '-q', '--detach', pin]); githubs({ name, dir });
     const said = JSON.parse(fs.readFileSync(path.join(facts, `df36-chk-${name}.json`), 'utf8')); const by = new Map(said.map((p) => [p.n, p])); const plain = ofMain(dir); const last = Math.max(...plain.map((p) => p.number));
     // Those open that day: opened before the set, their heads as recorded.
     for (const p of said) if (p.state === 'open' && p.n < last + 1 && !plain.some((x) => x.number === p.n)) plain.push({ number: p.n, title: `Pull request ${p.n}, open that day`, body: '', branch: `work/open-${p.n}`, tip: p.sha, opened: Math.min(T(p.updated), NOW) - 36e5, updated: Math.min(T(p.updated), NOW) });

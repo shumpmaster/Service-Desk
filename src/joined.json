@@ -9,12 +9,14 @@
         "lib/board.js",
         "lib/config.js",
         "lib/cos.js",
+        "lib/door.js",
         "lib/eventbase.js",
         "lib/eventnumbers.js",
         "lib/eventreader.js",
         "lib/events.js",
         "lib/exp001.js",
         "lib/feed.js",
+        "lib/filing.js",
         "lib/home.js",
         "lib/homeask.js",
         "lib/j11.js",
@@ -74,7 +76,7 @@
         "timeline.js",
         "tl-float.js"
       ],
-      "sha256": "b12545f9215a92cfdcef8212fffda0c982250fbc288ac8d977e67d44aec0dbdf"
+      "sha256": "44c0bfbe30d5ca3f7ffabbe9b20706862e485150eee322f5c680931b45b342e4"
     },
     "early.js": {
       "from": [
@@ -97,10 +99,12 @@
     "tl-build.js": {
       "from": [
         "lib/config.js",
+        "lib/door.js",
         "lib/eventbase.js",
         "lib/eventnumbers.js",
         "lib/eventreader.js",
         "lib/events.js",
+        "lib/filing.js",
         "lib/pullcommits.js",
         "lib/recordevents.js",
         "lib/reviewrounds.js",
@@ -109,7 +113,7 @@
         "lib/summaryrounds.js",
         "tl-build.js"
       ],
-      "sha256": "aa78bbc079605a14e8ec58a8053b6abae1b539c535f9bce83c8b32cb17193c77"
+      "sha256": "706180b962ca39ac332de3d8267eaf851b264acce15202f55c9c266d0ed69e23"
     }
   }
 }

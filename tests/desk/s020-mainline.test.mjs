@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readTimeline } from '../../src/lib/eventreader.js';
-import { commitIndex } from '../../src/lib/eventbase.js';
+import { commitIndex } from './s038-raw.mjs';
 import { createPageReader, pageFileClass } from '../../src/lib/scheduler.js';
 
 const REPO = 'o/Service-Desk';

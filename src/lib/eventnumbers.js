@@ -26,6 +26,7 @@
 // screens and take no number here.
 
 import { NR, ms, map } from './eventbase.js';
+import { pullsOfCommit } from './pullcommits.js';
 
 export const PHASES = ['Discovery', 'Design', 'Build', 'Launch'];
 const UNNUMBERED = new Set(['session start', 'handover']);
@@ -49,7 +50,7 @@ export function planMilestones(files) {
 }
 
 /** The sprints a project's plans name: [{ code, milestone, pull }] from ` · sprints: PR #<n>[, PR #<m>]`. */
-export function planSprints(files) {
+export function planSprints(files) { // each with the plan it stands in, for the order
   const out = [];
   for (const path of Object.keys(map(files)).filter((x) => /^docs\/projects\/[^/]+\.md$/.test(x) && !/_TEMPLATE/.test(x)).sort()) {
     const text = String(files[path]);
@@ -59,7 +60,7 @@ export function planSprints(files) {
     for (const m of text.slice(a, b < 0 ? undefined : b).matchAll(/^- .*?\((M[0-9A-Z]+)\) · .*$/gm)) {
       const sp = / · sprints: ([^·]+)/.exec(m[0]);
       if (!sp) continue;
-      for (const n of sp[1].matchAll(/PR #(\d+)/g)) out.push({ code: `PR #${n[1]}`, milestone: m[1], pull: n[1] });
+      for (const n of sp[1].matchAll(/PR #(\d+)/g)) out.push({ code: `PR #${n[1]}`, milestone: m[1], pull: n[1], plan: path });
     }
   }
   return out;
@@ -91,96 +92,138 @@ function byTime(events) {
 }
 
 /**
+ * The pull requests a step's own words name (eventreader.js sprintsOf, asked from the step's side): by their pages, their
+ * folders in reviews/, or a commit of theirs, one its merge brought or its merge itself. Main's own head stands in nearly
+ * every step's address, so it's asked once for all (`head`).
+ */
+function pullsNamedBy(door, e) {
+  const out = new Set(door.head().map(String));
+  for (const x of [e.id, e.source, ...(e.links || [])]) {
+    if (typeof x !== 'string') continue;
+    for (const m of x.matchAll(/\/pull\/(\d+)(?!\d)|(?:^|\/)reviews\/(\d+)\//g)) out.add(m[1] || m[2]);
+    for (const [sha] of x.split(`/blob/${door.main}/`).join('/').replace(new RegExp(`@${door.main}$`), '').matchAll(/[0-9a-f]{40}/g)) {
+      for (const p of door.ask(`pm ${sha}`, 'p')) out.add(String(p.number));
+      for (const p of pullsOfCommit(door, sha)) out.add(String(p.number));
+    }
+  }
+  return out;
+}
+/** Where a step stands by its own record: { code, phase, sprint }. */
+function standsIn(door, e) {
+  return door.on(e, () => {
+    let code = Array.isArray(e.milestones) && e.milestones.length ? e.milestones[0] : null;
+    const plans = [...pullsNamedBy(door, e)].flatMap((n) => door.ask(`spr ${n}`, 'f').flatMap((f) => planSprints({ [f.path]: f.text }).map((x, i) => ({ ...x, i })).filter((x) => x.pull === n)));
+    const sp = plans.sort((a, b) => (a.plan < b.plan ? -1 : a.plan > b.plan ? 1 : a.i - b.i)).find((x) => !code || code === x.milestone);
+    if (sp) code = sp.milestone;
+    const plan = code ? planMilestones(Object.fromEntries(door.ask(`ms ${code}`, 'f').map((f) => [f.path, f.text]))) : null;
+    return { code, phase: code ? phaseOf(code, plan) : null, sprint: sp ? sp.code : null };
+  });
+}
+
+const numbered = (events) => events.filter((e) => { if (UNNUMBERED.has(e.kind)) e.number = null; return !UNNUMBERED.has(e.kind); });
+/**
  * Gives each event of a read its `number` (AC47), in place, and returns the events. `filesOf(project)`
  * gives the files a project's read got (its plans are read for their milestones' phases and order).
  */
 export function numberEvents(events, filesOf = () => ({}), sprintsOf = () => [], levels = null) {
+  const byProject = new Map();
+  for (const e of numbered(events)) { if (!byProject.has(e.project)) byProject.set(e.project, []); byProject.get(e.project).push(e); }
+  for (const [project, evs] of byProject) {
+    const plan = planMilestones(filesOf(project)); const sprints = sprintsOf(project) || [];
+    const standsOf = (e) => {
+      const code = Array.isArray(e.milestones) && e.milestones.length ? e.milestones[0] : null;
+      const sp = sprints.find((x) => (!code || code === x.milestone) && x.holds(e)); const at = sp ? sp.milestone : code;
+      return { code: at, phase: at ? phaseOf(at, plan) : null, sprint: sp ? sp.code : null };
+    };
+    numberProject(project, evs, plan, standsOf, levels);
+  }
+  return events;
+}
+/**
+ * The same through the door: where a step stands is asked step by step; the order inside a level goes over all steps, as it
+ * must, and gives only the number, which no step's notes have and nothing compares.
+ */
+export function numberThrough(door, events, levels = null) {
+  const evs = numbered(events); if (!evs.length) return;
+  const own = new Map(); const standsOf = (e) => { if (!own.has(e)) own.set(e, standsIn(door, e)); return own.get(e); };
+  numberProject(door.project, evs, planMilestones(door.plansForNumbers()), standsOf, levels, (e, host) => door.on(e, () => door.took(host)));
+}
+/** One project's numbers. `standsOf(event)`: its { code, phase, sprint }; `rests(event, host)` is told where one is placed by its host's record. */
+function numberProject(project, evs, plan, standsOf, levels, rests = () => {}) {
   // `levels`, when handed a list, is given each phase, milestone and sprint row the numbers make, as { project, item,
   // number, phase, code } (the code: a milestone's id, a sprint's `PR #<n>`), so the screens draw the rows the events
   // are counted in without working them out again (S-020 J3: "They work out no field").
   const level = (row) => { if (Array.isArray(levels)) levels.push(row); };
-  const byProject = new Map();
-  for (const e of events) {
-    if (UNNUMBERED.has(e.kind)) { e.number = null; continue; }
-    if (!byProject.has(e.project)) byProject.set(e.project, []);
-    byProject.get(e.project).push(e);
+  const sprintOf = new Map(); // event -> its sprint's code
+  const phases = new Map(); // phase -> Map(milestone -> events)
+  const unplaced = [];
+  const byId = new Map(evs.map((e) => [e.id, e]));
+  for (const e of evs) {
+    // An event rolled into another is counted inside the row that holds its host (J3: its line sits in
+    // that row), so it is placed by its host's record, and takes on its notes.
+    const basis = (e.rolls_into && byId.get(e.rolls_into)) || e;
+    if (basis !== e) rests(e, basis);
+    const { code, phase, sprint } = standsOf(basis);
+    if (sprint) sprintOf.set(e, sprint);
+    if (!phase) { unplaced.push(e); continue; }
+    if (!phases.has(phase)) phases.set(phase, new Map());
+    const ms2 = phases.get(phase);
+    if (!ms2.has(code)) ms2.set(code, []);
+    ms2.get(code).push(e);
   }
-  for (const [project, evs] of byProject) {
-    const plan = planMilestones(filesOf(project));
-    const sprints = sprintsOf(project) || [];
-    const sprintOf = new Map(); // event -> its sprint's code
-    const phases = new Map(); // phase -> Map(milestone -> events)
-    const unplaced = [];
-    const byId = new Map(evs.map((e) => [e.id, e]));
-    for (const e of evs) {
-      // An event rolled into another is counted inside the row that holds its host (J3: its line sits in
-      // that row), so it is placed by its host's record.
-      const basis = (e.rolls_into && byId.get(e.rolls_into)) || e;
-      let code = Array.isArray(basis.milestones) && basis.milestones.length ? basis.milestones[0] : null;
-      const sp = sprints.find((x) => (!code || code === x.milestone) && x.holds(basis));
-      if (sp) { code = sp.milestone; sprintOf.set(e, sp.code); }
-      const phase = code ? phaseOf(code, plan) : null;
-      if (!phase) { unplaced.push(e); continue; }
-      if (!phases.has(phase)) phases.set(phase, new Map());
-      const ms2 = phases.get(phase);
-      if (!ms2.has(code)) ms2.set(code, []);
-      ms2.get(code).push(e);
-    }
-    // The project's own level (AC47; the owner's ruling "After the phases (Recommended)",
-    // decisions/questions/P-005-ac47-unplaced-events.md): each phase keeps the operating model's fixed
-    // number (Discovery 1, Design 2, Build 3, Launch 4), whether or not the read holds events in it, and
-    // the events no phase holds are numbered 5, 6 and on after them, in the order of their time.
-    const tops = [
-      ...PHASES.filter((x) => phases.has(x)).map((phase) => ({ kind: 'phase', phase, top: PHASES.indexOf(phase) + 1 })),
-      ...byTime(unplaced).map((e, i) => ({ kind: 'event', event: e, top: PHASES.length + i + 1 })),
-    ];
-    for (const t of tops) {
-      const { top } = t;
-      if (t.kind === 'event') { t.event.number = String(top); continue; }
-      const phase = t.phase;
-      level({ project, item: 'phase', number: String(top), phase, code: null });
-      const rows = [...phases.get(phase)].map(([code, list]) => {
-        const sorted = byTime(list);
-        const firsts = sorted.map(timeOf).filter((t) => t !== null);
-        return { code, events: sorted, first: firsts.length ? Math.min(...firsts) : null, order: plan.has(code) ? plan.get(code).order : Infinity };
-      }).sort((a, b) => {
-        if (a.first !== null && b.first !== null && a.first !== b.first) return a.first - b.first;
-        if (a.first === null && b.first !== null) return 1;
-        if (b.first === null && a.first !== null) return -1;
-        if (a.order !== b.order) return a.order - b.order;
-        return a.code < b.code ? -1 : a.code > b.code ? 1 : 0;
+  // The project's own level (AC47; the owner's ruling "After the phases (Recommended)",
+  // decisions/questions/P-005-ac47-unplaced-events.md): each phase keeps the operating model's fixed
+  // number (Discovery 1, Design 2, Build 3, Launch 4), whether or not the read holds events in it, and
+  // the events no phase holds are numbered 5, 6 and on after them, in the order of their time.
+  const tops = [
+    ...PHASES.filter((x) => phases.has(x)).map((phase) => ({ kind: 'phase', phase, top: PHASES.indexOf(phase) + 1 })),
+    ...byTime(unplaced).map((e, i) => ({ kind: 'event', event: e, top: PHASES.length + i + 1 })),
+  ];
+  for (const t of tops) {
+    const { top } = t;
+    if (t.kind === 'event') { t.event.number = String(top); continue; }
+    const phase = t.phase;
+    level({ project, item: 'phase', number: String(top), phase, code: null });
+    const rows = [...phases.get(phase)].map(([code, list]) => {
+      const sorted = byTime(list);
+      const firsts = sorted.map(timeOf).filter((t) => t !== null);
+      return { code, events: sorted, first: firsts.length ? Math.min(...firsts) : null, order: plan.has(code) ? plan.get(code).order : Infinity };
+    }).sort((a, b) => {
+      if (a.first !== null && b.first !== null && a.first !== b.first) return a.first - b.first;
+      if (a.first === null && b.first !== null) return 1;
+      if (b.first === null && a.first !== null) return -1;
+      if (a.order !== b.order) return a.order - b.order;
+      return a.code < b.code ? -1 : a.code > b.code ? 1 : 0;
+    });
+    rows.forEach((row, mi) => {
+      level({ project, item: 'milestone', number: `${top}.${mi + 1}`, phase, code: row.code });
+      // Inside a milestone: its sprints (each at its first record) and the events no sprint holds, in
+      // the order they started; a sprint's events counted inside it.
+      const groups = new Map();
+      const loose = [];
+      for (const e of row.events) {
+        const c = sprintOf.get(e);
+        if (c) { if (!groups.has(c)) groups.set(c, []); groups.get(c).push(e); } else loose.push(e);
+      }
+      const kids = [
+        ...[...groups].map(([code, list], i) => {
+          const ts = list.map(timeOf).filter((t) => t !== null);
+          return { sprint: code, events: list, start: ts.length ? Math.min(...ts) : null, rank: i };
+        }).sort((a, b) => ((a.start ?? Infinity) - (b.start ?? Infinity)) || (a.sprint < b.sprint ? -1 : 1)).map((k, i) => ({ ...k, rank: i })),
+        ...loose.map((e, i) => ({ event: e, start: timeOf(e), rank: i })),
+      ];
+      kids.sort((a, b) => {
+        if (a.start !== null && b.start !== null && a.start !== b.start) return a.start - b.start;
+        if (a.start === null && b.start !== null) return 1;
+        if (b.start === null && a.start !== null) return -1;
+        if (Boolean(a.sprint) !== Boolean(b.sprint)) return a.sprint ? -1 : 1;
+        return a.rank - b.rank;
       });
-      rows.forEach((row, mi) => {
-        level({ project, item: 'milestone', number: `${top}.${mi + 1}`, phase, code: row.code });
-        // Inside a milestone: its sprints (each at its first record) and the events no sprint holds, in
-        // the order they started; a sprint's events counted inside it.
-        const groups = new Map();
-        const loose = [];
-        for (const e of row.events) {
-          const c = sprintOf.get(e);
-          if (c) { if (!groups.has(c)) groups.set(c, []); groups.get(c).push(e); } else loose.push(e);
-        }
-        const kids = [
-          ...[...groups].map(([code, list], i) => {
-            const ts = list.map(timeOf).filter((t) => t !== null);
-            return { sprint: code, events: list, start: ts.length ? Math.min(...ts) : null, rank: i };
-          }).sort((a, b) => ((a.start ?? Infinity) - (b.start ?? Infinity)) || (a.sprint < b.sprint ? -1 : 1)).map((k, i) => ({ ...k, rank: i })),
-          ...loose.map((e, i) => ({ event: e, start: timeOf(e), rank: i })),
-        ];
-        kids.sort((a, b) => {
-          if (a.start !== null && b.start !== null && a.start !== b.start) return a.start - b.start;
-          if (a.start === null && b.start !== null) return 1;
-          if (b.start === null && a.start !== null) return -1;
-          if (Boolean(a.sprint) !== Boolean(b.sprint)) return a.sprint ? -1 : 1;
-          return a.rank - b.rank;
-        });
-        kids.forEach((k, ci) => {
-          if (k.event) { k.event.number = `${top}.${mi + 1}.${ci + 1}`; return; }
-          level({ project, item: 'sprint', number: `${top}.${mi + 1}.${ci + 1}`, phase, code: k.sprint, milestone: row.code });
-          byTime(k.events).forEach((e, ei) => { e.number = `${top}.${mi + 1}.${ci + 1}.${ei + 1}`; });
-        });
+      kids.forEach((k, ci) => {
+        if (k.event) { k.event.number = `${top}.${mi + 1}.${ci + 1}`; return; }
+        level({ project, item: 'sprint', number: `${top}.${mi + 1}.${ci + 1}`, phase, code: k.sprint, milestone: row.code });
+        byTime(k.events).forEach((e, ei) => { e.number = `${top}.${mi + 1}.${ci + 1}.${ei + 1}`; });
       });
-    }
+    });
   }
-  return events;
 }

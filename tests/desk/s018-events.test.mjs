@@ -2,7 +2,8 @@
 // rule (the real-on-real checks are tests/acceptance/S-018/); none is a real record.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readGithubEvents, trailers, NR } from '../../src/lib/events.js';
+import { trailers, NR } from '../../src/lib/events.js';
+import { readGithubEvents } from './s038-raw.mjs';
 
 const P = 'acme/Desk';
 const commit = (sha, name, date, message, parents = 1) => ({

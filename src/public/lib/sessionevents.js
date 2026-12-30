@@ -22,7 +22,7 @@
 //    its lines are read. A path the read holds wins over it.
 //  - `helpers` are the session's `helper` lines as they record them; none recorded is an empty list.
 
-import { NR, ms, map, list, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath, filesOf, sessionIdOf as idInTrailer } from './eventbase.js';
+import { NR, ms, list, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath, filesOf } from './eventbase.js';
 import { stateWord } from './states.js';
 
 export const SESSION_ROLE = 'Chief of Staff';
@@ -98,111 +98,102 @@ export function sessionState(s, at) {
   return { state: 'other', word: stateWord('other', s.handover ? HANDED_NO_END : NO_END), at_work: false, turns: null };
 }
 
-/** `{ events, sessions }` for the session lines and handovers of every project of a read. */
-export function readSessions(input, options = {}) {
-  const events = [];
-  const sessions = [];
-  const now = ms((input && input.now) || options.now);
-  for (const p of (input && input.projects) || []) {
-    const r = readProjectSessions(p, now, options.turns);
-    events.push(...r.events);
-    sessions.push(...r.sessions);
-  }
-  return { events, sessions };
+/** The handovers a session's file names it as the writer of, by path. */
+const handoversOf = (door, id) => door.ask(`s ${id}`, 'f').filter((f) => /^docs\/handoff\/[^/]+\.md$/.test(f.path) && handoverWriter(f.text) === id).map((f) => f.path).sort().map((path) => ({ path }));
+const SESSION_LINES = /^sessions\/chief-of-staff\/[^/]+\.jsonl$/;
+/** J16's session of a file of session lines ({ session, start, items }), or null: worked out once, with its notes. */
+const sessionIn = (door, path) => door.work(`the session of ${path}`, () => sessionFrom(door, path));
+/** The sessions whose lines are kept under an id, by file. */
+export const sessionsNamed = (door, id) => door.ask(`s ${id}`, 'f').filter((f) => SESSION_LINES.test(f.path)).map((f) => f.path).sort().map((path) => sessionIn(door, path)).filter((x) => x && x.session.session === id);
+/** The sessions whose lines name a handover, as theirs or as the one they started from, by file. */
+export const sessionsOfHandover = (door, handover) => door.ask(`hs ${handover}`, 'f').map((f) => f.path).sort().map((path) => sessionIn(door, path)).filter(Boolean);
+
+/** The time of a session's last recorded work: the latest of `times` (its lines') and of its own commits, as UTC; or `not recorded`. */
+function lastWork(door, id, times) {
+  const all = [...times.map(ms), ...door.ask(`s ${id}`, 'c').map((c) => ms(commitInfo(c).committerDate))].filter(Number.isFinite);
+  return all.length ? new Date(all.reduce((a, b) => Math.max(a, b))).toISOString().replace(/\.000Z$/, 'Z') : NR;
 }
 
-function readProjectSessions(p, now, turns = null) {
-  const repo = p.project; // J1's `project`: the repository as the read names it (`<owner>/<repo>`)
-  const files = map(p.files);
-  const idx = commitIndex(p);
+function sessionFrom(door, path) {
+  const ls = jsonLines(door.text(path));
+  const start = ls.find((l) => l.event === 'start');
+  if (!start || !start.session) return null;
+  const id = String(start.session);
+  const end = ls.filter((l) => l.event === 'end' && l.session === id).pop() || null;
+  const turnsOf = ls.filter((l) => (l.event === 'start' || l.event === 'end') && l.session === id);
+  const over = turnsOf[turnsOf.length - 1].event === 'end';
+  const sittings = [];
+  for (const l of turnsOf) {
+    if (l.event === 'start') sittings.push({ started_at: l.time || NR, ended_at: null });
+    else if (sittings.length && sittings[sittings.length - 1].ended_at === null) sittings[sittings.length - 1].ended_at = l.time || NR;
+  }
+  const written = ls.filter((l) => l.session === undefined || l.session === id).flatMap((l) => [l.time, l.started, l.ended]);
+  const helpers = ls.filter((l) => l.event === 'helper').map((l) => ({
+    role: l.role === undefined ? NR : l.role,
+    started: l.started || NR,
+    ended: l.ended || NR,
+    reported: l.reported && typeof l.reported === 'object' ? l.reported : NR,
+  }));
+  const mine = handoversOf(door, id);
+  const usage = end && end.usage && typeof end.usage === 'object' ? end.usage : null;
+  // tokens and context share only where the usage fields hold numbers (AC1): blank fields are not recorded.
+  const tok = usage ? ['input_tokens', 'output_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens'].map((k) => num(usage[k])) : [];
+  const tokens = tok.length && tok.every((x) => x !== null) ? tok.reduce((a, b) => a + b, 0) : NR;
+  const peak = usage ? num(usage.context_peak) : null;
+  const windowSize = usage ? num(usage.context_window) : null;
+  // batch 1's keys (J17): the start line's name, projects and handover it started from; the latest share of the context
+  // a check-in or the end line records; the end line's flag, handover and snapshot
+  const items = [...new Set([start, end].filter((l) => l && has(l, 'project') && itemsOk(l.project)).flatMap((l) => l.project))];
+  const shares = ls.filter((l) => (l.event === 'checkin' || l.event === 'end') && l.session === id && has(l, 'context_used'));
+  const lastShare = shares.length ? shares[shares.length - 1].context_used : undefined;
+  const flagLine = [...ls].reverse().find((l) => (l.event === 'end' || l.event === 'checkin') && l.session === id && has(l, 'handover_required'));
+  const session = {
+    session: id,
+    role: SESSION_ROLE,
+    started_at: start.time || NR,
+    ended_at: over ? (end.time || NR) : null,
+    sittings,
+    last_work_at: lastWork(door, id, written),
+    doing: typeof start.doing === 'string' && start.doing.trim() ? start.doing : NR, // a blank `doing` is not recorded (AC1)
+    name: nameOk(start.name) ? start.name : NR,
+    projects: items.length ? items.map((project) => ({ project, part: NR })) : NR,
+    started_from: text(start.from_handover) ? start.from_handover : NR,
+    // the handover it wrote: its end line's, else the file naming it as its writer
+    handover: end && text(end.handover) ? end.handover : mine.length ? mine[mine.length - 1].path : null,
+    handover_needed: !flagLine ? NR : flagLine.handover_required === null ? null : flagOk(flagLine.handover_required) ? { reason: flagLine.handover_required.reason } : NR,
+    context_share: lastShare !== undefined ? (shareOk(lastShare) ? lastShare : NR) : peak !== null && windowSize ? peak / windowSize : NR,
+    tokens,
+    helpers,
+    snapshot: end && has(end, 'snapshot') && snapshotOk(end.snapshot) ? end.snapshot : NR,
+  };
+  return { session, from: { path, line: start._line, doing: start.doing, time: start.time, items } };
+}
+
+/** `{ events, sessions }` for the session lines and handovers of the project behind the door. */
+export function readSessions(door, input, options = {}) {
+  const repo = door.project;
+  const now = ms((input && input.now) || options.now); const { turns = null } = options;
+  const idx = commitIndex(door);
   const events = [];
   const sessions = [];
-  const handovers = Object.keys(files).filter((k) => /^docs\/handoff\/[^/]+\.md$/.test(k)).sort()
-    .map((path) => ({ path, writer: handoverWriter(files[path]) }));
-  const lineFiles = Object.keys(files).filter((k) => /^sessions\/chief-of-staff\/[^/]+\.jsonl$/.test(k)).sort();
-  const held = list(p.sessions_held).filter((h) => h && h.session && typeof h.path === 'string' && !(h.path in files));
-  const named = new Set();
-  // each session's commits, by their `Agent-Session:` trailer, found once
-  const bySession = new Map();
-  if (lineFiles.length || held.length) {
-    for (const c of idx.all()) {
-      const id = idInTrailer(commitInfo(c).tr['Agent-Session']);
-      if (!id) continue;
-      if (!bySession.has(id)) bySession.set(id, []);
-      bySession.get(id).push(c);
-    }
-  }
   const itemsOf = (fs) => fs.map((f) => f && workItem(f.filename)).filter(Boolean);
 
-  for (const path of lineFiles) {
-    const ls = jsonLines(files[path]);
-    const start = ls.find((l) => l.event === 'start');
-    if (!start || !start.session) continue;
-    const id = String(start.session);
-    named.add(id);
-    const end = ls.filter((l) => l.event === 'end' && l.session === id).pop() || null;
-    const turnsOf = ls.filter((l) => (l.event === 'start' || l.event === 'end') && l.session === id);
-    const over = turnsOf[turnsOf.length - 1].event === 'end';
-    const sittings = [];
-    for (const l of turnsOf) {
-      if (l.event === 'start') sittings.push({ started_at: l.time || NR, ended_at: null });
-      else if (sittings.length && sittings[sittings.length - 1].ended_at === null) sittings[sittings.length - 1].ended_at = l.time || NR;
-    }
-    const written = ls.filter((l) => l.session === undefined || l.session === id).flatMap((l) => [l.time, l.started, l.ended]);
-    const helpers = ls.filter((l) => l.event === 'helper').map((l) => ({
-      role: l.role === undefined ? NR : l.role,
-      started: l.started || NR,
-      ended: l.ended || NR,
-      reported: l.reported && typeof l.reported === 'object' ? l.reported : NR,
-    }));
-    const mine = handovers.filter((h) => h.writer === id);
-    const usage = end && end.usage && typeof end.usage === 'object' ? end.usage : null;
-    // tokens and context share only where the usage fields hold numbers (AC1): blank fields are not recorded.
-    const tok = usage ? ['input_tokens', 'output_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens'].map((k) => num(usage[k])) : [];
-    const tokens = tok.length && tok.every((x) => x !== null) ? tok.reduce((a, b) => a + b, 0) : NR;
-    const peak = usage ? num(usage.context_peak) : null;
-    const windowSize = usage ? num(usage.context_window) : null;
-    // batch 1's keys (J17): the start line's name, projects and handover it started from; the latest share of the context
-    // a check-in or the end line records; the end line's flag, handover and snapshot
-    const items = [...new Set([start, end].filter((l) => l && has(l, 'project') && itemsOk(l.project)).flatMap((l) => l.project))];
-    const shares = ls.filter((l) => (l.event === 'checkin' || l.event === 'end') && l.session === id && has(l, 'context_used'));
-    const lastShare = shares.length ? shares[shares.length - 1].context_used : undefined;
-    const flagLine = [...ls].reverse().find((l) => (l.event === 'end' || l.event === 'checkin') && l.session === id && has(l, 'handover_required'));
-    sessions.push({
-      session: id,
-      role: SESSION_ROLE,
-      started_at: start.time || NR,
-      ended_at: over ? (end.time || NR) : null,
-      sittings,
-      last_work_at: lastWork(id, written),
-      doing: typeof start.doing === 'string' && start.doing.trim() ? start.doing : NR, // a blank `doing` is not recorded (AC1)
-      name: nameOk(start.name) ? start.name : NR,
-      projects: items.length ? items.map((project) => ({ project, part: NR })) : NR,
-      started_from: text(start.from_handover) ? start.from_handover : NR,
-      // the handover it wrote: its end line's, else the file naming it as its writer
-      handover: end && text(end.handover) ? end.handover : mine.length ? mine[mine.length - 1].path : null,
-      handover_needed: !flagLine ? NR : flagLine.handover_required === null ? null : flagOk(flagLine.handover_required) ? { reason: flagLine.handover_required.reason } : NR,
-      context_share: lastShare !== undefined ? (shareOk(lastShare) ? lastShare : NR) : peak !== null && windowSize ? peak / windowSize : NR,
-      tokens,
-      helpers,
-      snapshot: end && has(end, 'snapshot') && snapshotOk(end.snapshot) ? end.snapshot : NR,
-    });
-    startOf({ s: sessions[sessions.length - 1], path, line: start._line, doing: start.doing, time: start.time, items, mine });
-  }
-  for (const { path, line, session: s } of held) {
-    if (named.has(s.session)) continue;
-    named.add(s.session);
-    const mine = handovers.filter((h) => h.writer === s.session);
-    const as = { ...s, handover: s.handover === null && mine.length ? mine[mine.length - 1].path : s.handover, last_work_at: lastWork(s.session, [s.last_work_at, s.started_at, s.ended_at]) };
-    sessions.push(as);
-    startOf({ s: as, path, line, doing: s.doing, time: s.started_at, items: list(s.projects).map((x) => x.project), mine });
-  }
+  door.each('f', SESSION_LINES, ({ path }) => {
+    const x = sessionIn(door, path); if (!x) return;
+    sessions.push(x.session); startOf({ s: x.session, ...x.from, mine: handoversOf(door, x.session.session) });
+  });
 
-  /** The time of a session's last recorded work: the latest of `times` (its lines') and of its own commits, as UTC; or `not recorded`. */
-  function lastWork(id, times) {
-    const all = [...times.map(ms), ...(bySession.get(id) || []).map((c) => ms(commitInfo(c).committerDate))].filter(Number.isFinite);
-    return all.length ? new Date(all.reduce((a, b) => Math.max(a, b))).toISOString().replace(/\.000Z$/, 'Z') : NR;
-  }
+  const held = new Set();
+  door.place(() => {
+    for (const { path, line, session: s } of door.earlierSessions()) {
+      if (held.has(s.session) || sessionsNamed(door, s.session).length) continue;
+      held.add(s.session);
+      const mine = handoversOf(door, s.session);
+      const as = { ...s, handover: s.handover === null && mine.length ? mine[mine.length - 1].path : s.handover, last_work_at: lastWork(door, s.session, [s.last_work_at, s.started_at, s.ended_at]) };
+      sessions.push(as);
+      startOf({ s: as, path, line, doing: s.doing, time: s.started_at, items: list(s.projects).map((x) => x.project), mine });
+    }
+  });
 
   /** A session's start, placed by its own record or by its commits. */
   function startOf({ s, path, line, doing, time, items, mine }) {
@@ -214,7 +205,7 @@ function readProjectSessions(p, now, turns = null) {
     // are no piece of work.
     // The files a commit is known to touch are GitHub's own list where a read holds it; the desk's page reads hold the
     // commit that added each record file (S-025 AC1), which touched that file, so they place a session too.
-    const mineC = bySession.get(id) || [];
+    const mineC = door.ask(`s ${id}`, 'c');
     const touched = (c) => itemsOf(filesOf(c));
     const own = mineC.filter((c) => touched(c).length);
     const worked = [...new Set(own.flatMap(touched))].sort();
@@ -223,8 +214,8 @@ function readProjectSessions(p, now, turns = null) {
     const pieces = byRecord ? items : worked;
     const st = sessionState(s, now);
     if (Array.isArray(turns) && st.turns !== null) turns.push({ id: `${repo}/session start/${id}`, after: new Date(st.turns).toISOString() });
-    events.push(makeEvent(repo, {
-      kind: 'session start', sourceId: id, source: fileSource(p, path, line),
+    events.push(makeEvent(door, {
+      kind: 'session start', sourceId: id, source: fileSource(door, path, line),
       title: typeof doing === 'string' && doing.trim() ? doing : NR,
       state: st.state, word: st.word,
       who: ROLE_ID, writer: `agent ${ROLE_ID}`,
@@ -233,29 +224,30 @@ function readProjectSessions(p, now, turns = null) {
       piece: pieces.length === 1 ? pieces[0] : NR,
       reconstructed: !byRecord && own.length > 0,
       supported_by: own.map((c) => `https://github.com/${repo}/commit/${c.sha}`),
-      links: mine.map((h) => fileSource(p, h.path)),
+      links: mine.map((h) => fileSource(door, h.path)),
     }));
   }
 
-  for (const h of handovers) {
+  door.each('f', /^docs\/handoff\/[^/]+\.md$/, ({ path, text: words }) => {
+    const h = { path, writer: handoverWriter(words) };
     const item = handoverItem(h.path);
-    if (!(h.writer && named.has(h.writer)) && !item) continue; // J16: named by no session's lines and no item in its path
+    if (!(h.writer && (held.has(h.writer) || sessionsNamed(door, h.writer).length)) && !item) return; // J16: named by no session's lines and no item in its path
     const by = idx.addedBy(h.path);
     const w = writtenBy(by);
     // A handover is a finished record, so it stands where its path names the item, or where the commit that added it or its
     // session's own commits touch a piece of work, whether or not that session has ended (AC51): marked reconstructed with
     // those commits as its support (AC2)
-    const own = item ? [] : [...new Set([by, ...((h.writer && bySession.get(h.writer)) || [])])].filter((c) => c && itemsOf(filesOf(c)).length);
-    const title = (String(files[h.path]).split('\n')[0] || '').replace(/^#+\s*/, '');
-    events.push(makeEvent(repo, {
-      kind: 'handover', sourceId: h.path, source: fileSource(p, h.path), title,
+    const own = item ? [] : [...new Set([by, ...(h.writer ? door.ask(`s ${h.writer}`, 'c') : [])])].filter((c) => c && itemsOf(filesOf(c)).length);
+    const title = (String(words).split('\n')[0] || '').replace(/^#+\s*/, '');
+    events.push(makeEvent(door, {
+      kind: 'handover', sourceId: h.path, source: fileSource(door, h.path), title,
       state: 'done', word: stateWord('done'),
       who: ROLE_ID, writer: `agent ${ROLE_ID}`,
       recorded_at: w.recorded_at, piece: item || NR,
       session: h.writer ? { id: h.writer, from: 'session lines' } : NR,
       reconstructed: own.length > 0, supported_by: own.map((c) => `https://github.com/${repo}/commit/${c.sha}`),
     }));
-  }
+  });
   return { events, sessions };
 }
 

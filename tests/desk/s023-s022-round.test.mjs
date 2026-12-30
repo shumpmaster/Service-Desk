@@ -14,9 +14,8 @@ import { homeModel, homeNode, panelNodes, bannerNodes, badgeOf } from '../../src
 import { shellTree, textOf } from '../../src/lib/tl-shell.js';
 import { place } from '../../src/lib/tl-address.js';
 import { readTimeline } from '../../src/lib/eventreader.js';
-import { uptakeIndex } from '../../src/lib/recordevents.js';
-import { commitIndex } from '../../src/lib/eventbase.js';
-import { keptRounds } from '../../src/lib/summaryrounds.js';
+import { commitIndex, uptakeIndex } from './s038-raw.mjs';
+import { keptIn } from '../../src/lib/summaryrounds.js';
 import { HISTORY_PATH_RE } from '../../src/lib/github.js';
 import { neededReads } from '../../src/lib/model.js';
 import { deskWorld } from '../../src/public/timeline.js';
@@ -302,7 +301,7 @@ test('S-022 AC7: `Agent-Session: <session id>/<role>-<brief>` names the session 
 
 test('S-022 AC8: a plan.md heading of any level naming ", round <k>", inside brackets too, matches round <k>', () => {
   const files = { 'reviews/S-015/plan.md': '# Plan review\n\n### Verdict (the Critic\'s, for the plan review of S-015, round 2)\n\nVerdict: PASS\n' };
-  const kept = keptRounds(files, Object.keys(files), { rounds: () => [], isCold: () => false });
+  const kept = Object.entries(files).flatMap(([path, text]) => keptIn(path, text, false, { rounds: () => [] }));
   assert.deepEqual(kept.map((k) => k.key), ['S-015 plan 2']);
 });
 
@@ -317,7 +316,7 @@ test('S-022 AC11: with the files at each commit in the read, the uptake is the c
       u2: { 'docs/LEDGER.md': ledger(true), 'governance/OPERATING_MODEL_VERSION': '3.10.0\n' } } };
   const idx = commitIndex(p);
   // the entry's date (4 November) would point at u1; the files show u2 first holds the entry
-  assert.equal(idx.mainLine[uptakeIndex(p, idx)].sha, 'u2');
+  assert.equal(idx.mainLine[uptakeIndex(p)].sha, 'u2');
 });
 
 test('Round 2, finding 6: S-022 AC11 includes the root commit: a root whose ledger names model S-042 at 3.9.0 or later is the uptake', () => {
@@ -328,10 +327,10 @@ test('Round 2, finding 6: S-022 AC11 includes the root commit: a root whose ledg
     files_at: { r0: { 'docs/LEDGER.md': ledger, 'governance/OPERATING_MODEL_VERSION': '3.9.0\n' } } };
   const idx = commitIndex(p);
   // the entry's date (1 December) names no commit on or after it: the old reading finds none
-  assert.equal(idx.mainLine[uptakeIndex(p, idx)].sha, 'r0');
+  assert.equal(idx.mainLine[uptakeIndex(p)].sha, 'r0');
   // a root at 3.8.0 is not the uptake
   const old = { ...p, files_at: { r0: { 'docs/LEDGER.md': ledger, 'governance/OPERATING_MODEL_VERSION': '3.8.0\n' } } };
-  assert.equal(uptakeIndex(old, commitIndex(old)), null);
+  assert.equal(uptakeIndex(old), null);
 });
 
 // ---------- S-022 AC14 ----------

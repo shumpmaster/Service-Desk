@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodedCard, recordPathOf, gateCaseOf, choicesOf, readRecord, readerNode, eventSheet, handoverCard, handoverOf, waitSheet, kindWord, fileWords,
   KIND_WHAT, KIND_WORDS, tookOf, itTookOf, wordsNode, readerAddress, NR } from '../../src/lib/tl-sheets.js';
-import { readSessions } from '../../src/lib/sessionevents.js';
+import { readSessions } from './s038-raw.mjs';
 import { readTimeline } from '../../src/lib/eventreader.js';
 import { pageModel, overlayOf, pagePlaces } from '../../src/lib/tl-page.js';
 import { homeModel, homeNode } from '../../src/lib/tl-home.js';

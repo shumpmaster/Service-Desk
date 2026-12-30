@@ -228,9 +228,7 @@ export function pageForm(repo, pr, snap, prior = null) {
   const { read: sessionsRead, unread } = sessionFiles(snap, files);
   const sessionsHeld = heldSessions(prior, unread);
   const line = lineMerges(base.commits, base.main);
-  const pulls = settleLeft(pullsOf(snap), base, line, leftUnread(pr, snap)).map((x) => ({ number: x.number, title: x.title || '', body: bodyOfWords(x.words),
-    state: typeof x.state === 'string' ? x.state.toLowerCase() : null, created_at: x.createdAt || null, merged_at: x.mergedAt || null,
-    merge_commit_sha: x.mergeCommit || null, head: { ref: x.head || null, ...(x.headSha ? { sha: x.headSha } : {}) }, html_url: `https://github.com/${repo}/pull/${x.number}`, ...(x.fromMerge ? { from_merge: x.fromMerge } : {}) }));
+  const pulls = settleLeft(pullsOf(snap), base, line, leftUnread(pr, snap)).map(pullForm(repo));
   const pullCommits = { ...base.pull_commits };
   pulls.push(...pullsOfMerges(line, pullsPast(snap), (n) => `https://github.com/${repo}/pull/${n}`));
   withMerges(line, pulls, pullCommits);
@@ -238,6 +236,21 @@ export function pageForm(repo, pr, snap, prior = null) {
   const known = [...(snap.tree instanceof Map ? snap.tree.keys() : [])].filter(openedFile);
   return { form: { ...base, files, known_paths: known, pulls, pull_commits: pullCommits, ...(sessionsHeld.length ? { sessions_held: sessionsHeld } : {}) }, sessionsRead, branchesUnread: false, base };
 }
+
+/**
+ * S-038: the page's records as the door takes them (src/lib/door.js). What pageForm works out over main's merges (a merged pull
+ * request's head and commits, withMerges; the pull requests past the list, pullsOfMerges) is asked through the door instead
+ * (pullcommits.js commitsOfPull, madePulls); `pulls_past` says which numbers no read gives.
+ */
+export function pageRecords(repo, pr, snap) {
+  const base = pr.form(); const files = { ...base.files }; sessionFiles(snap, files); // one main's tree names and the page doesn't hold is the door's to say
+  const read = pullsOf(snap); const line = read.some((x) => x.left) ? lineMerges(base.commits, base.main) : [];
+  return { ...base, files, known_paths: [...snap.tree.keys()].filter(openedFile), pulls: settleLeft(read, base, line, leftUnread(pr, snap)).map(pullForm(repo)), pulls_past: snap.pulls.past || pullsPast(snap) };
+}
+/** A pull request of the page's list in the reader's form. */
+const pullForm = (repo) => (x) => ({ number: x.number, title: x.title || '', body: bodyOfWords(x.words),
+  state: typeof x.state === 'string' ? x.state.toLowerCase() : null, created_at: x.createdAt || null, merged_at: x.mergedAt || null,
+  merge_commit_sha: x.mergeCommit || null, head: { ref: x.head || null, ...(x.headSha ? { sha: x.headSha } : {}) }, html_url: `https://github.com/${repo}/pull/${x.number}`, ...(x.fromMerge ? { from_merge: x.fromMerge } : {}) });
 
 /**
  * What became of the pull requests that left GitHub's open list (`left`, pullsOf), by what the desk holds: merged, where

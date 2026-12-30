@@ -25,6 +25,7 @@ import {
 import { stateWord } from './states.js';
 import { rounds, roleNamed } from './reviewrounds.js';
 import { T11_TAKEN } from './events.js';
+import { commitsOfPull, pullOfMerge, workLine } from './pullcommits.js';
 
 /** AC8: an agent step with no ending record for more than this long shows `stalled` (decisions/P-005/stop-4.md, answer 2). */
 export const STALL_MS = 2 * 60 * 60 * 1000;
@@ -87,19 +88,11 @@ const dayOf = (t) => {
 
 const verdictState = (v) => (v === 'PASS' ? 'passed' : v === 'FAIL' ? 'failed' : 'unknown');
 
-/** The dispatch log's lines, each with its file and line number, in log order. */
-function readLog(files) {
-  const out = [];
-  for (const path of Object.keys(files).filter((k) => /^dispatch-log\/\d{4}-\d{2}\.jsonl$/.test(k)).sort()) {
-    lines(files[path]).forEach((raw, i) => {
-      if (!raw.trim()) return;
-      let o;
-      try { o = JSON.parse(raw); } catch { return; }
-      if (o && typeof o === 'object') out.push({ ...o, _path: path, _line: i + 1 });
-    });
-  }
-  return out;
-}
+const byLog = (a, b) => (a._path < b._path ? -1 : a._path > b._path ? 1 : a._line - b._line);
+/** The dispatch log's lines filed under a key, in log order. */
+const logOf = (door, key) => door.ask(key, 'l').sort(byLog);
+/** Those of a piece of work after a line. */
+const laterFor = (door, l) => logOf(door, `li ${l.item}`).filter((x) => x.item === l.item && byLog(x, l) > 0);
 
 /**
  * The uptake of the recorded mark ("Who decided" (b), specs/S-020.md:415; tests/acceptance/S-018/README.md:144,
@@ -113,7 +106,11 @@ function readLog(files) {
  * only the version file never switches (b) off. The version is read where the read can tell it: main's
  * version file must read 3.9.0 or later.
  */
-export function uptakeIndex(p, idx) {
+export function uptakeIndex(door) {
+  return door.work('the uptake', () => uptakeOf(door));
+}
+function uptakeOf(door) {
+  const p = door.whole('up'); const idx = { mainLine: workLine(door) };
   const files = map(p.files);
   const ledger = files['docs/LEDGER.md'];
   const version = files['governance/OPERATING_MODEL_VERSION'];
@@ -158,11 +155,12 @@ function ledgerEntries(text) {
 }
 
 /** "Who decided" (:413-421) for a decision record at `path`: { who, on_behalf_of, mark }. */
-function whoDecided(p, idx, path, { gate = false, uptake = null } = {}) {
+function whoDecided(door, idx, path, { gate = false } = {}) {
   const yours = { who: OWNER, on_behalf_of: null, mark: 'Yours' };
   if (gate) return yours; // (c): a gate is never answered by proxy
+  if (line2Mark(door.text(path)) !== 'proxy') return yours;
+  const uptake = uptakeIndex(door);
   if (uptake === null) return yours; // (a): until the desk can read the uptake record
-  if (line2Mark(map(p.files)[path]) !== 'proxy') return yours;
   const at = idx.mainLineIndex(path);
   if (at === null || at <= uptake) return yours; // committed at or before the commit that put the mark in force
   const added = writtenBy(idx.addedBy(path));
@@ -171,55 +169,41 @@ function whoDecided(p, idx, path, { gate = false, uptake = null } = {}) {
 }
 
 /** The T11 outcome of a verdict file: the `Outcome:` line after its `Verdict:` line, blank lines between them or none (S-036 AC3), on a record made after the project took the form. */
-export function verdictOutcome(p, text, line, added) {
+export function verdictOutcome(door, text, line, added) {
   if (!line) return NR;
-  const taken = T11_TAKEN[repoName(p.project)];
+  const taken = T11_TAKEN[repoName(door.project)];
   if (!taken || !added || !(ms(commitInfo(added).committerDate) >= ms(taken))) return NR;
   const m = /^Outcome:[ \t]*(\S.*?)\s*$/.exec(lines(text).slice(line).find((l) => l.trim()) || '');
   return m ? m[1] : NR;
 }
 
-export function readRecordEvents(input, options = {}) {
-  const out = [];
-  for (const p of (input && input.projects) || []) out.push(...readProjectRecords(p, input, options));
-  return out;
-}
-
-function readProjectRecords(p, input, options) {
-  const repo = p.project; // J1's `project`: the repository as the read names it (`<owner>/<repo>`)
-  const files = map(p.files);
-  const paths = Object.keys(files).sort();
-  const known = new Set([...paths, ...list(p.known_paths)]); // and the files named but not read (a gate's case, a question's file)
-  const idx = commitIndex(p);
-  const log = readLog(files);
+export function readRecordEvents(door, input, options = {}) {
+  const idx = commitIndex(door);
   const now = first(input && input.now, options.now);
-  const uptake = uptakeIndex(p, idx);
   const out = [];
-  const make = (o) => makeEvent(repo, o);
-  const src = (path, line) => fileSource(p, path, line);
+  const make = (o) => makeEvent(door, o);
+  const src = (path, line) => fileSource(door, path, line);
   const logSrc = (l) => src(l._path, l._line);
 
   // ---------- cards and their rulings (J1 :554 gate, decision, stop; :701 two card lines; AC8, J2) ----------
-  const cardLines = log.filter((l) => l.action === 'card' && l.item && l.gate && l.card !== undefined);
-  const cardLineOf = (item, gate, n) => cardLines.filter((l) => l.item === item && l.gate === gate && String(l.card) === String(n))
+  const cardLineOf = (item, gate, n) => logOf(door, `lc ${item}-${gate}-${n}`).filter((l) => l.item === item && l.gate === gate && String(l.card) === String(n))
     .sort((a, b) => (ms(a.time) - ms(b.time)) || (a._path < b._path ? -1 : a._path > b._path ? 1 : a._line - b._line))[0] || null;
-  const cards = new Map(); // ruling path -> card
-  for (const path of paths) {
-    const c = cardOf(path, files[path]);
-    if (!c) continue;
+  door.each('f', /^queue\//, ({ path, text }) => {
+    const c = cardOf(path, text);
+    if (!c) return;
     const { item, gate, n } = c;
     const kind = GATE_KINDS[gate];
-    if (!kind) continue;
+    if (!kind) return;
     const ruling = `decisions/${item}/${gate}-${n}.md`;
-    cards.set(ruling, { path, item, gate, n, kind });
     const line = cardLineOf(item, gate, n);
     const cardAdded = writtenBy(idx.addedBy(path));
-    const title = (lines(files[path])[0] || '').replace(/^#\s*/, '');
-    const ruled = typeof files[ruling] === 'string' && /^Decision:/.test(files[ruling]);
+    const title = (lines(text)[0] || '').replace(/^#\s*/, '');
+    const said = door.text(ruling);
+    const ruled = typeof said === 'string' && /^Decision:/.test(said);
     if (ruled) {
-      const word = (/^Decision:\s*(\S+)/.exec(files[ruling]) || [])[1] || '';
+      const word = (/^Decision:\s*(\S+)/.exec(said) || [])[1] || '';
       const w = writtenBy(idx.addedBy(ruling));
-      const d = whoDecided(p, idx, ruling, { gate: kind === 'gate', uptake });
+      const d = whoDecided(door, idx, ruling, { gate: kind === 'gate' });
       out.push(make({
         kind, sourceId: path, source: src(ruling), title,
         state: 'done', word: kind === 'gate' && GATE_WORDS[word] ? GATE_WORDS[word] : stateWord('done'),
@@ -239,29 +223,27 @@ function readProjectRecords(p, input, options) {
         links: line ? [logSrc(line)] : [],
       }));
     }
-  }
+  });
 
   // ---------- rulings with no card (xvi) ----------
-  for (const path of paths) {
+  door.each('f', /^decisions\/([PQ]-\d{3})\/([^/]+)\.md$/, ({ path, text }) => {
     const m = /^decisions\/([PQ]-\d{3})\/([^/]+)\.md$/.exec(path);
-    if (!m || cards.has(path) || !/^Decision:/.test(files[path])) continue;
+    if (!/^Decision:/.test(text) || door.ask(`card ${m[1]}-${m[2]}`, 'f').some((x) => { const c = cardOf(x.path, x.text); return c && GATE_KINDS[c.gate]; })) return;
     const w = writtenBy(idx.addedBy(path));
-    const d = whoDecided(p, idx, path, { uptake });
+    const d = whoDecided(door, idx, path);
     out.push(make({
-      kind: 'decision', sourceId: path, source: src(path), title: lines(files[path])[0],
+      kind: 'decision', sourceId: path, source: src(path), title: lines(text)[0],
       state: 'done', word: stateWord('done'),
       who: d.who, on_behalf_of: d.on_behalf_of, writer: w.writer,
       occurred_at: w.occurred_at, recorded_at: w.recorded_at, piece: m[1], session: w.session, run: w.run,
     }));
-  }
+  });
 
   // ---------- answer records told by their names (xii, xix) ----------
-  const caseRuledOn = new Map(); // gate case path -> event id of the graduation ruling that names it (vi)
-  for (const path of paths) {
+  door.each('f', /^decisions\/questions\//, ({ path, text }) => {
     const m = /^decisions\/questions\/([^/]+)\.md$/.exec(path);
-    if (!m || /-notes$/.test(m[1])) continue;
-    const text = files[path];
-    if (!/^(Ruling|Decision):/.test(text)) continue;
+    if (!m || /-notes$/.test(m[1])) return;
+    if (!/^(Ruling|Decision):/.test(text)) return;
     const name = m[1];
     const item = (/^([PQ]-\d{3})-/.exec(name) || [])[1] || null;
     const parts = name.split('-');
@@ -271,7 +253,7 @@ function readProjectRecords(p, input, options) {
     else if (/^Ruling:/.test(text) && (parts.includes('stop') || /-third-fail$/.test(name))) kind = 'stop';
     if (kind === 'gate' && /\bproceed\b/i.test(lines(text)[0])) gateWord = GATE_WORDS.proceed;
     const w = writtenBy(idx.addedBy(path));
-    const d = whoDecided(p, idx, path, { gate: kind === 'gate', uptake });
+    const d = whoDecided(door, idx, path, { gate: kind === 'gate' });
     const ev = make({
       kind, sourceId: path, source: src(path), title: lines(text)[0],
       state: 'done', word: gateWord || stateWord('done'),
@@ -280,29 +262,22 @@ function readProjectRecords(p, input, options) {
       milestones: milestonesLine(text),
     });
     out.push(ev);
-    if (/-graduation$/.test(name)) {
-      const c = /^Case ruled on:\s*(\S+)/m.exec(text);
-      if (c) caseRuledOn.set(c[1].replace(/[.,;]$/, ''), ev.id);
-    }
-  }
+  });
 
   // ---------- ledger rulings in a project that keeps no answer records ("Who decided" (d); J1 (xx)(f)) ----------
-  if (typeof files['docs/LEDGER.md'] === 'string' && !paths.some((k) => k.startsWith('decisions/'))) {
-    out.push(...ledgerRulings(p, idx, files['docs/LEDGER.md'], make, src));
-  }
-  if (!paths.some((k) => k.startsWith('decisions/'))) out.push(...ownerWordsEvents(p, idx, files, paths, make, src, uptake, [...known].sort()));
+  if (door.place(() => !door.has('decisions/'))) out.push(...ledgerRulings(door, make, src), ...ownerWordsEvents(door, idx, make, src));
 
   // ---------- the dispatch log (iv), (viii), AC8 ----------
-  out.push(...logEvents(p, idx, log, files, now, make, logSrc, src, options.turns));
+  out.push(...logEvents(door, idx, now, make, logSrc, src, options.turns));
 
   // ---------- verdict files (i), (ii), (vi) ----------
-  out.push(...verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, out, known));
+  out.push(...verdictFileEvents(door, idx, make, src));
 
   // ---------- research (xv) ----------
-  out.push(...researchEvents(p, idx, files, paths, log, make, src));
+  out.push(...researchEvents(door, idx, make, src));
 
   // ---------- table rule (x): the main-line commits a card-map row names ----------
-  out.push(...tableRuleXEvents(p, idx, files, paths, make, new Set(out.filter((e) => e.kind === 'research').map((e) => e.id.slice(`${repo}/research/`.length)))));
+  out.push(...tableRuleXEvents(door, idx, make));
 
   return out;
 }
@@ -373,12 +348,12 @@ function registrationId(path, text) {
  * in the library" (:148, rolled up, `rolls_into` null where no record names the step it serves) and "An
  * experiment is registered" (:151).
  */
-function tableRuleXEvents(p, idx, files, paths, make, memos) {
+function tableRuleXEvents(door, idx, make) {
   const out = [];
-  const facts = { frozen: map(map(p.record_facts).frozen), words: map(map(p.record_facts).words) };
+  /** The step of a research memo itself, not of one round in it. */
+  const memoStep = (memo) => { door.ask(`f ${memo}`, 'f'); return door.stepOf(`${door.project}/research/${memo}`); };
   // S-020:510: the first commit on main's first-parent line whose tree holds the file, by its placing commit
   const addedOnMain = (path) => idx.placedFile(path);
-  const mergePulls = new Map(list(p.pulls).filter((x) => x && x.merged_at && x.merge_commit_sha).map((x) => [x.merge_commit_sha, x]));
   /**
    * Who acted and when, as J1's line for that commit gives them: the commit line for a commit, the merge
    * line for a merge (a commit with two parents, or a pull request's merge commit; events.js), where a
@@ -387,7 +362,7 @@ function tableRuleXEvents(p, idx, files, paths, make, memos) {
    */
   const actedBy = (c) => {
     const i = commitInfo(c);
-    const pr = mergePulls.get(c.sha);
+    const pr = pullOfMerge(door, c.sha);
     const session = sessionOf(i.tr['Agent-Session']);
     const run = runOf(i.tr['Agent-Session']);
     if (!(list(c.parents).length > 1 || pr)) {
@@ -396,7 +371,7 @@ function tableRuleXEvents(p, idx, files, paths, make, memos) {
     const base = { occurred_at: first(pr && pr.merged_at, i.authorDate), recorded_at: first(i.committerDate, pr && pr.merged_at), session, run };
     const mergedBy = i.tr['Merged-By'];
     if (mergedBy) return { ...base, who: roleOf(mergedBy), writer: writerOfRole(mergedBy) };
-    if (i.agent) return { ...base, who: i.agent, writer: writerOfRole(i.agent), reconstructed: true, supported_by: [`https://github.com/${p.project}/commit/${c.sha}`] };
+    if (i.agent) return { ...base, who: i.agent, writer: writerOfRole(i.agent), reconstructed: true, supported_by: [`https://github.com/${door.project}/commit/${c.sha}`] };
     return { ...base, who: NR, writer: 'GitHub' };
   };
   /**
@@ -404,53 +379,55 @@ function tableRuleXEvents(p, idx, files, paths, make, memos) {
    * moment's in two cases alone: it is what the event itself says (a draft drafted, a registration registered), or no
    * main-line commit has changed the file since. Else the version that stood then isn't read, and no word is given.
    */
-  const wordThen = (path, c, own) => {
+  const wordThen = (path, text, c, own) => {
     // S-036 AC2: the word its own file held as main got it, where the project's job read it there
-    if (Object.prototype.hasOwnProperty.call(facts.words, path)) return facts.words[path];
-    const word = statusWord(files[path]);
+    const got = door.ask(`fw ${path}`, 'word')[0];
+    if (got) return got.word;
+    const word = statusWord(text);
     if (!word || word === own) return word;
     const changed = idx.placedChanges(path);
     return changed && changed.length === 1 && changed[0].sha === c.sha ? word : null;
   };
-  const push = (row, kindName, path, c, word, { titled = null, ...extra } = {}) => {
+  const push = (row, kindName, path, text, c, word, { titled = null, ...extra } = {}) => {
     // `title` is the record's own heading, or `not recorded` (AC1, J1 :552), never the row's name, which is
     // `kind_name`. A read holds each file only as main has it (tests/acceptance/S-018/README.md:31), which is
     // the file at the event's commit where that commit is the file's last change; no other version is read.
     out.push(make({
       kind: 'other', sourceId: `${path}@${c.sha}#${row}`, kind_name: kindName,
-      source: `${path}@${c.sha}`, title: firstHeading(files[path]) || titled || NR,
+      source: `${path}@${c.sha}`, title: firstHeading(text) || titled || NR,
       state: word ? 'other' : 'unknown', word: word ? stateWord('other', word) : stateWord('unknown'),
       ...actedBy(c),
-      links: [fileSource(p, path), `https://github.com/${p.project}/commit/${c.sha}`],
+      links: [fileSource(door, path), `https://github.com/${door.project}/commit/${c.sha}`],
       ...extra,
     }));
   };
-  for (const path of paths) {
-    const text = files[path];
+  door.each('f', /^(specs|library|experiments)\//, ({ path, text }) => {
     let m;
     if ((m = /^specs\/(S-\d+)(?:-[^/]*)?\.md$/.exec(path))) {
-      const extra = { piece: specPiece(p, m[1]) || NR, milestones: specMilestones(p, m[1]) || NR };
+      const extra = { piece: specPiece(door, m[1]) || NR, milestones: specMilestones(door, m[1]) || NR };
       const added = addedOnMain(path);
       // `frozen_at` dates the word: from its commit on the record says frozen, and so does a spec that came in with it
-      const frozen = frozenBy(idx, path, text, facts.frozen[path]);
+      const frozen = frozenBy(idx, path, text, door.frozenAt(path, /^status:\s*frozen\b/.test(lines(text)[2] || '')));
       // one main had before it was frozen came in as a draft: the form has no other word before that one
-      const word = !added ? null : wordThen(path, added, 'draft') || (frozen && idx.lineOrder(added, frozen) < 0 ? 'draft' : null);
-      if (added) push(':116', 'A spec is drafted', path, added, frozen && frozen.sha === added.sha ? statusWord(text) : word, extra);
-      if (frozen) push(':120', 'A spec is frozen', path, frozen, statusWord(text), extra);
-      continue;
+      const word = !added ? null : wordThen(path, text, added, 'draft') || (frozen && idx.lineOrder(added, frozen) < 0 ? 'draft' : null);
+      if (added) push(':116', 'A spec is drafted', path, text, added, frozen && frozen.sha === added.sha ? statusWord(text) : word, extra);
+      if (frozen) push(':120', 'A spec is frozen', path, text, frozen, statusWord(text), extra);
+      return;
     }
     if (/^library\//.test(path)) {
       const added = addedOnMain(path);
+      if (!added) return;
       // S-036 AC5: it serves the research memo it names (`memo: research/Q-059-memo.md`), and is folded into that one's step
       const memo = (/^memo:[ \t]*["']?(research\/[^\s"'#]+\.md)/m.exec(text) || [])[1];
-      if (added) push(':148', 'A fact is filed in the library', path, added, null, { titled: (/^id:[ \t]*(\S+)[ \t]*$/m.exec(text) || [])[1], rolls_into: memo && memos.has(memo) ? `${p.project}/research/${memo}` : null }); // its form has no heading, but an `id:` line; it holds a grade, a date and its sources, and no state
-      continue;
+      const to = memo ? memoStep(memo) : null;
+      push(':148', 'A fact is filed in the library', path, text, added, null, { titled: (/^id:[ \t]*(\S+)[ \t]*$/m.exec(text) || [])[1], rolls_into: to ? to.id : null }); // its form has no heading, but an `id:` line; it holds a grade, a date and its sources, and no state
+      return;
     }
     if (registrationId(path, text)) {
       const added = addedOnMain(path);
-      if (added) push(':151', 'An experiment is registered', path, added, wordThen(path, added, 'registered'), { piece: itemOfPath(path) || NR, milestones: milestonesLine(text) });
+      if (added) push(':151', 'An experiment is registered', path, text, added, wordThen(path, text, added, 'registered'), { piece: itemOfPath(path) || NR, milestones: milestonesLine(text) });
     }
-  }
+  });
   return out;
 }
 
@@ -463,17 +440,17 @@ function tableRuleXEvents(p, idx, files, paths, make, memos) {
  * (`_owner-instruction-<date>.md`, PO-F07). `who` by "Who decided" (its line 2 read only for the marks);
  * writer and time its adding commit's; two files byte for byte the same are one record (J1 (xi)).
  */
-function ownerWordsEvents(p, idx, files, paths, make, src, uptake, known) {
+function ownerWordsEvents(door, idx, make, src) {
   const out = [];
   const seen = new Set();
-  for (const path of paths) {
+  door.each('f', /^reviews\//, ({ path, text }) => {
     const m = /^reviews\/([^/]+)\/_owner-(answer-[\w-]+|answers(?:-[\w-]+)?|instruction-[\w-]+)\.md$/.exec(path);
-    if (!m) continue;
-    const text = files[path];
-    if (seen.has(text)) continue;
+    if (!m) return;
+    door.has('decisions/'); door.alike(text);
+    if (seen.has(text)) return;
     seen.add(text);
     const w = writtenBy(idx.addedBy(path));
-    const d = whoDecided(p, idx, path, { uptake });
+    const d = whoDecided(door, idx, path);
     const spec = /^S-\d{3}$/.test(m[1]) ? m[1] : null;
     const q = /^answer-q(\d{3})$/.exec(m[2]);
     out.push(make({
@@ -481,10 +458,10 @@ function ownerWordsEvents(p, idx, files, paths, make, src, uptake, known) {
       state: 'done', word: stateWord('done'),
       who: d.who, on_behalf_of: d.on_behalf_of, writer: w.writer,
       occurred_at: w.occurred_at, recorded_at: w.recorded_at, session: w.session, run: w.run,
-      piece: (spec && specPiece(p, spec)) || NR,
-      links: q ? known.filter((k) => new RegExp(`^questions/Q-${q[1]}-[^/]+\\.md$`).test(k)).map((k) => src(k)) : [],
+      piece: (spec && specPiece(door, spec)) || NR,
+      links: q ? [...new Set(door.ask(`q ${q[1]}`).map((x) => x.path))].sort().map((k) => src(k)) : [],
     }));
-  }
+  });
   return out;
 }
 
@@ -542,18 +519,21 @@ function ledgerFirstHeld(p, idx) {
   return out;
 }
 
-function ledgerRulings(p, idx, text, make, src) {
+function ledgerRulings(door, make, src) {
   const out = [];
-  const held = ledgerFirstHeld(p, idx);
-  for (const e of ledgerEntries(text)) {
-    if (!/^ruling\b/i.test(e.fields.type || '')) continue;
+  door.place(() => {
+  door.has('decisions/'); const p = door.ledger(); if (!p) return; const { text } = p;
+  const idx = { mainLine: workLine(door), addedBy: commitIndex(door).addedBy };
+  const held = ledgerFirstHeld(p, idx); const rulings = ledgerEntries(text).filter((e) => /^ruling\b/i.test(e.fields.type || ''));
+  if (rulings.some((e) => !held.has(e.id))) door.whole(); // told by the ledger's whole history, which has no key
+  for (const e of rulings) {
     const by = String(e.fields.decided_by || '').trim();
     let who = NR; let onBehalf = null;
     if (/^owner\b/i.test(by)) who = OWNER;
     else {
       const d = /^delegate:\s*([A-Za-z][\w-]*)/i.exec(by);
       // "Who decided" (d), :419: `who` the role J1 (xviii) gives for <role>; `orchestrator`, the Orchestrator.
-      if (d) { who = d[1].toLowerCase() === 'orchestrator' ? 'the Orchestrator' : rosterRole(p.project, d[1].toLowerCase()); onBehalf = OWNER; }
+      if (d) { who = d[1].toLowerCase() === 'orchestrator' ? 'the Orchestrator' : rosterRole(door.project, d[1].toLowerCase()); onBehalf = OWNER; }
     }
     const added = ledgerAdder(idx, e, held);
     const w = writtenBy(added);
@@ -565,39 +545,38 @@ function ledgerRulings(p, idx, text, make, src) {
       writer: w.writer, recorded_at: added ? w.recorded_at : NR, session: w.session, run: w.run,
     }));
   }
+  });
   return out;
 }
 
 // ---------- the dispatch log ----------
 // `turns`, where a caller hands one (S-027 J2's ready-made list): each step still `running` at `now` that will read
 // `stalled` with time alone is named there with the moment it does: { id, after }.
-function logEvents(p, idx, log, files, now, make, logSrc, src, turns = null) {
+function logEvents(door, idx, now, make, logSrc, src, turns = null) {
   const out = [];
-  const nextForItem = (l) => {
-    const i = log.indexOf(l);
-    return log.slice(i + 1).find((x) => x.item === l.item) || null;
-  };
+  const nextForItem = (l) => laterFor(door, l)[0] || null;
   const isOutcome = (l) => l.trigger === 'outcome';
   const roleWords = { critic: 'critic', checks: 'the automatic checks' };
 
   // (iv): one event for each outcome line of a failed plan review.
-  for (const l of log.filter(isOutcome)) {
-    if (l.result === 'error' && !l.record && !l.verdict) continue; // no row's record
+  door.each('l', null, (l) => {
+    if (!isOutcome(l)) return;
+    if (l.result === 'error' && !l.record && !l.verdict) return; // no row's record
     const rec = String(l.record || '');
     const usage = /usage-limit/.test(JSON.stringify(l));
     if (usage) {
       out.push(make({ kind: 'other', kind_name: 'usage-limit', sourceId: `${l._path}:${l._line}`, source: logSrc(l), title: 'usage-limit',
         state: 'other', word: 'usage-limit', who: l.role || NR, writer: 'the Orchestrator', recorded_at: l.time, piece: l.item || NR }));
-      continue;
+      return;
     }
     let row = null;
     if (l.role === 'critic' && /^reviews\/S-\d+\/plan\.md$/.test(rec)) {
-      if (l.verdict !== 'FAIL') continue; // a PASS line counts only in (iv)'s numbering
+      if (l.verdict !== 'FAIL') return; // a PASS line counts only in (iv)'s numbering
       const nx = nextForItem(l);
       const third = nx && nx.action === 'dispatch' && nx.route === 'third-fail';
       row = { kind: 'review', title: third ? 'The spec fails its review a third time' : 'The spec fails its review' };
     } else if (l.role === 'critic' && /^reviews\/[PQ]-\d{3}\/_critic-dor\.md$/.test(rec)) {
-      if (l.verdict !== 'PASS') continue; // a FAIL line is in its card's Records (viii)(a)
+      if (l.verdict !== 'PASS') return; // a FAIL line is in its card's Records (viii)(a)
       row = { kind: 'review', title: 'The brief passes its readiness check' };
     } else if (l.role === 'critic' && /^reviews\/S-\d+\/_critic-checks\.md$/.test(rec)) {
       const nx = nextForItem(l);
@@ -606,15 +585,15 @@ function logEvents(p, idx, log, files, now, make, logSrc, src, turns = null) {
     } else if (l.role === 'checks') {
       row = { kind: 'check', title: "The automatic checks on the builder's work" };
     }
-    if (!row) continue;
+    if (!row) return;
     const st = verdictState(l.verdict);
     out.push(make({
       kind: row.kind, sourceId: `${l._path}:${l._line}`, source: logSrc(l), title: row.title,
       state: st, word: stateWord(st),
       who: roleWords[l.role] || l.role, writer: 'the Orchestrator', recorded_at: l.time, piece: l.item || NR,
-      links: typeof files[rec] === 'string' ? [src(rec)] : [],
+      links: rec && typeof door.text(rec) === 'string' ? [src(rec)] : [],
     }));
-  }
+  });
 
   // AC8 (specs/S-020.md:432), as S-022 AC4 and AC5 settle it (the owner's "Restart, checks too" and "Item, role and
   // route"): a step is a log line with a `role` and the `action` `dispatch` or `run-checks`. Its ending record is the
@@ -626,31 +605,22 @@ function logEvents(p, idx, log, files, now, make, logSrc, src, turns = null) {
   // passed since the last of those, `running` at 2 hours or less. A step of the automatic checks is such an event too,
   // the row "The automatic checks on the builder's work" (AC5). A step that waits on the owner never stalls.
   const nowMs = ms(now);
-  const fileTimes = [];
-  for (const path of Object.keys(files)) {
-    if (/^dispatch-log\//.test(path)) continue;
-    const item = itemOfPath(path);
-    if (!item) continue;
-    const c = idx.addedBy(path);
-    const t = c ? ms(commitInfo(c).committerDate) : NaN;
-    if (Number.isFinite(t)) fileTimes.push({ item, t });
-  }
+  // when each file whose path names a piece of work was added, worked out once a piece
+  const fileTimes = (item) => door.work(`files of ${item}`, () => door.ask(`i ${item}`, 'f').filter((f) => !/^dispatch-log\//.test(f.path)).map((f) => idx.addedBy(f.path)).map((c) => (c ? ms(commitInfo(c).committerDate) : NaN)).filter(Number.isFinite));
   const isStep = (x) => x && x.role && x.item && (x.action === 'dispatch' || x.action === 'run-checks');
   const endsStep = (x, l) => isOutcome(x) && x.role === l.role && typeof x.session === 'string' && x.session.startsWith(`${l.item}:${l.route}:`);
-  for (const l of log.filter(isStep)) {
-    const i = log.indexOf(l);
+  door.each('l', null, (l) => {
+    if (!isStep(l)) return;
     let ended = false;
-    for (const x of log.slice(i + 1)) {
+    for (const x of logOf(door, `ls ${l.item} ${l.route} ${l.role}`).filter((y) => byLog(y, l) > 0)) {
       if (isStep(x) && x.item === l.item && x.role === l.role && x.route === l.route) break;
       if (endsStep(x, l)) { ended = true; break; }
     }
-    if (ended) continue;
+    if (ended) return;
     const t0 = ms(l.time);
-    if (!Number.isFinite(nowMs) || !Number.isFinite(t0)) continue;
-    const later = [
-      ...log.slice(i + 1).filter((x) => x.item === l.item).map((x) => ms(x.time)),
-      ...fileTimes.filter((f) => f.item === l.item).map((f) => f.t),
-    ].filter((t) => Number.isFinite(t) && t > t0 && t <= nowMs);
+    if (!Number.isFinite(nowMs) || !Number.isFinite(t0)) return;
+    const times = [...laterFor(door, l).map((x) => ms(x.time)), ...fileTimes(l.item)].filter((t) => Number.isFinite(t) && t > t0);
+    const later = times.filter((t) => t <= nowMs); if (later.length < times.length) door.clock(); // left out for being later than now: the answer turns with the clock
     const last = Math.max(t0, ...later);
     const st = !NOT_AGENTS_STALL.has(String(l.role)) && nowMs - last > STALL_MS ? 'stalled' : 'running';
     const checks = l.role === 'checks';
@@ -663,77 +633,77 @@ function logEvents(p, idx, log, files, now, make, logSrc, src, turns = null) {
     }));
     // a time so late that JavaScript has none past it never comes, so the step never turns
     if (Array.isArray(turns) && st === 'running' && !NOT_AGENTS_STALL.has(String(l.role)) && last + STALL_MS < LAST_MS - 1000) turns.push({ id: out[out.length - 1].id, after: new Date(last + STALL_MS).toISOString() });
-  }
+  });
   return out;
 }
 
 // ---------- verdict files ----------
-function verdictFileEvents(p, idx, files, paths, make, src, caseRuledOn, sofar, known) {
+function verdictFileEvents(door, idx, make, src) {
   const ROLES = new Set(Object.values(ROSTERS).flat());
   const out = [];
-  for (const path of paths) {
+  door.each('f', /^reviews\//, ({ path, text }) => {
     // (i) a pull request's verdict file: reviews/<number>/<name>.md, neither part starting `_`.
     let m = /^reviews\/(\d+)\/([^_/][^/]*)\.md$/.exec(path);
     if (m) {
-      const text = files[path];
       const v = deciding(text);
       const added = idx.addedBy(path);
       const w = writtenBy(added);
       const owner = m[2] === 'owner';
       const st = verdictState(v.verdict);
-      const spec = prSpec(p, idx, m[1]);
-      const piece = spec ? specPiece(p, spec) : null;
+      const spec = prSpec(door, m[1]);
+      const piece = spec ? specPiece(door, spec) : null;
       out.push(make({
         kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || NR,
-        outcome: verdictOutcome(p, text, v.line, added),
+        outcome: verdictOutcome(door, text, v.line, added),
         state: st, word: stateWord(st),
-        who: owner ? OWNER : ROLES.has(m[2]) ? m[2] : roleNamed(path, p.project), writer: w.writer, // S-025 AC1: the writer is the adding commit's, the owner's verdict file's too
+        who: owner ? OWNER : ROLES.has(m[2]) ? m[2] : roleNamed(path, door.project), writer: w.writer, // S-025 AC1: the writer is the adding commit's, the owner's verdict file's too
         occurred_at: owner ? first(w.occurred_at, added && commitInfo(added).authorDate) : NR, recorded_at: w.recorded_at,
-        piece: piece || NR, reconstructed: Boolean(piece), supported_by: piece ? [`https://github.com/${p.project}/pull/${m[1]}`] : [],
+        piece: piece || NR, reconstructed: Boolean(piece), supported_by: piece ? [`https://github.com/${door.project}/pull/${m[1]}`] : [],
         session: w.session, run: w.run,
-        links: [`https://github.com/${p.project}/pull/${m[1]}`],
+        links: [`https://github.com/${door.project}/pull/${m[1]}`],
       }));
-      continue;
+      return;
     }
     // (ii) a spec's plan review: reviews/<spec id>/plan.md.
     m = /^reviews\/(S-\d+)\/plan\.md$/.exec(path);
     if (m) {
-      const text = files[path];
       const v = deciding(text);
       const added = idx.addedBy(path);
       const w = writtenBy(added);
       const st = verdictState(v.verdict);
       out.push(make({
         kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || NR,
-        outcome: verdictOutcome(p, text, v.line, added),
+        outcome: verdictOutcome(door, text, v.line, added),
         state: st, word: stateWord(st),
-        who: rosterRole(p.project, 'plan'), writer: w.writer,
-        recorded_at: w.recorded_at, piece: specPiece(p, m[1]) || NR, milestones: specMilestones(p, m[1]) || NR, session: w.session, run: w.run,
+        who: rosterRole(door.project, 'plan'), writer: w.writer,
+        recorded_at: w.recorded_at, piece: specPiece(door, m[1]) || NR, milestones: specMilestones(door, m[1]) || NR, session: w.session, run: w.run,
       }));
-      continue;
+      return;
     }
     // (vi) a Critic's view of a gate case: reviews/<item>/_<gate>-gate-<n>-critic.md.
     m = /^reviews\/([PQ]-\d{3})\/_(design|build|launch)-gate-(\d+)-critic\.md$/.exec(path);
     if (m) {
-      const text = files[path];
       const v = deciding(text);
       const added = idx.addedBy(path);
       const w = writtenBy(added);
       const st = verdictState(v.verdict);
       const casePath = `docs/gates/${m[1]}/${m[2]}-gate-${m[3]}-case.md`;
       const gateKind = { design: 'dor', build: 'criteria', launch: 'launch' }[m[2]];
-      const cardEvent = sofar.find((e) => e.kind === 'gate' && e.piece === m[1] && new RegExp(`/${m[1]}-${gateKind}-\\d+\\.md$`).test(e.id)
-        && known.has(casePath));
-      const rolls = cardEvent ? cardEvent.id : (caseRuledOn.get(casePath) || null);
-      const rounds = paths.filter((k) => k.startsWith(path.replace(/\.md$/, '-r')));
+      const known = door.ask(`f ${casePath}`).length > 0; // main holds the case, its text read or not
+      const cardEvent = door.ask(`gk ${m[1]}-${gateKind}`, 'f').map((x) => door.stepOf(`${door.project}/gate/${x.path}`)).filter(Boolean).sort((a, b) => (a.id < b.id ? -1 : 1))
+        .find((e) => e.piece === m[1] && new RegExp(`/${m[1]}-${gateKind}-\\d+\\.md$`).test(e.id) && known);
+      // the graduation ruling that names it (vi), the last of them
+      const ruling = door.ask(`case ${casePath}`, 'f').map((x) => x.path).sort().flatMap((x) => door.stepsAt(x, (e) => /^(gate|stop|decision)$/.test(e.kind))).pop();
+      const rolls = cardEvent ? cardEvent.id : (ruling ? ruling.id : null);
+      const rounds = door.ask(`d ${m[1]}`, 'f').map((x) => x.path).filter((k) => k.startsWith(path.replace(/\.md$/, '-r'))).sort();
       out.push(make({
         kind: 'review', sourceId: path, source: src(path), title: firstHeading(text) || NR,
-        state: st, word: stateWord(st), who: rosterRole(p.project, 'critic'), writer: w.writer,
+        state: st, word: stateWord(st), who: rosterRole(door.project, 'critic'), writer: w.writer,
         recorded_at: w.recorded_at, piece: m[1], session: w.session, run: w.run, rolls_into: rolls,
-        links: [...(known.has(casePath) ? [src(casePath)] : []), ...rounds.map((k) => src(k))],
+        links: [...(known ? [src(casePath)] : []), ...rounds.map((k) => src(k))],
       }));
     }
-  }
+  });
   return out;
 }
 
@@ -743,8 +713,9 @@ function firstHeading(text) {
 }
 
 /** A pull request's spec, from its commits' `Spec:` trailers (J1 (i): "the PR number in the path → its commits' `Spec:`"). */
-function prSpec(p, idx, n) {
-  const cs = list(map(p.pull_commits)[n]);
+function prSpec(door, n) {
+  const pr = door.ask(`p ${n}`, 'p')[0];
+  const cs = pr ? commitsOfPull(door, pr).commits : [];
   for (const c of cs) {
     const s = commitInfo(c).tr.Spec;
     if (s && /^S-\d+$/.test(s.trim())) return s.trim();
@@ -753,20 +724,19 @@ function prSpec(p, idx, n) {
 }
 
 // ---------- research (xv) ----------
-function researchEvents(p, idx, files, paths, log, make, src) {
+function researchEvents(door, idx, make, src) {
   const out = [];
-  const keepsLog = paths.some((k) => /^dispatch-log\//.test(k));
-  for (const path of paths) {
+  door.each('f', /^research\//, ({ path, text }) => {
     const m = /^research\/(Q-\d{3})(?:-to-Q-\d{3})?(?:-(memo|source-check)(?:-\d+)?)?\.md$/.exec(path);
-    if (!m) continue;
-    if (!m[2] && /-to-Q-/.test(path)) continue;
-    const text = files[path];
+    if (!m) return;
+    if (!m[2] && /-to-Q-/.test(path)) return;
+    const keepsLog = door.has('dispatch-log/');
     const part = m[2] || 'question';
     const added = idx.addedBy(path);
     const w = writtenBy(added);
-    const roleLine = log.find((l) => l.trigger === 'outcome' && l.record === path);
+    const roleLine = logOf(door, `lr ${path}`).find((l) => l.trigger === 'outcome' && l.record === path);
     // (xv): `who` the role the dispatch log's line names where the project keeps one, else not recorded.
-    const who = roleLine ? roleLine.role : !keepsLog ? NR : rosterRole(p.project, part === 'source-check' ? 'source-checker' : part === 'memo' ? 'researcher' : '');
+    const who = roleLine ? roleLine.role : !keepsLog ? NR : rosterRole(door.project, part === 'source-check' ? 'source-checker' : part === 'memo' ? 'researcher' : '');
     // S-022 AC6: a research event's `title` is the file's first line starting `# `, and with none, not recorded (S-020
     // AC1); never the row's name (:144 to :147, a `kind_name`, which J1 gives only an `other` event), nor a `MEMO:` line.
     const title = firstHeading(text) || NR;
@@ -785,7 +755,7 @@ function researchEvents(p, idx, files, paths, log, make, src) {
             title, state: st, word: stateWord(st),
           }));
         }
-        continue;
+        return;
       }
     }
     let st = 'done';
@@ -796,6 +766,6 @@ function researchEvents(p, idx, files, paths, log, make, src) {
       st = v.verdict ? verdictState(v.verdict) : 'unknown';
     }
     out.push(make({ ...base, sourceId: path, source: src(path), title, state: st, word: stateWord(st) }));
-  }
+  });
   return out;
 }

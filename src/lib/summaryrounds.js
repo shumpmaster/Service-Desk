@@ -17,6 +17,7 @@
 
 import { NR, makeEvent, commitIndex, writtenBy, fileSource, specPiece, rosterRole } from './eventbase.js';
 import { stateWord } from './states.js';
+import { KEPT } from './door.js';
 
 const lines = (t) => String(t || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n');
 const stateOf = (v) => (v === 'PASS' ? 'passed' : v === 'FAIL' ? 'failed' : 'unknown');
@@ -71,64 +72,75 @@ export function planReviewLines(text) {
 const specIds = (s) => [...new Set(String(s).match(/\bS-\d{3}\b/g) || [])];
 
 /**
- * The kept rounds of a project's review files, by their paths (:576): [{ key, path, line }], where `key`
- * is `<subject> <kind> <round>`; `isCold(text)` tells a critic.md that (xiii) reads as a cold reading.
+ * The kept rounds of a review file, by its path (:576): [{ key, line }], where `key` is `<subject> <kind> <round>`. `cold`:
+ * its folder's critic.md is one that (xiii) reads as a cold reading.
  */
-export function keptRounds(files, paths, { rounds, isCold }) {
+export function keptIn(path, text, cold, { rounds }) {
   const out = [];
-  const add = (subject, kind, round, path, line = null) => out.push({ key: `${subject} ${kind} ${round}`, path, line });
-  const coldDirs = new Set(paths.filter((k) => /^reviews\/[^/]+\/critic\.md$/.test(k) && isCold(files[k])).map((k) => k.split('/')[1]));
-  for (const path of paths) {
-    const m = /^reviews\/([^/]+)\/([^/]+)\.md$/.exec(path);
-    if (!m) continue;
-    const [, dir, name] = m;
-    if (coldDirs.has(dir)) {
-      if (name === 'critic') for (const r of rounds(files[path])) add(dir, 'cold', String(r.whole ? 1 : r.k), path, r.whole ? null : r.line);
-      const r = /^_critic-r(\d+)(?:-verbatim)?$/.exec(name);
-      if (r) add(dir, 'cold', String(Number(r[1])), path);
-      continue;
-    }
-    const folder = /^S-\d{3}$/.test(dir) ? dir : null;
-    const ns = /(?:^|[-_])s(\d{3})(r?)(?=[-_]|$)/.exec(name);
-    const subject = ns ? `S-${ns[1]}` : folder;
-    const ranged = /^_plan-rounds-\d+-\d+$/.test(name);
-    if (name === 'plan' || ranged) {
-      for (const r of rounds(files[path])) {
-        if (r.whole) continue;
-        const ids = specIds(r.heading);
-        const s = ids.length === 1 ? ids[0] : folder;
-        if (s) add(s, 'plan', String(r.k), path, r.line);
-      }
-      // S-022 AC8: for the match, a heading of any level naming `, round <k>` gives round <k>, inside brackets too (the
-      // bracket limit of rule (xi) is for telling the file's rounds); it makes no event, and a line it matches sits in
-      // the Records of the file's PASS event (join, below)
-      lines(files[path]).forEach((l, i) => {
-        if (!/^#{1,6}\s/.test(l)) return;
-        const ids = specIds(l);
-        const s = ids.length === 1 ? ids[0] : folder;
-        for (const m of l.matchAll(/,\s*round (\d+)\b/gi)) {
-          if (s && !out.some((o) => o.key === `${s} plan ${Number(m[1])}` && o.path === path)) add(s, 'plan', String(Number(m[1])), path, null);
-        }
-      });
-      continue;
-    }
-    let kind = null;
-    if (/^_plan-review-/.test(name) || /^_(?:draft\d+-)?plan-review-/.test(name) || /^_confirmation-review/.test(name)) kind = 'plan';
-    else if (/^_build-review-/.test(name)) kind = 'build';
-    if (!kind || !subject) continue;
-    let round = null;
-    if (/confirm/.test(name)) round = 'confirmation';
-    else {
-      const k = (/round(\d+)/.exec(name) || /(?:^|[-_])r(\d+)(?=[-_]|$)/.exec(name) || [])[1];
-      if (k) {
-        const d = (/(?:^|[-_])draft(\d+)-/.exec(name) || [])[1];
-        round = ns && ns[2] ? `${Number(k)} re-scoped` : d ? `${Number(k)} of draft ${d}` : String(Number(k));
-      }
-    }
-    if (round) add(subject, kind, round, path);
+  const add = (subject, kind, round, line = null) => out.push({ key: `${subject} ${kind} ${round}`, line });
+  const m = /^reviews\/([^/]+)\/([^/]+)\.md$/.exec(path);
+  if (!m) return out;
+  const [, dir, name] = m;
+  if (cold) {
+    if (name === 'critic') for (const r of rounds(text)) add(dir, 'cold', String(r.whole ? 1 : r.k), r.whole ? null : r.line);
+    const r = /^_critic-r(\d+)(?:-verbatim)?$/.exec(name);
+    if (r) add(dir, 'cold', String(Number(r[1])));
+    return out;
   }
+  const folder = /^S-\d{3}$/.test(dir) ? dir : null;
+  const ns = /(?:^|[-_])s(\d{3})(r?)(?=[-_]|$)/.exec(name);
+  const subject = ns ? `S-${ns[1]}` : folder;
+  const ranged = /^_plan-rounds-\d+-\d+$/.test(name);
+  if (name === 'plan' || ranged) {
+    for (const r of rounds(text)) {
+      if (r.whole) continue;
+      const ids = specIds(r.heading);
+      const s = ids.length === 1 ? ids[0] : folder;
+      if (s) add(s, 'plan', String(r.k), r.line);
+    }
+    // S-022 AC8: for the match, a heading of any level naming `, round <k>` gives round <k>, inside brackets too (the
+    // bracket limit of rule (xi) is for telling the file's rounds); it makes no event, and a line it matches sits in
+    // the Records of the file's PASS event (join, below)
+    lines(text).forEach((l, i) => {
+      if (!/^#{1,6}\s/.test(l)) return;
+      const ids = specIds(l);
+      const s = ids.length === 1 ? ids[0] : folder;
+      for (const m of l.matchAll(/,\s*round (\d+)\b/gi)) {
+        if (s && !out.some((o) => o.key === `${s} plan ${Number(m[1])}`)) add(s, 'plan', String(Number(m[1])), null);
+      }
+    });
+    return out;
+  }
+  let kind = null;
+  if (/^_plan-review-/.test(name) || /^_(?:draft\d+-)?plan-review-/.test(name) || /^_confirmation-review/.test(name)) kind = 'plan';
+  else if (/^_build-review-/.test(name)) kind = 'build';
+  if (!kind || !subject) return out;
+  let round = null;
+  if (/confirm/.test(name)) round = 'confirmation';
+  else {
+    const k = (/round(\d+)/.exec(name) || /(?:^|[-_])r(\d+)(?=[-_]|$)/.exec(name) || [])[1];
+    if (k) {
+      const d = (/(?:^|[-_])draft(\d+)-/.exec(name) || [])[1];
+      round = ns && ns[2] ? `${Number(k)} re-scoped` : d ? `${Number(k)} of draft ${d}` : String(Number(k));
+    }
+  }
+  if (round) add(subject, kind, round);
   return out;
 }
+
+/**
+ * Worked out ahead: every kept round, filed under its subject, kind and round (`kr`), with what says its folder's rounds are
+ * a cold reading's: the folder's critic.md. Where main holds that and it isn't here, the file's rounds are filed both ways.
+ */
+const workRounds = (door, helpers) => door.work('kept rounds', () => {
+  door.each('f', /^reviews\/[^/]+\/[^/]+\.md$/, ({ path, text }) => {
+    const check = door.ask(`f reviews/${path.split('/')[1]}/critic.md`, 'f');
+    const ways = check.state === KEPT && !check.length ? [true, false] : [Boolean(check.length) && helpers.isCold(check[0].text)];
+    for (const cold of ways) for (const k of keptIn(path, text, cold, helpers)) door.give(`kr ${k.key}`, `f ${path}`, 'kept', k);
+  });
+});
+/** The kept rounds of a key. None: then a folder's critic.md that changes could still make one (`kc`). */
+const keptOf = (door, helpers, key) => { workRounds(door, helpers); const xs = door.ask(`kr ${key}`, 'kept'); if (!xs.length) door.ask('kc'); return xs; };
 
 /** S2 and S3: the told rounds of a pull request's verdict file reviews/<PR>/reviewer.md. */
 function pullRequestLines(text) {
@@ -154,6 +166,17 @@ function pullRequestLines(text) {
   return out;
 }
 
+/** Every round a file tells of in one line (S1 to S4), in the file's order: [{ subject, kind, k, verdict, line, shape }]. */
+export function toldIn(path, text) {
+  let m;
+  if ((m = /^specs\/(S-\d{3})(?:-[^/]*)?\.md$/.exec(path))) return planReviewLines(text).map((r) => ({ subject: m[1], kind: 'plan', shape: 'S1', ...r }));
+  if (/^reviews\/\d+\/reviewer\.md$/.test(path)) return pullRequestLines(text);
+  if (!(m = /^decisions\/questions\/([^/]+)\.md$/.exec(path))) return [];
+  const L = lines(text); const i = L.findIndex((l) => /^How it was answered:/.test(l));
+  if (i < 0 || !/(?<![A-Za-z0-9])cold reads?(?![A-Za-z0-9])/i.test(L[i])) return [];
+  return roundClauses(L[i]).map((r) => ({ subject: m[1], kind: 'cold', shape: 'S4', ...r, line: i + 1 }));
+}
+
 /**
  * Held back: an S1 round that matches no kept round makes no event yet. The locked case
  * tests/acceptance/S-018/cases/j1/S018-J1-project-rounds.json hands in specs/S-023-six-phases.md (for its
@@ -175,71 +198,66 @@ const TITLES = {
  * so far (its answer records' among them, which a cold reading rolls into, and the kept rounds' events,
  * whose Records a matched line joins). `helpers` are reviewrounds.js's `rounds` and its cold-reading test.
  */
-export function summaryRoundEvents(p, sofar, helpers) {
-  const repo = p.project;
-  const files = p.files && typeof p.files === 'object' ? p.files : {};
-  const paths = Object.keys(files).sort();
-  const idx = commitIndex(p);
-  const kept = keptRounds(files, paths, helpers);
-  const keptBy = new Map();
-  for (const k of kept) { if (!keptBy.has(k.key)) keptBy.set(k.key, []); keptBy.get(k.key).push(k); }
+export function summaryRoundEvents(door, helpers) {
+  const repo = door.project;
+  const idx = commitIndex(door);
   const out = [];
-  const lineSource = (path, line) => fileSource(p, path, line);
+  const lineSource = (path, line) => fileSource(door, path, line);
   // A reconstructed round's `source` is its summary line's address on GitHub: the line is not the record
   // of the file it sits in (that file's own event keeps the file's address), and the line, as
   // `<path>:<line>@<sha>`, is its support (AC2).
-  const lineUrl = (path, line) => `https://github.com/${repo}/blob/${p.main}/${path}#L${line}`;
+  const lineUrl = (path, line) => `https://github.com/${repo}/blob/${door.main}/${path}#L${line}`;
+  const keyOf = (t) => `${t.subject} ${t.kind} ${t.k}`;
 
-  // A matched line joins the Records of its kept round's event, where that round makes one.
-  const join = (key, path, line) => {
-    for (const k of keptBy.get(key) || []) {
-      const at = sofar.filter((e) => sourcePath(e.source) === k.path && (k.line === null || String(e.source).startsWith(`${k.path}:${k.line}@`)));
+  // A line that tells of a kept round joins the Records of that round's event, where the round makes one:
+  // each event of a kept round asks which lines tell of it, so that it has the note.
+  workRounds(door, helpers);
+  const hosts = new Map(); // event -> the keys of the rounds it stands for
+  door.each('f', /^reviews\/[^/]+\/[^/]+\.md$/, ({ path, text }) => {
+    const check = door.text(`reviews/${path.split('/')[1]}/critic.md`);
+    for (const k of keptIn(path, text, check !== undefined && helpers.isCold(check), helpers)) {
+      const at = door.stepsAt(path, (e) => sourcePath(e.source) === path && (k.line === null || String(e.source).startsWith(`${path}:${k.line}@`)));
       const host = (k.line === null && at.find((e) => e.state === 'passed')) || at[0];
-      const src = lineSource(path, line);
-      if (host && !host.links.includes(src)) host.links.push(src);
+      for (const e of at) { if (!hosts.has(e)) hosts.set(e, new Set()); door.on(e, () => { door.ask(`f reviews/${path.split('/')[1]}/critic.md`); door.ask(`tl ${k.key}`); }); }
+      if (host) hosts.get(host).add(k.key);
     }
-    return keptBy.has(key);
-  };
+  });
+  const order = (t) => (t.kind === 'cold' ? 0 : 1);
+  for (const [e, keys] of hosts) door.on(e, () => {
+    const told = [...keys].flatMap((key) => door.ask(`tl ${key}`, 'f').flatMap((f) => toldIn(f.path, f.text).filter((t) => keyOf(t) === key).map((t) => ({ ...t, path: f.path }))));
+    for (const t of told.sort((a, b) => order(a) - order(b) || (a.path < b.path ? -1 : a.path > b.path ? 1 : a.line - b.line))) { const src = lineSource(t.path, t.line); if (!e.links.includes(src)) e.links.push(src); }
+  });
 
-  const told = [];
-  for (const path of paths) {
-    let m;
-    if ((m = /^specs\/(S-\d{3})(?:-[^/]*)?\.md$/.exec(path))) {
-      for (const r of planReviewLines(files[path])) told.push({ path, subject: m[1], kind: 'plan', shape: 'S1', ...r });
-    } else if (/^reviews\/\d+\/reviewer\.md$/.test(path)) {
-      for (const r of pullRequestLines(files[path])) told.push({ path, ...r });
-    } else if ((m = /^decisions\/questions\/([^/]+)\.md$/.exec(path))) {
-      const L = lines(files[path]);
-      const i = L.findIndex((l) => /^How it was answered:/.test(l));
-      if (i < 0 || !/(?<![A-Za-z0-9])cold reads?(?![A-Za-z0-9])/i.test(L[i])) continue;
-      const rs = roundClauses(L[i]);
-      if (!rs.length) continue;
-      const unmatched = rs.filter((r) => !join(`${m[1]} cold ${r.k}`, path, i + 1));
-      if (!unmatched.length) continue;
-      const latest = rs.reduce((a, b) => (Number(b.k) > Number(a.k) ? b : a));
-      const record = sofar.find((e) => sourcePath(e.source) === path && ['decision', 'gate', 'stop'].includes(e.kind));
-      const w = writtenBy(idx.addedBy(path));
-      const st = stateOf(latest.verdict);
-      out.push(makeEvent(repo, {
-        kind: 'review', sourceId: `${path}#summary-${i + 1}`, source: lineUrl(path, i + 1),
-        title: 'The Critic reads a card cold', state: st, word: stateWord(st),
-        who: rosterRole(repo, 'critic'), writer: w.writer, recorded_at: w.recorded_at, session: w.session, run: w.run,
-        piece: record ? record.piece : NR, rolls_into: record ? record.id : null,
-        reconstructed: true, supported_by: [lineSource(path, i + 1)],
-      }));
-    }
-  }
-  for (const t of told) {
-    if (join(`${t.subject} ${t.kind} ${t.k}`, t.path, t.line)) continue;
-    if (t.shape === 'S1' && !S1_UNMATCHED_EVENTS) continue;
-    const w = writtenBy(idx.addedBy(t.path));
-    const st = stateOf(t.verdict);
-    out.push(makeEvent(repo, {
-      kind: 'review', sourceId: `${t.path}#summary-${t.line}-${t.subject}-${t.kind}-${t.k.replace(/\s+/g, '-')}`,
-      source: lineUrl(t.path, t.line), title: TITLES[t.kind][t.verdict], state: st, word: stateWord(st),
-      who: rosterRole(repo, t.kind === 'build' ? 'reviewer' : 'plan'), writer: w.writer, recorded_at: w.recorded_at, session: w.session, run: w.run,
-      piece: specPiece(p, t.subject) || NR, reconstructed: true, supported_by: [lineSource(t.path, t.line)],
+  door.each('f', /^decisions\/questions\/[^/]+\.md$/, ({ path, text }) => {
+    const rs = toldIn(path, text);
+    if (!rs.length || !rs.filter((r) => !keptOf(door, helpers, keyOf(r)).length).length) return;
+    const line = rs[0].line;
+    const latest = rs.reduce((a, b) => (Number(b.k) > Number(a.k) ? b : a));
+    const record = door.stepsAt(path, (e) => sourcePath(e.source) === path && ['decision', 'gate', 'stop'].includes(e.kind))[0];
+    const w = writtenBy(idx.addedBy(path));
+    const st = stateOf(latest.verdict);
+    out.push(makeEvent(door, {
+      kind: 'review', sourceId: `${path}#summary-${line}`, source: lineUrl(path, line),
+      title: 'The Critic reads a card cold', state: st, word: stateWord(st),
+      who: rosterRole(repo, 'critic'), writer: w.writer, recorded_at: w.recorded_at, session: w.session, run: w.run,
+      piece: record ? record.piece : NR, rolls_into: record ? record.id : null,
+      reconstructed: true, supported_by: [lineSource(path, line)],
     }));
-  }
+  });
+  door.each('f', /^(specs|reviews)\//, ({ path, text }) => {
+    for (const t of toldIn(path, text)) door.place(() => {
+      door.ask(`f ${path}`);
+      if (keptOf(door, helpers, keyOf(t)).length) return;
+      if (t.shape === 'S1' && !S1_UNMATCHED_EVENTS) return;
+      const w = writtenBy(idx.addedBy(path));
+      const st = stateOf(t.verdict);
+      out.push(makeEvent(door, {
+        kind: 'review', sourceId: `${path}#summary-${t.line}-${t.subject}-${t.kind}-${t.k.replace(/\s+/g, '-')}`,
+        source: lineUrl(path, t.line), title: TITLES[t.kind][t.verdict], state: st, word: stateWord(st),
+        who: rosterRole(repo, t.kind === 'build' ? 'reviewer' : 'plan'), writer: w.writer, recorded_at: w.recorded_at, session: w.session, run: w.run,
+        piece: specPiece(door, t.subject) || NR, reconstructed: true, supported_by: [lineSource(path, t.line)],
+      }));
+    });
+  });
   return out;
 }

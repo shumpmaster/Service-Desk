@@ -13,7 +13,7 @@ const P = 'acme/Desk';
 const sha = (c) => c.repeat(40);
 const s12 = (c) => c.repeat(12);
 // a step in the reader's own form, so none carries a field the real ones lack
-const ev = (kind, id, over = {}) => makeEvent(P, { kind, sourceId: id, source: `made/${id}`, state: 'done', word: 'Done', links: [], occurred_at: '2026-12-10T10:00:00Z', ...over });
+const ev = (kind, id, over = {}) => makeEvent({ project: P, step: (e) => e }, { kind, sourceId: id, source: `made/${id}`, state: 'done', word: 'Done', links: [], occurred_at: '2026-12-10T10:00:00Z', ...over });
 const at = Date.parse('2026-12-10T11:00:00Z') / 1000;
 const file = (over = {}) => ({ project: P, run: '9', made_at: '2026-12-10T12:00:00Z', pulls: [], main: [], deploys: [], left: 0, ...over });
 const fail = (run, c, word = 'failed') => ({ run, commit: s12(c), flow: 'governance', word, ended: at });

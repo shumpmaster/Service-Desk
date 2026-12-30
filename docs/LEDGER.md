@@ -4189,3 +4189,19 @@ options_considered: B, the line only at the gap
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Yes I M")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0295 — S-038 loads the background-checking file later, and the log notes steps not yet settled
+date: 2026-12-30
+type: ruling
+supersedes: [L-0290]
+spec: S-038
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-029/s029-join.test.mjs, tests/acceptance/S-027/s027-set.test.mjs, tests/acceptance/S-027/s027-standin.mjs, tests/acceptance/S-027/s027-standin-page.mjs, tests/acceptance/S-036/s036-desk.mjs, tests/acceptance/S-018/d3-j9-device-log.test.mjs
+asked: "Do you approve both: loading the background-checking file later, with those older rules and tests changed to match, and noting unsettled steps in the log and the weekly report?" As told: (1) when a ready-made list is on its way, the phone fetches that file only once the page is running; the first rows come 0.4 s sooner on Service-Desk (7.10 to 6.70, limit 7), no cost seen; two older approved rules, their two tests and two helper files change. (2) If the page is closed before the phone has settled whether a step was wrongly marked as checked, the log says so and the weekly report counts those apart; the approved list of what the log holds and one line of an older test change.
+decision: "Yes I approve". Both. S-029 AC5, S-027 AC4 and AC9 and S-038's table change in those words only. The final timing is made with the later loading in it. The owner was told two helper files; it is three (S-027's stand-in is two files, and S-036's desk), none of which asks less of the desk, and they were told so at once. L-0290 is done: its two lines landed with #643.
+licenses_next: the changed words, e8569a16's test changes, the log field `put_right_open`; S-038's merge still comes to the owner
+options_considered: loading it early as today, which misses the first limit; a log that looks clean when a step is unsettled
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Yes I approve")
+proposed_by: chief-of-staff
+reversibility: reversible

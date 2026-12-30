@@ -1,7 +1,7 @@
 Verdict: PASS
 Outcome: The plan puts a line where earlier steps are missing, and looks for the cause of the lost steps before it mends them. It can be tested as written.
 
-File: specs/S-052.md, draft 2 at b6983800. Draft 3 at 92fbb9bd puts in the two additions below, word for word, and the lesser points.
+File: specs/S-052.md, draft 5 at e2e1ff75. Draft 3 put in the two additions of round 2; draft 4 (a8858041) changed AC2 and passed round 3; draft 5 puts in round 3's three additions.
 
 **Round 1, draft 1 at 24b9bf1e: FAIL,** six points of wording. **Round 2: PASS,** as handed over:
 
@@ -123,6 +123,51 @@ A check written to the letter would be red on right code.
 I read only and ran nothing. I read parts of the page's code, not S-038's unfinished work, which will move these lines. I searched the locked tests by the button's names and for tests that go through the list's buttons. A test that finds it some other way could still turn red.
 
 **D-050 flag:** I passed S-049's plan, whose folds this line must fit, and S-039's, whose check can't tell stuck from slow. I raised neither the far-off button nor that limit then.
+
+No fact here came from memory.
+
+
+---
+
+# Round 3, draft 4 at a8858041, only what changed in AC2: PASS, as handed over
+
+**Verdict PASS** on what changed in AC2, with three small additions, worded below, to go in before the freeze.
+
+File: /tmp/claude-0/s/833008158648/scratchpad/o52/specs/S-052.md, draft 4. I judged AC2, the S-049 row in the table, J1's new case and the two new facts. I also saw that both of my additions from round 2 are in.
+
+Outcome: the change is right and closes a real gap. Reading the code, I find the likely cause convincing. The desk puts the focus back without scrolling, and then S-049's rule (timeline.js:2032-2037) scrolls up by the whole distance to the button.
+
+## The three additions
+1. **The exception must cover the row being read too (:26, :51).** S-049's rule moves the page for **any** control or row in the list that gets a visible focus and starts above the bar's foot. A tall step at the pointer often starts there. Focusing it after a key press would then move the page, against the 2 px. The table names only putting the focus "back".
+   - **In AC2, add:** "The page doesn't move for either focus, even where the row being read starts under the bar."
+   - **In the table's S-049 row, put:** "the page doesn't move when the desk itself sets the focus after an 'Earlier' press, on the row being read or on the list's button. For every focus the owner moves, its words stand." Then drop "Its words stand", which isn't quite so with an exception.
+2. **What gets the focus where the row being read is a heading.** Today's code would make the whole milestone focusable (timeline.js:1177-1179), and a screen reader might then read out all that is in it. **Add:** "On a heading, the focus goes to its one control (S-049 AC9); on a step, to the step itself."
+3. **Where no row is being read.** This happens when none is near the pointer (timeline.js:1421). **Add:** "With no row being read, it goes to the step that stood right under the line."
+
+With these in as written, I don't need to see it again.
+
+## Your questions
+- **S-049 AC9:** no clash once addition 1 is in. Its locked check goes up the list with Shift+Tab (s049-fold-voice.test.mjs:24-26), which is the owner's own move, so it stays green. **The exception must hang on the desk's own press,** not on "a key was used", or that check goes red.
+- **S-020's older test** (tests/desk/s020-page-2.test.mjs:134): no clash. It wants the focus back on the list's button after that button, and AC2 keeps that. s049-earlier.test.mjs:81 wants only that the focus isn't lost.
+- **AC3:** no clash. Which row is being read doesn't depend on whose part it stands in.
+- **Can its check fail?**
+  - *By script:* yes. The list's button threw the page to its top 4 times of 4.
+  - *By key, on the gap line:* yes, for a build that sends the focus back to the list's button. A tall step at the pointer, starting under the bar, catches addition 1. Make it a case.
+  - *By key, on the list's button:* hardly. To press it by key you must first be on it, so it is on the screen. Keep it, but it proves little.
+  - *VoiceOver itself:* no. A script's press stands in for it. Say so in the plan, and try it once on a real iPhone after the deploy.
+  - Prove the script and key cases red on code without the mend before locking.
+- **Is the focus on the row being read right?** Yes, for one press: that is where the person is, and the page stays still. The cost is for someone who wants several pages by keyboard. After each press they must go back up through the new steps to reach the line again. The list's button keeps its focus and does that better, which is one more reason for choice A. If they choose B, this point has to be thought through again.
+
+## What to tell the owner
+No new question; it doesn't change A or B. One sentence is owed when you report their answer or the freeze, because it changes how an approved plan (S-049) works: "We also mend this: loading earlier steps by keyboard or VoiceOver could throw the page to its top. Now it stays where you were reading." Say "could", as it was seen only by a script so far.
+
+## Lesser
+- If leaving the rule out for one press shows another cause (:96), AC2 still stands. Say that the mend then follows that cause, as part 2 does.
+
+## Not checked
+I read only and ran nothing. The cause is by reading, mine as well as the plan's. How VoiceOver treats a focus set by the page on an iPhone is untested. I didn't open the pictures.
+
+**D-050 flag:** I passed S-049's plan with "a focused row is never left under the bar", and didn't see that it could move the page when the desk sets the focus itself. I passed this plan's draft 2 without asking about a press that isn't a touch.
 
 No fact here came from memory.
 

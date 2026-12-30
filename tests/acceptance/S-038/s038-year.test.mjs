@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { browser, closeBrowser } from '../S-027/s027-phone.mjs';
 import { greys, ending } from './s038-grey.mjs';
 import { watch } from './s038-measured.mjs';
-import { headed, newestOfHead, yearOf } from './s038-year.mjs';
+import { headed, newestOfHead, olderOfHead, yearOf, yearSays } from './s038-year.mjs';
 
 after(closeBrowser); const T = { timeout: 60000 }; const ids = (a, n) => Array.from({ length: n }, (_, i) => `${a}${i}`);
 const row = (id) => `<div data-event="${id}"><b>${id}</b></div>`; const PAGE = `<!doctype html><div data-k="tl-page" data-head class="reading"><p id="says">Older steps are still being checked</p><div data-k="tl-list">${ids('h', 20).map(row).join('')}</div></div>`;
@@ -23,5 +23,10 @@ test('S-037 AC2: the fault: other steps of the two weeks are confirmed first; th
 test('S-037 AC2: the other way round: the head\'s stand confirmed before the whole list lands, whatever comes late', T, async () => { const r = await run("mark('h', 0, 20)", 'whole()', "mark('o', 0, 200)"); near(r.y.at, r.at[0]); assert.equal(r.y.before, 20); });
 test('S-037 AC2: 17 of 20 aren\'t 9 in 10, 18 are; one that shows no row doesn\'t count', T, async () => { const r = await run("mark('h', 0, 17)", 'whole()', "mark('h', 17, 18)"); near(r.y.at, r.at[2]); assert.equal(r.y.before, 17); near(r.y.first, r.at[0]); assert.equal((await run("mark('h', 0, 17)", 'whole()')).y.at, null); });
 test('S-037 AC2: a step that is greyed again isn\'t confirmed, and the marks that go with the last grey stay counted', T, async () => { const un = "for (const e of document.querySelectorAll('[data-checked]')) e.removeAttribute('data-checked')"; const r = await run("mark('h', 0, 20)", un, 'whole()', "mark('h', 0, 20)", 'last()'); near(r.y.at, r.at[3]); assert.equal(r.y.early, 20); assert.equal((await run("mark('h', 0, 20)", un)).y.at, null); });
-test('S-037 AC2: the older steps a head carries round what waits aren\'t its newest', () => { const e = (id, occurred_at) => ({ id, number: '1', title: 'x', state: 'x', occurred_at }); assert.deepEqual(newestOfHead({ built: { value: { events: [e('new', '2026-12-25T00:00:00Z'), e('old', '2026-03-01T00:00:00Z'), e('edge', '2026-12-12T15:30:00Z')] } } }, '2026-12-26T15:30:00Z'), ['new', 'edge']); });
+test('S-037 AC2: 18 of the 20 drawn in time say nothing of the other 285: not proven, and red', T, async () => {
+  const r = await run("mark('h', 0, 18)", 'whole()'); const y = yearOf(r.t, 305); near(y.at, r.at[0]); assert.equal(y.sure, null); const g = (sure) => Array.from({ length: 5 }, () => ({ signal: 'weak', repo: 'Service-Desk', rows: 7, whole: 28, newest: 20, early: y.early, all: 60, short: {}, untrue: null, year: { held: 305, older: 860, drawn: y.drawn, sure } }));
+  const v = yearSays(g(y.sure), 'weak'); assert.equal(v.bad, 1); assert.equal(v.is, 'NOT PROVEN'); assert.match(v.share, /not proven: 20 of 305 drawn/); assert.equal(yearSays(g(29), 'weak').bad, 0); assert.equal(yearSays(g(31), 'weak').is, 'NOT PROVEN'); assert.equal(yearSays(g(29), 'normal').bad, 1); assert.equal(yearSays([], 'weak').bad, 1);
+  assert.ok(yearOf(r.t, 20).sure, 'where the head holds no more than is drawn, 18 of 20 are the proof');
+});
+test('S-037 AC2: the older steps a head carries round what waits aren\'t its newest', () => { const e = (id, occurred_at) => ({ id, number: '1', title: 'x', state: 'x', occurred_at }); const h = { built: { value: { events: [e('new', '2026-12-25T00:00:00Z'), e('old', '2026-03-01T00:00:00Z'), e('edge', '2026-12-12T15:30:00Z')] } } }; assert.deepEqual(newestOfHead(h, '2026-12-26T15:30:00Z'), ['new', 'edge']); assert.equal(olderOfHead(h, '2026-12-26T15:30:00Z'), 1); });
 test('S-037 AC2: a page that draws none of them has no time', () => { const y = yearOf({ whole: 5 }); assert.equal(y.at, null); assert.equal(y.drawn, 0); });

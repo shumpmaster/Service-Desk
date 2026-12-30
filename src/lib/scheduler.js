@@ -1290,6 +1290,7 @@ export function createDesk(opts) {
       Object.assign(st, { page: reader, pageAsOf: null, pageAsOfVersion: reader.version, firstBuilt: null });
       st.ask.end();
       st.setAt = clock.now();
+      st.setPulls = reader.pulls ? reader.pulls.list : null; // as the set has them, to tell what has moved since
       seedPulls(st);
       if (st.head && st.treeGot) reader.head(st.head);
       takeOpening(st);
@@ -1314,6 +1315,7 @@ export function createDesk(opts) {
   /** After a call that carried reads of the page's: a set found wrong is refused; today's reading done, no set is asked for. */
   function afterPage(st, reader) {
     if (st.page !== reader) return;
+    greyEarly(st);
     if (reader.refused) askOf(st).refuse(reader.refused, idOf(reader.set));
     else if (!reader.set && st.ask && !setAsk(st).first && reader.done() && reader.checked) {
       if (st.headBuilt) Object.assign(st, { headBuilt: null, gen: (st.gen || 0) + 1 });
@@ -1559,6 +1561,9 @@ export function createDesk(opts) {
     e.at = o.all.length;
     const { head } = st;
     const pairs = [...st.tree].map(([p, x]) => [p, x.sha]);
+    // what this turn was told of main, the branches and the pull requests: once any of it has moved, its steps are grey again (earlyUnread)
+    const p_ = st.pullsNew && st.pullsNew.head === head ? st.pullsNew.v.pulls.map(timelinePull) : [];
+    const knew = { head, all: o.all.slice(), pulls: p_, pages: st.pullRaws || [] };
     e.busy = e.box.turn({ head, tree: e.tree === st.tree ? null : pairs, whole: pairs, answers, pulls: changedPulls(st, e.made), sessions, now: clock.now(), pages: st.pullRaws || [] });
     e.tree = st.tree;
     let r;
@@ -1567,7 +1572,7 @@ export function createDesk(opts) {
     // main moved on while it was at work: it speaks of the head before, and one more turn is taken for the new one
     if (st.head !== head) { Object.assign(e, { of: null, want: [] }); return !e.over; }
     e.want = r.want || [];
-    if (r.ok || r.all) { e.said = { ...r, ...(r.ok ? { ok: new Set(r.ok), head, commit: e.commit, files: earlyFiles(st, e, o) } : {}) }; desk.redraw(); }
+    if (r.ok || r.all) { e.said = { ...r, ...(r.ok ? { ok: new Set(r.ok), knew, head, commit: e.commit, files: earlyFiles(st, e, o) } : {}) }; desk.redraw(); }
     return e.want.length > 0;
   }
   /** The records' texts its steps' cards open: the set's new ones, and those read since, by path. */
@@ -1579,6 +1584,41 @@ export function createDesk(opts) {
       if (typeof t === 'string') files[p] = t;
     }
     return files;
+  }
+  /** GitHub's open pull requests as told by a poll's pages, in one word. */
+  const openWord = (raws) => JSON.stringify(openList(raws).map((x) => [x.number, Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))]).sort(([a], [b]) => a - b));
+  /**
+   * Whether the page knows of something newer than the turn that confirmed those steps was told: main, a branch or a pull request has moved
+   * (a session file alone counts for nothing, S-039 AC1). Nobody can say yet which steps it touches, so all of them are grey till a turn
+   * that has read it confirms them, or the full check. The turn is taken as ever: no call is made for this.
+   */
+  function earlyUnread(st) {
+    const e = st.early; const k = e && e.said && e.said.knew;
+    if (!k) return false;
+    if (k.head !== st.head) return true;
+    const raws = st.pullRaws || [];
+    if (raws !== k.pages) { if (raws.join('\n') !== k.pages.join('\n') && openWord(raws) !== openWord(k.pages)) return true; k.pages = raws; }
+    // the page's own reader, once the set's records are here: its first round of branches is the comparison's own
+    const s = st.page && st.page.set && st.page.set.commit === e.commit ? st.page.state : null;
+    if (!s) return false;
+    const heads = (l) => JSON.stringify(l.map((b) => [b.name, b.commit && b.commit.sha]).sort(([a], [b]) => (a < b ? -1 : 1)));
+    if (st.page.branchesChecked && s.branches.list && s.branches.list !== k.branches) {
+      if (heads(s.branches.list) !== heads(k.all.filter(([it, a]) => it.k === 'branches' && a.ok).flatMap(([, a]) => a.list || []))) return true;
+      k.branches = s.branches.list;
+    }
+    if (s.pulls && st.setPulls && s.pulls.list !== k.list) {
+      const then = new Map([...st.setPulls, ...k.pulls].map((x) => [x.number, x]));
+      if (s.pulls.list.some((x) => JSON.stringify(x) !== JSON.stringify(then.get(x.number)))) return true;
+      k.list = s.pulls.list;
+    }
+    return false;
+  }
+  /** Something came in: where it makes the checked steps grey, that is drawn now and not at the check's end. */
+  function greyEarly(st) {
+    const said = st.early && st.early.said;
+    if (!said || said.greyed || !earlyUnread(st)) return;
+    said.greyed = true;
+    desk.redraw();
   }
   /** What of it may be drawn now: only once the stop record is read and allows the set. */
   const earlySaid = (st) => { const e = st.early; const id = anySet(st); return e && e.said && e.said.ok && id && id.commit === e.commit && stop.state === 'read' && stop.record && !stop.record.stopped.includes(st.project.repo) && !withdrawn(st, id) ? e.said : null; };
@@ -1941,7 +1981,7 @@ export function createDesk(opts) {
       gen: st.gen || 0, asOf: (first || (reader.set && !sure)) && drawable ? { at: reader.set && reader.set.sure ? reader.keptAt : Date.parse((first || reader.set).at), cant: stopState() === 'cant' } : null, sure,
       readsAll: (setAsk(st).fallback === true && !head) || (st.project.model === 'none' && !holdsList(st)), net: netState(), drew: (sure, right) => drew(st, sure, right),
       // S-038: the newest steps of a cut set that are checked while the rest is not: { ok, newer, from }
-      early: sure ? null : earlySaid(st), halves: Boolean(st.early),
+      early: sure ? null : earlySaid(st), earlyUnread: !sure && earlyUnread(st), halves: Boolean(st.early),
       more: false };
   };
   /**
@@ -3317,6 +3357,7 @@ export function createDesk(opts) {
         // S-025 AC4: the page's read is pinned to the head when the page is first shown (or a card needs the commit
         // list); a head move after is a compare the page's reads make first
         if (st.head && st.treeGot && (st.page.pinned || st.pageWanted || cardsNeedMain(st))) st.page.head(st.head);
+        greyEarly(st);
         if (st.tree) {
           st.j22.lastSolo = 0;
           forgetDeploys(st);

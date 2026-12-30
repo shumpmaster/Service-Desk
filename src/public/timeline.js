@@ -704,7 +704,8 @@ export function deskWorld(built, desk, nowMs) {
       if (early) {
         if (!e0 || e0.early !== early || e0.from !== v) drawnEarly.set(repo, { gen: pr.gen || 0, early, from: v, value: v.facts ? v : withNewer(v, early.newer) });
         v = drawnEarly.get(repo).value;
-        pages[repo].early = { ok: early.ok, from: early.from };
+        // something newer is known and not read: its rows stay where they are, all of them grey
+        if (!pr.earlyUnread) pages[repo].early = { ok: early.ok, from: early.from };
       }
       if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, offMain: v.offMain, sessions: v.sessions || v.sessionsSoFar || null,
         // S-032: only the head of a ready-made list is here, with what it says of the whole
@@ -748,7 +749,7 @@ export function deskWorld(built, desk, nowMs) {
       if (v && typeof pr.drew === 'function') pr.drew(whole, right);
       // S-036 AC5: the checks and deploys, once the grey has gone here, and on through each later read; never on a grey list
       const small = pages[repo].small = smallOf(desk, name, pages[repo].openHeads);
-      if (v && !v.facts && (!pages[repo].asOf || early) && (early || sure || pages[repo].lastWhole || failing)) pages[repo].checks = small;
+      if (v && !v.facts && (!pages[repo].asOf || pages[repo].early) && (pages[repo].early || sure || pages[repo].lastWhole || failing)) pages[repo].checks = small;
       // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
       // two never disagree; until then home keeps its reading of the project's status file
       const label = whole ? pageLabelPhase({ project: repo, events: v.events, levels: v.levels, files: pages[repo].files, sessions: pages[repo].sessions }) : null;

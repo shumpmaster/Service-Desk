@@ -1,7 +1,7 @@
 // join-test: S-038/J2
 // S-038 AC3 and J2: something newer than the list, the keys it is filed under, and the steps that stay grey. Each case is a
-// project of its own, opened twice: once with the old records held back, to see which steps have lost their grey, and once
-// with no new records at all, to see what the full reading gives. A confirmed step the full reading lacks or has otherwise
+// project of its own, opened twice: once with a list made of all its records at that moment, to see what the full reading
+// gives, and once with the older list and the old records held back, to see which steps have lost their grey. A confirmed step the full reading lacks or has otherwise
 // is wrong, and none may be. Check author, from specs/S-038.md (frozen 2026-12-27), before any work exists. Red today
 // because the maker cuts nothing and the page has no early end of the grey.
 import { test, describe, after } from 'node:test';
@@ -26,7 +26,7 @@ export async function run(c) {
 describe('S-038 J2, something newer', { concurrency: 1 }, () => {
   for (const c of CASES.filter((y) => y.name.includes(only))) test(`J2: ${c.name}`, { timeout: 300000 }, async (t) => {
     const r = await run(c); const ok = checkedOf(r.mid); const near = [...r.mid.values()].filter(r.recent); t.diagnostic(`${ok.length} confirmed, ${ok.filter(r.recent).length} of ${near.length} of the newest two weeks`);
-    assert.deepEqual(judge(r.mid, r.end), [], 'confirmed, and otherwise in the full reading'); assert.deepEqual(strays(r.last, r.end, c.gone), [], 'the steps once all is in');
+    assert.deepEqual(judge(r.mid, r.end), [], 'confirmed, and otherwise in the full reading'); assert.deepEqual(strays(r.last, r.end, c.frozen), [], 'the steps once all is in');
     assert.deepEqual(ok.filter((x) => !r.recent(x)).map((x) => x.id), [], 'steps from before the newest two weeks');
     if (c.gone) { assert.ok(r.gone.length > 1 && r.gone.every((id) => !r.end.has(id)), 'the setting: the list has both of the spec\'s steps, and the full reading neither'); assert.deepEqual(r.gone.filter((id) => !r.mid.has(id)), [], 'must stay, in grey, while the rest is checked'); assert.deepEqual(ok.filter((x) => r.gone.includes(x.id)).map((x) => x.id), [], 'gone from the full reading, and confirmed'); }
     if (c.all) { assert.equal(ok.length, 0, `every step should stay grey: ${ok.length} have lost it, ${ok[0] && ok[0].id} first`); assert.doesNotMatch(r.said, FIRST, 'it says the newest steps are checked'); return; }

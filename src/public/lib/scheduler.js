@@ -1386,7 +1386,8 @@ export function createDesk(opts) {
     const { commit } = nearOf(st);
     const o = opening(st, commit);
     const out = [];
-    const want = (it) => { if (!o.got.has(itemKey(it)) && !out.some((x) => itemKey(x) === itemKey(it))) out.push(it); };
+    // one that failed is asked for again at the next check, not before
+    const want = (it) => { if (!o.got.has(itemKey(it)) && (o.failed.get(itemKey(it)) || {}).polls !== st.polls && !out.some((x) => itemKey(x) === itemKey(it))) out.push(it); };
     want({ k: 'tree', sha: commit });
     if (commit !== st.head) {
       const one = o.got.get(itemKey({ k: 'compare', base: commit, head: st.head, page: 1 }));
@@ -1427,7 +1428,7 @@ export function createDesk(opts) {
    * moved on, the branches as they were read before: they are read again (the rest is asked for by its commits, and stays true).
    */
   function opening(st, commit) {
-    if (!st.opening || st.opening.commit !== commit) st.opening = { commit, head: st.head, got: new Map(), all: [] };
+    if (!st.opening || st.opening.commit !== commit) st.opening = { commit, head: st.head, got: new Map(), all: [], failed: new Map() };
     const o = st.opening;
     if (o.head !== st.head) {
       o.head = st.head;
@@ -1442,16 +1443,24 @@ export function createDesk(opts) {
     const o = opening(st, nearOf(st).commit);
     const { head } = st;
     // branches read while main moved on are asked for again: they count for no answer
-    const into = { apply(own, answers) { let any = false; own.forEach((it, i) => { const a = answers && answers[i]; if (a && it.k === 'branches' && st.head !== head) { any = true; return; } if (a) o.all.push([it, a]); if (a && a.ok) { o.got.set(itemKey(it), a); any = true; } }); into.any = any; return any; } };
+    const into = { apply(own, answers) { let any = false; own.forEach((it, i) => { const a = answers && answers[i]; if (a && it.k === 'branches' && st.head !== head) { any = true; return; } if (a) o.all.push([it, a]); if (a && a.ok) { o.got.set(itemKey(it), a); o.failed.delete(itemKey(it)); any = true; } else if (a) o.failed.set(itemKey(it), { polls: st.polls, a }); }); into.any = any; return any; } };
     const pl = pullsRide(st);
     const own = items.slice(0, BLOB_BATCH - (pl ? PULLS_COST : 0));
     const { res } = await blobCall(st, missing(st), { blobs: [], history: [], compare: [], page: own, into, ...(pl ? { pulls: pl } : {}) });
     // the set's records came meanwhile: these answers join its comparison
     if (st.page.set) takeOpening(st);
     if (st.ask) st.ask.turn(); // the older records wait for this answer no longer
-    if (!res.ok) return res;
-    if (res.json.state !== 'ok') return { ok: false, reason: res.json.reason || 'github', retryAfter: res.json.retryAfter };
-    return { ok: into.any };
+    // one item that failed beside others that came stops nothing: it is handed in as it is (newest.js `take`). A call that brought nothing
+    // at all, as with the connection lost, is made once more in the same check; what it asked for then waits for the next one too
+    const said = !res.ok ? res : res.json.state !== 'ok' ? { ok: false, reason: res.json.reason || 'github', retryAfter: res.json.retryAfter } : null;
+    const answered = (it) => o.got.has(itemKey(it)) || (o.failed.get(itemKey(it)) || {}).polls === st.polls;
+    const some = into.any || own.some(answered);
+    if (said || !some) {
+      o.lost = { polls: st.polls, n: o.lost && o.lost.polls === st.polls ? o.lost.n + 1 : 1 };
+      if (o.lost.n > 1) own.filter((it) => !answered(it)).forEach((it) => o.failed.set(itemKey(it), { polls: st.polls, a: null }));
+      else if (pl && !st.j12.rate) st.j12.wait = null; // the pull requests' page it carried goes with it once more
+    }
+    return said || { ok: some };
   }
   /** The session files main held at the set's commit, by their fingerprints: from its tree as soon as that is read, before the set's records are here too; null while it is not. */
   function setSessions(st) {
@@ -1462,16 +1471,17 @@ export function createDesk(opts) {
     if (!a) return null;
     return (a.sessions = a.sessions || sessionShas(a));
   }
-  /** The comparison's answers held, given to the set's own reader as it asks for them. */
+  /** The comparison's answers held, those that failed at this check too (it asks for them again no sooner), given to the set's own reader as it asks for them. */
   function takeOpening(st) {
     const reader = st.page;
     if (!st.opening || !reader.set || st.opening.commit !== reader.set.commit) return;
     const o = opening(st, reader.set.commit);
+    const failedNow = (o_, it) => { const x = o_.failed.get(itemKey(it)); return Boolean(x && x.a && x.polls === st.polls); };
     while (!reader.refused) {
-      const items = reader.plan(Infinity, { cycle: st.polls, head: st.head, tree: st.tree }).filter((it) => o.got.has(itemKey(it)));
+      const items = reader.plan(Infinity, { cycle: st.polls, head: st.head, tree: st.tree }).filter((it) => o.got.has(itemKey(it)) || failedNow(o, it));
       if (!items.length) break;
-      reader.apply(items, items.map((it) => o.got.get(itemKey(it))), st.polls);
-      for (const it of items) o.got.delete(itemKey(it));
+      reader.apply(items, items.map((it) => o.got.get(itemKey(it)) || o.failed.get(itemKey(it)).a), st.polls);
+      for (const it of items) { o.got.delete(itemKey(it)); o.failed.delete(itemKey(it)); }
     }
     afterPage(st, reader);
   }

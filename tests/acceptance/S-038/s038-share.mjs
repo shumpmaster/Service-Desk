@@ -10,7 +10,7 @@ import { git, scratch } from '../S-027/s027-projects.mjs';
 import { phone, closeBrowser } from '../S-027/s027-phone.mjs';
 import { startLine } from '../S-032/s032-line.mjs';
 import { make, putCut, fileOf } from './s038-set.mjs';
-import { lend } from '../S-037/s037-opener.mjs';
+import { lendPage, openerOf, servesWorkers } from './s038-worker.mjs';
 import { LIST, LIST_AT, AFTER } from './s038-points.mjs';
 import { headOf, lookAt, rows, newest, all, settle, finished, time } from './s038-world.mjs';
 
@@ -20,7 +20,7 @@ const samples = Object.fromEntries([SD, ML, PO, PF].map((n) => [n, frozen(clones
 for (const n of PUSHES) {
   const commit = LIST; for (const r of ['heads', 'remotes/origin']) git(s.dir, ['update-ref', `refs/${r}/main`, AFTER[n - 1]]); s.head = AFTER[n - 1]; const pulls = ofMain(s.dir); const opened = Math.max(Date.parse(at) + 6e5, Date.parse(git(s.dir, ['log', '-1', '--format=%cI', 'main']).trim()) + 6e5); const real0 = Date.now(); const now = () => opened + (Date.now() - real0) * speed; const gh = paged(makeGitHub(samples, { now })); put(gh, SD, pulls);
   const set = await make(s, { commit, at, pulls: forMaker(gh, SD, s.dir, commit) }); if (set.code !== 0) throw new Error(`the maker made no set: ${set.said.slice(-600)}`); if (!set.cut) throw new Error('the maker cut nothing: Service-Desk\'s records are over 1.5 MB'); putCut(gh, SD, set, { at: Date.parse(at) });
-  const desk = await startDesk({ fetch: gh.fetch, now }); const line = await startLine(desk.url, { now, speed, headEnd: headOf }); const p = await phone({ url: line.url, start: now(), speed }); await p.context.addInitScript(lookAt); await lend(p.context); const go = gh.hold(fileOf(gh, SD, commit, 'reads'));
+  const desk = servesWorkers(await startDesk({ fetch: gh.fetch, now })); desk.workers = await openerOf(); const line = await startLine(desk.url, { now, speed, headEnd: headOf }); const p = await phone({ url: line.url, start: now(), speed }); await p.context.addInitScript(lookAt); await lendPage(p.context); const go = gh.hold(fileOf(gh, SD, commit, 'reads'));
   try {
     const w = { line }; const v = await p.open(`#/t/p/${SD}`); await newest(w, v, 90000); await all(v); await settle(v); const mid = await rows(v); go(); const end = new Map((await finished(w, v, 180000)).map((x) => [x.id, x.look]));
     const when = new Map(set.open('list').built.value.events.map((e) => [e.id, time(e)])); const from = Date.parse(at) - 14 * 864e5; const l = mid.filter((x) => end.has(x.id) && !(when.get(x.id) < from)); const grey = l.filter((x) => end.get(x.id) !== x.look); const other = l.filter((x) => x.checked !== (end.get(x.id) === x.look)); if (other.length > 2) { bad = 1; console.log(`  ${other.length} rows marked otherwise than they are drawn, the first: ${other[0].text}`); } const share = 1 - grey.length / l.length; const miss = !(l.length > 100 && share >= 0.9); if (miss) bad = 1;

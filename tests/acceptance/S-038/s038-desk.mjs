@@ -46,7 +46,7 @@ export async function whole(d, most = 240000) { for (let i = 0; i * 5000 < most 
 // The full reading: the page with a list made of all the records as they now stand, nothing of it cut and nothing newer than it.
 // On the desk before this work an opening with the older list ends just so, in every case but one (`strays`); with no list at all
 // some rows come out poorer (README.md, "Four more settings").
-export async function truth(s, set, { at = NOW } = {}) { const all = await make(s.r, { pulls: pullsOf(s), at: new Date(at - 30000).toISOString() }); if (all.code !== 0) throw new Error(`the setting: the maker made no set: ${all.said.slice(-600)}`); const d = await open(s, all, { at }); try { return await whole(d); } finally { close(); } }
+export async function truth(s, set, { at = NOW } = {}) { const all = await make(s.r, { pulls: pullsOf(s), at: new Date(at - 30000).toISOString() }); if (all.code !== 0) throw new Error(`the setting: the maker made no set: ${all.said.slice(-600)}`); const d = await open(s, all, { at }); try { return Object.assign(await whole(d), { full: all.open('list').built.value.events }); } finally { close(); } } // `full`: the steps of a list made of all the records
 // How a finished page differs from the full reading. `frozen` names a spec's frozen step, for the one case where today's desk
 // differs too (README.md, "Owed"): the commit that froze it has left main's own line. Then three things may differ and no
 // other: its old frozen step lingers, its new one is missing, and so is that commit.

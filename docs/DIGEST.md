@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-30: 116 active rulings and 0 kills, from 294 ledger entries.
+As of 2026-12-30: 116 active rulings and 0 kills, from 295 ledger entries.
 
 ## Active rulings
 
@@ -85,9 +85,9 @@ As of 2026-12-30: 116 active rulings and 0 kills, from 294 ledger entries.
 | L-0272 | "Merged, and yes to all your recommendations". So A, and yes to both. #639 (S-041) is merged as 99db49d9, the owner's file "Verdict: PASS". S-041's … | 2026-12-28 | never |
 | L-0273 | "Yes and yes", then "A and a". S-047 is frozen as shown (3286967b) and built before S-038. (1) Production's stop is lifted by S-047 AC4's … | 2026-12-28 | never |
 | L-0282 | "All recommendations proceed", so A. This merge may go in with Model-Lab at about 6.1 s and the operating model at about 5.6 s. From … | 2026-12-28 | never |
-| L-0289 | "Yes I do", so A. S-051 (draft 2, 0b195579) is frozen and built right after S-049's merge, before S-038. S-029 AC1, AC3 and J1 change … | 2026-12-29 | never |
 | L-0294 | "Yes I M". The message is cut off; read as yes to the one question open, so A and both fixes, and the owner was … | 2026-12-30 | never |
 | L-0295 | "Yes I approve". Both. S-029 AC5, S-027 AC4 and AC9 and S-038's table change in those words only. The final timing is made with the … | 2026-12-30 | never |
+| L-0296 | "Approve A". Service-Desk, first rows / whole list / newest / all: normal 3.5 / 5 / 20 / 28, weak 7 / 12 / … | 2026-12-30 | never |
 
 ### project
 | ID | Decision | Since | Expires |

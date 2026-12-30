@@ -8,7 +8,7 @@ export const LEAST = 5; const SD = 'Service-Desk';
 // The other two projects' first rows on weak have no seconds: they go by turns (L-0282, L-0286; s038-slower.mjs). One code's
 // times alone can't prove them, and say so.
 export const byTurns = (signal, repo) => signal === 'weak' && ['Model-Lab', 'Personal-Org-Operating-Model'].includes(repo);
-export const LIMITS = { [SD]: { normal: { rows: 3.5, whole: 4, newest: 15, all: 20 }, weak: { rows: 7, whole: 12, newest: 30, all: 60 } }, 'Model-Lab': { normal: { rows: 3.5, all: 20 }, weak: { all: 40 } }, other: { normal: { rows: 3.5, all: 20 }, weak: { all: 40 } } };
+export const LIMITS = { [SD]: { normal: { rows: 3.5, whole: 5, newest: 20, all: 28 }, weak: { rows: 7, whole: 12, newest: 33, all: 60 } }, 'Model-Lab': { normal: { rows: 3.5, all: 20 }, weak: { all: 40 } }, other: { normal: { rows: 3.5, all: 20 }, weak: { all: 40 } } };
 export const mid = (l) => { const o = [...l].sort((x, y) => x - y); const h = o.length >> 1; return !o.length ? NaN : o.length % 2 || o[h - 1] === o[h] ? o[h] : (o[h - 1] + o[h]) / 2; };
 export const time = (g, what) => (what === 'newest' && !g.early ? Infinity : g[what] ?? Infinity);
 // { bad, what: { rows: { median, sure, most, is } … }, true: n, untrue: [why], notes }. `sure`: the median with each opening's

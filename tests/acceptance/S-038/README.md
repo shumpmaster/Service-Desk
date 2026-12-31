@@ -31,6 +31,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-again.test.mjs | AC3: a push known and not read turns every step grey again, and both lines go | the same |
 | s038-part.test.mjs, s038-lost.test.mjs | AC3: a part of what is newer isn't read, after a push; and the page's worker lost at that moment (s038-lent.mjs lends one) | the same |
 | s038-apart.test.mjs, s038-lists.test.mjs | S-037 AC4: a step confirmed wrongly gets the line, the log and the count, whatever has landed since and whatever becomes of its list; one changed since gets none | the same |
+| s038-agree.test.mjs | AC3, The bounds and `join-test: S-038/J2`: what is newer could be read two ways, by the phone and by the job, and no step is confirmed on one's word alone | red at 7c5ef213 ("Where the phone and the job could go apart") |
 | s038-meet.test.mjs | AC1, AC3, S-032 AC5: the old records, or the whole list after its first piece, end before, during and after each turn of the worker, on Service-Desk's own history | red at 4f298ce2 at 8 to 10 of 18 moments ("Two arrivals together") |
 | s038-open.test.mjs | the log's note of a step still to be told apart, `put_right_open`, and the weekly count of them (the owner's yes: L-0295) | the same |
 | s038-packing.test.mjs | S-037 AC5, S-027 AC9: all packing at the highest level, to measure or to keep, within two minutes together; the job within five | red at ab71bd78 for the set cut in two ("The maker's two minutes") |
@@ -329,6 +330,29 @@ s038-share ends at once today, as it should: "the maker cut nothing". s038-measu
 - **Main's own line can move:** a merge whose first parent is a branch takes the commit that froze a spec off it, and the spec's step goes from the full reading. One case has that. **By L-0292 every step then stays grey,** with its own cause in `all_grey` and in the device's log, and GitHub is asked for no more than after the same work merged the ordinary way, which must free its steps. So the merge case shows that guard at work and says nothing of `in`. Two more cases in s038-early keep the phone from following the line: too long for what GitHub's lists give, and one commit missing from it. There the log must name a cause; it isn't held to be L-0292's own, for a list that isn't whole may stop the phone sooner.
 - **Rulings made from the ledger stay grey till the full check,** in the third project: the phone never has the ledger. AC2's limit of 1 in 20 is met there now, by the letter; these checks don't show the rest.
 - **The four sets of 30 points and the reader's own time:** the trial's harness runs these; nothing here does. **The repeat runs with L-0292's guard in, and counts a point it keeps grey as all grey in the 3 in 30.** Such points aren't named and set apart, as those over 800 KB are. The Builder runs the repeat, and the Orchestrator confirms this before the merge.
+
+## Where the phone and the job could go apart
+
+s038-agree.test.mjs, 31 December 2026, after an audit's list, written blind to the mend. No browser, no clones, under two minutes. Nine cases on the small project, each in two ways: on the desk's own page, and through the command that only prints.
+
+- **Two full readings.** The job's is what its next list shows, before the page has read anything itself; the page's own is what stands once all grey is gone. A step confirmed early is held to both, its row and, for the branch a case is about, its sheet's addresses in their order. Grey is no fault. A handover's "Got done" comes from its record's text, which a list alone doesn't show, so it is held to the page's own reading only.
+- **They are held to each other for a branch's commits only.** In the other cases the page's own reading went otherwise than the job's before S-038 too (tried on 7ecd6fdf, all of them), and with a colon in a session file's name its check never ended. The run's output tells it; S-038 isn't held to it.
+- **GitHub's order of a comparison is Git's plain `rev-list --reverse`.** Asked on 31 December for five of Service-Desk's branches with merges in them, 64 to 136 commits, 32 to 63 of them of the same second as another: the same each time, and never `--topo-order`, `--date-order` or `--author-date-order`. S-025's stand-in, which every page check here rests on, answers in that order already, so no older check disagrees with GitHub in this. The case asserts it.
+- **Two things S-027's stand-in doesn't know** are laid over it in s038-agree.mjs: `baseRefName` is heeded, so a pull request moved to another base goes from GitHub's list; and a comparison of two ends with no commit in common is a 404. That 404 is taken from the audit, not asked of GitHub: no branch of Service-Desk in the clone of 31 December is without a commit in common with main.
+
+| Case, at 7c5ef213 | On the page | The command that only prints |
+| --- | --- | --- |
+| a session file with a colon in its name | green: all stays grey | **red** |
+| a new branch with a merge inside it | **red:** its sheet | green |
+| the same, its commits two to a second | **red:** its "who", session and sheet | green |
+| a branch in the list that gains a merge | **red:** grey early, but the two full readings go apart | green |
+| a frozen spec filed on two branches, the older second | **red:** a step the job hasn't | **red** |
+| the same, a draft second | **red:** "draft" for "frozen" | **red** |
+| an experiment, the same way | **red:** "Unknown" for "frozen" | **red** |
+| an open pull request moved to another base and merged there | **red:** "open" for "Unknown", and its link | **red** |
+| a new branch with no history in common with main | **red:** one commit for three | green |
+
+**The four green ones of the command prove little.** It does compare a branch's commits, but against a GitHub made up from the clone, which by the audit gives a comparison in `--topo-order` and no such 404. For those four only the page's case bites.
 
 ## Clones for three older checks, 31 December 2026
 

@@ -298,6 +298,7 @@ Only those the plan names ("Locked tests that must change"):
 | S-033/s033d-size.test.mjs | Service-Desk's records are two files, counted together; the new ones under 1.5 MB |
 | S-033/s033d-steady.test.mjs | ends at the last grey, not the first; one request for the new records |
 | S-027/s027-set.mjs, s027-github.mjs | the sample sets carry the new records where there are any |
+| S-037/s037-maker.test.mjs | J1: version 3 for 2, and a second set, its records cut in two, of six files; the four files of a set not cut stay asked for |
 | S-018/d3-j9-device-log.test.mjs:40 | the log's "list" line may hold `none_early` and `put_right` |
 
 tests/desk's check that the version rises is the Builder's.

@@ -56,12 +56,14 @@ describe('S-038, two arrivals that fall together', { concurrency: 1 }, () => {
     for (let i = 1; i <= TIMES; i += 1) { const o = await run(many.list, {}); t.diagnostic(`opening ${i}: ${went(o)}`); const e = judge(o, end); if (e.length) red.push(`opening ${i}: ${e.slice(0, 3).join('; ')}`); }
     assert.deepEqual(red, []);
   });
-  // The page confirms no step whose own building differs from the list's, so the wrong words stand in the new records too.
+  // The page confirms no step whose own building differs from the list's, so the wrong words stand in the new records too. The page
+  // draws its newest twenty rows until someone asks for more, so "Earlier" is tapped twice while the old records are still out; at the
+  // end all sixty rows must be those of the full reading.
   test('the check itself: a wrong step among rows 21 to 60, confirmed on the way, is found by its words, its state and its source', { timeout: 300000 }, async (t) => {
-    const id = [...end.all.keys()].find((x) => x.includes('/merge/d591543d')); const at_ = [...end.all.keys()].indexOf(id); assert.ok(id && !end.drawn.has(id), 'the setting: the step among rows 21 to 60'); const mine = (o) => judge(o, end).filter((x) => x.includes(short(id)));
-    const go = (wrong) => run(dirs.list, { end: { part: 'reads', on: 'told', n: 2, ms: 8000 }, drawn: [...end.drawn.keys()], wrong }); const o = await go(['The plan the owner approved as option A is frozen.', 'The plan the owner approved as option B is frozen.']); const good = await go(null);
-    for (const x of [o, good]) assert.ok(x.opened.includes(id) && x.looks.some((l) => l.grey && l.sure.some((r) => r.id === id)), 'the setting: the step was not confirmed on the way');
-    const e = mine(o); t.diagnostic(`row ${at_ + 1} of the full reading: ${e.map((x) => x.slice(0, 330)).join(' | ')}`); assert.ok(e.some((x) => /option B.*in full.*option A/.test(x)), 'its row\'s wrong words are not found'); assert.ok(e.some((x) => /record's words differ/.test(x)), 'its record\'s wrong words are not found'); assert.deepEqual(judge(good, end), [], 'the same opening with the right list');
+    const id = [...end.all.keys()].find((x) => x.includes('/merge/d591543d')); const at_ = [...end.all.keys()].indexOf(id); assert.ok(id && !end.drawn.has(id), 'the setting: the step among rows 21 to 60'); const sixty = { ...end, drawn: end.all }; const mine = (o) => judge(o, sixty).filter((x) => x.includes(short(id)));
+    const go = (wrong) => run(dirs.list, { end: { part: 'reads', on: 'told', n: 2, ms: 8000 }, drawn: [...end.drawn.keys()], reach: 2, wrong }); const o = await go(['The plan the owner approved as option A is frozen.', 'The plan the owner approved as option B is frozen.']); const good = await go(null);
+    for (const x of [o, good]) assert.ok(x.taps === 2 && x.opened.includes(id) && x.looks.some((l) => l.grey && l.t < x.file && l.sure.some((r) => r.id === id)), 'the setting: the step was not confirmed on the way');
+    const e = mine(o); t.diagnostic(`row ${at_ + 1} of the full reading: ${e.map((x) => x.slice(0, 330)).join(' | ')}`); assert.ok(e.some((x) => /option B.*in full.*option A/.test(x)), 'its row\'s wrong words are not found'); assert.ok(e.some((x) => /record's words differ/.test(x)), 'its record\'s wrong words are not found'); assert.deepEqual(judge(good, sixty), [], 'the same opening with the right list');
     for (const [what, re, f] of [['another state', /its state isn't/, (c) => { c.says = c.says.replace('Merged', 'Closed'); }], ['another source', /a source is missing/, (c) => { c.links = c.links.map((l) => l.replace(/commit\/[0-9a-f]{40}/, `commit/${'a'.repeat(40)}`)); }]]) { const x = structuredClone(good); f(x.cards[id]); assert.ok(mine(x).some((y) => re.test(y)), `the check itself: "${what}" isn't found`); }
   });
 });

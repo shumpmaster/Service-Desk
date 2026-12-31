@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-31: 116 active rulings and 0 kills, from 308 ledger entries.
+As of 2026-12-31: 116 active rulings and 0 kills, from 309 ledger entries.
 
 ## Active rulings
 
@@ -87,7 +87,7 @@ As of 2026-12-31: 116 active rulings and 0 kills, from 308 ledger entries.
 | L-0300 | "Yes". Only those 202, only in Service-Desk, only after S-038's merge. On the day each is looked at again: one that has moved, isn't whole … | 2026-12-31 | never |
 | L-0301 | "Agreed, hand over right after S-038's merge". The handoff (part 52) and the start prompt are written then. S-052's build belongs to the next session. … | 2026-12-31 | never |
 | L-0306 | "Yes". Both parts: the numbers and headings, and what an opened step shows from other steps. S-056 is frozen with it and lands with S-038; … | 2026-12-31 | never |
-| L-0308 | "A". Both parts: s038-meet's one check taps "Earlier" twice (547fd025); and until S-038 is merged, a locked test that still demands at least as much … | 2026-12-31 | never |
+| L-0310 | "Approve". A, as d6cd07dd has it; it runs whole once before the merge. This entry also takes over L-0308, which stands until S-038 is merged: … | 2026-12-31 | never |
 
 ### project
 | ID | Decision | Since | Expires |

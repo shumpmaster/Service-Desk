@@ -4417,3 +4417,18 @@ options_considered: another label on the commit, which only the owner may allow
 decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0310 — Each line of the 147 changes' list must catch a fault at half or more of today's places
+date: 2026-12-31
+type: ruling
+supersedes: [L-0308]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve A: each line on the 147-change list has to catch a fault at half or more of today's places, and 13 protections each get a test of their own?" Told with it: all 147 changes ran at 20 real moments with no wrong step, and that stays required; the list fails at 32 places, as it was copied from an early trial and partly recorded wrongly; every one of its 89 lines still catches a fault, at 1,163 of 1,216 places. Less strict: a line may lose up to half its places, each printed. Stricter: 13 protections each prove they are needed, and a change skipped at any moment fails the test. Weak spot: five lines and one protection hang on one place.
+decision: "Approve". A, as d6cd07dd has it; it runs whole once before the merge. This entry also takes over L-0308, which stands until S-038 is merged: a locked test of S-038 that still demands at least as much may change without asking, each time told to the owner; one that would demand less needs the owner's yes. And through it: a verdict on an open pull request may be checked early, never wrongly (L-0307); Model-Lab's and the operating model's first rows on a weak signal no slower than the code before, timed in turns on the same day, until a plan names new seconds; S-049 as approved, the ring blue while the map is grey (L-0282).
+licenses_next: d6cd07dd's merge and its one whole run; then S-038's pull request
+options_considered: B, only the wrong places corrected, every other place kept; one place at least for each line, too weak
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Approve")
+proposed_by: chief-of-staff
+reversibility: reversible

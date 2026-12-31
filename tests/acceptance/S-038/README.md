@@ -165,13 +165,15 @@ s038-meet.test.mjs, without a browser, about 11 minutes, and 15 or more where it
 
 ## The maker's two minutes, 31 December 2026
 
-s038-packing.test.mjs, no browser, about a minute. Every packing is written down as the maker runs, whatever process it is in, by the maker's own clock, which runs 40 times the wall's (s038-zlib.mjs).
+s038-packing.test.mjs, no browser, about a minute and a half. Every packing is written down as the maker runs, whatever process it is in, by the maker's own clock, which runs 40 times the wall's (s038-zlib.mjs).
 
-- **Asked,** on a slow machine (200 s more for each packing at level 11) and a middling one (60 s), with the records whole and cut in two: level 11 takes two minutes in all, measuring included; none begins after that; the job ends within five minutes, with every file made and level 9 named.
+- **Asked,** on a slow machine (200 s more for each packing at level 11) and a middling one (60 s), with the records whole and cut in two: level 11 takes two minutes in all, measuring included, and none goes on after that; the job ends within five minutes, with every file made and level 9 named.
 - **At ab71bd78** the cut set is red on both. The maker packs all the records once at 11 to measure them, with nothing to stop it, and then gives the kept files two minutes of their own.
-- **A margin of 60 s** of that clock, a second and a half of ours, is left for stopping one packing and starting the next. So an overrun shorter than that goes unseen.
-- **A packing that was stopped leaves no end.** It counts as lasting until the next one at a lower level, or the end of the job.
-- **`S038_PACK_PLANT=right`** makes the maker measure at 9 at most, and the cut set is then green. `late` packs at 11 after the time is over, and is found on both machines.
+- **What counts is the sum,** not when a packing begins. A maker that stops its measuring at 110 s may use the last 10.
+- **A busy machine:** half a second lost in stopping a packing is 20 s on that clock. A right maker takes 114 to 121 s, and 20 s of room are left. The loss only ever adds, so a run that is over by less than 60 s is made again, three times in all, and one within the time is enough. A maker that is over by itself is over each time. So 20 s and more of measuring beside the two minutes are found; less goes unseen.
+- **The five minutes:** only the packing at level 11 is slowed on purpose. The maker's other work counts ten times the wall's, not 40, or a busy machine would turn a right maker red. It took 45 to 55 s of the 40-fold clock in quiet and up to 425 with six spinning programs beside it on four processors. There the maker once stopped a packing at 9 too; such a run is also made again.
+- **A packing that was stopped** can't write its end. It counts until its process or thread is over, which the maker's own process writes down.
+- **`S038_PACK_PLANT=right`** makes the maker measure at 9 at most, and the cut set is then green. `late60` packs at 11 as the job ends, after the time is over, and is found on both machines. `own25` and `own50` measure at 11 for so many seconds uncounted, and are found three times of three. All are laid beside whatever the maker does, so they still bite when it packs otherwise.
 - **S-037/s037-maker's own check** of the two minutes stays as it is. It counts every packing at 9, a measuring one too, as the end of the time.
 
 ## The job's red end, 30 December 2026

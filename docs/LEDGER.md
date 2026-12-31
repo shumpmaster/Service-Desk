@@ -4251,3 +4251,19 @@ options_considered: a pull request of its own, one merge more for the owner
 decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
 proposed_by: definer
 reversibility: reversible
+
+## L-0299 — S-053's work may touch the page's record reader
+date: 2026-12-31
+type: reading
+supersedes: []
+spec: S-053
+scope: P-005
+expires: never
+extends_scope: src/lib/pagerecords.js, src/public/lib/pagerecords.js
+asked: The scope check refuses two of S-053's commits (b9848edb and 123654b9), which change src/lib/pagerecords.js and its copy. S-053's areas don't list that file; S-038's do (src/lib/**, src/public/**), and S-053 lands inside S-038's change. Does it belong?
+decision: Yes. The file is within what the owner approved for S-038, in the same pull request, and both commits were reviewed there. Only the label names the smaller plan. No commit is relabelled.
+licenses_next: S-038's pull request
+options_considered: new labels on pushed commits, which would rewrite history
+decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
+proposed_by: chief-of-staff
+reversibility: reversible

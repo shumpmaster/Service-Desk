@@ -9,10 +9,10 @@ import { LEDGER, READER, SESSION, asksThen, closure, hasWord, heldOf, isRecord, 
 import { lineKeys, pathKeys, sidLed, sidOf, textKeys, verdictWords } from './filing.js';
 import { openList } from './pulls.js';
 import { pullOf } from './pullof.js';
-import { SESSION_ITEMS } from './sessionevents.js';
+import { SESSION_ITEMS, sessionIdOf as sessionOf } from './sessionevents.js';
 import { recordsWith } from './pagerecords.js';
 import { statusWord } from './recordevents.js';
-import { listTree, planNames, timeOf } from './tl-tree.js';
+import { listTree, planNames } from './tl-tree.js';
 import { pageFileClass, undatedPageFile } from './pagefiles.js';
 
 const MOVED = 'main\'s own line no longer leads to the list\'s commit';
@@ -158,9 +158,9 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     // main's line came before the one that brought commit `c`, and `c` wasn't made on top of it, what main held first can't be told
     const onTopOf = new Map(); const under = (c) => { if (!onTopOf.has(c)) { const s = new Set([c]); for (const st = [c]; st.length;) for (const x of parentsOf(at.get(st.pop()))) if (newShas.has(x) && !s.has(x)) { s.add(x); st.push(x); } onTopOf.set(c, s); } return onTopOf.get(c); };
     const besides = (c, known = []) => (over.has(c) ? line.slice(0, over.get(c).n).filter((m) => !under(c).has(m) && !known.includes(m)) : []);
-    const untold = new Map(); // key -> the commits on main's line that may have brought it first
+    const untold = new Set();
     for (const p of Object.keys(files)) if (hasWord(p)) {
-      if (p in held.words && diff.get(p) !== 'A') words[p] = held.words[p]; else if (diff.get(p) === 'A' && over.has(adds1.get(p))) { const b = besides(adds1.get(p)); if (b.length) { untold.set(`fw ${p}`, [...b, over.get(adds1.get(p)).m]); continue; } const t = then(p, over.get(adds1.get(p)).m); if (t) words[p] = statusWord(t.text); }
+      if (p in held.words && diff.get(p) !== 'A') words[p] = held.words[p]; else if (diff.get(p) === 'A' && over.has(adds1.get(p))) { const b = besides(adds1.get(p)); if (b.length) { untold.add(`fw ${p}`); continue; } const t = then(p, over.get(adds1.get(p)).m); if (t) words[p] = statusWord(t.text); }
       if (p in held.frozen && !diff.has(p)) frozen[p] = held.frozen[p];
     }
     // the first commit on main's line whose text says frozen (scheduler.js factNeeds): the job's for a spec here; else, of those changed or added
@@ -174,7 +174,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
       const lines = [...new Map(h.filter((s) => over.has(s)).map((s) => [over.get(s).m, over.get(s).n]))].sort((a, b) => a[1] - b[1]).map(([m]) => m);
       if (isFrozen && !(p in held.files) && (diff.get(p) !== 'A' || h.some((s) => !over.has(s)))) { for (const s of [...h, ...lines]) unsaid.add(s); continue; }
       const first = h.filter((s) => over.has(s)).pop(); const more = first ? besides(first, lines) : [];
-      if (more.length) { untold.set(`fz ${p}`, [...lines, ...more]); for (const s of [...h, ...lines, ...more]) unsaid.add(s); continue; }
+      if (more.length) { untold.add(`fz ${p}`); for (const s of [...h, ...lines, ...more]) unsaid.add(s); continue; }
       if (!isFrozen) continue;
       for (const [i, m] of lines.entries()) { const t = i === lines.length - 1 ? { text: files[p] } : then(p, m); if (!t) break; if (statusWord(t.text) === 'frozen') { frozen[p] = m; break; } }
     }
@@ -193,7 +193,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     // the pull requests here (the new records'), and those GitHub says changed since
     const { changed } = ctx.pulls; const was = new Set(changed.map((p) => p.number)); const pulls = [...changed, ...held.pulls.filter((p) => !was.has(p.number))].sort((a, b) => b.number - a.number);
     const form = { ...base, main: head, commits, branches, branch_commits: Object.fromEntries(branches.map((b) => [b.name, own[b.name]])), record_facts: { frozen, words }, files };
-    return { untold, beside: new Map(), lineOf: (p) => readOf(p).filter((x) => over.has(x)).map((x) => over.get(x).m), head, tree, form, files, sessions, sessionDiff, diff, bigs, adds0, adds1, history1, readOf, newer, newShas, commits: new Map(commits.map((c) => [c.sha, c])), branches, off, own, unsaid, unsure: off.filter((b) => !drawn.has(b.name) || apart.has(b.name)),
+    return { untold, head, tree, form, files, sessions, sessionDiff, diff, bigs, adds0, adds1, history1, readOf, newer, newShas, commits: new Map(commits.map((c) => [c.sha, c])), branches, off, own, unsaid, unsure: off.filter((b) => !drawn.has(b.name) || apart.has(b.name)),
       facts: { frozen, words }, pulls, changedPulls: changed, manyPulls: Boolean(ctx.pulls.more), moved };
   }
 
@@ -273,78 +273,35 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     // a step folded into another goes with it
     const folded = () => { for (let more = true; more;) { more = false; for (const id of ok) { const to = steps.get(id).e.rolls_into; if (to && !ok.has(to)) { ok.delete(id); more = true; } } } };
     if (!bare) folded();
-    if (!bare && !sk.has('card')) keepNumbers(ok, steps, L, folded);
+    if (!bare) keepOthers(ok, steps, L, folded, sk);
     return { ok, steps, all, untouched, any: X.any, turns: last.turns };
   }
   /**
-   * THE RULE OF THE NUMBER. A row says its pull request's number itself where it stands alone, and leaves it to the heading where its neighbour
-   * is of the same one (tl-tree.js cardsOf). So it rests on what stands beside it, and on nothing else coming to stand there. A grey step whose
-   * place isn't sure (`unsettled`) may be missing once all is read, or stand wherever its possible times allow: between two rows of one pull
-   * request, which it parts, or beside a row of its own, which it joins. A confirmed row whose number, or whether a heading says it, any of that
-   * would change waits; and so does one that has it otherwise on the page meanwhile, or would without the line "Older steps are still being
-   * checked", which parts a card and goes in the end. What is folded into a row that waits goes with it (AC3, point 4). The part a
-   * session's start or handover stands in rests on that session's commits, and is held the same way. A grey neighbour that is the same as in
-   * the list holds nothing back. Don't drop this: it was dropped once, and two locked files went red,
-   * tests/acceptance/S-038/s038-newer.test.mjs (J2, "a verdict whose pull request had no spec, and gains a commit that names an old one") and
-   * tests/acceptance/S-038/s038-meet.test.mjs.
+   * What a row shows that rests on other steps (S-056 AC2). Its pull request's number: where a row's own record doesn't name it, it is that of
+   * the merge its record names (pullof.js), so the row waits while that commit's step is grey. A session's start or handover: the part of the
+   * plan its commits share, so it waits while one of them is grey, unless the checked ones share none already. Either waits too where the list
+   * has it otherwise. Where the number stands, on the row or in a heading, holds nothing: both are drawn grey until all is read (AC1).
    */
-  function keepNumbers(ok, steps, L, folded) {
-    if (!ok.size) return; const { value } = list.built; const plans = planNames(value.plans || {}); const loose = unsettled(ok, steps, L);
-    /** Each level's rows, null for a level, with whether that line may stand before each: a step since `from` after one from before it, as tl-page.js olderAt has it. */
-    const levels = (events, v, on) => { let old = false;
-      const level = (rows, part) => { const row = []; const line = []; for (const x of rows) { row.push(x.children ? null : x.event); const t = x.children ? null : timeOf(x.event); line.push(old && t !== null && t >= from); if (x.children) level(x.children, `${part} / ${x.id || x.code || x.title}`); else if (t !== null) old = t < from; } on(row, line, part); };
-      level(listTree({ events, levels: v.levels, plans, sessions: v.sessions || v.sessionsSoFar || [], facts: v.facts || null }), ''); };
-    /** What a row says, by its links to the row before and the one after: true, false, or null where it isn't sure. */
-    const say = (n, two) => (n === null ? '' : two.includes(true) ? `heading ${n}` : two.includes(null) ? null : `row ${n}`);
-    const settled = loose.size ? steps.events.filter((e) => !loose.has(e.id)) : steps.events; const all = (e) => e && pullOf(e, steps.events); const some = (e) => e && pullOf(e, settled);
-    const sure = new Map(); // a row's id -> what it says once all is read; null where that isn't sure
-    const parts = new Map(); const inPart = (m) => (row, line, part) => { for (const e of row) if (e && SESSION_ITEMS.has(e.kind)) m.set(e.id, part); }; if (loose.size) levels(settled, steps, inPart(parts)); // the parts they stand in with none of `loose`
-    levels(steps.events, steps, (row, line, part) => {
-      const rows = [{ e: null, by: [] }]; for (const e of [...row, null]) { const d = e && loose.get(e.id); if (d) rows[rows.length - 1].by.push(d); else rows.push({ e, by: [] }); } // `by`: those that may stand after it
-      for (let i = 0; i + 1 < rows.length; i += 1) { const [a, b] = [rows[i].e, rows[i + 1].e].map((e) => (e ? timeOf(e) : null)); for (const d of loose.values()) if (d.times.some((t) => (a === null || t >= a) && (b === null || t <= b))) rows[i].by.push(d); }
-      const links = rows.slice(0, -1).map((x, i) => { // of the row and the next one: [the row's, the next one's]
-        const two = [x.e, rows[i + 1].e]; const [m, n] = two.map((e) => [all(e), some(e)]); const same = m[0] && m[0] === n[0]; const maybe = m.some((p) => p && n.includes(p));
-        return [m[0], n[0]].map((p) => (same && m[1] === n[1] ? (x.by.every((d) => d.pull === p) ? true : null) : maybe || (p && x.by.some((d) => d.pull === p)) ? null : false)); });
-      for (let i = 1; i + 1 < rows.length; i += 1) if (rows[i].e) { const { e } = rows[i]; sure.set(e.id, all(e) !== some(e) ? null : SESSION_ITEMS.has(e.kind) ? (loose.size && parts.get(e.id) !== part ? null : part) : say(all(e), [links[i - 1][1], links[i][0]])); }
-    });
-    for (const id of [...ok]) if (sure.get(id) === null) ok.delete(id);
-    folded();
-    for (let more = true; more;) { // as the page has it meanwhile (drawn.js withNewer)
-      more = false; const v = value.facts ? { ...value, events: [...L.values()] } : withNewer({ ...value, events: [...L.values()] }, [...ok].filter((id) => !listed.has(id)).map((id) => steps.get(id))); const way = new Map();
-      levels(v.events, v, (row, line, part) => { const pull = row.map((e) => e && pullOf(e, v.events)); const link = (i) => (pull[i] && pull[i] === pull[i - 1] ? (line[i] ? null : true) : false); row.forEach((e, i) => { if (e) way.set(e.id, SESSION_ITEMS.has(e.kind) ? part : say(pull[i], [link(i), link(i + 1)])); }); });
-      for (const id of [...ok]) if (way.has(id) && sure.has(id) && way.get(id) !== sure.get(id)) { ok.delete(id); if (!listed.has(id)) more = true; }
-      const n = ok.size; folded(); if (ok.size < n) more = true;
+  function keepOthers(ok, steps, L, folded, sk) {
+    const { value } = list.built; const plans = planNames(value.plans || {}); const evs = steps.events; const items = evs.filter((e) => SESSION_ITEMS.has(e.kind)); const listEvents = [...L.values()];
+    const partsIn = (events, v) => { const m = new Map(); const walk = (rows, part) => { for (const x of rows) if (x.children) walk(x.children, `${part}/${x.id || x.code || x.title}`); else if (SESSION_ITEMS.has(x.event.kind)) m.set(x.event.id, part); };
+      walk(listTree({ events, levels: v.levels, plans, sessions: v.sessions || v.sessionsSoFar || [], facts: v.facts || null }), ''); return m; };
+    const grey = (e) => !ok.has(e.id) && (!listed.has(e.id) || lastTimeOf(e) >= from || last.missing(e.id, new Set()) !== null);
+    const ofCommits = evs.filter((e) => e.kind === 'merge' || e.kind === 'commit'); const commits = evs.filter((e) => e.kind === 'commit'); const starts = new Map(evs.filter((e) => e.kind === 'session start').map((e) => [sessionOf(e), e]));
+    const ownOf = (e) => { const start = starts.get(sessionOf(e)); return commits.filter((c) => (start && start.reconstructed === true ? (start.supported_by || []).includes(c.source) : sessionOf(c) === sessionOf(e))); };
+    const placed = (e) => String(e.number || '').includes('.'); const end = partsIn(evs, steps); const none = [];
+    for (let more = true; more;) { // what goes may be what another rests on
+      const n = ok.size; const v = value.facts ? { ...value, events: listEvents } : withNewer({ ...value, events: listEvents }, [...ok].filter((id) => !listed.has(id)).map((id) => steps.get(id)));
+      if (!sk.has('pull')) {
+        const loose = new Set(ofCommits.filter(grey).map((e) => e.source)); const sure = (e) => pullOf(e, none) !== null || ![e.source, ...(e.links || [])].some((l) => loose.has(l));
+        for (const e of evs) if (ok.has(e.id) && !SESSION_ITEMS.has(e.kind) && (!sure(e) || pullOf(e, evs) !== (L.has(e.id) ? pullOf(L.get(e.id), listEvents) : pullOf(e, v.events)))) ok.delete(e.id);
+      }
+      if (!sk.has('part')) {
+        const way = partsIn(v.events, v); const sure = partsIn(evs.filter((e) => e.kind !== 'commit' || !grey(e)), steps);
+        for (const e of items) if (ok.has(e.id)) { const own = ownOf(e); const all = !own.some(grey) || (sure.get(e.id) === '' && own.some((c) => !grey(c) && placed(c))); if (!all || (way.has(e.id) && way.get(e.id) !== end.get(e.id))) ok.delete(e.id); }
+      }
+      folded(); more = ok.size < n;
     }
-  }
-  /**
-   * The grey steps whose place in the whole reading isn't sure: id -> { pull, times }, `times` those it may have beside the one it has here.
-   *  - One the list lacks: it may not come to be.
-   *  - One that stands otherwise here than in the list: its place there too.
-   *  - One whose record was changed: where a newer commit wasn't made on top of the one that brought the record, the record's history may lead
-   *    there now, as when another branch had added the same file. A spec may have been frozen by any of its own newer commits too.
-   *  - One whose word, as main first got its record, can't be told: any of the steps of main's line that may have brought it, and its own commits.
-   *  - One whose changed or new record's time can't be told at all: any newer commit's.
-   */
-  function unsettled(ok, steps, L) {
-    const out = new Map(); const timesOf = (cs) => uniq(cs.flatMap((c) => [c.commit.committer.date, c.commit.author.date].map((t) => Date.parse(t)))); let every = null;
-    for (const [id, x] of steps) {
-      if (ok.has(id)) continue; const p = sourcePath(x.e.source); const s = p && P.diff.get(p); const times = []; const miss = missing(id); const was = listed.has(id);
-      if (was && timeOf(L.get(id)) !== timeOf(x.e)) times.push(timeOf(L.get(id)));
-      const said = ['fw', 'fz'].flatMap((k) => P.untold.get(`${k} ${p}`) || []); if (said.length) times.push(...timesOf([...said, ...P.readOf(p)].map((c) => P.commits.get(c)).filter(Boolean)));
-      else if (s && miss && DATES.has(kindOf(miss))) times.push(...(every ??= timesOf(P.newer)));
-      else if (s === 'M') times.push(...besideOf(P.adds0.get(p), timesOf), ...(P.history1.has(p) && !(p in held.frozen) ? timesOf([...P.readOf(p), ...P.lineOf(p)].map((c) => P.commits.get(c)).filter(Boolean)) : []));
-      if (!was || times.length || (miss && JSON.stringify(drawnThen.get(id).place) !== JSON.stringify(x.place))) out.set(id, { pull: pullOf(x.e, steps.events), times: times.filter(Number.isFinite) });
-    }
-    return out;
-    function missing(id) { return last.missing(id, new Set()); }
-  }
-  /** The times of the newer commits not made on top of `first`, which main had at the list's. */
-  function besideOf(first, timesOf) {
-    if (P.beside.has(first)) return P.beside.get(first);
-    const all = new Map([...held.commits.map((c) => [c.sha, c]), ...P.commits]); const line = new Set(); for (let c = all.get(commit); c && !line.has(c.sha); c = all.get(parentsOf(c)[0])) line.add(c.sha);
-    const on = new Map([[first, true]]); if (!all.has(first)) for (const x of line) on.set(x, true); // it came before all that is here
-    for (const c of P.newer) for (const st = [c.sha]; st.length;) { const x = st[st.length - 1]; const ps = on.has(x) ? [] : parentsOf(all.get(x)).filter((y) => all.has(y)); const wait = ps.filter((y) => !on.has(y)); if (wait.length) st.push(...wait); else { if (!on.has(x)) on.set(x, ps.some((y) => on.get(y))); st.pop(); } }
-    const got = timesOf(P.newer.filter((c) => !on.get(c.sha))); P.beside.set(first, got); return got;
   }
   function build(now, pages) {
     const { head, tree } = P; const still = new Set(openList(pages || []).map((p) => p.number));
@@ -352,7 +309,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     const records = recordsWith(repo, P.form, { tree, head, sessions: P.sessions, pulls: P.pulls, pages }); const names = nameable(tree);
     const told = listTells(repo, events, held, new Set(P.pulls.map((p) => p.number))); const heads = new Set(P.branches.flatMap((b) => P.own[b.name].map((c) => c.sha))); const commitHere = (x) => P.commits.has(x) || heads.has(x);
     const stray = new Set(); for (const b of P.unsure) { stray.add(`b ${b.name}`); stray.add(`bh ${b.commit.sha}`); for (const c of P.own[b.name]) for (const k of ownKeys(c, commitHere(c.sha))) stray.add(k); } // its commits were read
-    for (const k of [...P.untold.keys(), ...P.gone.flatMap((p) => [`p ${p.number}`, `ph ${p.head}`])]) stray.add(k);
+    for (const k of [...P.untold, ...P.gone.flatMap((p) => [`p ${p.number}`, `ph ${p.head}`])]) stray.add(k);
     for (const c of P.unsaid) stray.add(`rx ${c}`); // it may have frozen an old spec: the job's word on that isn't here
     const checks = [...P.diff.keys()].some((p) => /^reviews\/[^/]+\/critic\.md$/.test(p) && [...tree.keys()].some((g) => g.startsWith(p.slice(0, -'critic.md'.length)) && isRecord(g) && !(g in P.files)));
     const history = (p) => { // the commits that added or changed a record: all here, or not

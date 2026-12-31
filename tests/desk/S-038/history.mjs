@@ -11,7 +11,7 @@ import { SESSION, nameable } from '../../../src/lib/notes.js';
 import { bodyWords, timelinePull } from '../../../src/lib/pulls.js';
 import { eventsAt } from '../../../src/lib/ready.js';
 import { pageFileClass } from '../../../src/lib/scheduler.js';
-import { cardsOf, listTree, olderAt, planNames, pullEvent } from '../../../src/lib/tl-page.js';
+import { cardsOf, listTree, planNames } from '../../../src/lib/tl-page.js';
 import { cutAt } from '../../../src/tools/ready-cut.mjs';
 import { commitsOf, gitAnswers, gitIn, makeSet, projectOf, textsAt } from '../../../src/tools/ready-list.mjs';
 
@@ -129,52 +129,48 @@ function listRows(set, now) {
   const got = drawnIn(set.read.x.value, set.read.x.records.files); return (id) => rowOf({ ...(got.get(id) || drawn.get(id)), e: then.get(id) }, set.w.commit);
 }
 /**
- * Where each step's row says its pull request's number, and which, as the page draws the list (tl-page.js cardsOf): 'row 9' where it stands
- * alone, 'heading 9' under the heading over it, '' where it has none. With `from`, the line "Older steps are still being checked" stands where
- * the page puts it among the last `shown` rows, and parts a card. { on: a row's id -> that, heads: [the headings: { pull, title, ids }],
- * part: a session's start or handover -> the names of the parts it stands in }.
+ * What each row of a list rests on other steps for (S-056 AC2): { on: a row's id -> its pull request's number, as a row or the heading over it
+ * says it (tl-page.js cardsOf), or '', part: a session's start or handover -> the names of the parts it stands in }.
  */
-export function numbersOf(value, from = null, shown = Infinity) {
-  const { events } = value; const on = new Map(); const heads = []; const part = new Map();
-  const tree = listTree({ events, levels: value.levels, plans: planNames(value.plans || {}), sessions: value.sessions || value.sessionsSoFar || [] });
-  const flat = (rows) => rows.flatMap((r) => (r.children ? flat(r.children) : [r])); const line = from === null ? null : olderAt(flat(tree).filter((r) => r.time != null).slice(-shown), from);
+export function numbersOf(value) {
+  const { events } = value; const on = new Map(); const part = new Map();
   const level = (rows, names) => {
-    for (const c of cardsOf(rows.flatMap((r) => (r.children ? [{}] : r.event.id === line ? [{}, { event: r.event }] : [{ event: r.event }])), events)) {
-      const ids = c.items.filter((x) => x.event).map((x) => x.event.id); for (const id of ids) on.set(id, c.pull ? `${ids.length > 1 ? 'heading' : 'row'} ${c.pull}` : '');
-      if (c.pull && ids.length > 1) { const p = pullEvent(c.pull, events); heads.push({ pull: c.pull, by: p ? p.id : null, title: p ? p.plain_title || p.title : null, ids }); }
-    }
+    for (const c of cardsOf(rows.map((r) => (r.children ? {} : { event: r.event })), events)) for (const x of c.items) if (x.event) on.set(x.event.id, c.pull ? `#${c.pull}` : '');
     for (const r of rows) if (r.children) level(r.children, [...names, r.id || r.code || r.title]); else if (r.event.kind === 'session start' || r.event.kind === 'handover') part.set(r.event.id, names.join(' / '));
   };
-  level(tree, []); return { on, heads, part };
+  level(listTree({ events, levels: value.levels, plans: planNames(value.plans || {}), sessions: value.sessions || value.sessionsSoFar || [] }), []); return { on, part };
 }
 /**
- * What the confirmed rows show that comes of other steps, and is otherwise in the whole reading than on the way: a row's number, and whether
- * a heading says it, with that line and without; a checked heading; the parts a session's start or handover stands in; and a step confirmed
- * while the one it is folded into isn't. Their names.
+ * What the confirmed rows show that comes of other steps, and is otherwise in the whole reading than on the way: which pull request's number, or
+ * none; the parts a session's start or handover stands in; and a step confirmed while the one it is folded into isn't. Their names. Where a
+ * number stands, on the row or in a heading, isn't compared, nor the heading: both are grey until all is read (S-056 AC2).
  */
 export function numbersMoved(set, r, full, now) {
   const { value } = set.list.built; const L = new Set(value.events.map((e) => e.id)); const newer = [...r.ok].filter((id) => !L.has(id)).map((id) => r.steps.get(id));
-  const v0 = withNewer(value, newer); const v = { ...v0, events: eventsAt(v0.events, [...set.list.turns, ...r.turns.filter((t) => r.ok.has(t.id) && !L.has(t.id))], now) }; const end = numbersOf(full);
-  const there = new Map(end.heads.map((h) => [h.pull, h])); const out = new Set(); const at = set.part ? set.part.from : null;
-  for (const [i, way] of [numbersOf(v), ...(at ? [numbersOf(v, at), numbersOf(v, at, 20)] : [])].entries()) {
-    for (const id of r.ok) if (way.on.has(id) && end.on.has(id) && way.on.get(id) !== end.on.get(id)) out.add(`${id}: its number, "${way.on.get(id)}" on the way${i ? ', by the line of the older ones' : ''}`);
-    for (const h of way.heads) if (h.by && r.ok.has(h.by) && (there.get(h.pull) || {}).title !== h.title) out.add(`the heading of #${h.pull}${there.has(h.pull) ? '' : ', gone in full'}`);
-    if (!i) for (const id of r.ok) if (way.part.has(id) && end.part.has(id) && way.part.get(id) !== end.part.get(id)) out.add(`${id}: the part it stands in, "${way.part.get(id)}" on the way`);
+  const v0 = withNewer(value, newer); const way = numbersOf({ ...v0, events: eventsAt(v0.events, [...set.list.turns, ...r.turns.filter((t) => r.ok.has(t.id) && !L.has(t.id))], now) }); const end = numbersOf(full); const out = [];
+  for (const id of r.ok) {
+    if (way.on.has(id) && end.on.has(id) && way.on.get(id) !== end.on.get(id)) out.push(`${id}: its number, "${way.on.get(id)}" on the way`);
+    if (way.part.has(id) && end.part.has(id) && way.part.get(id) !== end.part.get(id)) out.push(`${id}: the part it stands in, "${way.part.get(id)}" on the way`);
+    const to = r.steps.get(id).e.rolls_into; if (to && !r.ok.has(to)) out.push(`${id}: confirmed without the step it is folded into`);
   }
-  for (const id of r.ok) { const to = r.steps.get(id).e.rolls_into; if (to && !r.ok.has(to)) out.add(`${id}: confirmed without the step it is folded into`); }
-  return [...out];
+  return out;
 }
 /**
  * What a phone confirms at a later moment, held against the whole reading there: `with_(o)` -> { ok (how many), wrong (ids), untouched
  * (ids: named by the job, nothing newer touching their notes, and otherwise in full) }, `o` as confirm takes it.
  */
+/** Which fields of a step stand otherwise in full than on the way: "e.outcome", "e.links", a level or what is said of it. */
+function fieldsOf(there, here, main) {
+  if (!there) return ['not in the whole reading at all']; const out = []; const go = (a, b, at, deep) => { if (JSON.stringify(a) === JSON.stringify(b)) return; if (deep && a && b && typeof a === 'object' && typeof b === 'object') for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) go(a[k], b[k], `${at}.${k}`, deep - 1); else out.push(at); };
+  const [a, b] = [there, here].map((x) => JSON.parse(rowOf(x, main)).map((y) => (typeof y === 'string' && /^[[{]/.test(y) ? JSON.parse(y) : y))); go(a, b, 'row', 3); return out.map((x) => x.replace(/^row\.0\.0\./, ''));
+}
 export function judged(R, set, w) {
   const phone = phoneAt(R, set, w); const whole = readAt(R, w); const full = whole.drawn; const row = listRows(set, w.t);
   // a step the list's own commit made names that commit, as an address on main does: the two can't be told apart in the list, so both are put as one
   const either = (r) => r && r.split(`@${set.w.commit}`).join('@MAIN').split(`/blob/${set.w.commit}/`).join('/blob/MAIN/');
   return (o = {}) => {
     const r = phone.confirm(o); const is = (id) => full.has(id) && rowOf(full.get(id), w.commit);
-    return { ok: r.ok.size, wrong: [...[...r.ok].filter((id) => is(id) !== rowOf(r.steps.get(id), w.commit)), ...(Object.keys(o).length ? [] : numbersMoved(set, r, whole.list.built.value, w.t))], untouched: r.untouched.filter((id) => either(is(id)) !== either(row(id))) };
+    return { why: (id) => fieldsOf(full.get(id), r.steps.get(id), w.commit), ok: r.ok.size, wrong: [...[...r.ok].filter((id) => is(id) !== rowOf(r.steps.get(id), w.commit)), ...(Object.keys(o).length ? [] : numbersMoved(set, r, whole.list.built.value, w.t))], untouched: r.untouched.filter((id) => either(is(id)) !== either(row(id))) };
   };
 }
 

@@ -58,7 +58,7 @@ if (mode === 'show') {
     const fit = cutToFit(read.x); const c = fit || cutAt(read.x, 14); if (c.fresh.unproved) throw new Error(`${i}: its proof failed on ${c.fresh.unproved}`);
     const set = { w: w0, part: send(c.fresh), list: send({ commit: w0.commit, built: read.list.built, turns: read.list.turns }) }; const from = Math.floor(w0.t / DAY) * DAY - 14 * DAY;
     for (const k of ks) {
-      const w1 = momentAt(R, R.line[i + k]); const r = phoneAt(R, set, w1).confirm(o.without === 'card' ? { skip: new Set(['card']) } : o.without === 'notes' ? { drop: new Set(KINDS), skip: new Set(['filed', 'card']) } : {}); const end = readAt(R, w1); const full = end.drawn;
+      const w1 = momentAt(R, R.line[i + k]); const r = phoneAt(R, set, w1).confirm(o.without === 'others' ? { skip: new Set(['pull', 'part']) } : o.without === 'notes' ? { drop: new Set(KINDS), skip: new Set(['filed', 'pull', 'part']) } : {}); const end = readAt(R, w1); const full = end.drawn;
       const wrong = [...r.ok].filter((id) => !full.has(id) || rowOf(full.get(id), w1.commit) !== rowOf(r.steps.get(id), w1.commit));
       wrong.push(...(o.without === 'notes' ? [] : numbersMoved(set, r, end.list.built.value, w1.t)));
       // the newest two weeks' steps: the list's own, and the newer ones the whole reading adds

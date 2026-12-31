@@ -8,7 +8,7 @@
 // the machine's). It writes { cases: [{ name, at, confirmed, wrong, without: { guards, notes, key }, otherwise: { rule, key } }] },
 // its form in tests/acceptance/S-038/README.md. The third project is private: of it only counts are ever written.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -71,17 +71,22 @@ function make(R, name, own, days) {
   return v && { set, w: later(R, set, k, v) };
 }
 /**
- * What a phone gets wrong with the rule, and without its guards, its notes or one kind of key. Two rules of newest.js came
- * after the trial, that a pull request's rows wait for one another (`card`) and that what a commit filed waits with it (`filed`). They
+ * What a phone gets wrong with the rule, and without its guards, its notes or one kind of key. Three rules of newest.js came
+ * after the trial, that a row waits for the merge that gives it its pull request (`pull`) and a session's start for its commits (`part`), and that what a commit filed waits with it (`filed`). They
  * hide what the notes hold back, so they are off where the notes are.
  */
 function told(of, kind) {
-  const skip = new Set(['filed', 'card']); const ways = { rule: {}, guards: { bare: true }, notes: { drop: new Set(KINDS), skip }, ...(kind ? { key: { drop: new Set([kind]), skip } } : {}) };
+  const skip = new Set(['filed', 'pull', 'part']); const ways = { rule: {}, guards: { bare: true }, notes: { drop: new Set(KINDS), skip }, ...(kind ? { key: { drop: new Set([kind]), skip } } : {}) };
   return Object.fromEntries(Object.entries(ways).map(([n, o]) => [n, of(o)]));
 }
 /** A push that does nothing, one file the desk reads nothing of: what goes wrong without a guard there is no case's doing. */
 const nothing = (R, set) => { const k = kitOf(R, set); return judged(R, set, later(R, set, k, { head: k.commit({ files: { 'src/trial-nothing.js': '1' }, msg: `Nothing to do with it${k.T('session_01TRIALNOTHING')}` }) })); };
 
+/** S038_WRONG, a file: each wrong step is written there the moment it is found, with its case and what is wrong of it; of the private project the fields alone. */
+function found(key, at, name, { wrong, untouched, why }) {
+  if (!process.env.S038_WRONG) return; const fields = (id) => (/: (its number|the part|confirmed without)/.test(id) ? id.replace(/^.*?: (?=its number|the part|confirmed without)/, '') : why(id).join(', '));
+  appendFileSync(process.env.S038_WRONG, [...wrong, ...untouched.filter((id) => !wrong.includes(id))].map((id) => (key === 'PO' ? `${at} | ${name} | ${fields(id).replace(/"[^"]*"/g, '""')}\n` : `${at} | ${name} | ${id} | ${fields(id)}\n`)).join(''));
+}
 function place([key, i, days], { clones, only, say }) {
   const dir = mkdtempSync(join(tmpdir(), 's038-cases-')); const at = key === 'made-up' ? key : `${key} ${i}`;
   try {
@@ -92,6 +97,7 @@ function place([key, i, days], { clones, only, say }) {
       if (only && !name.includes(only)) continue; if (!toy && name.startsWith('key up')) continue; // no project has it, by the trial's own rule
       const made = make(R, name, own, days); if (!made) { say({ name, at, none: true }); continue; }
       const kind = KEYED[name] ? KEYED[name].needs : null; const got = told(judged(R, made.set, made.w), kind);
+      if (got.rule.wrong.length || got.rule.untouched.length) found(key, at, name, got.rule);
       let was = null; const less = (n) => { if (!got[n].wrong.length && process.env.S038_PLAIN !== '1') return 0; was ??= told(made.set === own ? still : nothing(R, made.set), kind); return got[n].wrong.filter((id) => !was[n].wrong.includes(id)).length; }; // with nothing wrong, what goes wrong of itself isn't asked
       say({ name, at, confirmed: got.rule.ok, wrong: got.rule.wrong.length, without: { guards: less('guards'), notes: less('notes'), key: kind ? { [kind]: less('key') } : {} },
         otherwise: { rule: got.rule.untouched.length, key: kind ? { [kind]: got.key.untouched.length } : {} } });

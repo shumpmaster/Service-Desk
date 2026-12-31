@@ -84,7 +84,7 @@
         "timeline.js",
         "tl-float.js"
       ],
-      "sha256": "7b25acab3400e8b140f49e2d0023660f96d3c5103d47beb67c7d2c31209390ee"
+      "sha256": "4feb5415ef46c67cb1cf4d24a5f107481873d0c08f5d60360e4915889d6a0ed8"
     },
     "early.js": {
       "from": [
@@ -102,7 +102,7 @@
       "sha256": "796f5d322eaf1294b11329f59f2ef25fbee66c9d491291af11f4f9feda02b666"
     },
     "timeline.css": {
-      "sha256": "e72cb33d1dc9402987ce159863e7d394e3d92aa23ceff96673742726a19283fb"
+      "sha256": "888f02d1fd9f5f82f95212f000d7cb2023415c1ff4d41275dece4a6c88d8a0d0"
     },
     "tl-build.js": {
       "from": [
@@ -133,7 +133,7 @@
         "lib/tl-tree.js",
         "tl-build.js"
       ],
-      "sha256": "435bafa960425afdcbb868aeed54bffa305e12d3d93af8a8979920130e7c1ed9"
+      "sha256": "a0861de92037de538e33c45ff48f86c41518ccaee419ef937ea29e2639f79006"
     }
   }
 }

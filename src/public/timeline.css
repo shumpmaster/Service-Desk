@@ -377,7 +377,7 @@ html.tl-page .tl a.tl-keylink { display: flex; flex-direction: column; gap: 8px;
    text-2-on-field, 4.5:1 or better in both themes; the reading rule wins over the rows' own colours (Design B5). */
 html.tl-page .tl .tl-pp.reading .tl-list .tl-ki:not(.ck > *), html.tl-page .tl .tl-pp.reading .tl-list .i:not(.ck *), html.tl-page .tl .tl-pp.reading .tl-work .d { opacity: .55; }
 html.tl-page .tl .tl-pp.reading .tl-list .tl-lv .hd .t, html.tl-page .tl .tl-pp.reading .tl-list .tl-ev a.t:not(.ck *), html.tl-page .tl .tl-pp.reading .tl-list .tl-ev .sl b:not(.ck *),
-html.tl-page .tl .tl-pp.reading .tl-list .tl-what b, html.tl-page .tl .tl-pp.reading .tl-list .tl-roll b, .tl-pp.reading .tl-list .tl-chd:not(.ck), .tl-pp.reading .tl-list .prn:not(.ck *) { color: var(--text-2); }
+html.tl-page .tl .tl-pp.reading .tl-list .tl-what b, html.tl-page .tl .tl-pp.reading .tl-list .tl-roll b, .tl-pp.reading .tl-list .tl-chd, .tl-pp.reading .tl-list .prn { color: var(--text-2); }
 html.tl-page .tl .tl-pp.reading .tl-list a.tl-work, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t > b,
 html.tl-page .tl .tl-pp.reading .tl-list .tl-work p b { color: var(--text-2-on-field); }
 /* and over the list: what a sheet says that comes of other steps or of a session's file, which a checked step's row doesn't answer for

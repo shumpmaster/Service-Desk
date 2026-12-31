@@ -385,6 +385,8 @@ html.tl-page .tl .tl-pp.reading .tl-list .tl-work p b { color: var(--text-2-on-f
    recorded a file are drawn in this grey as it is */
 html.tl-page .tl .tl-pp.reading :is(.tl-slink .tl-stag, .tl-slink .bb, .tl-slink .sl b, .tl-rollpart ul, .tl-rollpart li a, .tl-ses p, .tl-ses .sl b) { color: var(--text-2-on-field); }
 html.tl-page .tl .tl-pp.reading :is(.tl-slink .tl-stag, .tl-ses .st) .d { opacity: .55; }
+/* the tag's own ground is too light for this grey in dark (3.96:1): it stands on its card's meanwhile (4.86:1) */
+html.tl-page .tl .tl-pp.reading .tl-slink .tl-stag.claude { background: none; }
 /* Ahead, kept while a later commit is read (tl-ahead.js asLastWhole): the same, and the gate, the ring and the wash that say
    where the project stands now lose their colours until that is known, the first milestone's tag among them; after failed
    reads they stay so until one works (`asread`; S-031 AC7). Colours alone: nothing changes its size. */

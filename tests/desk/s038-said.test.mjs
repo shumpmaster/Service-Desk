@@ -1,5 +1,5 @@
 // S-038 AC3, AC4 (the Design reading of 2026-12-30): what the full check put right is said at the foot of the map card, in a status
-// the page already holds; a card's heading loses its grey with its pull request's own row; and a row still being checked says so to a
+// the page already holds; a card's heading and a lone row's number stay grey while anything is checked (S-056 AC1); and a row still being checked says so to a
 // screen reader. Drawn from the page's own model, on made-up steps.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,30 +43,16 @@ test('S-038 AC4: a page with no map says it above the list; the pull requests th
   }
 });
 
-test('S-038 AC3: a card’s heading loses its grey with its pull request’s own row, wherever that stands in the card', () => {
-  const heading = (m) => all(page(m), has('tl-chd')); const ck = (ok) => { const l = heading(half(ok)); assert.equal(l.length, 1, 'the setting: one card'); return has('ck')(l[0]); };
-  const first = heading(half([]))[0].attrs['data-k'].slice('tl-chd '.length); assert.notEqual(first, PULL.id, 'the setting: another row stands first'); const top = [BRANCH, LATER].find((e) => e.id === first);
-  assert.equal(ck([PULL]), true, 'its pull request’s row is checked, the first one isn’t'); assert.equal(ck([top]), false, 'the first row is checked, its pull request’s isn’t');
+test('S-056 AC1: while anything is checked, a card’s heading and a lone row’s number are grey by the page’s style, whichever rows are checked', () => {
+  const rule = CSS.split('}').find((x) => /\.tl-pp\.reading \.tl-list \.prn/.test(x)); assert.ok(rule); assert.match(rule, /\{ color: var\(--text-2\); $/);
+  const [heading, number] = ['.tl-chd', '.prn'].map((x) => rule.split('{')[0].split(',').map((y) => y.trim()).filter((y) => y.includes(x))); assert.deepEqual([heading, number], [['.tl-pp.reading .tl-list .tl-chd'], ['.tl-pp.reading .tl-list .prn']], 'no exception for a checked row');
+  const card = [PULL, BRANCH, LATER]; const heads = new Set();
+  for (let bits = 0; bits < 8; bits += 1) { const p = page(half(card.filter((_, i) => bits & (1 << i)))); const [h, ...more] = all(p, has('tl-chd')); assert.ok(h && !more.length, 'the setting: one card'); assert.equal(all(p, has('reading')).length, 1); heads.add(h.attrs.class); }
+  assert.equal(heads.size, 1, 'nothing marks a heading as checked'); assert.ok(!/\bck\b/.test([...heads][0]));
 });
 
-test('S-038 AC3: a card without its pull request’s row, which was renamed since: the heading waits for that row, though every row under it is checked', () => {
-  const between = ev('commit', 5); const apart = ev('pull request', 6, { source: pull(9), title: 'The new name' }); const events = [ALONE, BRANCH, LATER, between, apart];
-  const heading = (ok) => { const m = half(ok, { events }); const l = all(page(m), has('tl-chd')); assert.equal(l.length, 1, 'the setting: one card with a heading'); assert.match(l[0].attrs['aria-label'], /The new name/, 'the setting: its title is the pull request’s'); assert.ok(![BRANCH, LATER].every((e) => e.id !== l[0].attrs['data-k'].slice('tl-chd '.length)), 'the setting: the card is the other rows’'); return has('ck')(l[0]); };
-  assert.equal(heading([BRANCH, LATER, between]), false, 'its rows are checked, its title isn’t'); assert.equal(heading([apart]), true, 'the pull request’s own row is checked, on its own further on'); assert.equal(heading([BRANCH, LATER, between, apart]), true);
-});
-
-test('S-038 AC3: a card whose pull request the list doesn’t hold: the heading says its number alone and stays grey, though every row is checked', () => {
-  const events = [ALONE, BRANCH, LATER]; const head = (m) => { const l = all(page(m), has('tl-chd')); assert.equal(l.length, 1); return l[0]; };
-  for (const ok of [[BRANCH], [LATER], events]) { const h = head(half(ok, { events })); assert.equal(textOf(h).replace(/\s+/g, ''), 'Pullrequest#9'); assert.equal(has('ck')(h), false, `with ${ok.map((e) => e.number)} checked`); }
-});
-
-test('S-038 AC3: whichever of a card’s rows are checked, its heading is never shown checked before its pull request’s row, nor later', () => {
-  const card = [PULL, BRANCH, LATER]; const grey = (m, e) => all(page(m), (x) => x.attrs && x.attrs['data-event'] === e.id && has('tl-ev')(x)).some((r) => all(r, (x) => x.attrs && x.attrs['aria-describedby']).length > 0); const seen = new Set();
-  for (let bits = 0; bits < 8; bits += 1) {
-    const m = half(card.filter((_, i) => bits & (1 << i))); const [h, ...more] = all(page(m), has('tl-chd')); assert.ok(h && !more.length, 'the setting: one card');
-    const shown = has('ck')(h); assert.equal(shown, !grey(m, PULL), `with ${card.filter((_, i) => bits & (1 << i)).map((e) => e.number)} checked`); seen.add(shown);
-  }
-  assert.equal(seen.size, 2);
+test('S-038 AC3: a card whose pull request the list doesn’t hold: the heading says its number alone', () => {
+  const l = all(page(half([ALONE, BRANCH, LATER], { events: [ALONE, BRANCH, LATER] })), has('tl-chd')); assert.equal(l.length, 1); assert.equal(textOf(l[0]).replace(/\s+/g, ''), 'Pullrequest#9');
 });
 
 test('S-038 AC3: while the list is half checked, a row that isn’t says so to a screen reader; a checked one doesn’t, and none does before or after', () => {

@@ -121,49 +121,50 @@ test('GitHub cut main\'s own list of files short: nothing is confirmed', () => {
   assert.deepEqual(newestTurn(sets, { repo: R.repo, start, answers: [], head: w.commit, tree, short: true, pulls: { changed: [], more: false }, sessions: {}, now: w.t, pages: [] }), { all: 'main\'s list of files is too long to read' });
 });
 
-test('a confirmed row\'s number stays where it stands: it waits while a grey, newer neighbour can give its pull request a heading, or take it', () => {
+test('S-056 AC2: where a row says its pull request\'s number, itself or by a heading, holds nothing: it is checked though a grey, newer neighbour gives it a heading', () => {
   // a review of the open pull request 991, come with another one's merge on a day that may have frozen a spec: it stays grey, and in full it stands beside 991's own row
   clock = commitTime(R, at.commit) + 60_000; const text = '# Review\n\nVerdict: PASS\n'; const c = commit([at.commit], 'reviews/991/reviewer.md', text, `Review it${S}`); const h = commit([at.commit, c], 'reviews/991/reviewer.md', text, 'Merge pull request #992 from shumpmaster/claude/reviews'); const iso = (t) => new Date(t).toISOString();
   const one = (number, title, more) => ({ number, title, state: 'OPEN', mergedAt: null, mergeCommit: null, body: '', words: null, closedAt: null, updated: clock, ...more });
   const w = moment(h, { pulls: [one(992, 'The reviews', { state: 'MERGED', createdAt: iso(clock - 110_000), mergedAt: iso(clock), mergeCommit: h, head: 'claude/reviews', closedAt: clock }), one(991, 'A newer piece', { createdAt: iso(clock - 100_000), head: 'claude/newer' }), ...at.pulls] });
-  const phone = phoneAt(R, set, w); const full = readAt(R, w).list.built.value; const without = phone.confirm({ skip: new Set(['card']) }); const r = phone.confirm({}); const id = `${R.repo}/pull request/991`;
-  assert.ok(numbersMoved(set, without, full, w.t).some((x) => x.startsWith(id)), 'the setting: without the rule its number moves'); assert.deepEqual(numbersMoved(set, r, full, w.t), []); assert.ok(!r.ok.has(id)); assert.ok(r.ok.size > 90, 'and the rest is confirmed');
+  const r = phoneAt(R, set, w).confirm({}); const full = readAt(R, w).list.built.value; const id = `${R.repo}/pull request/991`; const beside = `${R.repo}/review/reviews/991/reviewer.md`;
+  const card = full.events.filter((e) => pullOf(e, full.events) === '991').map((e) => e.id); assert.ok(card.includes(id) && card.includes(beside), 'the setting: two rows of it in full'); assert.ok(!r.ok.has(beside), 'the setting: the other is grey');
+  assert.ok(r.ok.has(id)); assert.deepEqual(numbersMoved(set, r, full, w.t), []);
 });
 
-test('a record another branch had added as well takes the place of the list\'s: the rows its step may come to stand between wait', () => {
+test('S-056 AC2: nor does a grey step that may come to part two rows of one pull request, or what is folded into them', () => {
   // the shape of a real day (Service-Desk, 15 November): a pull request opened, then its merge, a heading over the two; the handover's other version is of the time between
   const p = 'docs/handoff/2026-12-01-chief-of-staff-p001-26.md'; const text = (n) => `# Handover, ${n}\n\nWords.\n`; const iso = (t) => new Date(t).toISOString(); clock = commitTime(R, at.commit) + 60_000; const opened = clock;
   const other = commit([at.commit], p, text('one'), `Its first version${S}`); const mine = commit([at.commit], 'src/w.js', '1', `Work${S}`); const merge = commit([at.commit, mine], 'src/w.js', '1', 'Merge pull request #993 from shumpmaster/claude/work'); const merged = clock;
   const own = commit([merge], p, text('two'), `Its second version${S}`); const pulls = [{ number: 993, title: 'Work', state: 'MERGED', createdAt: iso(opened), mergedAt: iso(merged), mergeCommit: merge, head: 'claude/work', body: '', words: null, closedAt: merged, updated: merged }, ...at.pulls];
   const w0 = moment(own, { pulls }); const from = setAt(R, w0, readAt(R, w0), 14); const last = commit([own, other], p, text('one'), 'Merge pull request #994 from shumpmaster/claude/one');
   const w = moment(last, { pulls: [{ number: 994, title: 'One', state: 'MERGED', createdAt: iso(clock - 5000), mergedAt: iso(clock), mergeCommit: last, head: 'claude/one', body: '', words: null, closedAt: clock, updated: clock }, ...pulls] });
-  const phone = phoneAt(R, from, w); const full = readAt(R, w).list.built.value; const without = phone.confirm({ skip: new Set(['card']) }); const r = phone.confirm({}); const id = `${R.repo}/merge/${merge}`;
-  assert.ok(numbersMoved(from, without, full, w.t).some((x) => x.startsWith(id)), 'the setting: without the rule the merge\'s number moves off the heading'); assert.deepEqual(numbersMoved(from, r, full, w.t), []); assert.ok(!r.ok.has(id));
-  const folded = `${R.repo}/commit/${mine}`; assert.equal(r.steps.get(folded).e.rolls_into, id); assert.ok(without.ok.has(folded)); assert.ok(!r.ok.has(folded), 'AC3, point 4: what is folded into it waits with it');
-  assert.ok(r.ok.size > 90, 'and the rest is confirmed');
+  const r = phoneAt(R, from, w).confirm({}); const full = readAt(R, w).list.built.value; const id = `${R.repo}/merge/${merge}`; const folded = `${R.repo}/commit/${mine}`; assert.equal(r.steps.get(folded).e.rolls_into, id);
+  assert.ok(r.ok.has(id) && r.ok.has(folded)); assert.deepEqual(numbersMoved(from, r, full, w.t), []);
 });
 
-test('the line "Older steps are still being checked" parts a card and goes in the end: a row whose number it moves waits', () => {
-  // a pull request opened a minute before the first day of the newest two weeks, and merged a minute after
-  clock = commitTime(R, at.commit); const first = (Math.floor(clock / 864e5) + 3) * 864e5; clock = first - 120_000; const iso = (t) => new Date(t).toISOString();
-  const opened = first - 60_000; const mine = commit([at.commit], 'src/l.js', '1', `Work${S}`); clock = first; const merge = commit([at.commit, mine], 'src/l.js', '1', 'Merge pull request #995 from shumpmaster/claude/line'); const merged = clock;
-  const pulls = [{ number: 995, title: 'Work', state: 'MERGED', createdAt: iso(opened), mergedAt: iso(merged), mergeCommit: merge, head: 'claude/line', body: '', words: null, closedAt: merged, updated: merged }, ...at.pulls];
-  clock = first + 14 * 864e5; const last = commit([merge], 'src/m.js', '1', `Two weeks on${S}`); const w0 = moment(last, { pulls }); const from = setAt(R, w0, readAt(R, w0), 14); assert.equal(Date.parse(from.part.from), first); const w = moment(commit([last], 'src/new.js', 'new', `A newer piece${S}`), { pulls });
-  const phone = phoneAt(R, from, w); const full = readAt(R, w).list.built.value; const id = `${R.repo}/merge/${merge}`; const without = phone.confirm({ skip: new Set(['card']) }); const r = phone.confirm({});
-  assert.ok(numbersMoved(from, without, full, w.t).some((x) => x.startsWith(id) && /by the line/.test(x)), 'the setting: with the line the merge says its number itself, without it the heading does'); assert.deepEqual(numbersMoved(from, r, full, w.t), []); assert.ok(!r.ok.has(id));
+test('S-056 AC2: which pull request a row belongs to is held where it rests on a merge: a spec waits where the list has none', () => {
+  // a spec on main by a merge of no pull request; since then GitHub says it is 997's. Nothing the spec's own row says changes with that
+  clock = commitTime(R, at.commit) + 2 * 864e5; const iso = (t) => new Date(t).toISOString(); const text = '# Spec S-096\n\nstatus: draft\n\nWords.\n'; const own = commit([at.commit], 'specs/S-096.md', text, `A spec${S}`); const c = commit([at.commit, own], 'specs/S-096.md', text, 'Take the spec in\n\nMerged-By: orchestrator\nAgent-Session: session_01A8'); const T = iso(clock).replace('.000', ''); const list = commit([c], 'src/list.js', '1', `The list's own${S}`); const w0 = moment(list); const from = setAt(R, w0, readAt(R, w0), 14); const next = commit([list], 'src/q.js', '1', `Next${S}`);
+  const w = moment(next, { pulls: [{ number: 997, title: 'The spec', state: 'MERGED', createdAt: iso(clock - 200_000), mergedAt: T, mergeCommit: c, head: 'claude/spec', body: '', words: null, closedAt: clock, updated: clock }, ...at.pulls] });
+  const phone = phoneAt(R, from, w); const full = readAt(R, w).list.built.value; const { events } = from.list.built.value; const e = full.events.find((x) => x.source === `specs/S-096.md@${c}`);
+  assert.equal(pullOf(e, full.events), '997', 'the setting: in full it is 997\'s'); assert.equal(pullOf(events.find((x) => x.id === e.id), events), null, 'the setting: the list has it with none');
+  const r = phone.confirm({}); assert.ok(!r.ok.has(e.id)); assert.deepEqual(numbersMoved(from, r, full, w.t), []); assert.ok(r.ok.size > 90, 'and the rest is confirmed');
+  const without = phone.confirm({ skip: new Set(['pull']) }); assert.ok(without.ok.has(e.id), 'the setting: without the rule it is checked'); assert.ok(numbersMoved(from, without, full, w.t).includes(`${e.id}: its number, "" on the way`));
 });
 
 test('a session\'s start waits where its commits come to stand in another part', () => {
   const line = JSON.stringify({ event: 'start', session: 'session_01B7', time: new Date(clock).toISOString(), doing: 'A piece', project: ['P-001'] });
   const done = commit([commit([at.commit], 'sessions/chief-of-staff/session_01B7.jsonl', `${line}\n`, `Session lines${S}`)], 'src/p.js', '1', 'A piece\n\nAgent-Session: session_01B7\nSpec: S-097'); const w0 = moment(done); const from = setAt(R, w0, readAt(R, w0), 14);
-  const w = moment(commit([done], 'specs/S-097.md', spec('draft'), `Its spec${S}`)); const phone = phoneAt(R, from, w); const full = readAt(R, w).list.built.value; const id = `${R.repo}/session start/session_01B7`; const without = phone.confirm({ skip: new Set(['card']) }); const r = phone.confirm({});
+  const w = moment(commit([done], 'specs/S-097.md', spec('draft'), `Its spec${S}`)); const phone = phoneAt(R, from, w); const full = readAt(R, w).list.built.value; const id = `${R.repo}/session start/session_01B7`; const without = phone.confirm({ skip: new Set(['part']) }); const r = phone.confirm({});
   assert.ok(numbersMoved(from, without, full, w.t).some((x) => x.startsWith(`${id}: the part it stands in`)), 'the setting: without the rule it moves'); assert.deepEqual(numbersMoved(from, r, full, w.t), []); assert.ok(!r.ok.has(id));
 });
 
-test('the trials see a number only one side has, another number, and a step confirmed without the one it is folded into', () => {
+test('the trials see another number, one that comes or goes, and a step confirmed without the one it is folded into; not where a number stands', () => {
   const r = phoneAt(R, set, at).confirm({}); const v = set.list.built.value; const told = (value, ok = r.ok) => numbersMoved(set, { ...r, ok }, value, at.t); assert.deepEqual(told(v), []);
   const none = numbersOf(v).on; const row = v.events.find((e) => none.get(e.id) === '' && e.kind !== 'session start' && e.kind !== 'handover' && r.ok.has(e.id)); const linked = (n) => ({ ...v, events: v.events.map((e) => (e === row ? { ...e, links: [`https://github.com/${R.repo}/pull/${n}`] } : e)) });
-  assert.ok(told(linked(998)).some((x) => x.startsWith(`${row.id}: its number, "" on the way`))); assert.ok(numbersMoved({ ...set, list: { ...set.list, built: { value: linked(997) } } }, r, linked(998), at.t).some((x) => x.startsWith(`${row.id}: its number, "row 997"`)));
+  const says = (list, value) => numbersMoved({ ...set, list: { ...set.list, built: { value: list } } }, r, value, at.t).filter((x) => x.startsWith(`${row.id}: its number`));
+  assert.deepEqual(says(v, linked(998)), [`${row.id}: its number, "" on the way`]); assert.deepEqual(says(linked(998), v), [`${row.id}: its number, "#998" on the way`]); assert.deepEqual(says(linked(997), linked(998)), [`${row.id}: its number, "#997" on the way`]); assert.deepEqual(says(linked(998), linked(998)), []);
+  const card = v.events.filter((e) => none.get(e.id) === '#24'); assert.ok(card.length > 1, 'the setting: a card'); const alone = { ...v, events: v.events.filter((e) => e === card[0] || !card.includes(e)) }; assert.deepEqual(told(alone).filter((x) => /number/.test(x)), [], 'its last row says it itself now');
   const child = [...r.ok].find((id) => r.steps.get(id).e.rolls_into); const host = r.steps.get(child).e.rolls_into; assert.ok(told(v, new Set([...r.ok].filter((id) => id !== host))).includes(`${child}: confirmed without the step it is folded into`));
 });
 

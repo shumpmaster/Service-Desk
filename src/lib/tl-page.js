@@ -1000,7 +1000,7 @@ function sprintLineOf(r, m) {
  * S-038 AC4: the step above which the list says that the older ones are still being checked: the first since `from` after one
  * from before it, where the days turn once and not back and forth (the longest run on both sides). Null with none in view.
  */
-export function olderAt(rows, from) {
+function olderAt(rows, from) {
   const day = rows.filter((r) => r.time != null).map((r) => ({ id: r.event.id, new: r.time >= Date.parse(from) }));
   let [best, most, run, i] = [null, 0, 0, 0];
   while (i < day.length) {
@@ -1186,14 +1186,12 @@ function gapsDrawn(rows, gaps, m) {
  * A card (S-035): neighbouring rows of one pull request, under a heading where there are two or more; a lone row says the
  * number itself. No box stands round them: each part draws its own piece of the card (`cd`, the first `cd1`, the last
  * `cdn`; `cdw` where one waits on the owner), so the rows stay neighbours in the list and none is drawn anew as a card grows.
+ * While anything is checked, the heading and a lone row's number are grey, over and on checked rows too (S-056 AC1, timeline.css `.reading`).
  */
 function cardNodes({ pull, items }, m) {
   const pr = pullEvent(pull, m.events);
   const title = pr && titleOf(pr) !== NR ? titleOf(pr) : null;
-  // S-038 AC3: the heading loses its grey with the pull request's own step, wherever that stands: its title is that step's. Where the
-  // list has no such step, it stays grey to the end
-  const own = Boolean(pr) && isChecked(m, pr.id);
-  const parts = [items.length > 1 ? n('p', { class: `tl-chd${own ? ' ck' : ''}`, 'data-k': `tl-chd ${items[0].event.id}`, role: 'heading', 'aria-level': '4', 'aria-label': `Pull request ${pull}${title ? `, ${title}` : ''}` }, n('b', {}, title || 'Pull request'), n('span', {}, `#${pull}`)) : null,
+  const parts = [items.length > 1 ? n('p', { class: 'tl-chd', 'data-k': `tl-chd ${items[0].event.id}`, role: 'heading', 'aria-level': '4', 'aria-label': `Pull request ${pull}${title ? `, ${title}` : ''}` }, n('b', {}, title || 'Pull request'), n('span', {}, `#${pull}`)) : null,
     items.map((x) => eventNode(x.row, m, items.length > 1 ? null : pull))].flat(3).filter(Boolean);
   const waits = parts.some((x) => [x, ...x.children].some((y) => y.attrs && / c-wait/.test(y.attrs.class)));
   parts.forEach((x, i) => { x.attrs.class += ` cd${i ? '' : ' cd1'}${i < parts.length - 1 ? '' : ' cdn'}${waits ? ' cdw' : ''}`; });

@@ -1,7 +1,7 @@
 // A pull request's number stands on a card's heading, or on the row where the card has one row only (specs/S-035.md, "One
 // card"). So a neighbour that comes or goes, and the line "Older steps are still being checked", can move the number of a
 // row that is confirmed. Since specs/S-056.md it may: the number and the heading are grey till the end, and where they stand isn't
-// compared. Which pull request the row stands under, or none, is. Six made moments of that for s038-number.test.mjs, and the reading
+// compared. Which pull request the row stands under, or none, is. Seven made moments of that for s038-number.test.mjs, and the reading
 // of the numbers and the folds. Check author, from specs/S-038.md AC3, S-035 and S-056 AC2, 31 December 2026, blind to the build. Not a test file.
 import { story, specDoc, merged, memo, iso, push, onBranch, mergeNow, opened, pullOf, add, say, git, verdict, handover, sessionFile, lines, SID, NOW, SD, OWNER, T, CUT } from './s038-story.mjs';
 import { findAll, words, open, pullsOf, whole, close } from './s038-desk.mjs';
@@ -45,6 +45,12 @@ export const CASES = [
   // The same for a step the list lacks: the spec had been taken out before the list was made, and is put back after it. By the full reading
   // it came in with that same merge.
   { name: 'a spec the list lacks, put back since, whose pull request is known only through that merge', gains: '650', make() { const s = byHand(); push(s, 'Take the spec out', { [BROUGHT]: null }, { at: T(2) }); return later(s); }, newer: (s) => { push(s, 'Put the spec back', brought, { at: at(9) }); numbered(s); }, about: (s, end) => named(end, /S-120\.md.*#:116$/, /S-120\.md.*#:120$/) },
+  // A new pull request with no description, so that its merge's milestone is the one of the spec the merge's message names: an old one, which
+  // the phone hasn't got. So the merge waits. The spec it brings is new, and all that its own rows say is known.
+  { name: 'a new spec brought by a pull request whose merge names an old spec, so that the merge still waits', gains: '998', unseen: true, make: () => later(story()), newer(s) {
+    const files = { 'specs/S-130.md': specDoc('S-130', 'A new spec, by a pull request', { day: '<commit>' }) }; const tip = onBranch(s, 'work/newest', 'Write the newest spec', files, { at: at(14), from: main(s) }); const title = 'The change that brings the newest spec'; const message = `${merged(998, title, 'work/newest')}\n\nSpec: S-103`;
+    s.host = add(s.r, [{ id: 'names-old', at: at(9), who: 'orchestrator', merge: tip, message, files }])[0]; opened(s, { number: 998, title, branch: 'work/newest', tip, body: '', opened: at(12), updated: at(8), merged: at(9), merge: s.host, message, files: Object.keys(files) });
+  }, about: (s, end) => named(end, /S-130\.md.*#:116$/, /S-130\.md.*#:120$/) },
 ];
 
 // What each row shows of its pull request: { id, checked, on: 'row', 'heading' or null, number, title }. A card is known by the

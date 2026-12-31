@@ -3,7 +3,7 @@
 // moved to another base, a branch with nothing in common with main, and a file's name that only one of the two would take.
 // Check author, from specs/S-038.md AC3 and The bounds ("Wrong: 0"), 31 December 2026, written blind to the build's mend.
 // Not a test file.
-import { push, onBranch, mergeNow, pullOf, add, say, git, specDoc, sessionFile, lines, SID, NOW, SD, OWNER, iso } from './s038-story.mjs';
+import { push, onBranch, mergeNow, opened, verdict, handover, pullOf, add, say, git, specDoc, sessionFile, lines, SID, NOW, SD, OWNER, T, iso } from './s038-story.mjs';
 import { make } from './s038-set.mjs';
 import { open, pullsOf, rowsOf, whole, checkedOf, findAll, close } from './s038-desk.mjs';
 
@@ -28,8 +28,19 @@ function twice(s, file, first, second) {
 const spec = (title, st, day) => specDoc('S-120', title, { st, day, ms: 'M2' });
 const experiment = (title, more) => `# Experiment registration — EXP-120\n\n*Pre-registered before any run. Frozen once the line below is set.*\n\nspec: S-105   open item: O1   milestone: M1\n\n## What is tried\n${title}.\n${more}`; const FROZEN = '\nfrozen: the last commit that changes this file, before any run\n';
 
+// A session with a piece of work under each of two specs, the first 24 days before the second, so not in the new records; both in M1. What
+// a session's start and its handover stand under is what all its pieces stand under. `opens`: the hours before the opening at which it starts.
+// Its own file changes again after the handover, in a commit of another session, so that the new records hold it.
+const LONG = SID('Long'); const long = (n, ms = 'M1') => ({ [`specs/S-12${n}.md`]: specDoc(`S-12${n}`, `A long session's spec ${n}`, { ms }) });
+const longSession = (opens) => (s) => {
+  const start = ['start', T(opens), { project: ['P-001'] }]; const file = (h, ...l) => [h, () => push(s, 'Session lines', { [sessionFile(LONG)]: lines(LONG, ...l) }, { at: T(h) })]; const piece = (h, name, spec) => [h, () => push(s, name, { [`src/${name.replace(' ', '-')}.txt`]: 'a\n' }, { at: T(h), session: LONG, spec })];
+  for (const [, f] of [[700, () => push(s, 'File two specs', { ...long(1), ...long(2) }, { at: T(700) })], file(opens - 0.5, start), piece(598, 'First piece', 'S-121'), piece(22, 'Second piece', 'S-122'), [21, () => push(s, 'Hand over', handover(LONG, T(21)), { at: T(21), session: LONG })], file(20, start, ['end', T(21)])].sort((a, b) => b[0] - a[0])) f();
+};
+const moves = (s) => { push(s, 'Move the first spec to another milestone', long(1, 'M2')); return []; }; const M1 = 'The first sample milestone M1';
+const plain = (s) => { const b = 'work/plain'; opened(s, { number: 640, title: 'A plain change', branch: b, tip: onBranch(s, b, 'Plain work', { 'src/plain.txt': 'a\n' }, { at: T(4), from: tip(s) }), body: 'A sample.\n', opened: T(3.5), updated: T(3.5) }); push(s, 'Record the verdict of 640', { 'reviews/640/reviewer.md': verdict('PASS', '640') }, { at: T(3) }); };
+
 // Each: { name, before(s), newer(s) }. `before`: what the list already holds. newer(s) gives the steps whose sheets are read beside every row. `apart`: the
-// branch whose two orders must differ. `moved`: pull requests that no longer go into main. `lost`: branches GitHub can't compare.
+// branch whose two orders must differ. `turns`: which step the case is about, and what of it is one thing in the list and another in full. `moved`: pull requests that no longer go into main. `lost`: branches GitHub can't compare.
 export const CASES = [
   // The project's session files are named by the session's address alone; the job passes over any other name.
   { name: 'a session file with a colon in its name', newer: (s) => { push(s, 'File a session under an odd name', { [sessionFile(SID('Odd')).replace('.jsonl', ':2.jsonl')]: lines(SID('Odd'), ['start', at(9)]) }, { session: SID('Odd') }); return []; } },
@@ -41,6 +52,10 @@ export const CASES = [
   { name: 'an experiment filed on two branches, the older merged second in its place', newer: (s) => twice(s, 'experiments/EXP-120-sample.md', experiment('The first form', FROZEN), experiment('The second form', '')) },
   { name: 'an open pull request moved to another base and merged there, its branch still standing', moved: [620], newer: (s) => { quiet(s); onBranch(s, 'work/base', 'Another line to merge into', { 'src/base.txt': 'a\n' }, { m: 12, from: tip(s) }); mergeNow(s, 620, { into: 'work/base' }); return [id('branch/work/live')]; } },
   { name: 'a new branch with no history in common with main', lost: ['work/alone'], newer: (s) => { quiet(s); const d = s.r.dir; const tree = git(d, ['mktree'], `100644 blob ${git(d, ['hash-object', '-w', '--stdin'], 'a\n').trim()}\talone.txt\n`).trim(); let last = null; for (const [i, m] of [13, 11, 9].entries()) { const t = `${Math.floor(at(m) / 1000)} +0000`; const w = 'builder <builder@agents.invalid>'; last = git(d, ['hash-object', '-t', 'commit', '-w', '--stdin'], `tree ${tree}\n${last ? `parent ${last}\n` : ''}author ${w} ${t}\ncommitter ${w} ${t}\n\n${say(`Work alone, part ${i + 1}`)}\n`).trim(); } for (const r of ['heads', 'remotes/origin']) git(d, ['update-ref', `refs/${r}/work/alone`, last]); return [id('branch/work/alone')]; } },
+  { name: 'a handover whose session began long ago with a spec that now moves to another milestone', before: longSession(599), newer: moves, turns: [/\/handover\/.*01long/, 'place', M1, ''] },
+  { name: 'a session\'s start, filed after its first piece of work, whose spec now moves to another milestone', before: longSession(24), newer: moves, turns: [/\/session start\/.*01Long/, 'place', M1, ''] },
+  // A verdict's word "reconstructed" comes from the spec that its pull request's commits name, once that is merged.
+  { name: 'a verdict whose pull request had no spec, gains a commit that names an old one, and is merged', before: plain, newer: (s) => { pullOf(s, 640).tip = onBranch(s, 'work/plain', 'Plain work, part 2', { 'src/plain-2.txt': 'a\n' }, { m: 8, spec: 'S-103' }); mergeNow(s, 640); return []; }, turns: [/reviews\/640\/reviewer/, 'says', / · ?$/, / · reconstructed ?$/] },
 ];
 
 // ---------- GitHub, where S-027's stand-in doesn't know it ----------

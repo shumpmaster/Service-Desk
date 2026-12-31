@@ -4282,3 +4282,18 @@ options_considered: leaving them; the 57 others, which get a look of their own
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Yes")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0301 — This session hands over right after S-038's merge
+date: 2026-12-31
+type: ruling
+supersedes: [L-0272]
+spec: S-038
+scope: P-005
+expires: never
+asked: Recommended to the owner: "A good point to hand over to a fresh session is right after S-038's merge. This one has been running for days, and S-052 can start cleanly from there. I'd recommend that, and I'd write the handoff and the start prompt for you."
+decision: "Agreed, hand over right after S-038's merge". The handoff (part 52) and the start prompt are written then. S-052's build belongs to the next session. L-0272 is done, S-041 and S-047's first part being on main; what stands of it: the sentence on the rough finish stays out, the older test of names judges the page's place alone, and a review with no title reads as in "Review of #632 by the reviewer".
+licenses_next: the handoff and the start prompt, right after S-038's merge
+options_considered: going on in this session with S-052
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Agreed, hand over right after S-038's merge")
+proposed_by: chief-of-staff
+reversibility: reversible

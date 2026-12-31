@@ -6,15 +6,17 @@
 // bytes (1.5 MB; the tests set it), never fewer than 3. Records that are lighter than that all together aren't cut.
 //
 // READY_LEAVE_OUT=<kind> (the tests alone): that kind of key is left out of what the phone gets, and the proof must say so.
-import { brotliCompressSync, constants } from 'node:zlib';
+import { gzipSync } from 'node:zlib';
 import { makeDoor } from '../lib/door.js';
 import { drawnIn, drawnThrough, lastTimeOf, wordsOf } from '../lib/drawn.js';
 import { builtAlone, frozenDay } from '../lib/newest.js';
 import { planSprints } from '../lib/eventnumbers.js';
 import { KINDS, LEDGER, READER, asksThen, keysAway, kindOf, nameable, readMarks, readNotes, sumsOf, wholeAsks, writeMarks, writeNotes } from '../lib/notes.js';
 import { BY_PATH } from '../lib/ready.js';
+import { packings } from './ready-pack.mjs';
 
 export const NEW_MOST = 1_500_000;
+export const newMost = () => Number(process.env.READY_NEW_RECORDS_MOST || 0) || NEW_MOST;
 const DAY = 864e5; const DAYS = 14; const LEAST_DAYS = 3;
 const SPEC_MOST = 800_000; // bytes: a larger spec stays with the old records
 const uniq = (a) => [...new Set(a)];
@@ -65,9 +67,17 @@ export function cutReads(reads, { shas, files, pulls }) {
 }
 
 // ---------- how much goes with the new ones ----------
-const bytesOf = (text, level = 11) => brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: level, [constants.BROTLI_PARAM_LGWIN]: constants.BROTLI_MAX_WINDOW_BITS, [constants.BROTLI_PARAM_SIZE_HINT]: Buffer.byteLength(text) } }).length;
-/** Whether a text packs to more than `most` bytes. The slow packing is asked only where the quick one, some eighth larger, doesn't decide. */
-const over = (text, most) => { const quick = bytesOf(text, 9); return quick > most && (quick * 0.75 > most || bytesOf(text) > most); };
+/**
+ * Whether a text packs to more than `most` bytes. The slow packing is asked only where the quicker ones don't decide: it makes a text no larger
+ * than the gzip does, and no smaller than three quarters of what the quick one does. It counts in the set's two
+ * minutes (S-037 AC5); where they run out the quick one's size stands, as its file is then the one that is sent.
+ */
+function over(text, most, packs) {
+  const b = Buffer.from(text); const gz = gzipSync(b).length;
+  if (gz <= most) return false;
+  const quick = packs.quick(b).bytes?.length ?? gz;
+  return quick > most && (quick * 0.75 > most || (packs.best(b).bytes?.length ?? quick) > most);
+}
 
 /**
  * What belongs with the new records of `days` days: { from (ms), commits, files (paths), texts…} as cutReads takes them, and what is
@@ -139,10 +149,10 @@ export function cutAt(x, days) {
   return { fresh: lost ? failed(lost) : done, old, share, named: right, held, untold, away: [...away], noted: n };
 }
 
-/** The records cut so that the new ones' file is no larger than `most` bytes, packed; null where they aren't cut: too light all together, or too heavy even in three days. */
-export function cutToFit(x, most = Number(process.env.READY_NEW_RECORDS_MOST || 0) || NEW_MOST) {
-  if (!over(JSON.stringify(x.reads), most)) return null;
-  const fits = (c) => !over(JSON.stringify(c.fresh), most); let best = null;
+/** The records cut so that the new ones' file is no larger than `most` bytes, packed; null where they aren't cut: too light all together, or too heavy even in three days. `packs`: the set's packings (ready-pack.mjs), which keep what was measured. */
+export function cutToFit(x, most = newMost(), packs = packings()) {
+  if (!over(JSON.stringify(x.reads), most, packs)) return null;
+  const fits = (c) => !over(JSON.stringify(c.fresh), most, packs); let best = null;
   const first = cutAt(x, DAYS); if (fits(first)) return first;
   for (let lo = LEAST_DAYS, hi = DAYS - 1; lo <= hi;) { const d = (lo + hi) >> 1; const c = cutAt(x, d); if (fits(c)) { best = c; lo = d + 1; } else hi = d - 1; }
   return best;

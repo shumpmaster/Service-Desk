@@ -129,9 +129,12 @@ None of these stops the job, and the set is good in each case.
 
 | It says | What to do |
 |---|---|
-| "Level 11 took over 2 minutes, so the records were packed at level 9." | Nothing for one run. That file is about an eighth larger, so Service-Desk's grey lasts some 3 seconds longer on a weak signal. If most runs say it, tell the owner. |
+| "Level 11 took over 2 minutes for the set, so the records were packed at level 9." | Nothing for one run. The two minutes hold all the slow packing of a set, what is packed only to measure the new records too (S-038). That file is about an eighth larger, so Service-Desk's grey lasts some 3 seconds longer on a weak signal. If most runs say it, tell the owner. |
+| "The packed new records of … are … KB, over the … KB they are cut to fit …" | They were measured under the limit and came out over it, which should not happen. The set is good, but the newest steps lose their grey later on a weak signal. If the next run says it too, it is a fault to look into. |
 | "The packed records differ from today's file once opened …", "… could not be packed …" or "… could not be put up …" | Only the two older files went up. Phones get those, and the grey lasts as long as before S-033. If the next run says it too, it is a fault to look into. |
 | "Time for the first piece" | Service-Desk's packed records have passed 5 MB, and the grey is nearing 60 seconds again on a weak signal. Propose the plan for the first piece now, if nobody has (S-033, "Kept for later"). The weekly check says it too. |
+
+The weekly check may note: "The new records there reach back 9 days, and 14 in the set made again; they are compared at 9." The job's two minutes ran out while it measured, so it took fewer days. Nothing is wrong with the set. If most sets say it, tell the owner.
 
 ### What the job's summary may say of the head
 None of these stops the job, and the list is good in each case. Without a head a phone shows its rows once the whole list has come, as before S-032.

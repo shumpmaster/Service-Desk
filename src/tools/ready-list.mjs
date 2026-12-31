@@ -34,7 +34,7 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { brotliCompressSync, constants, gunzipSync, gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import CONFIG from '../lib/config.js';
 import { API, GRAPHQL_URL, MAX_PAGES, PULLS_QUERY, SHA_RE, keptCommit, linkPage, pageUrl, pullsVariables, urlsFor } from '../lib/github.js';
 import { readTimeline } from '../lib/eventreader.js';
@@ -46,9 +46,9 @@ import { PAGE_LEDGER, PAGE_STORE_VERSION, createPageReader, pageFileClass, undat
 import { deskWorld } from '../public/timeline.js';
 import { pageForm, pageRecords } from '../lib/pagerecords.js';
 import { headOf } from '../lib/ready-head.js';
-import { opensTo, packSetTexts, timeToLeaveOut } from './ready-pack.mjs';
+import { opensTo, packSetTexts, packings, timeToLeaveOut } from './ready-pack.mjs';
 import { headDiffers } from './ready-proof.mjs';
-import { cutToFit } from './ready-cut.mjs';
+import { cutAt, cutToFit, newMost } from './ready-cut.mjs';
 import { SESSION } from '../lib/notes.js';
 import { unknownIn } from './ready-unknown.mjs';
 
@@ -336,19 +336,21 @@ export function makeSet({ project, dir, commit, pulls: given, at, run, git = git
 }
 
 /** The set with its records cut in two, where they are to be (S-038): `fresh` beside `reads`, which then lack what it holds, and `share`. The same set where not. */
-export function cutSet(set, { leave = null, most } = {}) {
-  const c = set.whole.pulls ? cutToFit({ ...set.whole, leave }, most) : null;
+export function cutSet(set, { leave = null, most, packs } = {}) {
+  const c = set.whole.pulls ? cutToFit({ ...set.whole, leave }, most, packs) : null;
   return c ? { ...set, reads: c.old, fresh: c.fresh, share: c.share } : set;
 }
 
 /**
  * A list's bytes as sent: packed (S-037). The slow packing is asked only where it decides: it makes a list no larger than
- * the gzip does, and some three fifths of it on the real ones, so never taken for under two fifths.
+ * the gzip does, and some three fifths of it on the real ones, so never taken for under two fifths. It counts in the set's
+ * two minutes (S-037 AC5); where they run out, the quick one's size stands.
  */
-function sentBytes(text) {
+function sentBytes(text, packs) {
   const gz = gzipSync(text, { level: 9 }).length;
   if (gz < HEAD_FROM || gz * 0.4 >= HEAD_FROM) return gz;
-  return brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_LGWIN]: constants.BROTLI_MAX_WINDOW_BITS } }).length;
+  const b = Buffer.from(text);
+  return (packs.best(b).bytes ?? packs.quick(b).bytes)?.length ?? gz;
 }
 
 /**
@@ -356,8 +358,8 @@ function sentBytes(text) {
  * head is too large or doesn't draw what the whole list draws (ready-proof.mjs): then `why` is what the job says of it, and
  * `fault` whether it should have had one: AC2 allows a list whose smallest head is too large to have none.
  */
-export function headFor(list) {
-  if (sentBytes(JSON.stringify(list)) < HEAD_FROM) return { head: null, why: null, fault: false };
+export function headFor(list, packs = packings()) {
+  if (sentBytes(JSON.stringify(list), packs) < HEAD_FROM) return { head: null, why: null, fault: false };
   const none = (words, fault = true) => ({ head: null, fault, why: `The list of ${list.project} has no head, so a phone shows its rows once the whole list has come: ${words}.` });
   let head;
   try { head = headOf(list, (text) => gzipSync(text).length); } catch (e) { return none(`making the head failed (${String(e && e.message).slice(0, 200)})`); }
@@ -375,12 +377,12 @@ export function listText(list, head) {
 }
 
 /** The set's files' bytes, each checked as the phone checks it, and the kept read restored as a phone restores it, whole again from its two halves where it is cut; and `noHead` ({ why, fault }) where its list has no head and is not a small one. */
-export async function packSet(set) {
+export async function packSet(set, packs = packings()) {
   const files = {};
   for (const part of ['reads', 'new', 'list']) {
     const v = part === 'new' ? set.fresh : set[part];
     if (!v) continue;
-    const { head, why, fault } = part === 'list' ? headFor(v) : {};
+    const { head, why, fault } = part === 'list' ? headFor(v, packs) : {};
     if (why) files.noHead = { why, fault };
     const bytes = gzipSync(part === 'list' ? listText(v, head) : JSON.stringify(v), { level: 9 });
     const named = { project: v.project, version: v.version, part, commit: v.commit, run: v.run, made_at: v.made_at, sha256: await sha256Of(bytes) };
@@ -425,6 +427,23 @@ export function against(set, folder, note = () => {}) {
       ...(packedThere(set, folder, part) && !opensTo(packedThere(set, folder, part), text) ? [`the packed ${part === 'list' ? 'list: it does' : `${part === 'new' ? 'new ' : ''}records: they do`} not open to the text of the file beside ${part === 'list' ? 'it' : 'them'}`] : [])];
   });
 }
+/**
+ * The set made again, its records cut as far back as those in `folder`, where the two differ only by a clock: a job whose two minutes ran out
+ * while it measured cuts at fewer days, never more, and so may this comparison (`stopped`). How far back is a matter of size, not of truth: it
+ * goes to `note`, and all the rest is held against the files there as ever.
+ */
+export function cutAsThere(set, folder, stopped, note = () => {}) {
+  const daysOf = (from) => (Math.floor(set.whole.now / 864e5) * 864e5 - Date.parse(from)) / 864e5;
+  let there;
+  try { there = daysOf(JSON.parse(gunzipSync(readFileSync(join(folder, readyFile(READY_VERSION, set.commit, 'new'))))).from); } catch { return set; }
+  const mine = set.fresh ? daysOf(set.fresh.from) : null;
+  if (mine === null || there === mine || !(there < mine || stopped) || !Number.isInteger(there) || there < 3 || there > 14) return set;
+  note(`The new records there reach back ${there} days, and ${mine} in the set made again; they are compared at ${there}.`);
+  const c = cutAt(set.whole, there);
+  return { ...set, reads: c.old, fresh: c.fresh, share: c.share };
+}
+/** What the job says where the new records' packed file, as it goes out, is over what they were cut to fit; or null. */
+export const tooHeavy = (project, bytes, most = newMost()) => (bytes > most ? `The packed new records of ${project} are ${Math.ceil(bytes / 1000)} KB, over the ${Math.floor(most / 1000)} KB they are cut to fit, though they were measured under it: on a slow connection the newest steps are checked later.` : null);
 /** What the job and the weekly comparison say of a cut set's newest steps (S-038 AC5): the kind of key its proof failed on, or that under 9 in 10 are named; none where all is well. */
 export function saidOf(set) {
   if (!set.fresh) return [];
@@ -581,9 +600,12 @@ async function main(argv) {
   const t0 = performance.now();
   const pulls = JSON.parse(readFileSync(o.pulls, 'utf8'));
   if (Array.isArray(pulls) && project.model === 'v3') console.error('These pull requests are GitHub\'s open list alone, so the set holds none that were merged or closed.');
-  const set = cutSet(makeSet({ project, dir: o.clone, commit: o.commit, pulls, at: o.now, run: o.run }), { leave: process.env.READY_LEAVE_OUT || null });
+  const packs = packings();
+  const made = cutSet(makeSet({ project, dir: o.clone, commit: o.commit, pulls, at: o.now, run: o.run }), { leave: process.env.READY_LEAVE_OUT || null, packs });
+  const note = (words) => console.log(`Note: ${words}`);
+  const set = o.against === undefined ? made : cutAsThere(made, o.against, packs.stopped, note);
   if (o.against !== undefined) {
-    const bad = against(set, o.against, (words) => console.log(`Note: ${words}`));
+    const bad = against(set, o.against, note);
     const sizeOf = (part) => packedThere(set, o.against, part)?.length ?? 0;
     const sign = timeToLeaveOut({ list: sizeOf('list'), reads: sizeOf('new') + sizeOf('reads') });
     for (const words of [sign, ...saidOf(set)].filter(Boolean)) console.log(words);
@@ -592,15 +614,15 @@ async function main(argv) {
     console.log(bad.length ? `Different from the set made again, at:\n${bad.join('\n')}` : 'The same as the set made again.');
     return bad.length ? 1 : 0;
   }
-  const { noHead, ...files } = await packSet(set);
+  const { noHead, ...files } = await packSet(set, packs);
   const say = (words) => { console.error(words); if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${words}\n\n`); };
   for (const words of [noHead && noHead.why, ...saidOf(set)].filter(Boolean)) say(words);
   mkdirSync(o.out, { recursive: true });
   for (const f of Object.values(files)) writeFileSync(join(o.out, f.name), f.bytes);
-  const packed = process.env.DESK_PACK === 'no' ? null : packSetTexts(Object.fromEntries(['list', 'new', 'reads'].filter((x) => files[x]).map((x) => [x, gunzipSync(files[x].bytes)])), files.list.headEnds);
+  const packed = process.env.DESK_PACK === 'no' ? null : packSetTexts(Object.fromEntries(['list', 'new', 'reads'].filter((x) => files[x]).map((x) => [x, gunzipSync(files[x].bytes)])), files.list.headEnds, packs);
   if (packed) {
     for (const part of ['list', 'new', 'reads']) if (packed[part]?.bytes) writeFileSync(join(o.out, packedFile(READY_VERSION, set.commit, part)), packed[part].bytes);
-    for (const words of [...packed.words, timeToLeaveOut({ list: packed.list.bytes?.length, reads: (packed.new?.bytes?.length ?? 0) + (packed.reads.bytes?.length ?? 0) })].filter(Boolean)) say(words);
+    for (const words of [...packed.words, tooHeavy(project.repo, packed.new?.bytes?.length), timeToLeaveOut({ list: packed.list.bytes?.length, reads: (packed.new?.bytes?.length ?? 0) + (packed.reads.bytes?.length ?? 0) })].filter(Boolean)) say(words);
   }
   console.log(JSON.stringify({ version: READY_VERSION, commit: set.commit, events: set.list.built.value.events.length, list: files.list.bytes.length, reads: files.reads.bytes.length, ...(files.new ? { new: files.new.bytes.length, from: set.fresh.from, named: set.fresh.right.length, unproved: set.fresh.unproved || null } : {}),
     ...(packed ? { packed: { list: packed.list.bytes?.length ?? null, reads: packed.reads.bytes?.length ?? null, ...(packed.new ? { new: packed.new.bytes?.length ?? null } : {}) }, level: { list: packed.list.level, reads: packed.reads.level, ...(packed.new ? { new: packed.new.level } : {}) }, packing: packed.seconds } : {}),

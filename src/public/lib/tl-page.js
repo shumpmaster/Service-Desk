@@ -1431,9 +1431,10 @@ function gapsDrawn(rows, gaps, m) {
 function cardNodes({ pull, items }, m) {
   const pr = pullEvent(pull, m.events);
   const title = pr && titleOf(pr) !== NR ? titleOf(pr) : null;
-  // S-038 AC3: the heading loses its grey with the pull request's own row; with the first one where the card doesn't show that
-  const own = (pr && items.find((x) => x.event.id === pr.id)) || items[0];
-  const parts = [items.length > 1 ? n('p', { class: `tl-chd${isChecked(m, own.event.id) ? ' ck' : ''}`, 'data-k': `tl-chd ${items[0].event.id}`, role: 'heading', 'aria-level': '4', 'aria-label': `Pull request ${pull}${title ? `, ${title}` : ''}` }, n('b', {}, title || 'Pull request'), n('span', {}, `#${pull}`)) : null,
+  // S-038 AC3: the heading loses its grey with the pull request's own step, wherever that stands: its title is that step's. Where the
+  // list has no such step, it stays grey to the end
+  const own = Boolean(pr) && isChecked(m, pr.id);
+  const parts = [items.length > 1 ? n('p', { class: `tl-chd${own ? ' ck' : ''}`, 'data-k': `tl-chd ${items[0].event.id}`, role: 'heading', 'aria-level': '4', 'aria-label': `Pull request ${pull}${title ? `, ${title}` : ''}` }, n('b', {}, title || 'Pull request'), n('span', {}, `#${pull}`)) : null,
     items.map((x) => eventNode(x.row, m, items.length > 1 ? null : pull))].flat(3).filter(Boolean);
   const waits = parts.some((x) => [x, ...x.children].some((y) => y.attrs && / c-wait/.test(y.attrs.class)));
   parts.forEach((x, i) => { x.attrs.class += ` cd${i ? '' : ' cd1'}${i < parts.length - 1 ? '' : ' cdn'}${waits ? ' cdw' : ''}`; });

@@ -24,6 +24,7 @@
 
 import { NR, ms, list, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, itemOfPath, filesOf } from './eventbase.js';
 import { stateWord } from './states.js';
+import { SESSION_PATH_RE } from './pagefiles.js';
 
 export const SESSION_ROLE = 'Chief of Staff';
 const ROLE_ID = 'chief-of-staff';
@@ -100,11 +101,10 @@ export function sessionState(s, at) {
 
 /** The handovers a session's file names it as the writer of, by path. */
 const handoversOf = (door, id) => door.ask(`s ${id}`, 'f').filter((f) => /^docs\/handoff\/[^/]+\.md$/.test(f.path) && handoverWriter(f.text) === id).map((f) => f.path).sort().map((path) => ({ path }));
-const SESSION_LINES = /^sessions\/chief-of-staff\/[^/]+\.jsonl$/;
 /** J16's session of a file of session lines ({ session, start, items }), or null: worked out once, with its notes. */
 const sessionIn = (door, path) => door.work(`the session of ${path}`, () => sessionFrom(door, path));
 /** The sessions whose lines are kept under an id, by file. */
-export const sessionsNamed = (door, id) => door.ask(`s ${id}`, 'f').filter((f) => SESSION_LINES.test(f.path)).map((f) => f.path).sort().map((path) => sessionIn(door, path)).filter((x) => x && x.session.session === id);
+export const sessionsNamed = (door, id) => door.ask(`s ${id}`, 'f').filter((f) => SESSION_PATH_RE.test(f.path)).map((f) => f.path).sort().map((path) => sessionIn(door, path)).filter((x) => x && x.session.session === id);
 /** The sessions whose lines name a handover, as theirs or as the one they started from, by file. */
 export const sessionsOfHandover = (door, handover) => door.ask(`hs ${handover}`, 'f').map((f) => f.path).sort().map((path) => sessionIn(door, path)).filter(Boolean);
 
@@ -178,7 +178,7 @@ export function readSessions(door, input, options = {}) {
   const sessions = [];
   const itemsOf = (fs) => fs.map((f) => f && workItem(f.filename)).filter(Boolean);
 
-  door.each('f', SESSION_LINES, ({ path }) => {
+  door.each('f', SESSION_PATH_RE, ({ path }) => {
     const x = sessionIn(door, path); if (!x) return;
     sessions.push(x.session); startOf({ s: x.session, ...x.from, mine: handoversOf(door, x.session.session) });
   });

@@ -6,11 +6,13 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { commitTime, github, momentAt, openRepo, readAt, setAt } from './S-038/history.mjs';
+import { commitTime, github, judged, momentAt, numbersMoved, openRepo, phoneAt, readAt, setAt } from './S-038/history.mjs';
 import { madeUp } from './S-038/made-up.mjs';
-import { newestTurn } from '../../src/lib/newest.js';
-import { drawnIn, putRight, withNewer } from '../../src/lib/drawn.js';
+import { newestTurn, openNewest } from '../../src/lib/newest.js';
+import { timelinePull } from '../../src/lib/pulls.js';
+import { drawnIn, putRight, withNewer, wordsOf } from '../../src/lib/drawn.js';
 import { pullOf } from '../../src/lib/pullof.js';
+import { sessionFiles } from '../../src/lib/pagerecords.js';
 
 const dir = mkdtempSync(join(tmpdir(), 's038-newest-')); after(() => rmSync(dir, { recursive: true, force: true }));
 const made = madeUp(join(dir, 'made')); const R = openRepo({ repo: 'shumpmaster/Service-Desk', from: made.dir, dir: made.dir, pulls: made.pulls });
@@ -55,6 +57,77 @@ test('one row of a pull request\'s card is newer and still grey: the untouched r
   assert.equal(newer.length, 1, 'the setting: a newer row on the card'); assert.ok(!ok.has(newer[0]) && !r.newer.some((x) => x.e.id === newer[0]), 'the setting: it is still grey');
   const old = card(full).filter((id) => set.part.right.includes(id)); assert.ok(old.length >= 5 && old.some((id) => /pull request\/24$/.test(id)), 'the setting: the card\'s older rows');
   assert.deepEqual(old.filter((id) => !ok.has(id)), [], 'an untouched row waits for a neighbour');
+});
+
+test('a session file whose name the job refuses, new since the list, is no record: the check goes on without it, and no step comes of it', () => {
+  const id = 'Q-012:a-round:2026-10-08T17:13:52Z'; const path = `sessions/chief-of-staff/${id}.jsonl`; const line = `${JSON.stringify({ event: 'start', session: id, time: new Date(clock).toISOString(), doing: 'New today' })}\n`;
+  const w = now(commit([plain()], path, line, 'Session lines\n\nAgent-Session: session_01A8')); assert.ok(github(R, w).tree.has(path), 'the setting: main holds it');
+  const of = (steps) => steps.filter((x) => String(x.e.source).includes(id) || x.e.id.includes(id)).map((x) => x.e.id); assert.deepEqual(of([...readAt(R, w).drawn.values()]), [], 'the full reading has none of it');
+  const { r } = turns(w); assert.ok(r.ok, `the check waits for its text: ${JSON.stringify(r).slice(0, 200)}`); assert.deepEqual(of(r.newer), []); assert.equal(phoneAt(R, set, w).confirm().steps.has(`shumpmaster/Service-Desk/session start/${id}`), false, 'nor where its text is given');
+  const files = {}; const read = sessionFiles({ tree: new Map([[path, {}], ['sessions/chief-of-staff/session_01A8.jsonl', {}]]), records: new Map() }, files); assert.deepEqual(read.unread, ['sessions/chief-of-staff/session_01A8.jsonl'], 'the page waits for it no more than the check does');
+});
+
+// ---------- where a phone and the job count otherwise (the Reviewer's audit of 2026-12-31) ----------
+const S = '\n\nAgent-Session: session_01A8';
+/** What a phone with the list confirms at `w`, and which of it the full reading has otherwise. */
+function held(w, { compare404 = null, from = set } = {}) {
+  const hub = github(R, w); const full = readAt(R, w).drawn; const m = openNewest({ repo: R.repo, list: from.list, part: from.part, tests: { on: true } }); const changed = w.pulls.filter((p) => (p.updated ?? 0) >= from.w.t).map(timelinePull);
+  const ctx = { head: w.commit, tree: hub.tree, pulls: { changed, more: false }, session: () => null }; for (let n = 0; n < 20; n += 1) { const items = m.needs(ctx); if (!items.length) break; for (const it of items) m.take(it, it.k === 'compare' && it.head === compare404 ? { ok: false, status: 404 } : hub.answer(it)); }
+  const open = [JSON.stringify(w.pulls.filter((p) => p.state === 'OPEN').map((p) => ({ number: p.number, title: p.title, body: p.body, state: 'open', created_at: p.createdAt, user: { login: 'x' }, head: { ref: p.head, sha: p.headSha || null }, base: { ref: 'main', repo: { default_branch: 'main' } } })))];
+  const r = m.confirm(w.t, open); const row = (x) => x && JSON.stringify([wordsOf(x, w.commit), x.said, x.opens]); return { r, full, wrong: [...r.ok].filter((id) => row(full.get(id)) !== row(r.steps.get(id))), m };
+}
+const branch = (name, sha) => [[...at.heads.filter(([n]) => n !== name), [name, sha]]][0];
+const moment = (head, o = {}) => momentAt(R, head, { t: clock + 30_000, branches: at.heads, pulls: at.pulls, ...o });
+const spec = (status) => `# Spec S-097\n\nstatus: ${status}\ndesign_id: P-001   milestones: M1\n\nWords.\n`;
+
+test('a line of a session\'s file the desk leaves out comes to the check from the desk without it, and so it does in these trials', () => {
+  const id = 'session_01NEWLINE'; const line = (session) => JSON.stringify({ event: 'start', session, time: new Date(clock).toISOString(), doing: 'New today' }); const start_ = `${R.repo}/session start/${id}`;
+  const at_ = (text) => judged(R, set, moment(commit([at.commit], `sessions/chief-of-staff/${id}.jsonl`, text, `Session lines${S}`)))().wrong;
+  assert.deepEqual(at_(`${line(id)}\n`), []); assert.deepEqual(at_(`${line('session_01OTHER')}\n{"event":\n`), [], `no ${start_}`);
+});
+
+test('a branch with a merge inside it has its commits in the order GitHub gives them, by the job and by the phone', () => {
+  // two lines of work on one branch, their commits dated in turns: by parents alone one line comes whole before the other
+  const x1 = commit([at.commit], 'src/x1.js', '1', `One${S}`); const y1 = commit([at.commit], 'src/y1.js', '1', `Two${S}`); const x2 = commit([x1], 'src/x2.js', '1', `Three${S}`); const y2 = commit([y1], 'src/y2.js', '1', `Four${S}`);
+  const tip = commit([x2, y2], 'src/z.js', '1', `Merge branch 'y'${S}`); const w = moment(plain(), { branches: branch('claude/two-lines', tip) }); const { full, wrong, r } = held(w); assert.deepEqual(wrong, []);
+  const id = `${R.repo}/branch/claude/two-lines`; assert.ok(r.ok.has(id), 'the setting: its step is confirmed'); assert.deepEqual(full.get(id).e.supported_by.map((u) => u.split('/').pop()).filter((s) => [x1, y1, x2, y2, tip].includes(s)), [x1, y1, x2, y2, tip], 'the job\'s list has them by date, as GitHub');
+});
+
+for (const [what, one, two] of [['a draft in place of a frozen one', 'frozen', 'draft'], ['frozen in place of a frozen one', 'frozen', 'frozen']]) test(`a spec added on two branches, the older one merged last: ${what}`, () => {
+  const say = (s) => spec(s === 'frozen' ? `frozen   frozen_at: 2026-10-01` : s); const b = commit([at.commit], 'specs/S-097.md', `${say(two)}Two.\n`, `Two adds it${S}`); const a = commit([at.commit], 'specs/S-097.md', `${say(one)}One.\n`, `One adds it${S}`);
+  const m1 = commit([at.commit, a], 'specs/S-097.md', `${say(one)}One.\n`, "Merge branch 'one'"); const m2 = commit([m1, b], 'specs/S-097.md', `${say(two)}Two.\n`, "Merge branch 'two'"); const { wrong, r } = held(moment(m2)); assert.ok(r.ok.size > 90, `${r.all}`); assert.deepEqual(wrong, []);
+});
+
+test('an experiment added on two branches, the older one merged last', () => {
+  const x = (s, t) => `# Experiment registration — EXP-097\n\nstatus: ${s}\n\n${t}\n`; const p = 'experiments/EXP-097.md'; const b = commit([at.commit], p, x('frozen', 'Two'), `Two adds it${S}`); const a = commit([at.commit], p, x('running', 'One'), `One adds it${S}`);
+  const m1 = commit([at.commit, a], p, x('running', 'One'), "Merge branch 'one'"); const { wrong, r } = held(moment(commit([m1, b], p, x('frozen', 'Two'), "Merge branch 'two'"))); assert.ok(r.ok.size > 90); assert.deepEqual(wrong, []);
+});
+
+test('a pull request open by the list, moved to another branch since: neither it nor its branch is confirmed from the list', () => {
+  const tip = commit([at.commit], 'src/open.js', '1', `Open work${S}`); const t = commitTime(R, tip) + 60_000; const branches = branch('claude/open-one', tip);
+  const one = { number: 990, title: 'Open work', state: 'OPEN', createdAt: new Date(t - 30_000).toISOString(), mergedAt: null, mergeCommit: null, head: 'claude/open-one', headSha: tip, body: '', closedAt: null, updated: t - 30_000 };
+  const w0 = momentAt(R, at.commit, { t, branches, pulls: [one, ...at.pulls] }); const from = setAt(R, w0, readAt(R, w0), 14); clock += 120_000; const head = plain(); const b = `${R.repo}/branch/claude/open-one`;
+  const still = held(moment(head, { branches, pulls: w0.pulls }), { from }); assert.deepEqual(still.wrong, []); assert.ok(still.r.ok.has(b), 'the setting: where it is open still, its branch is confirmed'); assert.ok(still.r.ok.size > 90);
+  const { wrong, r } = held(moment(head, { branches }), { from }); assert.deepEqual(wrong, []); assert.ok(!r.ok.has(b)); assert.ok(r.ok.size > 90, 'and nothing else waits');
+});
+
+test('a new branch GitHub can\'t compare with main stays grey', () => {
+  const root = commit([at.commit], 'src/r.js', '1', `x${S}`); const a = R.git(['commit-tree', `${root}^{tree}`, '-m', `Apart${S}`]).toString('utf8').trim(); const tip = commit([a], 'src/r2.js', '2', `Apart too${S}`);
+  const { wrong, r } = held(moment(plain(), { branches: branch('claude/apart', tip) }), { compare404: tip }); assert.ok(r.ok.size > 90, `${r.all}`); assert.deepEqual(wrong, []); assert.ok(!r.ok.has(`${R.repo}/branch/claude/apart`));
+});
+
+test('GitHub cut main\'s own list of files short: nothing is confirmed', () => {
+  const w = now(plain()); const sets = new Map(); const tree = [...github(R, w).tree].map(([p, e]) => [p, e.sha]).slice(0, 20);
+  assert.deepEqual(newestTurn(sets, { repo: R.repo, start, answers: [], head: w.commit, tree, short: true, pulls: { changed: [], more: false }, sessions: {}, now: w.t, pages: [] }), { all: 'main\'s list of files is too long to read' });
+});
+
+test('a confirmed row\'s number stays where it stands: it waits while a grey, newer neighbour can give its pull request a heading, or take it', () => {
+  // a review of the open pull request 991, come with another one's merge on a day that may have frozen a spec: it stays grey, and in full it stands beside 991's own row
+  clock = commitTime(R, at.commit) + 60_000; const text = '# Review\n\nVerdict: PASS\n'; const c = commit([at.commit], 'reviews/991/reviewer.md', text, `Review it${S}`); const h = commit([at.commit, c], 'reviews/991/reviewer.md', text, 'Merge pull request #992 from shumpmaster/claude/reviews'); const iso = (t) => new Date(t).toISOString();
+  const one = (number, title, more) => ({ number, title, state: 'OPEN', mergedAt: null, mergeCommit: null, body: '', words: null, closedAt: null, updated: clock, ...more });
+  const w = moment(h, { pulls: [one(992, 'The reviews', { state: 'MERGED', createdAt: iso(clock - 110_000), mergedAt: iso(clock), mergeCommit: h, head: 'claude/reviews', closedAt: clock }), one(991, 'A newer piece', { createdAt: iso(clock - 100_000), head: 'claude/newer' }), ...at.pulls] });
+  const phone = phoneAt(R, set, w); const full = readAt(R, w).list.built.value; const without = phone.confirm({ skip: new Set(['card']) }); const r = phone.confirm({}); const id = `${R.repo}/pull request/991`;
+  assert.ok(numbersMoved(set, without, full, w.t).some((x) => x.startsWith(id)), 'the setting: without the rule its number moves'); assert.deepEqual(numbersMoved(set, r, full, w.t), []); assert.ok(!r.ok.has(id)); assert.ok(r.ok.size > 90, 'and the rest is confirmed');
 });
 
 test('nothing newer: every step named stands, and none is new', () => {

@@ -3,6 +3,7 @@
 // a step's own) is worked out by the reader through the door, and filed there with its notes.
 import { commitInfo, itemOfPath, sessionIdOf } from './eventbase.js';
 import { planMilestones, planSprints } from './eventnumbers.js';
+import { SESSION_PATH_RE } from './pagefiles.js';
 import { toldIn } from './summaryrounds.js';
 import { handoverWriter } from './sessionevents.js';
 
@@ -55,7 +56,7 @@ export function textKeys(path, text, { sameWords, verdict }) {
   if (/^docs\/handoff\/[^/]+\.md$/.test(path)) { const w = handoverWriter(t); if (w) k.push(`s ${w}`); }
   for (const r of toldIn(path, t)) k.push(`tl ${r.subject} ${r.kind} ${r.k}`);
   if (/^reviews\//.test(path)) { k.push(sameWords(t)); if (verdict(t)) k.push(verdict(t)); }
-  if (/^sessions\/chief-of-staff\/[^/]+\.jsonl$/.test(path)) {
+  if (SESSION_PATH_RE.test(path)) {
     for (const l of t.split('\n')) { let o; try { o = JSON.parse(l); } catch { continue; } if (!o || typeof o !== 'object') continue; if (o.session) k.push(`s ${o.session}`); for (const x of [o.handover, o.from_handover]) if (typeof x === 'string' && x.trim()) k.push(`hs ${x}`); }
   }
   return k;

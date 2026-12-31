@@ -4,11 +4,13 @@
 // what is to be read is said (`needs`), in the page reader's own requests (scheduler.js), and the answers are handed in.
 import { eventsAt } from './ready.js';
 import { makeDoor } from './door.js';
-import { drawnIn, drawnThrough, lastTimeOf, textsOf, wordsOf } from './drawn.js';
+import { drawnIn, drawnThrough, lastTimeOf, textsOf, withNewer, wordsOf } from './drawn.js';
 import { LEDGER, READER, SESSION, asksThen, closure, hasWord, heldOf, isRecord, kindOf, listTells, nameable, ownShas, readMarks, readNotes, shaOf, sourcePath, sumsOf, treeTells, valueOf, wholeAsks } from './notes.js';
 import { lineKeys, pathKeys, sidLed, sidOf, textKeys, verdictWords } from './filing.js';
+import { openList } from './pulls.js';
 import { recordsWith } from './pagerecords.js';
 import { statusWord } from './recordevents.js';
+import { cardsOf, listTree, planNames } from './tl-tree.js';
 import { pageFileClass, undatedPageFile } from './pagefiles.js';
 
 const MOVED = 'main\'s own line no longer leads to the list\'s commit';
@@ -61,7 +63,7 @@ export function builtAlone({ repo, part, tree, events, now, pages }) {
  * Returns:
  *   needs(ctx)   what is still to be read, as the page reader's requests, or [] once `confirm` may be called. ctx: { head, tree
  *                (main's, as the desk last read them), pulls: { changed, more } (those GitHub says changed since the set was made; null
- *                while unread), session(path) (a session file's text, null while unread) }
+ *                while unread), session(path) (a session file's text, null while unread), short (whether GitHub cut main's tree short) }
  *   take(item, answer)  one request's answer ({ ok, … }); one that failed is asked again, and after three times all stays grey
  *   confirm(now, pages) what loses its grey: { ok (ids), steps (each drawn, by id), all (why everything stays grey, or null), … }
  *   grey         why everything stays grey whatever comes, or null
@@ -92,7 +94,9 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
 
   /** What is newer than the list, as far as it is read: puts what is missing in `want`, or returns the records the phone has with it. */
   function gather(ctx, want) {
-    const { head, tree } = ctx; const ask = (it) => { const a = got.get(key(it)); if (!a && !want.some((x) => key(x) === key(it))) want.push(it); return a || null; };
+    const { head, tree } = ctx; if (ctx.short) { grey = 'main\'s list of files is too long to read'; return null; }
+    const ask = (it) => { const a = got.get(key(it)); if (!a && !want.some((x) => key(x) === key(it))) want.push(it); return a || null; };
+    const apart = new Set(); // branches GitHub couldn't compare with main
     const all = (it) => { const one = ask({ ...it, page: 1 }); if (!one) return null; const out = [one]; let short = false; for (let n = 2; n <= (one.last || 1); n += 1) { const a = ask({ ...it, page: n }); if (a) out.push(a); else short = true; } return short ? null : out; };
     if (!tree0) { const a = ask({ k: 'tree', sha: commit }); if (a) openNotes(a); if (grey) return null; }
     const newer = []; if (head !== commit) { const pages = all({ k: 'compare', base: commit, head }); if (pages) { if (pages[0].status !== 'ahead') { grey = 'main no longer holds its commit'; return null; } newer.push(...pages.flatMap((p) => p.commits || [])); } }
@@ -138,7 +142,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     for (const b of branchList) {
       if (!b || !b.name || b.name === 'main' || !b.commit || onMain(b.commit.sha)) continue;
       let cs = known.get(`${b.name} ${b.commit.sha}`);
-      if (!cs) { const it = { k: 'compare', base: head, head: b.commit.sha }; const pages = all(it); if (!pages) continue; cs = pages.flatMap((x) => x.commits || []); if (!cs.some((c) => c.sha === b.commit.sha)) cs = [...cs, b.commit]; }
+      if (!cs) { const it = { k: 'compare', base: head, head: b.commit.sha }; const pages = all(it); if (!pages) continue; if (pages[0].apart) apart.add(b.name); cs = pages.flatMap((x) => x.commits || []); if (!cs.some((c) => c.sha === b.commit.sha)) cs = [...cs, b.commit]; }
       const rest = cs.filter((c) => !onMain(c.sha)); own[b.name] = rest.length ? rest : cs.slice(-1); off.push({ name: b.name, commit: own[b.name][own[b.name].length - 1] });
     }
     if (want.length || waits) return null;
@@ -148,8 +152,13 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     const then = (p, m) => (m === head ? { text: files[p] || '' } : ask({ k: 'fileAt', path: p, ref: m }));
     // the word a spec's or an experiment's file held as main got it: the job's for those here, read for a new one
     const words = {}; const frozen = {};
+    // a record's own history leaves out a version main got first where a later merge put another branch's in its place. So where a newer step of
+    // main's line came before the one that brought commit `c`, and `c` wasn't made on top of it, what main held first can't be told
+    const onTopOf = new Map(); const under = (c) => { if (!onTopOf.has(c)) { const s = new Set([c]); for (const st = [c]; st.length;) for (const x of parentsOf(at.get(st.pop()))) if (newShas.has(x) && !s.has(x)) { s.add(x); st.push(x); } onTopOf.set(c, s); } return onTopOf.get(c); };
+    const besides = (c, known = []) => (over.has(c) ? line.slice(0, over.get(c).n).filter((m) => !under(c).has(m) && !known.includes(m)) : []);
+    const untold = new Set();
     for (const p of Object.keys(files)) if (hasWord(p)) {
-      if (p in held.words && diff.get(p) !== 'A') words[p] = held.words[p]; else if (diff.get(p) === 'A' && over.has(adds1.get(p))) { const t = then(p, over.get(adds1.get(p)).m); if (t) words[p] = statusWord(t.text); }
+      if (p in held.words && diff.get(p) !== 'A') words[p] = held.words[p]; else if (diff.get(p) === 'A' && over.has(adds1.get(p))) { if (besides(adds1.get(p)).length) { untold.add(`fw ${p}`); continue; } const t = then(p, over.get(adds1.get(p)).m); if (t) words[p] = statusWord(t.text); }
       if (p in held.frozen && !diff.has(p)) frozen[p] = held.frozen[p];
     }
     // the first commit on main's line whose text says frozen (scheduler.js factNeeds): the job's for a spec here; else, of those changed or added
@@ -159,9 +168,12 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     for (const p of history1.keys()) {
       const h = readOf(p);
       if (p in held.frozen) { frozen[p] = held.frozen[p]; continue; }
-      if (statusWord(files[p] || '') !== 'frozen' || tests.forget === 'freeze') continue;
+      if (tests.forget === 'freeze') continue; const isFrozen = statusWord(files[p] || '') === 'frozen';
       const lines = [...new Map(h.filter((s) => over.has(s)).map((s) => [over.get(s).m, over.get(s).n]))].sort((a, b) => a[1] - b[1]).map(([m]) => m);
-      if (!(p in held.files) && (diff.get(p) !== 'A' || h.some((s) => !over.has(s)))) { for (const s of [...h, ...lines]) unsaid.add(s); continue; }
+      if (isFrozen && !(p in held.files) && (diff.get(p) !== 'A' || h.some((s) => !over.has(s)))) { for (const s of [...h, ...lines]) unsaid.add(s); continue; }
+      const first = h.filter((s) => over.has(s)).pop(); const more = first ? besides(first, lines) : [];
+      if (more.length) { untold.add(`fz ${p}`); for (const s of [...h, ...lines, ...more]) unsaid.add(s); continue; }
+      if (!isFrozen) continue;
       for (const [i, m] of lines.entries()) { const t = i === lines.length - 1 ? { text: files[p] } : then(p, m); if (!t) break; if (statusWord(t.text) === 'frozen') { frozen[p] = m; break; } }
     }
     if (want.length) return null;
@@ -179,7 +191,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     // the pull requests here (the new records'), and those GitHub says changed since
     const { changed } = ctx.pulls; const was = new Set(changed.map((p) => p.number)); const pulls = [...changed, ...held.pulls.filter((p) => !was.has(p.number))].sort((a, b) => b.number - a.number);
     const form = { ...base, main: head, commits, branches, branch_commits: Object.fromEntries(branches.map((b) => [b.name, own[b.name]])), record_facts: { frozen, words }, files };
-    return { head, tree, form, files, sessions, sessionDiff, diff, bigs, adds0, adds1, history1, readOf, newer, newShas, commits: new Map(commits.map((c) => [c.sha, c])), branches, off, own, unsaid, unsure: off.filter((b) => !drawn.has(b.name)),
+    return { untold, head, tree, form, files, sessions, sessionDiff, diff, bigs, adds0, adds1, history1, readOf, newer, newShas, commits: new Map(commits.map((c) => [c.sha, c])), branches, off, own, unsaid, unsure: off.filter((b) => !drawn.has(b.name) || apart.has(b.name)),
       facts: { frozen, words }, pulls, changedPulls: changed, manyPulls: Boolean(ctx.pulls.more), moved };
   }
 
@@ -198,7 +210,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     }
     // a file main holds and the page only names (a gate's case, a question's file)
     for (const [a, b] of [[tree, tree0], [tree0, tree]]) for (const p of nameable(a)) if (!isRecord(p) && !b.has(p)) { changed.add(`f ${p}`); put(pathKeys(p, false)); }
-    for (const p of X.changedPulls) { changed.add(`p ${p.number}`); keys.add(`p ${p.number}`); put(now.get(`p ${p.number}`)); }
+    for (const p of [...X.changedPulls, ...X.gone]) { changed.add(`p ${p.number}`); keys.add(`p ${p.number}`); put(now.get(`p ${p.number}`)); }
     for (const p of X.sessionDiff) { changed.add(`f ${p}`); keys.add(`f ${p}`); put(now.get(`f ${p}`)); if (p in held.sessions) put(former(p, held.sessions[p])); }
     // GitHub's list of branches: each name with its head
     const had = new Set([...held.commits.map((c) => c.sha), ...ownShas(held)]); const b0 = new Map(held.branches.map((b) => [b.name, b.commit])); const b1 = new Map(X.off.map((b) => [b.name, b.commit]));
@@ -256,14 +268,42 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
       }
       ok.add(id);
     }
-    // a step folded into another goes with it
-    if (!bare) for (let more = true; more;) { more = false; for (const id of ok) { const to = steps.get(id).e.rolls_into; if (to && !ok.has(to)) { ok.delete(id); more = true; } } }
+    // a step folded into another goes with it: with any, or with one the list lacks, which isn't drawn meanwhile
+    const folded = (goes) => { for (let more = true; more;) { more = false; for (const id of ok) { const to = steps.get(id).e.rolls_into; if (to && !ok.has(to) && goes(to)) { ok.delete(id); more = true; } } } };
+    if (!bare) folded(() => true);
+    if (!bare && !sk.has('card')) keepNumbers(ok, steps, [...L.values()], () => folded((id) => !listed.has(id)));
     return { ok, steps, all, untouched, any: X.any, turns: last.turns };
   }
+  /**
+   * A row says its pull request's number itself where it stands alone, and leaves it to the heading where its neighbour is of the same one
+   * (tl-page.js cardsOf). So a neighbour that is grey, and new, changed or gone, can put a confirmed row's number on it or take it off once
+   * all is read. Such a row waits: one that doesn't stand the same way on the page meanwhile, in the whole of what is here, and in that
+   * without the grey steps the list lacks. What is folded in it doesn't wait: nothing of its own is in doubt. Neighbours that are the same
+   * and that the job only didn't name hold nothing back. Don't drop this: it was dropped once, and two locked files went red,
+   * tests/acceptance/S-038/s038-newer.test.mjs (J2, "a verdict whose pull request had no spec, and gains a commit that names an old one")
+   * and tests/acceptance/S-038/s038-meet.test.mjs.
+   */
+  function keepNumbers(ok, steps, now_, folded) {
+    const { value } = list.built; const plans = planNames(value.plans || {}); const ids = [...ok]; if (!ids.length) return;
+    const alone = (events, v) => { const m = new Map(); const level = (rows) => { for (const c of cardsOf(rows.map((r) => (r.children ? {} : { event: r.event })), events)) if (c.pull) for (const x of c.items) m.set(x.event.id, c.items.length > 1); for (const r of rows) if (r.children) level(r.children); };
+      level(listTree({ events, levels: v.levels, plans, sessions: v.sessions || v.sessionsSoFar || [], facts: v.facts || null })); return m; };
+    const doubt = new Set([...steps.keys()].filter((id) => !ok.has(id) && !listed.has(id)));
+    const all = alone(steps.events, steps); const sure = doubt.size ? alone(steps.events.filter((e) => !doubt.has(e.id)), steps) : all;
+    for (const id of ids) if (all.has(id) && sure.has(id) && all.get(id) !== sure.get(id)) ok.delete(id);
+    folded();
+    for (let more = true; more;) {
+      more = false; const v = value.facts ? { ...value, events: now_ } : withNewer({ ...value, events: now_ }, [...ok].filter((id) => !listed.has(id)).map((id) => steps.get(id))); const way = alone(v.events, v);
+      for (const id of ok) if (way.has(id) && all.has(id) && way.get(id) !== all.get(id)) { ok.delete(id); if (!listed.has(id)) more = true; }
+      if (more) folded();
+    }
+  }
   function build(now, pages) {
-    const { head, tree } = P; const records = recordsWith(repo, P.form, { tree, head, sessions: P.sessions, pulls: P.pulls, pages }); const names = nameable(tree);
+    const { head, tree } = P; const still = new Set(openList(pages || []).map((p) => p.number));
+    P.gone = P.pulls.filter((p) => p.state === 'OPEN' && !still.has(p.number)); // open by the list, and neither among those open into main now nor told to have changed: it goes into another branch now
+    const records = recordsWith(repo, P.form, { tree, head, sessions: P.sessions, pulls: P.pulls, pages }); const names = nameable(tree);
     const told = listTells(repo, events, held, new Set(P.pulls.map((p) => p.number))); const heads = new Set(P.branches.flatMap((b) => P.own[b.name].map((c) => c.sha))); const commitHere = (x) => P.commits.has(x) || heads.has(x);
     const stray = new Set(); for (const b of P.unsure) { stray.add(`b ${b.name}`); stray.add(`bh ${b.commit.sha}`); for (const c of P.own[b.name]) for (const k of ownKeys(c, commitHere(c.sha))) stray.add(k); } // its commits were read
+    for (const k of [...P.untold, ...P.gone.flatMap((p) => [`p ${p.number}`, `ph ${p.head}`])]) stray.add(k);
     for (const c of P.unsaid) stray.add(`rx ${c}`); // it may have frozen an old spec: the job's word on that isn't here
     const checks = [...P.diff.keys()].some((p) => /^reviews\/[^/]+\/critic\.md$/.test(p) && [...tree.keys()].some((g) => g.startsWith(p.slice(0, -'critic.md'.length)) && isRecord(g) && !(g in P.files)));
     const history = (p) => { // the commits that added or changed a record: all here, or not
@@ -302,8 +342,8 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     take(it, a) {
       if (a && a.ok) { got.set(key(it), a); return; }
       if (!a) return;
-      // a branch GitHub can't compare (deleted since its name was read, or its history apart from main's) keeps its head alone
-      if (it.k === 'compare' && it.base !== commit && a.status === 404) { got.set(key({ ...it, page: 1 }), { ok: true, last: 1, commits: [] }); return; }
+      // a branch GitHub can't compare (deleted since its name was read, or its history apart from main's) keeps its head alone, and stays grey
+      if (it.k === 'compare' && it.base !== commit && a.status === 404) { got.set(key({ ...it, page: 1 }), { ok: true, last: 1, commits: [], apart: true }); return; }
       const n = (failed.get(key(it)) || 0) + 1; failed.set(key(it), n); if (n >= 3) grey = 'something newer can\'t be read';
     },
   };
@@ -317,7 +357,7 @@ const listTime = (part, commit) => { const c = part.keep.commits.find((x) => x.s
  * One turn of the page's asking (scheduler.js goEarly), answered in its worker (public/tl-build.js), or in the page where there
  * is none. `held`: a Map this keeps its sets in, by project. `q`: { repo, over } once no more is wanted, or { repo, start ({ list,
  * part }, a set's first turn), answers ([[item, answer]], those come since), head, tree ([[path, sha]], where it changed),
- * pulls, sessions ({ path: text, or null while unread }, those changed since the set), now, pages }. Returns { lost } where it
+ * pulls, sessions ({ path: text, or null while unread }, those changed since the set), now, pages, short (GitHub cut main's tree short) }. Returns { lost } where it
  * holds no such set (a new worker: all is handed in again), { want } what to read next, { waits } for what the desk is reading
  * already, or { all } why nothing is confirmed, or { ok (ids), newer (drawn steps the list lacks), from, turns (when time
  * alone changes one of those, ready.js eventsAt) }.
@@ -329,7 +369,7 @@ export function newestTurn(held, q) {
   if (q.tree) s.tree = new Map(q.tree.map(([p, sha]) => [p, { sha }]));
   s.m.at(q.head); // before the answers: those are of this head
   for (const [it, a] of q.answers) s.m.take(it, a);
-  const want = s.m.needs({ head: q.head, tree: s.tree, pulls: q.pulls, session: (p) => q.sessions[p] ?? null });
+  const want = s.m.needs({ head: q.head, tree: s.tree, pulls: q.pulls, session: (p) => q.sessions[p] ?? null, short: q.short });
   if (s.m.grey) return { all: s.m.grey };
   if (want.length) return { want };
   if (!s.m.ready) return { waits: true };

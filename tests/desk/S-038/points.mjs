@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { lastTimeOf, wordsOf } from '../../../src/lib/drawn.js';
 import { KINDS } from '../../../src/lib/notes.js';
 import { cutAt, cutToFit } from '../../../src/tools/ready-cut.mjs';
-import { DAY, commitTime, momentAt, openRepo, phoneAt, readAt } from './history.mjs';
+import { DAY, commitTime, momentAt, numbersMoved, openRepo, phoneAt, readAt } from './history.mjs';
 
 const [mode, ...rest] = process.argv.slice(2); const o = {}; for (let i = 0; i < rest.length; i += 2) o[rest[i].replace(/^--/, '')] = rest[i + 1];
 const SETS = { old: 'the old thirty', 'rule-3': 'RULE-3\'s thirty', december: 'since 1 December', drawn: 'newly drawn' }; const AHEAD = [1, 5];
@@ -58,8 +58,9 @@ if (mode === 'show') {
     const fit = cutToFit(read.x); const c = fit || cutAt(read.x, 14); if (c.fresh.unproved) throw new Error(`${i}: its proof failed on ${c.fresh.unproved}`);
     const set = { w: w0, part: send(c.fresh), list: send({ commit: w0.commit, built: read.list.built, turns: read.list.turns }) }; const from = Math.floor(w0.t / DAY) * DAY - 14 * DAY;
     for (const k of ks) {
-      const w1 = momentAt(R, R.line[i + k]); const r = phoneAt(R, set, w1).confirm(o.without === 'notes' ? { drop: new Set(KINDS), skip: new Set(['filed']) } : {}); const full = readAt(R, w1).drawn;
+      const w1 = momentAt(R, R.line[i + k]); const r = phoneAt(R, set, w1).confirm(o.without === 'card' ? { skip: new Set(['card']) } : o.without === 'notes' ? { drop: new Set(KINDS), skip: new Set(['filed', 'card']) } : {}); const end = readAt(R, w1); const full = end.drawn;
       const wrong = [...r.ok].filter((id) => !full.has(id) || rowOf(full.get(id), w1.commit) !== rowOf(r.steps.get(id), w1.commit));
+      wrong.push(...(o.without === 'notes' ? [] : numbersMoved(set, r, end.list.built.value, w1.t)));
       // the newest two weeks' steps: the list's own, and the newer ones the whole reading adds
       const newest = [...[...read.drawn.values()].filter((x) => lastTimeOf(x.e) >= from).map((x) => x.e.id), ...[...full.values()].filter((x) => !read.drawn.has(x.e.id) && lastTimeOf(x.e) >= from).map((x) => x.e.id)];
       appendFileSync(join(o.out, `${n}-${of}.jsonl`), `${JSON.stringify({ code: CODE, i, k, sets: by[k], list: w0.commit.slice(0, 8), main: w1.commit.slice(0, 8), whole: !fit, days: Math.round((Math.floor(w0.t / DAY) * DAY - Date.parse(c.fresh.from)) / DAY), n: newest.length, ok: newest.filter((id) => r.ok.has(id)).length, confirmed: r.ok.size, wrong, all: r.all || null })}\n`);

@@ -69,7 +69,7 @@ function github(asked) {
   const isIn = (a, b) => { try { git(['merge-base', '--is-ancestor', a, b]); return true; } catch { return false; } };
   const one = {
     tree: (it) => ({ ok: true, truncated: false, blobs: [...treeOf(it.sha)].map(([p, e]) => [p, e.sha]) }),
-    compare: (it) => ({ ok: true, status: it.base === it.head ? 'identical' : isIn(it.base, it.head) ? 'ahead' : isIn(it.head, it.base) ? 'behind' : 'diverged', ...page(commitsOf(git, ['--reverse', '--topo-order', it.head, `^${it.base}`]), it.page), files: [] }),
+    compare: (it) => ({ ok: true, status: it.base === it.head ? 'identical' : isIn(it.base, it.head) ? 'ahead' : isIn(it.head, it.base) ? 'behind' : 'diverged', ...page(commitsOf(git, ['--reverse', it.head, `^${it.base}`]), it.page), files: [] }),
     fileAt: (it) => { const t = textsAt(git, [`${it.ref}:${it.path}`]).get(`${it.ref}:${it.path}`); return typeof t === 'string' ? { ok: true, text: t } : { ok: false, status: 404 }; },
   };
   const names = { tree: 'tree', compare: 'compare', fileAt: 'text', blob: 'text', history: 'commits of a path', branches: 'branches' };

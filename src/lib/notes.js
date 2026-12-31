@@ -10,13 +10,13 @@
 // list's, main's tree, the branches here.
 import { HAS, KINDS, hasIn, pathKeys } from './filing.js';
 import { planSprints } from './eventnumbers.js';
-import { openedFile, pageFileClass } from './pagefiles.js';
+import { SESSION_PATH_RE, openedFile, pageFileClass } from './pagefiles.js';
 
 /** Which reader wrote the notes: a phone with another takes none of them. Changed whenever what a note means does. */
 export const READER = '38.1';
 export { KINDS };
 export const LEDGER = 'docs/LEDGER.md';
-export const SESSION = /^sessions\/chief-of-staff\/[^/]+\.jsonl$/;
+export const SESSION = SESSION_PATH_RE;
 export const isRecord = (p) => pageFileClass(p) != null;
 const isFile = (p) => (isRecord(p) && p !== LEDGER) || SESSION.test(p);
 /** Whether the job reads the word a file held as main got it (scheduler.js `facts`): specs and experiments. */

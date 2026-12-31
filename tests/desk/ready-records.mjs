@@ -113,7 +113,7 @@ export function githubOver(dir, project, pulls) {
     if (/^\/pulls\/\d+\/(files|commits)$/.test(p)) return J([]);
     const c = /^\/compare\/([0-9a-f]{40})\.\.\.([0-9a-f]{40})$/.exec(p);
     if (c) {
-      const got = commits(['--topo-order', `${c[1]}..${c[2]}`]).reverse();
+      const got = commits([`${c[1]}..${c[2]}`]).reverse();
       const behind = Number(git('rev-list', '--count', `${c[2]}..${c[1]}`));
       const files = git('diff', '--raw', '--no-abbrev', '--no-renames', `${c[1]}...${c[2]}`).split('\n').filter(Boolean).map((l) => { const [m, path] = l.split('\t'); const x = m.split(' '); return { filename: path, status: { A: 'added', D: 'removed' }[x[4]] || 'modified', sha: x[3] }; });
       const last = Math.ceil(got.length / 100) || 1;

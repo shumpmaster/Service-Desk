@@ -1597,7 +1597,7 @@ export function createDesk(opts) {
     const p_ = st.pullsNew && st.pullsNew.head === head ? st.pullsNew.v.pulls.map(timelinePull) : [];
     // and all the rest it knew, held (nothing is copied) till the full check: should that have one of its steps otherwise, only this says whether it was wrong (pagerecords.js formThen)
     const knew = { commit: e.commit, part: e.pulls, branches: e.branches, head, all: o.all.slice(), pulls: p_, pages: st.pullRaws || [], tree: st.tree, now: clock.now(), sessions: sessionsRead(st) };
-    e.busy = e.box.turn({ head, tree: e.tree === st.tree ? null : pairs, whole: pairs, answers, pulls: changedPulls(st, e.made), sessions, now: clock.now(), pages: st.pullRaws || [] });
+    e.busy = e.box.turn({ head, tree: e.tree === st.tree ? null : pairs, whole: pairs, answers, pulls: changedPulls(st, e.made), sessions, now: clock.now(), pages: st.pullRaws || [], short: st.partialTree });
     e.tree = st.tree;
     let r;
     try { r = await e.busy; } catch { r = { all: 'they could not be built here' }; } finally { e.busy = null; }

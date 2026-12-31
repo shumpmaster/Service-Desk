@@ -229,10 +229,10 @@ export function gitAnswers(git, head, tree, mainBranch) {
       }
       return out;
     },
-    /** S-036 AC5: each open branch's commits that main doesn't hold, oldest first, as GitHub's comparison gives them. */
+    /** S-036 AC5: each open branch's commits that main doesn't hold, oldest first, as GitHub's comparison gives them: in Git's own order by date, ties too (held against 35 real ones). */
     branchCommits() {
       const out = {};
-      for (const b of one.branches().list) if (!bySha.has(b.commit.sha)) out[b.name] = { head: b.commit.sha, commits: commitsOf(git, ['--reverse', '--topo-order', b.commit.sha, `^${head}`]) };
+      for (const b of one.branches().list) if (!bySha.has(b.commit.sha)) out[b.name] = { head: b.commit.sha, commits: commitsOf(git, ['--reverse', b.commit.sha, `^${head}`]) };
       return out;
     },
     /** Every request of one round, the files among them read in one go. */

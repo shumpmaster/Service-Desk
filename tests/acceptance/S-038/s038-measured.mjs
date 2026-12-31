@@ -39,7 +39,7 @@ async function grown(s) {
   s.files['list.gz'] = zlib.gzipSync(Buffer.concat([one, two])); s.files['list.br'] = Buffer.concat(out); console.log(`${SD}, a year on: ${l.built.value.events.length} steps, the newest ${held.length} of them in the head`); return s;
 }
 export async function makeSet(sample, o) {
-  const s = await sets.make(sample, o); if (s.code !== 0) throw new Error(`the maker made no set: ${s.said.slice(-600)}`); if (YEAR && sample.name === SD) await grown(s); console.log(`${sample.name}: ${sets.kinds(s).map((k) => `${k} ${kb(s.files[k].length)}`).join(', ')} KB${s.cut ? '' : '; NOT CUT'}${SMALL ? '' : '; without S-036\'s small file (S038_SMALL)'}`); return s;
+  const s = await sets.make(sample, o); if (s.code !== 0) throw new Error(`the maker made no set: ${s.said.slice(-600)}`); if (GATE) fs.writeFileSync(path.join(GATE, 'sizes'), JSON.stringify(Object.fromEntries(sets.kinds(s).map((k) => [k, s.files[k].length])))); if (YEAR && sample.name === SD) await grown(s); console.log(`${sample.name}: ${sets.kinds(s).map((k) => `${k} ${kb(s.files[k].length)}`).join(', ')} KB${s.cut ? '' : '; NOT CUT'}${SMALL ? '' : '; without S-036\'s small file (S038_SMALL)'}`); return s;
 }
 export function makeGitHub(...a) {
   for (const s of Object.values(a[0])) githubs(s); /* before the job's set is made too: it reads the same branches */ const gh = counted(github.makeGitHub(...a)); hub = gh; const put = gh.putSet; let inside = false; let id = 990000;

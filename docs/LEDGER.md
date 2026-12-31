@@ -4356,3 +4356,18 @@ options_considered: showing new steps before they are checked, which the plan do
 decided_by: chief-of-staff (L-0070); the owner was told on 31 December
 proposed_by: reviewer
 reversibility: reversible
+
+## L-0306 — Numbers, headings and an opened step's borrowed lines stay grey until all is read (S-056)
+date: 2026-12-31
+type: ruling
+supersedes: [L-0302]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve A: pull request numbers, card headings, and what an opened step shows from other steps all stay grey until everything in the list is read, added to S-038's plan?" Told with it: a checked step still turns dark early with its words, state and links; its number may still move between the step and the heading meanwhile; the rule it replaces failed its review again and put 4 instead of 3 of 30 moments under half; B was patching that rule and relaxing that limit.
+decision: "Yes". Both parts: the numbers and headings, and what an opened step shows from other steps. S-056 is frozen with it and lands with S-038; every bound of S-038 stands, 3 of 30 too. It replaces L-0304's "its heading still waits for its pull request's row" and point 1 of L-0305. This entry also takes over L-0302, which stands for S-038's merge: the year's first steps at 7.2 seconds instead of 7 and its newest steps' 30 seconds missed are both accepted for this build and recorded, the limits stand, and the fixes go into S-050's plan, after S-052; the dashed circle and its sentence are in S-038 (S-055).
+licenses_next: S-056's freeze, its locked checks and its build; then S-038's runs and its pull request
+options_considered: B, patching the rule again and relaxing the bound; before that, 4 instead of 3 moments under half, withdrawn
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Yes")
+proposed_by: chief-of-staff
+reversibility: reversible

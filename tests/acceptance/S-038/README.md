@@ -369,6 +369,8 @@ From the Reviewer's reading of S-056's build (89409223), in s038-agree too. The 
 
 - **The session's file must change inside the new records,** by its end line, and another session makes the move. Otherwise the handover waits for other reasons, and the case shows nothing.
 - **A session's start that lies as far back as its first piece of work** is older than the new records, so it can't be checked early. Hence the start filed late.
+- **Two more of the handover's, where the session's start line names no project** (from the Reviewer's records on f26de188): the start filed early, and filed late. Then the session's commits place it, by the records they add that name an item. **Both are red at 63f4e1c5,** which has the mend for the first two: checked under M1, in full at the project's own level. The command that only prints passes, so only the page shows it.
+- **Here the handover's file name must end in the item's number,** as in "-p001-31.md", which 116 of the 121 on record have. Under the other name, "-p001-01long.md", it stays grey and the case shows nothing. The first two cases come out the same under either name, red at 89409223 and green at 63f4e1c5, so they stand as they were.
 - **s038-newer's "a verdict whose pull request had no spec, and gains a commit that names an old one" no longer demands grey** (the owner's yes, L-0307, 31 December 2026). It is still held to nothing wrong. There the pull request stays open; then the verdict takes nothing from the spec, and the page may check it early. The third case above is the one in which its words do rest on the spec, and it must wait there.
 
 ## The number, the fold and the sheet

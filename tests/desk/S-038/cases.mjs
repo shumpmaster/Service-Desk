@@ -12,7 +12,8 @@ import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFil
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KINDS } from '../../../src/lib/notes.js';
+import { recordKind } from '../../../src/lib/model.js';
+import { KINDS, SESSION } from '../../../src/lib/notes.js';
 import { cantBe, commitTime, judged, momentAt, ms, openRepo, readAt, setAt, DAY } from './history.mjs';
 import { kit } from './made-1.mjs';
 import { ALL_CASES as CASES, BASED as SECOND } from './made-2.mjs';
@@ -23,6 +24,23 @@ import { READS } from './made-6.mjs';
 import { madeUp } from './made-up.mjs';
 
 const KEYED = { ...FOURTH, ...ADDED, ...READS }; // each of these `needs` one kind of key
+/** Of the kinds of key no case is made for: the case of the trial's that shows each, also run without that kind alone. */
+const ALONE = {
+  'branch: known only through a new pull request, its head a little older than the list': 'b',
+  'new 6: a card stops naming its ruling, which an older card names too, and the ruling is reworded': 'card',
+  'a fact filed in the library names a research memo that isn\'t here': 'f',
+  'a critic\'s view of an old gate': 'gk',
+  'an old question answered today': 'kr',
+  'a verdict that tells earlier rounds of old and recent specs': 'kr',
+  'merge: an old commit of main merged again by a pull request': 'm',
+  'plans: a finished project\'s plan is not here, and new steps name its milestone and its sprint': 'ms',
+  'new 1: a pull request with no Spec: line gains a commit that names a spec not here; its verdict is on record': 'p',
+  'third 5: a merge whose pull request loses all its words, its spec too large to be here': 'pm',
+  'opener: a branch new since at an old commit no record here holds, made by the session a pull request names': 's',
+  'third 3: two files of one spec number, the one here deleted': 'sp',
+  'by hand: a round that an older file already told in one line': 'tl',
+  'a review in the folder of an old experiment': 'x',
+};
 /** Cases with a list of their own: `base` makes the commit it is made at, `next` what is newer. */
 const BASED = { ...SECOND, ...Object.fromEntries(Object.entries(NEW).map(([n, c]) => [`new ${n}`, c])), ...KEYED };
 const EVERY = [...Object.keys(CASES), 'all of them in one push after another', 'all of them but those that grey everything', 'the edge: cut exactly at a commit', 'the edge: cut just after it', ...Object.keys(BASED)];
@@ -41,11 +59,13 @@ const later = (R, set, k, { head, pulls = [], branches = null }) => {
   const t = Math.max(k.clock(), commitTime(R, head)) + 60_000; const by = new Map(set.w.pulls.map((p) => [p.number, p])); for (const p of pulls || []) by.set(p.number, { ...p, updated: t - 30_000 });
   return must(R, momentAt(R, head, { t, pulls: [...by.values()].sort((a, b) => b.number - a.number), branches: withOpened(k, branches || k.branchesOf()) }), set.w);
 };
-/** Every case's change put on the one before. */
+/** Whether what a case pushes holds a session's file the desk reads nothing of in this project (its operating model has none): with one in it, the whole check waits. */
+const unread = (R, files) => files.some((p) => SESSION.test(p) && !recordKind(p, R.project.model));
+/** Every case's change put on the one before; where the desk reads no session's file, those that push one are left out, or nothing would be tried. */
 function allOfThem(R, set, k, most) {
   let head = set.w.commit; const pulls = []; let branches = null;
   for (const [name, f] of Object.entries(CASES)) {
-    if (most && /revert of an old|experiment|who decided/.test(name)) continue; const x = f(k); if (!x) continue; if (x.pulls) pulls.push(...x.pulls); if (x.branches) branches = x.branches; if (x.head === set.w.commit) continue;
+    if (most && /revert of an old|experiment|who decided/.test(name)) continue; const x = f(k); if (!x || unread(R, R.g('diff-tree', '-r', '--no-renames', '--name-only', '-z', set.w.commit, x.head).split('\0'))) continue; if (x.pulls) pulls.push(...x.pulls); if (x.branches) branches = x.branches; if (x.head === set.w.commit) continue;
     const diff = R.g('diff-tree', '-r', '--no-renames', '--raw', '-z', '--abbrev=40', set.w.commit, x.head).split('\0'); const files = {};
     for (let z = 0; z + 1 < diff.length; z += 2) files[diff[z + 1]] = diff[z].split(' ')[4] === 'D' ? null : R.g('show', `${x.head}:${diff[z + 1]}`);
     for (const p of Object.keys(files)) if (files[p] === null && !R.g('ls-tree', head, '--', p)) delete files[p];
@@ -71,12 +91,12 @@ function make(R, name, own, days) {
   return v && { set, w: later(R, set, k, v) };
 }
 /**
- * What a phone gets wrong with the rule, and without its guards, its notes or one kind of key. Three rules of newest.js came
+ * What a phone gets wrong with the rule, and without its guards, its notes or one kind of key alone. Three rules of newest.js came
  * after the trial, that a row waits for the merge that gives it its pull request (`pull`) and a session's start for its commits (`part`), and that what a commit filed waits with it (`filed`). They
  * hide what the notes hold back, so they are off where the notes are.
  */
-function told(of, kind) {
-  const skip = new Set(['filed', 'pull', 'part']); const ways = { rule: {}, guards: { bare: true }, notes: { drop: new Set(KINDS), skip }, ...(kind ? { key: { drop: new Set([kind]), skip } } : {}) };
+function told(of, kinds) {
+  const skip = new Set(['filed', 'pull', 'part']); const ways = { rule: {}, guards: { bare: true }, notes: { drop: new Set(KINDS), skip }, ...Object.fromEntries(kinds.map((k) => [`key ${k}`, { drop: new Set([k]), skip }])) };
   return Object.fromEntries(Object.entries(ways).map(([n, o]) => [n, of(o)]));
 }
 /** A push that does nothing, one file the desk reads nothing of: what goes wrong without a guard there is no case's doing. */
@@ -96,11 +116,11 @@ function place([key, i, days], { clones, only, say }) {
     for (const name of EVERY) {
       if (only && !name.includes(only)) continue; if (!toy && name.startsWith('key up')) continue; // no project has it, by the trial's own rule
       const made = make(R, name, own, days); if (!made) { say({ name, at, none: true }); continue; }
-      const kind = KEYED[name] ? KEYED[name].needs : null; const got = told(judged(R, made.set, made.w), kind);
+      const kinds = [KEYED[name]?.needs || ALONE[name]].filter(Boolean); const got = told(judged(R, made.set, made.w), kinds); const each = (f) => Object.fromEntries(kinds.map((k) => [k, f(`key ${k}`)]));
       if (got.rule.wrong.length || got.rule.untouched.length) found(key, at, name, got.rule);
-      let was = null; const less = (n) => { if (!got[n].wrong.length && process.env.S038_PLAIN !== '1') return 0; was ??= told(made.set === own ? still : nothing(R, made.set), kind); return got[n].wrong.filter((id) => !was[n].wrong.includes(id)).length; }; // with nothing wrong, what goes wrong of itself isn't asked
-      say({ name, at, confirmed: got.rule.ok, wrong: got.rule.wrong.length, without: { guards: less('guards'), notes: less('notes'), key: kind ? { [kind]: less('key') } : {} },
-        otherwise: { rule: got.rule.untouched.length, key: kind ? { [kind]: got.key.untouched.length } : {} } });
+      let was = null; const less = (n) => { if (!got[n].wrong.length && process.env.S038_PLAIN !== '1') return 0; was ??= told(made.set === own ? still : nothing(R, made.set), kinds); return got[n].wrong.filter((id) => !was[n].wrong.includes(id)).length; }; // with nothing wrong, what goes wrong of itself isn't asked
+      say({ name, at, confirmed: got.rule.ok, wrong: got.rule.wrong.length, without: { guards: less('guards'), notes: less('notes'), key: each(less) },
+        otherwise: { rule: got.rule.untouched.length, key: each((k) => got[k].untouched.length) } });
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }

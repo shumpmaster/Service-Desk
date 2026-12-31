@@ -18,7 +18,7 @@ import config from './config.js';
 import { buildModel, recordKind, parseRecord, heldMilestones } from './model.js';
 import { flaggedWait, waitKey } from './waiting.js';
 import { parseCardPath, questionName, parseQuestion, cardMilestoneLine } from './records.js';
-import { commitIndex } from './eventbase.js';
+import { everyCommit, firstParents } from './pullcommits.js';
 import { cardEventKind } from './recordevents.js';
 import { parseCard } from './records.js';
 
@@ -110,7 +110,7 @@ export function reachedMainOf(p) {
   let ix = null;
   let on = null;
   return (c) => {
-    if (!ix) { ix = commitIndex(p); on = new Set(ix.mainLine.map((x) => x.sha)); }
+    if (!ix) { const by = everyCommit(p); ix = { get: (sha) => by.get(sha), mainLine: firstParents(by, p.main) }; on = new Set(ix.mainLine.map((x) => x.sha)); }
     const t = c.commit.committer.date;
     const first = ix.mainLine[0];
     if (on.has(c.sha)) return t;

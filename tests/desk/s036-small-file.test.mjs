@@ -5,17 +5,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import CONFIG from '../../src/lib/config.js';
 import { READY_VERSION } from '../../src/lib/ready.js';
 import { pickReady, readyAsked } from '../../src/lib/readyserve.js';
-import { countedChecks, judgeSmall, needsSteps, smallFile, wordOfChecks, wordOfDeploy } from '../../src/lib/smallfile.js';
-import { MAX_REQUESTS, SIZES, reading, smallOf } from '../../src/tools/ready-checks.mjs';
+import { CHECK_WORDS, DEPLOY_WORDS, SMALL_SINCE, countedChecks, judgeSmall, needsSteps, smallFile, wordOfChecks, wordOfDeploy } from '../../src/lib/smallfile.js';
+import { MAX_REQUESTS, SIZES, beforeOf, reading, smallOf } from '../../src/tools/ready-checks.mjs';
 import { SMALL_HOUR_MS, createSmallReader } from '../../src/lib/smallask.js';
 import { SD } from './helpers.mjs';
 import { commit, eventOf, liveDesk, pullNode, shaOf } from './live-desk-fixture.mjs';
@@ -267,6 +268,33 @@ test('S-036 J4: a first run that runs out still makes a file: main\'s failed che
   assert.deepEqual([few.main.length, few.deploys.length, few.pulls.length, few.left], [51, 88, 0, 576]);
   // GitHub's own refusal still ends it: only this run's end is no fault
   await assert.rejects(read(github({ ...world, slow: (k) => k === 'commits' })), /GitHub answered 502 for checks/);
+});
+
+test('S-038: where the lists\' version rises and the small file\'s form stays, a run that could never begin from nothing goes on from the last version\'s file', async () => {
+  // main's failed checks one request each, as where GitHub names no suite for a run: 40 don't do for them, in this run or any later one
+  const world = { ...serviceDesk(), suites: false };
+  await assert.rejects(read(github(world)), /more than 40 requests are needed/);
+  const { v } = await read(github(world), { limit: 1000 });
+  const file = (version, over = {}) => gzipSync(JSON.stringify({ ...v, made_at: t(1), version, ...over }));
+  const before = beforeOf(file(READY_VERSION - 1), SD); assert.ok(before, 'the last version\'s file is taken');
+  const next = await read(github(world), { before });
+  assert.ok(next.asked <= MAX_REQUESTS, String(next.asked)); assert.equal(next.v.version, READY_VERSION);
+  assert.deepEqual([next.v.main, next.v.deploys, next.v.left, next.v.pulls.map((l) => l.slice(0, 3))], [v.main, v.deploys, 0, v.pulls.map((l) => l.slice(0, 3))]);
+  for (const bad of [file(SMALL_SINCE - 1), file(READY_VERSION + 1), file(READY_VERSION - 1, { project: 'other/project' }), file(READY_VERSION - 1, { main: [{}] }), Buffer.from('no file')]) assert.equal(beforeOf(bad, SD), null);
+});
+
+// by the version the form began at (`SMALL_SINCE`): what the file of the sample project weighs in one word, and every word for a conclusion, for the governance check and for a deploy
+const FORMS = { 2: '3202e49aa788ffdb' };
+test('S-038: whoever changes the small file\'s form or a word in it raises SMALL_SINCE, so that no run goes on from a file of the form before', async () => {
+  const { version: _, made_at: __, run: ___, ...v } = (await read(github(serviceDesk()), { limit: 1000 })).v;
+  const words = ['success', 'failure', 'timed_out', 'cancelled', 'action_required', 'neutral', 'skipped', 'stale', 'startup_failure', null].map((c) => [c, wordOfChecks([{ conclusion: c, status: c ? 'completed' : 'in_progress' }])]);
+  // the governance check alone failed, by what its steps and the verdict's status say; and a deploy, by how its run ended and what its reviews said
+  const gov = [['success', 'failure'], ['failure', 'failure'], ['success', 'success']].flatMap(([tests, rules]) => [null, 'Owner verdict needed', 'Owner requested changes', 'Something else'].map((said) => [tests, rules, said, wordOfChecks([{ name: 'governance', conclusion: 'failure', status: 'completed', steps: [{ name: 'Tests', conclusion: tests }, { name: 'Governance checks', conclusion: rules }] }], said)]));
+  const two = [['failure', 'governance'], ['cancelled', 'governance'], ['neutral', 'governance']].map(([c, name]) => [c, wordOfChecks([{ name, conclusion: 'success', status: 'completed' }, { name: 'other', conclusion: c, status: 'completed' }])]);
+  const deployed = [[], ['approved'], ['rejected']].flatMap((reviews) => [['waiting', null], ['in_progress', null], ...['success', 'failure', 'timed_out', 'startup_failure', 'cancelled', 'neutral', 'skipped'].map((c) => ['completed', c])].map(([status, conclusion]) => [reviews, status, conclusion, wordOfDeploy({ status, conclusion }, reviews)]));
+  for (const w of Object.keys(CHECK_WORDS)) assert.ok(w === 'none' || [...words, ...gov, ...two].some((x) => x.at(-1) === w), `the reminder covers no check that says ${w}`); for (const w of Object.keys(DEPLOY_WORDS)) assert.ok(deployed.some((x) => x.at(-1) === w), `the reminder covers no deploy that says ${w}`);
+  const now = createHash('sha256').update(JSON.stringify([v, words, gov, two, deployed, CHECK_WORDS, DEPLOY_WORDS])).digest('hex').slice(0, 16);
+  assert.equal(now, FORMS[SMALL_SINCE], `the small file has another form or another word than version ${SMALL_SINCE} began with. If that is meant: raise READY_VERSION, set SMALL_SINCE (src/lib/smallfile.js) to it, and add ${now} here under that number`);
 });
 
 test('S-036 J4: the count goes on past a part GitHub refuses, and says for each kind its codes, points, seconds, sizes and halves', async () => {

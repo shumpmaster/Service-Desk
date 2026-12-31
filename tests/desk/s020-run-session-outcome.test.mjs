@@ -3,7 +3,8 @@
 // paragraphs marked with a number open as that real pull request's did.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readGithubEvents, NR } from '../../src/lib/events.js';
+import { NR } from '../../src/lib/events.js';
+import { readGithubEvents } from './s038-raw.mjs';
 
 const P = 'acme/Service-Desk';
 const read = (project) => readGithubEvents({ now: '2026-12-20T00:00:00Z', projects: [{ project: P, ...project }] });

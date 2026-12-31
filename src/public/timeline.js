@@ -17,11 +17,13 @@ import { GATE_CASE_RE } from './lib/j11.js';
 import { entriesOfModel, questionEntries, portfolioEntries, ranked, splitWaiting, heldOrder, heldProjects, knownSoFar, addedFileOf, needsMain, reachedMainOf } from './lib/tl-waiting.js';
 import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE, drawnRows, heldRow, heldEvent, timeOf, overlayOf, listParts, sessionName, readOnMap, foldBarNode, levelsReading, partId } from './lib/tl-page.js';
 import { readTimeline } from './lib/eventreader.js';
+import { newestTurn } from './lib/newest.js';
+import { putRight, withNewer } from './lib/drawn.js';
 import { wordsNode, pageExtras } from './lib/tl-sheets.js';
-import { bodyOfWords, openList, PULLS_MAX } from './lib/pulls.js';
+import { formThen, knownThen, leftKey, leftUnread, pageForm, pullsOf, sameThen, sessionFiles } from './lib/pagerecords.js';
 import { parseWorkflowRuns } from './lib/records.js';
-import { carriersOf, lineMerges, mergesOf, pullsOfMerges } from './lib/pullcommits.js';
-import { endedInList, sessionFilesOf, sessionState } from './lib/sessionevents.js';
+import { carriersOf } from './lib/pullcommits.js';
+import { endedInList, sessionState } from './lib/sessionevents.js';
 import { openedFile, pageFileClass } from './lib/scheduler.js';
 import { eventsAt } from './lib/ready.js';
 // piece 13: the bell, its sheet and the last look, kept on this device only (J14, AC50)
@@ -210,128 +212,7 @@ function runsOf(pages) {
   return out;
 }
 
-const SESSION_FILE = /^sessions\/chief-of-staff\/[^/]+\.jsonl$/;
-
-/**
- * A project's page reads (S-025) as J1's read form for the event reader (src/lib/eventreader.js): the commits main holds
- * (each record file's adding commit naming the file it adds, AC1), the open branches with each head commit (its title
- * and time from the same GraphQL query), the record files read for the page and the ledger's versions (the desk's
- * `pageReads(name).form()`), the pull requests J12 keeps, and the session lines as read (each parsed file keeps its lines
- * as written). `prior` is the list drawn now, if any: a session it holds whose lines this device has not read yet goes in
- * as it holds it (S-027: a list from a ready-made set loses no event as it is built again). Returns { form, sessionsRead, branchesUnread, base (the desk's
- * form as given) } or null while the page holds no whole read to draw from.
- */
-export function pageForm(repo, pr, snap, prior = null) {
-  if (!pr || !pr.drawable || typeof pr.form !== 'function') return null;
-  const base = pr.form();
-  const files = { ...base.files };
-  const { read: sessionsRead, unread } = sessionFiles(snap, files);
-  const sessionsHeld = heldSessions(prior, unread);
-  const line = lineMerges(base.commits, base.main);
-  const pulls = settleLeft(pullsOf(snap), base, line, leftUnread(pr, snap)).map((x) => ({ number: x.number, title: x.title || '', body: bodyOfWords(x.words),
-    state: typeof x.state === 'string' ? x.state.toLowerCase() : null, created_at: x.createdAt || null, merged_at: x.mergedAt || null,
-    merge_commit_sha: x.mergeCommit || null, head: { ref: x.head || null, ...(x.headSha ? { sha: x.headSha } : {}) }, html_url: `https://github.com/${repo}/pull/${x.number}`, ...(x.fromMerge ? { from_merge: x.fromMerge } : {}) }));
-  const pullCommits = { ...base.pull_commits };
-  pulls.push(...pullsOfMerges(line, pullsPast(snap), (n) => `https://github.com/${repo}/pull/${n}`));
-  withMerges(line, pulls, pullCommits);
-  // the files the list may name and does not read (a gate's case, a question's file): named here, read when opened (AC13)
-  const known = [...(snap.tree instanceof Map ? snap.tree.keys() : [])].filter(openedFile);
-  return { form: { ...base, files, known_paths: known, pulls, pull_commits: pullCommits, ...(sessionsHeld.length ? { sessions_held: sessionsHeld } : {}) }, sessionsRead, branchesUnread: false, base };
-}
-
-/**
- * What became of the pull requests that left GitHub's open list (`left`, pullsOf), by what the desk holds: merged, where
- * a commit of main names it; else closed, where main stood still as it left, whatever reached main since; else merged,
- * where a merge that names none was made at its head commit (mergesOf). A merged one rests on those commits, marked
- * reconstructed, and keeps the words read while it was open. While the read that says is still to come (`unread`) it stays as last read; once all is read and
- * nothing says, its state is no longer "open" but not recorded. One row each, never a second from the same merge commit.
- */
-function settleLeft(pulls, base, line, unread) {
-  if (!pulls.some((x) => x.left)) return pulls;
-  const merged = mergesOf(base.commits, base.main, line, pulls);
-  return pulls.map((x) => {
-    if (!x.left) return x;
-    const { named, byHead } = merged(x);
-    const by = named.length || x.state === 'CLOSED' ? named : byHead;
-    const last = by[by.length - 1];
-    if (last) return { ...x, state: 'MERGED', mergedAt: last.commit.committer.date, mergeCommit: by.length === 1 ? last.sha : null, fromMerge: by.map((c) => c.sha) };
-    return { ...x, state: x.state === 'CLOSED' ? x.state : unread || x.wait ? 'OPEN' : null };
-  });
-}
-/** Whether a read that says what became of a pull request that left the open list is still to come: main's commits up to its head, and J12's at that head. */
-const leftUnread = (pr, snap) => pr.head !== snap.head || !pr.lineWhole || Boolean(snap.pulls && snap.pulls.reach !== 'never' && !snap.pulls.current);
-
-/**
- * S-020 AC1, AC2: a merged pull request's head commit and commits, from its merge commit's parents and the commits held
- * (pullcommits.js), so the event reader gives it who, session and head commit as from a read that holds them. No read.
- */
-function withMerges(line, pulls, pullCommits) {
-  const merges = new Map(line.map((m) => [m.merge.sha, m]));
-  for (const x of pulls) {
-    const m = x.merged_at ? merges.get(x.merge_commit_sha) : null;
-    if (!m) continue;
-    x.head = { ...x.head, sha: m.head.sha };
-    pullCommits[x.number] = m.brought;
-  }
-}
-
-/**
- * S-020 AC2: which merged pull requests no read gives, by number: all of them in a project whose pull requests the desk
- * never reads that way (S-001 J12: v3 projects only), and those before the oldest J12 keeps once its list is read to its
- * end and full (its newest 300). One J12 or GitHub's open list gives is never among them; while a read of them is still to
- * come, or failed before its end, none is (S-020:553: what is not read is never "not recorded").
- */
-function pullsPast(snap) {
-  const p = snap.pulls || {};
-  const held = new Set(pullsOf(snap).map((x) => x.number));
-  if (p.reach === 'never') return (n) => !held.has(n);
-  const kept = Array.isArray(p.list) ? p.list : [];
-  if (p.all) return () => false; // S-036 AC6: the list came with every one
-  if (p.reach !== 'whole' || !kept.length || !(p.tooMany || kept.length >= PULLS_MAX)) return () => false;
-  // it keeps the last changed, so one it lacks may have any number; while a later read is to come, only one before them all
-  const oldest = p.current === false ? kept.reduce((a, x) => Math.min(a, x.number), Infinity) : Infinity;
-  return (n) => n < oldest && !held.has(n);
-}
-
-const openCache = new WeakMap();
-const pullsCache = new WeakMap();
 const pullsKeys = new WeakMap();
-/**
- * The pull requests the timeline draws: those J12 keeps, and GitHub's open list as each poll reads it, from which an open
- * one's title and words come (S-001 J12: "An open pull request's body and title come from J1's open list on every poll"),
- * one opened since J12's last read among them. Only the parts of a body the event reader takes are held (pulls.js
- * bodyWords). Worked out once for each list read.
- */
-function openPulls(pages) {
-  if (!Array.isArray(pages)) return [];
-  if (openCache.has(pages)) return openCache.get(pages);
-  const out = openList(pages);
-  openCache.set(pages, out);
-  return out;
-}
-const leftKey = (left) => left.map((x) => `${x.number}${x.state}${x.wait ? '?' : ''}`).join(' ');
-function pullsOf(snap) {
-  const p = snap.pulls || {};
-  const list = Array.isArray(p.all) ? p.all : Array.isArray(p.list) ? p.list : [];
-  const hit = pullsCache.get(list);
-  const left = (snap.pulls && snap.pulls.left) || [];
-  if (hit && hit.pages === snap.pullPages && hit.left === leftKey(left)) return hit.out;
-  const by = new Map(list.filter((x) => x && Number.isInteger(x.number)).map((x) => [x.number, x]));
-  const open = new Set();
-  for (const x of openPulls(snap.pullPages)) {
-    open.add(x.number);
-    const k = by.get(x.number);
-    if (!k || !k.mergedAt) by.set(x.number, { ...k, ...x });
-  }
-  // one that left the open list stays, as last read, for settleLeft; what J12 reads of its end afterwards stands
-  for (const x of left) {
-    const k = by.get(x.number);
-    if (!open.has(x.number) && (!k || (k.state === 'OPEN' && !k.mergedAt))) by.set(x.number, { ...k, ...x, left: true });
-  }
-  const out = [...by.values()];
-  pullsCache.set(list, { pages: snap.pullPages, left: leftKey(left), out });
-  return out;
-}
 /** What the list draws of the pull requests, as one short key: a body or a title edited has the list built again (S-025 AC5). */
 function pullsKeyOf(pulls) {
   if (pullsKeys.has(pulls)) return pullsKeys.get(pulls);
@@ -345,26 +226,6 @@ function pullsKeyOf(pulls) {
 /** Whether the device's first read of the pull requests is still to come (scheduler.js snapshot): what they say is not read, never "not recorded" (S-020:553). */
 const pullsUnread = (snap) => Boolean(snap.pulls && snap.pulls.unread);
 
-/** The session lines the desk has read (J16), into `files`; `read` false while any is unread, `unread` naming those. */
-function sessionFiles(snap, files = null) {
-  const tree = snap.tree instanceof Map ? snap.tree : new Map();
-  const records = snap.records instanceof Map ? snap.records : new Map();
-  const unread = [];
-  const sizes = [];
-  for (const path of tree.keys()) {
-    if (!SESSION_FILE.test(path)) continue;
-    const r = records.get(path);
-    if (r && Array.isArray(r.lines)) {
-      // the lines as written, those with the keys the model added later among them (cos.js `written`; J16, J17)
-      const raws = Array.isArray(r.written) ? r.written : r.lines.map((l) => l.raw);
-      if (files) files[path] = `${raws.join('\n')}\n`;
-      sizes.push(`${path}:${raws.length}`);
-    } else unread.push(path);
-  }
-  return { read: !unread.length, unread, key: sizes.join(',') };
-}
-/** The sessions a list drawn earlier holds of the files `unread`, as the event reader takes them: [{ path, line, session }]. */
-const heldSessions = (prior, unread) => { const held = sessionFilesOf(prior); return unread.map((path) => held.get(path)).filter(Boolean); };
 /** What a build keeps of the sessions: all of them once every file is read, or known to say no more (endedInList); until then those known so far, apart. */
 const sessionsOf = (read, sessions) => (read ? { sessions } : { sessions: null, sessionsSoFar: sessions });
 
@@ -446,6 +307,7 @@ function cardRecords(cards, pr) {
 // The reader's answer for a page, kept per desk (S-025 AC5): the event reader runs once for each read that brings a
 // change, never each minute; on a first open not until every part is read; on a later open never for the kept read,
 // whose list was kept as built (AC4) and is drawn unchanged until the new read is whole, then replaced whole (AC6).
+export { pageForm };
 export const pageBuilds = { n: 0 };
 // The kept list's form: a kept list of another form is built again from the kept reads. 2: a headless run's page among an
 // event's links (AC13), and a pull request's own words; 3: a merged pull request's head commit; 4: sessions placed by the commits that
@@ -501,6 +363,7 @@ function pageBuilder() {
     try {
       const mine = new Worker(new URL('./tl-build.js', import.meta.url), { type: 'module' });
       w = mine;
+      if (window.deskEarly && window.deskEarly.worker) window.deskEarly.worker(true); // its file is asked for with that, and early.js asks no more (S-053 AC1)
       // nothing an ended one still says is heard
       mine.onmessage = (e) => {
         if (w !== mine) return;
@@ -535,6 +398,7 @@ function pageBuilder() {
   start();
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', wait);
   builder = {
+    get busy() { return jobs.size > 0; },
     build(of, input, done) {
       const j = { id: ++seq, input, done };
       jobs.set(of, j);
@@ -544,6 +408,46 @@ function pageBuilder() {
     },
   };
   return builder;
+}
+
+const setsHere = new Map(); // without a worker, the sets whose newest steps are being confirmed in the page
+/**
+ * S-038: one set's newest steps, confirmed off the main thread as a list is built (lib/newest.js newestTurn). `start`: { list,
+ * part }. Returns { turn(q): a promise of what that turn says, over() }. A worker that was ended has lost the set: it is handed
+ * in again, with every answer so far; where one is silent or fails, the page does it itself, as it does a list. Of those answers, the
+ * branches read before main's head moved are let go of, as the check lets go of its own (newest.js `at`).
+ */
+let boxes = 0;
+export function newestOf(repo, start) {
+  // its own place in the worker's line, and one more for its end: put in a turn's place, the end would leave that turn without an answer for good
+  const mine = `newest ${repo} ${boxes += 1}`;
+  let begun = false;
+  let busy = false; // a turn is out
+  let ended = false; // nothing more is handed in: a turn that was out ends as it is
+  let here = false; // no worker does it: the page does, as it builds a list
+  let all = [];
+  let head;
+  const once = (q, as = mine) => new Promise((done) => {
+    const b = here ? null : pageBuilder();
+    if (b) b.build(as, { newest: { repo, ...q } }, (d) => done(d ? d.turn : null));
+    else done(newestTurn(setsHere, { repo, ...q }));
+  });
+  return {
+    async turn(q) {
+      if (head !== undefined && head !== q.head) all = all.filter(([it]) => it.k !== 'branches');
+      head = q.head;
+      all.push(...q.answers);
+      const again = { ...q, start, answers: all, tree: q.whole };
+      busy = true;
+      let r = await once(begun ? q : again);
+      if (r && r.lost && !ended) r = await once(again);
+      if (!r && !ended) { here = true; r = await once(again); }
+      begun = true;
+      busy = false;
+      return r || {};
+    },
+    over() { ended = true; if (begun || busy) once({ over: true }, `${mine} over`); },
+  };
 }
 
 /** The worker is made ready while a ready-made list is compared with main: what is newer is built the sooner. */
@@ -644,6 +548,96 @@ function readPage(desk, repo, pr, snap, nowMs) {
   return { value, building: false };
 }
 
+const THEN_MS = 60_000; // a second reading that takes longer is given up: what it was to say stays open
+/**
+ * S-038: a list built again as it stood at an earlier moment, for its content alone: { events, sessions, levels, offMain }, or null
+ * where it can't be had. It waits while any list is being built, and has a worker of its own, which ends with it: it holds up no
+ * list and takes the place of none. Without workers it is built here, as the lists are.
+ */
+function builtThen(input) {
+  return new Promise((done) => {
+    if (typeof window === 'undefined' || typeof Worker === 'undefined') {
+      setTimeout(() => { try { const levels = []; const offMain = []; const r = readTimeline(input, { levels, offMain }); done({ events: r.events, sessions: r.sessions, levels, offMain }); } catch { done(null); } }, 0);
+      return;
+    }
+    const go = () => {
+      const lists = pageBuilder();
+      if (lists && lists.busy) { setTimeout(go, 500); return; }
+      let w = null; let timer = null;
+      const end = (d) => { clearTimeout(timer); try { w.terminate(); } catch { /* gone */ } done(d); };
+      try {
+        w = new Worker(new URL('./tl-build.js', import.meta.url), { type: 'module' });
+        timer = setTimeout(() => end(null), THEN_MS);
+        w.onmessage = (e) => { const d = e.data || {}; if (d.id === 1) end(d.ok ? d : null); };
+        w.onerror = w.onmessageerror = () => end(null);
+        w.postMessage({ id: 1, input });
+      } catch { end(null); }
+    };
+    go();
+  });
+}
+/** A list's value at a later moment: the states time alone changes (`turns`, ready.js eventsAt) as they are then. */
+const laterValue = (value, turns, nowMs) => ({ ...value, events: eventsAt(value.events, turns, nowMs) });
+/**
+ * S-038 AC4: the full check has confirmed steps otherwise, and something newer was read since they were confirmed: `open`, [{ e (what
+ * was drawn at the last check that confirmed them), ids }]. Only the whole reading of what was known at that check says which were
+ * wrong and which the newer thing changed. The steps stand right already; the line and the log follow. Where it can't be made out
+ * they stay open in the log.
+ */
+function tellApart(desk, repo, pr, snap, mark, open) {
+  const all = open.map(({ e, ids }) => ({ e, ids, knew: e.early.knew })); // now: the desk lets go of the last one's once this draw is told
+  setTimeout(async () => { // in a task of its own, after the draw
+    for (const { e, ids, knew } of all) {
+      let right = null; let unsaid = [];
+      try {
+        const form = knew && formThen(repo, pr, { ...knew, files: e.early.files }, e.from, snap);
+        const d = form && await builtThen({ now: isoOf(knew.now), projects: [form] });
+        if (d) {
+          const plans = Object.fromEntries(Object.entries(form.files).filter(([p]) => /^docs\/projects\/[^/]+\.md$/.test(p)));
+          const then = laterValue({ events: d.events, levels: d.levels, offMain: d.offMain, ...sessionsOf(true, d.sessions), plans }, e.turns, e.at);
+          right = putRight(new Set(ids), laterValue(e.value, e.turns, e.at), then, [e.early.commit], knew.head);
+          unsaid = beyond(pr, knew, right, e.value, then);
+        }
+      } catch (err) { if (typeof console !== 'undefined') console.error('timeline: a confirmed step', err); }
+      const at = earlyOf(desk).get(repo);
+      if (!at || at.mark !== mark) return;
+      if (!right) continue;
+      const said = right.filter((id) => !unsaid.includes(id));
+      earlyOf(desk).set(repo, { ...at, right: new Set([...at.right, ...said]) });
+      pr.toldApart(ids.filter((id) => !unsaid.includes(id)), said);
+      if (said.length && typeof desk.redraw === 'function') desk.redraw();
+    }
+  }, 0);
+}
+/**
+ * Of the steps `ids`, those of which nothing can be said against `full`, the reading they are held against. Those that name, there or as they
+ * were drawn (`was`), a pull request the page didn't know at their confirmation. And where the page read for itself, all but main's own
+ * commits: it has no more of a branch than its head, and not the day a spec was frozen, so that a right step looks otherwise there too.
+ */
+function beyond(pr, knew, ids, was, full) {
+  const known = knownThen(pr, knew); if (!known) return [];
+  return ids.filter((id) => {
+    const [a, b] = [was, full].map((v) => v.events.find((e) => e.id === id));
+    if (!pr.setCommit && !(b && b.kind === 'commit' && pr.commits.has(id.slice(id.lastIndexOf('/') + 1)))) return true;
+    return [a, b].some((e) => e && [...JSON.stringify(e).matchAll(/(?:\/pull\/|#)(\d+)/g)].some((m) => !known.has(Number(m[1]))));
+  });
+}
+/**
+ * Every step confirmed so far in what was drawn (`e0`), by what was drawn as it was last confirmed: [{ e, ok }]. Those of a list that
+ * another one, or today's reading, has taken the place of are kept apart (`before`): that one's word on the same step doesn't undo them.
+ */
+function confirmed(e0) {
+  const by = new Map(e0.shown ? [[e0, new Set(e0.early.ok)]] : []);
+  for (const [id, e] of e0.held) { if (!by.has(e)) by.set(e, new Set()); by.get(e).add(id); }
+  return [...e0.before, ...[...by].map(([e, ok]) => ({ e, ok }))];
+}
+/** The steps a check that was drawn (`e0`) confirmed and the next one (`early`) doesn't: each keeps the last that confirmed it, so that none is forgotten: id -> what was drawn. */
+function heldFrom(e0, early) {
+  const held = new Map(e0 && e0.held); if (e0 && e0.shown) for (const id of e0.early.ok) held.set(id, e0);
+  for (const id of early.ok) held.delete(id);
+  return held;
+}
+
 const carriedCache = new WeakMap();
 /**
  * S-030 AC2: which pull request carried each merge into another branch to main (sha -> number), from the commits of main
@@ -662,6 +656,15 @@ function carriers(events, pr, repo) {
   const v = { ...carriersOf([...(pr.commits instanceof Map ? pr.commits.values() : [])], pr.head, (sha) => numbers.get(sha)), version: pr.version };
   carriedCache.set(events, v);
   return v.of;
+}
+
+// S-038: what was drawn of a cut set's newest steps before the rest of its records were in, per desk, by project: { gen, early
+// (scheduler.js earlySaid), from (the list as built), value (that list with the newer steps) }, and once all is read those
+// of them the full check put right in this opening ({ gen, right })
+const earlyDrawn = new WeakMap();
+function earlyOf(desk) {
+  if (!earlyDrawn.has(desk)) earlyDrawn.set(desk, new Map());
+  return earlyDrawn.get(desk);
 }
 
 const lastWholeOf = new WeakMap();
@@ -788,23 +791,43 @@ export function deskWorld(built, desk, nowMs) {
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
       held: heldTexts(records, paths), heldAt: snap.head || null, ...pageExtras(repo, snap, pr, pullsOf(snap)) };
     // S-027 AC2, AC3, AC5: a ready-made list not confirmed yet, the connection, and today's reading of every record
-    if (pr) Object.assign(pages[repo], { asOf: pr.asOf ? { at: isoOf(pr.asOf.at), cant: pr.asOf.cant } : null, net: pr.net || null, readsAll: pr.readsAll === true });
+    if (pr) Object.assign(pages[repo], { asOf: pr.asOf ? { at: isoOf(pr.asOf.at), cant: pr.asOf.cant } : null, net: pr.net || null, readsAll: pr.readsAll === true, halves: Boolean(pr.asOf) && pr.halves === true });
     if (pr && pr.asOf) warmBuilder();
     // S-025 AC3: a commit-list page, branches page or compare that keeps failing shows AC16's can't-read state, once the
     // device holds a read of the project (AC9)
     if (pr && Number.isFinite(pr.failing) && (st.lastSuccessAt != null || keptAt != null)) pages[repo].failing = isoOf(pr.failing);
     try {
       const r = readPage(desk, repo, pr, snap, nowMs);
-      const v = r && r.value;
+      let v = r && r.value;
+      // S-038: the newest steps of a cut set, checked while its older ones are still to come: their rows lose the grey, and those
+      // newer than its list join it
+      const early = v && pr.asOf && !pr.asOf.cant && !(pr.done && !r.building) ? pr.early || null : null;
+      const drawnEarly = desk && typeof desk === 'object' ? earlyOf(desk) : new Map();
+      const e0 = drawnEarly.get(repo);
+      if (early) {
+        const mine = e0 && e0.early && e0.early.commit === early.commit ? e0 : null; // the head of a list, and then the list, are one set
+        // a check already overtaken as it ends is drawn only where none was before it: nothing of it was ever shown checked
+        if (!mine || (mine.early === early ? mine.from !== v : !pr.earlyUnread || !mine.shown)) drawnEarly.set(repo, { gen: pr.gen || 0, early, from: v, value: v.facts ? v : withNewer(v, early.newer), at: nowMs, turns: [...((pr.built && pr.built.turns) || []), ...(early.turns || [])], before: mine ? mine.before : e0 && e0.early ? confirmed(e0) : [],
+          held: mine && mine.early === early ? mine.held : heldFrom(mine, early), shown: Boolean(mine && mine.early === early && mine.shown) });
+        if (!pr.earlyUnread) drawnEarly.get(repo).shown = true;
+        v = drawnEarly.get(repo).value;
+        // something newer is known and not read: its rows stay where they are, all of them grey
+        if (!pr.earlyUnread) pages[repo].early = { ok: early.ok, from: early.from };
+      }
       if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, offMain: v.offMain, sessions: v.sessions || v.sessionsSoFar || null,
         // S-032: only the head of a ready-made list is here, with what it says of the whole
         facts: v.facts || null,
         // who is at work is never told on a ready-made list's word: only from one this phone has built with the files it read
         sessionsUnread: !v.sessions || Boolean(v.facts) || Boolean(pr.asOf && (r.behind || r.building)), files: pageFiles(desk, repo, pr, v.plans) });
+      if (early) {
+        const [d, read] = [drawnEarly.get(repo), pages[repo].files];
+        if (d.read !== read) Object.assign(d, { read, files: { ...read, ...early.files, ...v.plans } });
+        pages[repo].files = d.files;
+      }
       // AC16: the pull requests can't be read: the list is drawn all the same, and the page says so in one line
       if (v && snap.pulls && snap.pulls.failure) pages[repo].pullsFailed = isoOf(snap.pulls.failedAt) || true;
       // AC9: home's strip takes the dots of the list the device holds, as of its read; none from a head (S-032 AC4)
-      if (v && !v.facts) Object.assign(home_, { strip: { events: stripEvents(v.events), at: pages[repo].listAt, grey: Boolean(pages[repo].asOf) }, work: workOf(v, repo, snap, nowMs) });
+      if (v && !v.facts) Object.assign(home_, { strip: { events: stripEvents(r.value.events), at: pages[repo].listAt, grey: Boolean(pages[repo].asOf) }, work: workOf(r.value, repo, snap, nowMs) });
       const whole = Boolean(pr && pr.done && v && !r.building && !pullsUnread(snap));
       // a ready-made list once confirmed is the desk's own from then on, whatever of the desk's other reads is still to come
       const sure = Boolean(pr && pr.asOf && whole) || Boolean(pr && pr.sure);
@@ -822,10 +845,29 @@ export function deskWorld(built, desk, nowMs) {
       if (whole) { last.set(repo, { gen: pr.gen || 0, files: pages[repo].files, waiting: [] }); wholeNow.push(repo); }
       const was = last.get(repo);
       pages[repo].lastWhole = v && was && was.gen === (pr.gen || 0) ? was : null;
-      if (v && typeof pr.drew === 'function') pr.drew(whole);
+      // what the full check has otherwise is put right in the draw that ends the grey, and said (S-038 AC4): at once where nothing newer
+      // was read since it was last confirmed on the screen, else once it is known that this isn't the reason (tellApart)
+      let right = null; const open = [];
+      if (whole && e0 && e0.early) {
+        right = []; const untold = [];
+        for (const { e, ok } of confirmed(e0)) {
+          const ids = putRight(ok, laterValue(e.value, e.turns, nowMs), v, [e.early.commit, e.early.head], pr.head);
+          if (!ids.length) continue;
+          if (!e.early.knew || !sameThen(pr, snap, e.early.knew)) { open.push({ e, ids }); continue; }
+          const unsaid = beyond(pr, e.early.knew, ids, e.value, v);
+          right.push(...ids.filter((id) => !unsaid.includes(id)));
+          // the page's own reading may lack what the list had of them: the second one is given that
+          if (unsaid.length) (pr.setCommit ? untold : open).push({ e, ids: unsaid });
+        }
+        const mark = {}; drawnEarly.set(repo, { gen: pr.gen || 0, right: new Set(right), mark });
+        if (open.length) tellApart(desk, repo, pr, snap, mark, [...open]);
+        open.push(...untold);
+      }
+      pages[repo].putRight = whole && (drawnEarly.get(repo) || {}).gen === (pr.gen || 0) ? (drawnEarly.get(repo).right || []).size || 0 : 0;
+      if (v && typeof pr.drew === 'function') pr.drew(whole, right, open.flatMap((x) => x.ids));
       // S-036 AC5: the checks and deploys, once the grey has gone here, and on through each later read; never on a grey list
       const small = pages[repo].small = smallOf(desk, name, pages[repo].openHeads);
-      if (v && !v.facts && !pages[repo].asOf && (sure || pages[repo].lastWhole || failing)) pages[repo].checks = small;
+      if (v && !v.facts && (!pages[repo].asOf || pages[repo].early) && (pages[repo].early || sure || pages[repo].lastWhole || failing)) pages[repo].checks = small;
       // L-0097: once the page's list is read whole, home's PhaseSeries takes the phase the page's own label names, so the
       // two never disagree; until then home keeps its reading of the project's status file
       const label = whole ? pageLabelPhase({ project: repo, events: v.events, levels: v.levels, files: pages[repo].files, sessions: pages[repo].sessions }) : null;
@@ -1026,7 +1068,7 @@ export function pageOf(pl, world, home, view, opener = null) {
     // L-0093: the list's read, never the desk's, so `page` marks it)
     read: pg.failing && hp.state !== 'cant' ? { ok: hp.ok ?? null, failed: pg.failing, failing: true, page: true } : { ok: hp.ok ?? null, failed: hp.failed ?? null, failing: hp.state === 'cant' },
     listAt: pg.listAt || null, pullsFailed: pg.pullsFailed || null,
-    asOf: pg.asOf || null, net: pg.net || null, readsAll: pg.readsAll === true,
+    asOf: pg.asOf || null, early: pg.early || null, putRight: pg.putRight || 0, net: pg.net || null, readsAll: pg.readsAll === true,
     // a page that keeps no list (the portfolio): what home's read holds of it, its last move (M7 audit B2)
     lists: pg.lists !== false, lastMoved: pg.lists === false && hp.newest != null ? hp.newest : null,
     held: pg.held, heldAt: pg.heldAt,
@@ -1697,7 +1739,8 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
     tapped = to;
   };
   /** Checklist 16: the long words that run past three lines show their fade and their button. */
-  const markLong = () => {
+  const markLong = () => { cutLong(); markDash(); };
+  const cutLong = () => {
     if (typeof document === 'undefined' || !document.querySelectorAll) return;
     // S-035: a lone row's pull request number takes the line under the kind where it doesn't fit before the time; where the
     // time doesn't fit on the first line either, the two stand together under the kind (`both`), the time last
@@ -1734,6 +1777,41 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       b.classList.remove('cut');
       button.hidden = true;
     }
+  };
+  /**
+   * S-055 AC1: where each dashed circle stands, found on its row as it is drawn: left of the time, or of the pull request's number just
+   * before it, where 18 px are free on that line; else under the row's icon. It is no part of any line, so nothing moves for it.
+   */
+  const DASH = 14; // px across
+  let dashSeen = null;
+  const markDash = () => {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    const all = [...document.querySelectorAll('.tl-list .tl-dash')];
+    if (!all.length) return;
+    if (dashSeen) dashSeen.observe(all[0].closest('.tl-list')); // the list as it stands: the text's size alone can change with neither a draw nor a change of the window
+    let gap = null;
+    // read all, then write all
+    const places = all.map((c) => {
+      const r = c.parentNode.getBoundingClientRect();
+      if (!r.height) return null;
+      const [icon, tx] = [c.parentNode.querySelector('.tl-ki'), c.parentNode.querySelector('.tx')];
+      const line = tx.querySelector('.ln1');
+      const tm = line && line.querySelector('.tm');
+      if (tm) {
+        if (gap == null) gap = (typeof getComputedStyle === 'function' && parseFloat(getComputedStyle(line).columnGap)) || 6; // .ln1's own, 6 px
+        const t = tm.getBoundingClientRect();
+        const on = [...line.children].filter((e) => e !== tm).map((e) => ({ num: e.classList.contains('prn'), b: e.getBoundingClientRect() }))
+          .filter(({ b }) => b.width && Math.min(b.bottom, t.bottom) - Math.max(b.top, t.top) > 0.4 * Math.min(b.height, t.height));
+        const num = on.find(({ num: is, b }) => is && b.right <= t.right && t.left - b.right <= gap + 1);
+        const at = num ? num.b : t;
+        const free = at.left - Math.max(tx.getBoundingClientRect().left, ...on.filter((x) => x !== num && x.b.left < at.left).map((x) => x.b.right));
+        if (free >= DASH + 4 && !on.some(({ b }) => b.left >= t.right - 1)) return [at.left - r.left - DASH - Math.min(4, (free - DASH) / 2), (at.top + at.bottom - DASH) / 2 - r.top];
+      }
+      const i = icon.getBoundingClientRect();
+      const foot = Math.max(i.bottom, ...[...icon.querySelectorAll('.mk')].map((e) => e.getBoundingClientRect().bottom));
+      return [(i.left + i.right - DASH) / 2 - r.left, foot + 1 - r.top];
+    });
+    all.forEach((c, k) => { const p = places[k]; if (p) { c.style.left = `${p[0]}px`; c.style.top = `${p[1]}px`; } });
   };
   /**
    * The smallest of `els` the line at `y` crosses. On a card's heading or a gap between rows, in a level or in none, the
@@ -2093,7 +2171,9 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       // the window's own change puts the pointer in the middle: what is held through it keeps its row, not its old line
       window.addEventListener('resize', () => { keepCentre(null); for (const x of [read, lost]) if (x) x.y = null; markLong(); seeNote(); }, { passive: true });
       window.addEventListener('resize', noteHeight, { passive: true });
+      if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', markDash); // the words are another width in the page's own letters
       if (watchesHeight) {
+        dashSeen = new ResizeObserver(markDash);
         const seen = new ResizeObserver(() => { seeNote(); heldLate(); noteHeight(); });
         for (const el of [document.documentElement, document.body]) if (el) seen.observe(el);
       }
@@ -2270,7 +2350,7 @@ export function createTimeline(store, { fresh = freshOpen() } = {}) {
       const pg = (p) => (world && world.pages && world.pages[p.project]) || {};
       const opens = Date.parse((world && world.home && world.home.openedAt) || '');
       const bell = lastBell = bellModel({ now: home.now, looks: look.looks, files: look.files, cantKeep: look.cantKeep, projects: home.projects.map((p) => ({ project: p.project, newest: p.newest, small: failuresOf(p.project, pg(p)),
-        events: Array.isArray(pg(p).events) && !pg(p).facts ? pg(p).events : null, loading: Boolean(pg(p).facts), sessions: pg(p).sessions, listAt: pg(p).listAt || null, lists: pg(p).lists !== false, kept: Boolean(pg(p).listAt) && Date.parse(pg(p).listAt) < opens })) });
+        events: Array.isArray(pg(p).events) && !pg(p).facts ? pg(p).events : null, loading: Boolean(pg(p).facts), sessions: pg(p).sessions, listAt: pg(p).listAt || null, halves: pg(p).halves === true, lists: pg(p).lists !== false, kept: Boolean(pg(p).listAt) && Date.parse(pg(p).listAt) < opens })) });
       home.bell = homeBell(bell);
       // S-036 AC7: home asks for the lists it draws from once what waits on the owner is in
       if (world && world.homeShown) world.homeShown(r.place.screen === 'home' && !home.checking.length && !home.stillChecking.length);

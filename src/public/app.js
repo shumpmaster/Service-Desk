@@ -13,6 +13,10 @@ import { createRun, summarize, resultMarkdown, rawTable } from './lib/exp001.js'
 import { deskAddress } from './lib/notifyview.js';
 import { startDesk } from './lib/page.js';
 
+// S-053 AC1: the worker's file, where early.js left it to the page as a ready-made list was on its way, is asked for now at the latest
+const { deskEarly } = window;
+if (deskEarly && deskEarly.worker) setTimeout(() => deskEarly.worker(), 10_000);
+
 const view = document.getElementById('view');
 const stateEl = document.getElementById('screen-state');
 // AC89 (m): the old header and footer are hidden in index.html, so neither shows while the desk loads; an experiment

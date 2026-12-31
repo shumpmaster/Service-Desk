@@ -28,7 +28,7 @@
 //  - S-036 AC4: any file under reviews/ that main got since 6 December 2026 with a line that is exactly `Verdict: PASS` or
 //    `Verdict: FAIL`, whatever its name (roundsSince).
 
-import { NR, OWNER, ms, list, map, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, specPiece, itemOfPath, rosterRole } from './eventbase.js';
+import { NR, OWNER, ms, makeEvent, commitIndex, commitInfo, writtenBy, fileSource, specPiece, itemOfPath, rosterRole } from './eventbase.js';
 import { verdictOutcome } from './recordevents.js';
 import { stateWord } from './states.js';
 import { summaryRoundEvents } from './summaryrounds.js';
@@ -151,34 +151,19 @@ export function checkTitle(text) {
 const specIds = (s) => [...new Set((String(s).match(/\bS-\d{3}\b/g) || []))];
 
 /** Every review event of the review files read by their own words, for every project of a read. */
-export function readReviewRounds(input, context = {}) {
+export function readReviewRounds(door) {
+  const repo = door.project;
+  const idx = commitIndex(door);
   const out = [];
-  for (const p of (input && input.projects) || []) out.push(...readProject(p, context.eventsOf ? context.eventsOf(p.project) : []));
-  return out;
-}
-
-function readProject(p, sofar) {
-  const repo = p.project;
-  const files = map(p.files);
-  const paths = Object.keys(files).sort();
-  const idx = commitIndex(p);
-  const out = [];
-  const logNames = (rec) => paths.some((k) => /^dispatch-log\//.test(k) && String(files[k]).includes(`"record":"${rec}"`));
-  const keepsLog = paths.some((k) => /^dispatch-log\//.test(k));
-  const seenText = new Set();
-  const keepsLogOrCards = paths.some((k) => /^dispatch-log\//.test(k) || (/^queue\//.test(k) && !/README\.md$/.test(k)));
-  const registrations = new Set(paths.filter((k) => /^experiments\/[^/_][^/]*\.md$/.test(k)).map((k) => {
-    const l1 = lines(files[k])[0] || '';
-    const m = /^# Experiment registration — (\S+)/.exec(l1) || /^# Experiment (\S+) —/.exec(l1);
-    return m ? m[1] : null;
-  }).filter(Boolean));
-  const add = (o) => { const e = makeEvent(repo, o); out.push(e); return e; };
+  // whether a log line names a record, as a reader would look for it: by the line's own words, one that can't be read as well
+  const logNames = (rec) => door.ask(`lr ${rec}`).some((l) => l._raw.includes(`"record":"${rec}"`));
+  const add = (o) => { const e = makeEvent(door, o); out.push(e); return e; };
   const byWriter = (path) => writtenBy(idx.addedBy(path));
-  const roundSource = (path, r) => fileSource(p, path, r && !r.whole ? r.line : null);
+  const roundSource = (path, r) => fileSource(door, path, r && !r.whole ? r.line : null);
   const roundId = (path, r) => (r && !r.whole ? `${path}#round-${r.line}` : path);
-  const pieceOf = (spec) => specPiece(p, spec) || NR;
+  const pieceOf = (spec) => specPiece(door, spec) || NR;
 
-  const outcomeAt = (path, line) => verdictOutcome(p, files[path], line, idx.addedBy(path));
+  const outcomeAt = (path, line) => verdictOutcome(door, door.text(path), line, idx.addedBy(path));
   const roundEvent = (path, r, o) => {
     const w = byWriter(path);
     const st = stateOfVerdict(r.verdict);
@@ -200,7 +185,7 @@ function readProject(p, sofar) {
     if (!kind) return;
     const rs = rounds(text);
     const real = rs.filter((r) => r.verdict);
-    if (kind === 'readiness' && !keepsLogOrCards) {
+    if (kind === 'readiness' && !door.has('dispatch-log/') && !door.has('queue/')) {
       const item = (/^([PQ]-\d{3})/.exec(name) || [])[1] || NR;
       for (const r of rs.filter((x) => /^(PASS|FAIL)$/.test(x.verdict || ''))) {
         roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The brief passes its readiness check' : 'The brief fails its readiness check', who: rosterRole(repo, 'critic'), piece: item });
@@ -212,24 +197,25 @@ function readProject(p, sofar) {
     const v = latest && latest.verdict ? latest.verdict : (real.length ? real[real.length - 1].verdict : null);
     let rolls = null; let piece = (/^([PQ]-\d{3})/.exec(name) || [])[1] || NR;
     if (kind === 'cold') {
-      const target = [`decisions/questions/${name}.md`, `queue/${name}.md`, `questions/${name}.md`].find((k) => k in files);
-      const ev = target && sofar.find((e) => e.id === `${repo}/${e.kind}/${target}` || (e.source && e.source.startsWith(`${target}@`)));
+      const target = [`decisions/questions/${name}.md`, `queue/${name}.md`, `questions/${name}.md`].filter((k) => door.text(k) !== undefined)[0];
+      const ev = target && door.stepsAt(target, (e) => e.id === `${repo}/${e.kind}/${target}` || (e.source && e.source.startsWith(`${target}@`)))[0];
       if (ev) { rolls = ev.id; piece = ev.piece; }
     }
     roundEvent(path, { verdict: v, whole: true }, {
       title: kind === 'cold' ? 'The Critic reads a card cold' : 'The right problem, and its risks',
-      who: rosterRole(repo, 'critic'), piece, rolls_into: rolls, links: keptPaths.map((k) => fileSource(p, k)),
+      who: rosterRole(repo, 'critic'), piece, rolls_into: rolls, links: keptPaths.map((k) => fileSource(door, k)),
     });
   };
 
-  for (const path of paths) {
-    const text = files[path];
+  door.each('f', /^(decisions\/questions|triage|reviews)\//, ({ path, text }) => {
+    door.mark(`own ${path}`); // what says whether the file makes a step of its own
+    const keepsLog = door.has('dispatch-log/');
     let m;
 
     // (xiii): a Critic's check filed among answer records, told by its title as a critic.md is.
     if ((m = /^decisions\/questions\/([^/]+)-critic(?:-\d+)?\.md$/.exec(path))) {
       criticCheck(path, text, m[1], []);
-      continue;
+      return;
     }
 
     // (ix)(e) Triage's return.
@@ -237,22 +223,23 @@ function readProject(p, sofar) {
       const item = (/^([PQ]-\d{3})/.exec(m[1]) || [])[1] || NR;
       const r = rounds(text)[0];
       roundEvent(path, { ...r, whole: true }, { title: firstHeading(text) || 'Triage traces why it failed three times', who: rosterRole(repo, 'triage'), piece: item });
-      continue;
+      return;
     }
     m = /^reviews\/([^/]+)\/([^/]+)\.md$/.exec(path);
-    if (!m) continue;
+    if (!m) return;
     const [, dir, name] = m;
     // (xiv) spec and build review rounds kept in a project's own names, in a project with no dispatch log.
     if (!keepsLog && xivFile(name)) {
-      if (seenText.has(text)) continue; // a file byte for byte another's is read once (rule (xi))
-      seenText.add(text);
+      // a file byte for byte another's is read once (rule (xi)): the first of them, by path
+      const same = door.alike(text).map((x) => x.path).filter((x) => xivFile((/^reviews\/[^/]+\/([^/]+)\.md$/.exec(x) || [])[1] || '')).sort();
+      if (same[0] !== path) return;
       const folderSpec = /^S-\d{3}$/.test(dir) ? dir : null;
       const nameSpec = (/(?:^|[-_])s(\d{3})(?=r?-|$)/.exec(name) || [])[1];
       const cls = xivFile(name);
       if (cls === 'triage') {
         const r = { ...rounds(text)[0], whole: true };
         roundEvent(path, r, { title: 'Triage traces why it failed three times', who: rosterRole(repo, 'triage'), piece: pieceOf(folderSpec || (nameSpec && `S-${nameSpec}`)) });
-        continue;
+        return;
       }
       for (const r of specParts(text)) {
         if (!r.verdict || !/^(PASS|FAIL)$/.test(r.verdict)) continue;
@@ -263,7 +250,7 @@ function readProject(p, sofar) {
           : (r.verdict === 'PASS' ? 'The spec passes its review' : 'The spec fails its review');
         roundEvent(path, r, { title, who: rosterRole(repo, cls === 'build' ? 'reviewer' : 'plan'), piece: s ? pieceOf(s) : NR });
       }
-      continue;
+      return;
     }
     // (xiv) Model-Lab's plan.md: every round before the latest is an event of its own ((ii) draws the latest).
     if (!keepsLog && /^S-\d{3}$/.test(dir) && name === 'plan') {
@@ -273,10 +260,10 @@ function readProject(p, sofar) {
         if (r === latest || !r.verdict || !/^(PASS|FAIL)$/.test(r.verdict)) continue;
         roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The spec passes its review' : 'The spec fails its review', who: rosterRole(repo, 'plan'), piece: pieceOf(dir) });
       }
-      continue;
+      return;
     }
-    if (/^\d+$/.test(dir)) continue; // (i), read with the pull request's verdict files
-    if (registrations.has(dir)) continue; // (iii): an experiment's check makes no event of its own
+    if (/^\d+$/.test(dir)) return; // (i), read with the pull request's verdict files
+    if (door.ask(`x ${dir}`, 'f').some((x) => registrationOf(x.text) === dir)) return; // (iii): an experiment's check makes no event of its own
 
     if (/^S-\d{3}$/.test(dir)) {
       const spec = dir;
@@ -289,21 +276,21 @@ function readProject(p, sofar) {
           const s = ids[0] || spec;
           roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The spec passes its review' : 'The spec fails its review', who: rosterRole(repo, 'plan'), piece: pieceOf(s) });
         }
-        continue;
+        return;
       }
       // (ix)(b) the Critic's review of the locked tests, where no outcome line names it.
       if (name === '_critic-checks') {
-        if (logNames(path)) continue; // (viii)(b)'s lines make the events
+        if (logNames(path)) return; // (viii)(b)'s lines make the events
         for (const r of rounds(text)) {
           if (!r.verdict || !/^(PASS|FAIL)$/.test(r.verdict)) continue;
           roundEvent(path, r, { title: r.verdict === 'PASS' ? 'The tests pass their review' : 'The tests fail their review', who: rosterRole(repo, 'critic'), piece: pieceOf(spec) });
         }
-        continue;
+        return;
       }
       // (ix)(c) the Reviewer's build review, and (ix)(d) the join-up review beside it.
       if (name === '_reviewer-build') {
         const ids = specIds(firstHeading(text));
-        if (ids.length > 1) continue;
+        if (ids.length > 1) return;
         const s = ids[0] || spec;
         const r = { ...rounds(text)[0], whole: true };
         if (!r.verdict) { const v = lines(text).map(verdictLine).find(Boolean); r.verdict = v || null; }
@@ -313,11 +300,11 @@ function readProject(p, sofar) {
           const w = byWriter(path);
           const st = stateOfVerdict(r.verdict);
           add({
-            kind: 'review', sourceId: `${path}#join-up`, source: fileSource(p, path, ju + 1), title: 'The pieces fit together',
+            kind: 'review', sourceId: `${path}#join-up`, source: fileSource(door, path, ju + 1), title: 'The pieces fit together',
             state: st, word: wordOf(r.verdict), who: rosterRole(repo, 'reviewer'), writer: w.writer, recorded_at: w.recorded_at, piece: pieceOf(s), session: w.session, run: w.run,
           });
         }
-        continue;
+        return;
       }
       // (ix)(g) the launch review: reviews/<spec id>/reviewer.md whose title names `launch`.
       if (name === 'reviewer' && word('launch').test(checkTitle(text) + ' ' + firstHeading(text))) {
@@ -325,26 +312,27 @@ function readProject(p, sofar) {
         if (!r.verdict) r.verdict = lines(text).map(verdictLine).find(Boolean) || null;
         roundEvent(path, r, { title: 'The launch review', who: rosterRole(repo, 'reviewer'), piece: pieceOf(spec) });
       }
-      continue;
+      return;
     }
 
     // (v), (xiii): a Critic's check told by its own title.
     if (name === 'critic') {
-      criticCheck(path, text, dir, paths.filter((k) => k.startsWith(`reviews/${dir}/_critic-r`)));
-      continue;
+      criticCheck(path, text, dir, door.ask(`d ${dir}`, 'f').map((x) => x.path).filter((k) => k.startsWith(`reviews/${dir}/_critic-r`)).sort());
+      return;
     }
 
     // (ix)(h): a spec's or a build's round kept in any other directory, told by its own words.
-    if (/^[PQ]-\d{3}$/.test(dir)) continue; // an item's own directory: (vi) and (vii)
-    if (dir.startsWith('_')) continue;
-    if (/^_(design|build|launch)-gate-\d+-critic/.test(name)) continue;
-    if (paths.some((k) => k === `reviews/${dir}/critic.md`) && /^_critic-r\d+/.test(name)) continue; // a check's kept rounds
-    otherDirRounds(p, path, name, text, add, byWriter, pieceOf, outcomeAt);
-  }
+    if (/^[PQ]-\d{3}$/.test(dir)) return; // an item's own directory: (vi) and (vii)
+    if (dir.startsWith('_')) return;
+    if (/^_(design|build|launch)-gate-\d+-critic/.test(name)) return;
+    if (/^_critic-r\d+/.test(name) && door.text(`reviews/${dir}/critic.md`) !== undefined) return; // a check's kept rounds
+    otherDirRounds(door, path, name, text, add, byWriter, pieceOf, outcomeAt);
+  });
   // (xvii), (xx)(e): the summary rounds recorders state in one line, where they match no kept round.
   const isCold = (t) => !/Reviewed:.*\bS-\d{3}\b/.test(t) && criticCheckKind(checkTitle(t)) === 'cold';
-  out.push(...summaryRoundEvents(p, [...sofar, ...out], { rounds, isCold }));
-  roundsSince(p, files, paths, idx, [...sofar, ...out], add);
+  out.push(...summaryRoundEvents(door, { rounds, isCold }));
+  // S-036 AC4: every other file with an exact verdict line, and the ones that make a step folded into their folder's final verdict
+  roundsSince(door, idx, add);
   return out;
 }
 
@@ -352,14 +340,6 @@ function readProject(p, sofar) {
 export const ROUNDS_SINCE = '2026-12-06T00:00:00-06:00'; // the day in the owner's time zone
 const EXACT = /^Verdict: (PASS|FAIL)$/;
 const pathOfSource = (s) => String(s).replace(/@[^@]*$/, '').replace(/#.*$/, '').replace(/:\d+$/, '');
-/**
- * What tells a verdict from another, white space aside: its words from the verdict line on, whatever stands above them, and
- * the whole file where none follow that line, since a bare verdict is every review's.
- */
-const wordsOf = (L, at) => {
-  const said = (l) => l.join(' ').replace(/\s+/g, ' ').trim();
-  return said(L.slice(at + 1)) ? said(L.slice(at)) : said(L);
-};
 /** The role a review file's name, else its folder, gives: `null` where neither names one. */
 export function roleNamed(path, repo) {
   const of = (s) => {
@@ -378,57 +358,56 @@ const FINALS = ['reviewer', 'plan', 'critic', 'design-reviewer', 'user-rep'];
 /**
  * A step for each such file that makes none yet, and the ones that make one folded, as it is, into the final verdict of
  * its folder: that of its own role where the folder has one, else the first of FINALS there. A file that is a word-for-word
- * copy of a verdict told already makes none.
+ * copy of a verdict told already makes none: of the files with the same words (`vw`, filing.js), one that makes a step of its
+ * own tells it, else the first by path.
  */
-function roundsSince(p, files, paths, idx, sofar, add) {
+function roundsSince(door, idx, add) {
   const since = ms(ROUNDS_SINCE);
-  const byPath = new Map();
-  for (const e of sofar) {
-    if (e.kind !== 'review') continue;
-    const path = pathOfSource(e.source);
-    if (!byPath.has(path)) byPath.set(path, []);
-    byPath.get(path).push(e);
-  }
-  const found = [];
-  const told = new Set();
-  for (const path of paths) {
-    if (!path.startsWith('reviews/')) continue;
-    const L = lines(files[path]);
-    const at = L.findIndex((l) => EXACT.test(l));
-    if (at < 0) continue;
-    const mine = byPath.get(path);
-    if (mine) told.add(wordsOf(L, at));
-    // when main got it: its placing commit on main's own line; who wrote it, and when, is its adding commit's
-    const c = idx.placedFile(path);
-    if (c && ms(commitInfo(c).committerDate) >= since) found.push({ path, L, at, c: idx.addedBy(path), mine });
-  }
-  for (const { path, L, at, c, mine } of found) {
+  const made = new Set(); // the steps made here: none of them is a file's own, nor a folder's final verdict
+  const own = (path) => door.stepsAt(path, (e) => e.kind === 'review' && !made.has(e.id) && pathOfSource(e.source) === path);
+  const found = (path) => { const c = idx.placedFile(path); return Boolean(c) && ms(commitInfo(c).committerDate) >= since; };
+  const tell = (path, text, mine) => {
+    const L = lines(text); const at = L.findIndex((l) => EXACT.test(l));
     const dir = path.slice(0, path.lastIndexOf('/'));
     const name = path.slice(dir.length + 1).replace(/\.md$/, '');
-    const who = roleNamed(path, p.project);
+    const who = roleNamed(path, door.project);
     const isFinal = FINALS.includes(name) || name === 'owner';
-    const finals = isFinal ? [] : FINALS.map((n) => ({ n, e: (byPath.get(`${dir}/${n}.md`) || [])[0] })).filter((x) => x.e);
+    const finals = isFinal ? [] : FINALS.map((n) => {
+      const file = `${dir}/${n}.md`;
+      if (!door.ask(`f ${file}`, 'f').length) return { n };
+      const e = own(file)[0]; if (!e) door.asIn(`own ${file}`); // it's there and makes no step
+      return { n, e };
+    }).filter((x) => x.e);
     const into = (finals.find((x) => x.n === who) || finals[0] || {}).e;
     const roll = into ? into.id : null;
-    if (mine) {
-      for (const e of mine) if (e.rolls_into === null && roll && e.id !== roll) e.rolls_into = roll;
-      continue;
+    if (mine) { if (mine.rolls_into === null && roll && mine.id !== roll) mine.rolls_into = roll; return; }
+    for (const x of door.ask(door.verdict(text), 'f').map((f) => f.path).filter((p) => p !== path).sort()) {
+      if (own(x).length || (x < path && found(x))) return;
+      door.asIn(`own ${x}`); // a copy that makes no step of its own
     }
-    const words = wordsOf(L, at);
-    if (told.has(words)) continue;
-    told.add(words);
+    door.asIn(`own ${path}`); // nor does this one
+    const c = idx.addedBy(path);
     const w = writtenBy(c);
     const st = stateOfVerdict(EXACT.exec(L[at])[1]);
     const folder = dir.split('/')[1] || '';
     const spec = (/^(S-\d+)(?:-|$)/.exec(folder) || [])[1];
-    add({
-      kind: 'review', sourceId: path, source: fileSource(p, path), title: firstHeading(files[path]) || NR,
-      outcome: verdictOutcome(p, files[path], at + 1, c), state: st, word: wordOf(EXACT.exec(L[at])[1]),
+    made.add(add({
+      kind: 'review', sourceId: path, source: fileSource(door, path), title: firstHeading(text) || NR,
+      outcome: verdictOutcome(door, text, at + 1, c), state: st, word: wordOf(EXACT.exec(L[at])[1]),
       who, writer: w.writer, recorded_at: w.recorded_at,
-      piece: (into && into.piece) || (spec && specPiece(p, spec)) || itemOfPath(dir) || NR, session: w.session, run: w.run, rolls_into: roll,
-    });
-  }
+      piece: (into && into.piece) || (spec && specPiece(door, spec)) || itemOfPath(dir) || NR, session: w.session, run: w.run, rolls_into: roll,
+    }).id);
+  };
+  door.each('f', /^reviews\//, ({ path, text }) => {
+    if (!door.verdict(text)) return;
+    const mine = own(path);
+    if (!mine.length) { if (found(path)) tell(path, text, null); return; }
+    for (const e of mine) door.on(e, () => { if (found(path)) tell(path, text, e); });
+  });
 }
+
+/** The experiment a registration's line 1 names, or null. */
+const registrationOf = (text) => { const l1 = lines(text)[0] || ''; const m = /^# Experiment registration — (\S+)/.exec(l1) || /^# Experiment (\S+) —/.exec(l1); return m ? m[1] : null; };
 
 /** (xiv)'s file names: 'plan' for a spec's review round, 'build' for a build's, 'triage' for a Triage return, else null. */
 export function xivFile(name) {
@@ -500,7 +479,7 @@ function roundClass(h) {
   return null;
 }
 
-function otherDirRounds(p, path, name, text, add, byWriter, pieceOf, outcomeAt) {
+function otherDirRounds(door, path, name, text, add, byWriter, pieceOf, outcomeAt) {
   const L = lines(text);
   const top = firstHeading(text);
   const vls = L.map((l, i) => [verdictLine(l), i]).filter(([v]) => v && /^(PASS|FAIL)$/.test(v));
@@ -513,7 +492,7 @@ function otherDirRounds(p, path, name, text, add, byWriter, pieceOf, outcomeAt) 
     const title = cls === 'build' ? (verdict === 'PASS' ? 'The build passes independent review' : 'The build fails independent review')
       : (verdict === 'PASS' ? 'The spec passes its review' : 'The spec fails its review');
     add({
-      kind: 'review', sourceId: path + suffix, source: fileSource(p, path, suffix ? line : null), title, outcome: outcomeAt(path, at),
+      kind: 'review', sourceId: path + suffix, source: fileSource(door, path, suffix ? line : null), title, outcome: outcomeAt(path, at),
       state: st, word: stateWord(st), who: NR, writer: w.writer, recorded_at: w.recorded_at,
       piece: ids.length ? pieceOf(ids[0]) : NR, session: w.session, run: w.run,
     });

@@ -1,4 +1,4 @@
-// The packed files of a ready-made list (specs S-033 J1 and S-037 J1): the very text of each of its two files, in Brotli
+// The packed files of a ready-made list (specs S-033, S-037 and S-038, J1): the very text of each of its files, in Brotli
 // with its largest standard window (16 MB), which a phone that can open it is sent in that file's place. Used by the maker
 // (ready-list.mjs) and the weekly check (ready-weekly.mjs). Nothing but Node's standard library.
 //
@@ -6,6 +6,7 @@
 //       stopped. With <bytes>, a block is ended after that many of the text's, so that they can be opened before the rest comes
 
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { brotliDecompressSync, constants, createBrotliCompress } from 'node:zlib';
@@ -13,7 +14,7 @@ import { brotliDecompressSync, constants, createBrotliCompress } from 'node:zlib
 const ME = fileURLToPath(import.meta.url);
 export const LEVEL = 11;
 export const QUICK_LEVEL = 9; // some nine times quicker, its file an eighth larger
-export const LONGEST_MS = 120_000; // S-037 AC5: for all packing of a set together; what would take longer is stopped
+export const LONGEST_MS = 120_000; // S-037 AC5: for all packing of a set at the highest level together; what would take longer is stopped
 const LIST_BYTES = 850_000; // S-037 AC6
 const RECORDS_BYTES = 6_500_000;
 
@@ -30,29 +31,52 @@ export function opensTo(packed, text) {
   try { return brotliDecompressSync(packed).equals(text); } catch { return false; }
 }
 
-const NAMES = { list: 'list', reads: 'records' };
 /**
- * A set's two files packed: `texts` is { list, reads } (bytes), `cut` the length of the list's first line where that is a
- * head. The list goes first, being the smaller and the one a phone waits for. Returns { list, reads, seconds, words }: each
- * { bytes, level }, `bytes` null where the file as it is goes up alone, and `words` what the job's summary is to say, none
- * where all went well. `pack` (tests) stands in for packAt.
+ * All the packing for one set, the measuring of what is to go in it (S-038) with it: two minutes together at the highest level (S-037 AC5).
+ * `best` packs at it in what is left of them, and is `late` where that isn't enough; `quick` at the quick one. A text packed once is kept, so what
+ * was packed to be measured is the file. `seconds`: the time all of it took; `stopped`: whether they ran out. `pack` (tests) stands in for packAt.
  */
-export function packSetTexts(texts, cut = 0, pack = packAt) {
+export function packings(pack = packAt) {
+  const kept = new Map();
+  let seconds = 0;
+  let high = 0;
+  let stopped = false;
+  const at = (text, level, limit, cut) => {
+    const key = `${level} ${cut} ${createHash('sha256').update(text).digest('hex')}`;
+    if (kept.has(key)) return { bytes: kept.get(key), late: false };
+    const made = limit > 0 ? pack(text, level, limit, cut) : { bytes: null, seconds: 0, late: true };
+    seconds += made.seconds;
+    if (level === LEVEL) high += made.seconds;
+    if (made.late) stopped = true;
+    if (made.bytes) kept.set(key, made.bytes);
+    return made;
+  };
+  return { best: (text, cut = 0) => at(text, LEVEL, LONGEST_MS - high * 1000, cut), quick: (text, cut = 0) => at(text, QUICK_LEVEL, LONGEST_MS, cut), get seconds() { return seconds; }, get stopped() { return stopped; } };
+}
+
+const NAMES = { list: 'list', new: 'new records', reads: 'records' };
+/**
+ * A set's files packed: `texts` is { list, reads } (bytes), and `new` where its records are cut in two (S-038); `cut` the
+ * length of the list's first line where that is a head. The list goes first, being the smaller and the one a phone waits
+ * for, and the new records next. Returns { list, new, reads, seconds, words }: each
+ * { bytes, level }, `bytes` null where the file as it is goes up alone, and `words` what the job's summary is to say, none
+ * where all went well. `packs`: this set's packings, with what was measured before; or (tests) what stands in for packAt.
+ */
+export function packSetTexts(texts, cut = 0, packs = packAt) {
   const words = [];
   const out = {};
-  let spent = 0;
-  for (const part of ['list', 'reads']) {
+  const p = typeof packs === 'function' ? packings(packs) : packs;
+  for (const part of ['list', 'new', 'reads']) {
     const text = texts[part];
-    const name = NAMES[part];
+    if (!text) continue;
+    const name = part === 'reads' && texts.new ? 'old records' : NAMES[part];
     let level = LEVEL;
-    const left = LONGEST_MS - spent * 1000;
-    let made = left > 0 ? pack(text, level, left, part === 'list' ? cut : 0) : { bytes: null, seconds: 0, late: true };
-    spent += made.seconds;
+    const head = part === 'list' ? cut : 0;
+    let made = p.best(text, head);
     if (made.late) {
       words.push(`Level ${LEVEL} took over ${LONGEST_MS / 60_000} minutes for the set, so the ${name} ${part === 'list' ? 'was' : 'were'} packed at level ${QUICK_LEVEL}.`);
       level = QUICK_LEVEL;
-      made = pack(text, level, LONGEST_MS, part === 'list' ? cut : 0);
-      spent += made.seconds;
+      made = p.quick(text, head);
     }
     let { bytes } = made;
     if (!bytes) words.push(`The ${name} could not be packed at level ${level}, so today's file of ${part === 'list' ? 'it' : 'them'} goes up alone.`);
@@ -62,7 +86,7 @@ export function packSetTexts(texts, cut = 0, pack = packAt) {
     }
     out[part] = { bytes, level };
   }
-  return { ...out, seconds: Math.round(spent * 10) / 10, words };
+  return { ...out, seconds: Math.round(p.seconds * 10) / 10, words };
 }
 
 /** S-037 AC6: the sign that a project's packed list or records have grown so far that older steps should wait until asked for, or null. */

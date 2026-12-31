@@ -55,7 +55,7 @@ import {
 } from './lib/notifyview.js';
 // S-020 (M7): the timeline's places under `#/t/` (J13, AC48, AC10); the core screens keep every address they use today.
 import { isTimelineAddress, isBareOpen, TL_HOME } from './lib/tl-address.js';
-import { createTimeline, deskWorld, BUILT_FORM } from './timeline.js';
+import { createTimeline, deskWorld, BUILT_FORM, newestOf } from './timeline.js';
 import { createReadyReader, oncePainted } from './lib/readyset.js';
 import { createSmallReader } from './lib/smallask.js';
 
@@ -5436,7 +5436,7 @@ export function startSandbox(opts = {}) {
     // S-027 AC6: a step shows on the timeline's places as its own records land; the core's screens draw at each read's end
     onPart: () => { if (nav.route.kind === 'tl') render(); },
     onTimeline: () => nav.route.kind === 'tl', // S-034 AC4: the only screens that show when a pull request was marked ready
-    ready, small: opts.small !== undefined ? opts.small : ready ? createSmallReader({ fetch: (u, i) => fetch(u, i) }) : null, builtForm: BUILT_FORM, logStore: store, isOnline: () => typeof navigator === 'undefined' || navigator.onLine !== false,
+    ready, small: opts.small !== undefined ? opts.small : ready ? createSmallReader({ fetch: (u, i) => fetch(u, i) }) : null, builtForm: BUILT_FORM, newest: newestOf, logStore: store, isOnline: () => typeof navigator === 'undefined' || navigator.onLine !== false,
     startedAt: typeof performance === 'undefined' ? null : Date.now() - performance.now(),
     painted: oncePainted,
     lastLooked: () => (seen.off ? null : seen.reference) });

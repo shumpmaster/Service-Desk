@@ -30,7 +30,7 @@ function world() {
     said: { 1: [['success', T(17)], ['in_progress', T(16, 12)], ['waiting', T(16, 10)]].map(([state, created_at]) => ({ state, created_at, log_url: `https://github.com/${SD.repo}/actions/runs/80/job/1` })) },
     asked: [], left: 4000,
   };
-  w.file = { project: SD.repo, version: 2, run: '9', made_at: MADE, part: 'checks', left: 0,
+  w.file = { project: SD.repo, version: 3, run: '9', made_at: MADE, part: 'checks', left: 0,
     pulls: [[4, sha(4).slice(0, 12), 'verdict', 0, s(T(18))], [3, sha(3).slice(0, 12), 'passed', s(T(19)), s(T(12))], [2, sha(2).slice(0, 12), 'none']],
     main: [{ run: '70', commit: sha(7).slice(0, 12), flow: 'governance', word: 'failed', ended: s(T(17)) }],
     deploys: [{ run: '80', commit: sha(8).slice(0, 12), env: 'production', word: 'passed', at: s(T(16)), by: 'shumpmaster', approved: s(T(16, 12)), ended: s(T(17)) }] };
@@ -59,10 +59,10 @@ function world() {
   };
   w.check = async (none = false) => {
     w.bytes = w.raw || gzipSync(JSON.stringify(w.file));
-    const asset = { id: 1, name: '2-checks-9.json.gz', label: `9 ${MADE}`, state: 'uploaded', uploader: { login: 'github-actions[bot]' }, digest: `sha256:${createHash('sha256').update(w.bytes).digest('hex')}`, ...w.asset };
+    const asset = { id: 1, name: '3-checks-9.json.gz', label: `9 ${MADE}`, state: 'uploaded', uploader: { login: 'github-actions[bot]' }, digest: `sha256:${createHash('sha256').update(w.bytes).digest('hex')}`, ...w.asset };
     const read = reader(get);
     read.json('repos/x/actions/workflows'.replace('repos/x/', `repos/${SD.repo}/`), 'the limit'); // the sets were read before it
-    return compareSmall({ project: SD, assets: none ? [] : [{ ...asset, id: 2, name: '2-checks-8.json.gz' }, asset], read, NotDone, workflow: WORKFLOW });
+    return compareSmall({ project: SD, assets: none ? [] : [{ ...asset, id: 2, name: '3-checks-8.json.gz' }, asset], read, NotDone, workflow: WORKFLOW });
   };
   return w;
 }

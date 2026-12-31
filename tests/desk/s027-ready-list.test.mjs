@@ -11,6 +11,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { headerField } from '../../src/lib/eventbase.js';
 import { READY_VERSION, checkReady, eventsAt, isWithdrawn, keptReadOf, packLedger, packedFile, readyFile, readyFileOf, readyLabel, readyLabelOf, sha256Of, stopRecordOf, unpackLedger } from '../../src/lib/ready.js';
 import { createPageReader, pageFileClass } from '../../src/lib/scheduler.js';
+import { cutAt } from '../../src/tools/ready-cut.mjs';
 import { makeSet, packSet, readPulls, readStop } from '../../src/tools/ready-list.mjs';
 import { FIXED_AT, deskRead, fixedPulls, makeRepo } from './ready-records.mjs';
 import { CONFIG, FIX, POOM, SD } from './helpers.mjs';
@@ -71,6 +72,8 @@ test('S-027 J2: over the fixed records the output changes only with the version 
   const versions = JSON.parse(readFileSync(join(FIX, 'ready-list', 'versions.json'), 'utf8'));
   const now = {};
   for (const part of ['list', 'reads']) now[part] = await sha256Of(gunzipSync(files[part].bytes));
+  const { fresh, old } = cutAt(set.whole, 3); // since version 3 (S-038): the same records cut in two, with their notes and marks
+  for (const [k, v] of Object.entries({ new: fresh, old })) now[k] = await sha256Of(Buffer.from(JSON.stringify(v)));
   assert.equal(Math.max(...Object.keys(versions).map(Number)), READY_VERSION, 'the newest version recorded is the code\'s');
   assert.deepEqual(now, versions[READY_VERSION], 'What a ready-made set holds has changed. If that is meant, raise READY_VERSION in src/lib/ready.js and add the new version\'s line '
     + `to tests/desk/fixtures/ready-list/versions.json, leaving the old lines as they are: ${JSON.stringify(now)}`);
@@ -157,10 +160,10 @@ test('S-027 J2: the pull requests are read as the desk reads them: the open list
 });
 
 test('S-027 AC9: the stop record: its form, and what the job does and says as the keyless read is answered, limited or lost', async () => {
-  const text = JSON.stringify({ stopped: [POOM.repo], withdrawn: [{ project: SD.repo, version: READY_VERSION, commit: 'all' }, { project: SD.repo, version: 3, commit: 'e'.repeat(40) }] });
+  const text = JSON.stringify({ stopped: [POOM.repo], withdrawn: [{ project: SD.repo, version: READY_VERSION, commit: 'all' }, { project: SD.repo, version: READY_VERSION + 1, commit: 'e'.repeat(40) }] });
   const rec = stopRecordOf(text);
   assert.ok(isWithdrawn(rec, { project: SD.repo, version: READY_VERSION, commit: 'f'.repeat(40) }));
-  assert.ok(!isWithdrawn(rec, { project: SD.repo, version: 3, commit: 'f'.repeat(40) }));
+  assert.ok(!isWithdrawn(rec, { project: SD.repo, version: READY_VERSION + 1, commit: 'f'.repeat(40) }));
   for (const bad of ['', '{}', '[]', '{"stopped":"all","withdrawn":[]}', '{"stopped":[],"withdrawn":[{"project":"x","version":"1","commit":"all"}]}']) assert.equal(stopRecordOf(bad), null, bad);
   const empty = '{"stopped":[],"withdrawn":[]}';
   const limited = () => new Response('{}', { status: 403, headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-limit': '60' } });

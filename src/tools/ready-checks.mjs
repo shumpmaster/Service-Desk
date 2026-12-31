@@ -15,7 +15,8 @@
 // week ago isn't read again: its line comes from the file before. An answer that takes GitHub too long is asked for in
 // halves. Where 40 don't do, as they may not the first time, the file is made all the same: main's checks and the deploys,
 // then the newest pull requests; it says how many are `left`, and the next run reads them. Where 40 don't do even for main
-// and the deploys, none is made. Whatever GitHub refuses ends it with an error and no file: the phones keep the one before,
+// and the deploys, none is made, and the next run would fare no better: so where the lists' version rises and the small file's form
+// stays, a run goes on from the last version's file (`beforeOf`). Whatever GitHub refuses ends it with an error and no file: the phones keep the one before,
 // and nothing is made up.
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,7 +25,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import CONFIG from '../lib/config.js';
 import { API, GRAPHQL_URL, linkPage } from '../lib/github.js';
 import { READY_VERSION, isRun, stopRecordOf, timeOf } from '../lib/ready.js';
-import { SHA_KEPT, hangsOn, judgeSmall, needsSteps, smallFile, wordOfChecks, wordOfDeploy } from '../lib/smallfile.js';
+import { SHA_KEPT, SMALL_SINCE, hangsOn, judgeSmall, needsSteps, smallFile, wordOfChecks, wordOfDeploy } from '../lib/smallfile.js';
 
 export const MAX_REQUESTS = 40;
 /** The workflows that build or test a project's code on main, by their files; a project has those of them GitHub knows in it. */
@@ -351,6 +352,16 @@ export async function smallOf(gh, project, { now, run, before = null, also = nul
   return { project: project.repo, version: READY_VERSION, run, made_at: now, part: 'checks', pulls, main: main.map((x) => x.line), deploys, left };
 }
 
+/** The small file before this one, or null where it can't be used: of this version, or of one since which the file's form is the same. */
+export function beforeOf(bytes, project) {
+  try {
+    const v = JSON.parse(gunzipSync(bytes).toString('utf8'));
+    const same = Number.isInteger(v.version) && v.version >= SMALL_SINCE && v.version <= READY_VERSION;
+    const j = judgeSmall(v, { project: project.repo, version: same ? v.version : READY_VERSION });
+    return j.ok ? j.value : null;
+  } catch { return null; }
+}
+
 const tally = (l) => l.reduce((o, w) => ({ ...o, [w]: (o[w] || 0) + 1 }), {});
 /** What a small file holds, in numbers alone. */
 export const countsOf = (v) => ({ pulls: tally(v.pulls.map((l) => l[2])), main: tally(v.main.map((x) => x.word)), deploys: tally(v.deploys.map((x) => x.word)), left: v.left });
@@ -399,7 +410,7 @@ async function main(argv) {
   let before = null;
   if (o.before !== undefined) {
     // whatever is wrong with it, it is only left aside: everything is read again
-    try { const j = judgeSmall(JSON.parse(gunzipSync(readFileSync(o.before)).toString('utf8')), { project: project.repo, version: READY_VERSION }); before = j.ok ? j.value : null; } catch { before = null; }
+    try { before = beforeOf(readFileSync(o.before), project); } catch { before = null; }
     if (!before) console.error('The small file before this one can\'t be used, so everything is read again.');
   }
   const gh = reading({ token: process.env.GITHUB_TOKEN, api: process.env.GITHUB_API_URL || API, graphqlUrl: process.env.GITHUB_GRAPHQL_URL || GRAPHQL_URL });

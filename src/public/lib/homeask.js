@@ -56,7 +56,7 @@ export function createHomeLists(o) {
     if (r.ok && !out.page) {
       const c = await checkReady(r.bytes, r.named).catch(() => ({}));
       if (c.shut) o.ask.plain();
-      const id = { version: r.named.version, commit: r.named.commit, run: r.named.run, at: r.named.made_at };
+      const id = { version: r.named.version, commit: r.named.commit, run: r.named.run, at: r.named.made_at, ...(r.named.cut ? { cut: true } : {}) };
       if (c.ok && o.usable(c.value) && !o.withdrawn(s.name, id)) {
         s.list = { ...id, value: c.value };
         files((f) => f.save(entryOf(s.name), { set: id, value: c.value }));

@@ -4179,7 +4179,6 @@ reversibility: reversible
 date: 2026-12-30
 type: ruling
 supersedes: [L-0288]
-spec: S-052
 scope: P-005
 expires: never
 asked: "Do you approve A for the "Earlier" line, together with the two smaller fixes?" A, as shown on the sheet of pictures: the button at the top stays, and the same line also stands where the steps are missing. The two fixes: steps no longer drop off the top because newer ones land; the grey goes by itself within 10 seconds of GitHub's last answer.
@@ -4311,4 +4310,19 @@ licenses_next: S-038's pull request, once the final timing's last two parts and 
 options_considered: B, holding the merge until the first steps are fast enough
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "A")
 proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0303 — Three notes for S-038's pull request
+date: 2026-12-31
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: The last review of S-038 found three things the records should say.
+decision: (1) L-0294 was written just before S-052 was frozen, so its "spec: S-052" line fails the check that a plan is frozen before anything reports against it. The line is out; the entry's title and words still name the plan. L-0294 wasn't on main yet. (2) S-055 doesn't name tests/acceptance/S-038/s038-page.test.mjs and s038-grey.test.mjs among the files it changes. Both are new with S-038; one got a setting, the other one planted fault more, and neither asks less. (3) L-0296 told the owner that today's desk takes 80.4 seconds for all steps on a weak signal and 26.3 on a normal one. The test copies had 383 branches where GitHub has 261. The final timing, with GitHub's own, gives 48.8 and 24.5. The owner was told of it on 31 December, before S-038's merge.
+licenses_next: S-038's pull request
+options_considered: none
+decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
+proposed_by: reviewer
 reversibility: reversible

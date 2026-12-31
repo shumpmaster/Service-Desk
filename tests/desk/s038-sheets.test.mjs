@@ -34,6 +34,9 @@ test('a checked step\'s sheet: the session behind it, "Set out to", "It took" an
     for (const x of [tag, bb, ...heads, ...links]) assert.equal(grey(x), !whole, textOf(x[0]).slice(0, 40));
   }
 });
+test('the session\'s tag in that grey stands on its card\'s ground, as its own is too light for it in dark; its size is its own', () => {
+  const rule = CSS.match(/\nhtml\.tl-page \.tl \.tl-pp\.reading \.tl-slink \.tl-stag\.claude \{([^}]*)\}/); assert.ok(rule); assert.equal(rule[1].trim(), 'background: none;'); assert.match(CSS, /\n\.tl-slink \{[^}]*background: var\(--fill\);/);
+});
 test('the sheet of the project\'s sessions, from a start\'s title: each one is grey until all is read', () => {
   for (const whole of [false, true]) { const all = at(model(sheet({ kind: 'sessions', id: SID }), whole)); const ps = all.filter(([x, me]) => x.tag === 'p' && me[1].c.includes('tl-ses')); assert.equal(ps.length, 4); for (const x of ps) assert.equal(grey(x), !whole); }
 });

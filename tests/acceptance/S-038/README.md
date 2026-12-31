@@ -19,7 +19,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-newer.test.mjs | AC3 and `join-test: S-038/J2` on the page, without a browser: 79 cases, each opened twice | the maker cuts nothing |
 | s038-early.test.mjs | AC3, AC5, AC6 and J1, without a browser: notes that are damaged or of another version, a failed set, something unread, the requests, the log's words, the minute's calls used up | the same |
 | s038-job.test.mjs | AC5: the job's red end, once the set is up and at each later run; the kind named; the small file up all the same; nothing unreadable taken as proved | yes: the workflow is outside the Builder's lane |
-| s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files; AC3's card headings; the line of a step put right in sight at Now | the same; at 2fb64f5e the last two are red, at 65e8f15c green |
+| s038-page.test.mjs | AC4, AC6 and J1 in the browser: the words, one draw, the pointer's row, late, failed and damaged files; each card's heading grey to the end (S-056 AC1); the line of a step put right in sight at Now | the same; at 2fb64f5e the last two are red, at 65e8f15c green |
 | s038-trial.test.mjs | AC5: the trials' own 147 cases, none wrong, and each that bit biting still; on real history before going live (`S038_HISTORY=1`) | no program runs them yet |
 | s038-weekly.test.mjs | AC5: the weekly report | the same |
 | s038-turns.test.mjs | the turns, without a browser, on made-up openings: S-049's rule on the two weak rows, how many rounds, and what the end says | it isn't red |
@@ -32,7 +32,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-part.test.mjs, s038-lost.test.mjs | AC3: a part of what is newer isn't read, after a push; and the page's worker lost at that moment (s038-lent.mjs lends one) | the same |
 | s038-apart.test.mjs, s038-lists.test.mjs | S-037 AC4: a step confirmed wrongly gets the line, the log and the count, whatever has landed since and whatever becomes of its list; one changed since gets none | the same |
 | s038-agree.test.mjs | AC3, The bounds and `join-test: S-038/J2`: what is newer could be read two ways, by the phone and by the job, and no step is confirmed on one's word alone | red at 7c5ef213 ("Where the phone and the job could go apart") |
-| s038-number.test.mjs | AC3, points 1 and 4, and `join-test: S-038/J2`: a confirmed row's pull request number or heading is the full reading's, whatever comes beside it, and no step is confirmed before the one it is folded into | red at cc6f9be8, 4 of 8 ("The number, the fold and the sheet") |
+| s038-number.test.mjs | AC3, points 1 and 4, and `join-test: S-038/J2`: a confirmed row stands under the pull request the full reading puts it under, or under none, whatever comes beside it (S-056 AC2: where the number stands isn't compared), and no step is confirmed before the one it is folded into | no: green at f8c738a6, a guard ("The number, the fold and the sheet") |
 | s038-sheet.test.mjs | AC3 by the ruling of 31 December, L-0305: what a sheet shows that rests on all the records stands grey until all is read. In a browser | red at cc6f9be8 |
 | s038-meet.test.mjs | AC1, AC3, S-032 AC5: the old records, or the whole list after its first piece, end before, during and after each turn of the worker, on Service-Desk's own history | red at 4f298ce2 at 8 to 10 of 18 moments ("Two arrivals together") |
 | s038-open.test.mjs | the log's note of a step still to be told apart, `put_right_open`, and the weekly count of them (the owner's yes: L-0295) | the same |
@@ -226,7 +226,8 @@ Then one command for each part, in this order, so that what is likeliest to stop
 
 ## Two mends to s038-page, 30 December 2026
 
-- **A card's heading goes with its pull request's row** (AC3), not with the card's first row, which is often the branch's. **It goes with that row wherever it stands in the list, on this card or another, and stays grey while the list has no such step** (31 December 2026; until then such a card was judged by its first row, which let a heading stand checked with an old title). A case of its own holds it: #641, with its row on one card and its reviews on another, renamed after the list was made, and #698, which GitHub doesn't have. It is red on dd418c54, for both headings. The stand-in page passes it, on main's src (7ecd6fdf) from before the build, and fails it with `S038_PAGE=first`, the old way. Two real cards hold it: the job doesn't name #651's branch, nor #652's pull request, so each card has one grey and one confirmed step. The notes stand in the order of `right`, so an unnamed step keeps its place there under the name of no step; taken out, it would shift every note after it, and all stays grey.
+- **Until S-056. A card's heading goes with its pull request's row** (AC3), not with the card's first row, which is often the branch's. **It goes with that row wherever it stands in the list, on this card or another, and stays grey while the list has no such step** (31 December 2026; until then such a card was judged by its first row, which let a heading stand checked with an old title). A case of its own holds it: #641, with its row on one card and its reviews on another, renamed after the list was made, and #698, which GitHub doesn't have. It is red on dd418c54, for both headings. The stand-in page passes it, on main's src (7ecd6fdf) from before the build, and fails it with `S038_PAGE=first`, the old way. Two real cards hold it: the job doesn't name #651's branch, nor #652's pull request, so each card has one grey and one confirmed step. The notes stand in the order of `right`, so an unnamed step keeps its place there under the name of no step; taken out, it would shift every note after it, and all stays grey.
+- **Since S-056 (frozen 31 December 2026) every heading is grey till all is checked,** and both cases ask that. The first is red at f8c738a6, for #651 and #641; the second is green there, as the old rule had those two headings grey as well. Both are green on the stand-in page; its faults `heads` and `first`, the two old ways, turn the first red.
 - **"1 step was put right after the full check." must be in sight** while the page stands at Now, whole and with nothing painted over it (S-037 AC4). A link's tap area that reaches over it paints nothing, so it doesn't count: the check first took one for a cover, on 65e8f15c. The same words planted at the top of the list are found out of sight, planted on the screen in sight, and there with a white sheet over them out of sight.
 
 ## The 15 seconds of a second reading
@@ -360,16 +361,22 @@ s038-agree.test.mjs, 31 December 2026, after an audit's list, written blind to t
 
 31 December 2026, after the Reviewer's reading of cc6f9be8, written blind to the mend.
 
-**s038-number.test.mjs**, no browser, about a minute. Four cases on the small project, each on the desk's page and through the command that only prints. Every look at the page until the old records are in is held to the page's own end and to the job's full reading.
+**s038-number.test.mjs**, no browser, about a minute and a half. Six cases on the small project, each on the desk's page and through the command that only prints. Every look at the page until the old records are in is held to the page's own end and to the job's full reading.
 
-| Case, at cc6f9be8 | On the page | The command that only prints |
+**Changed with specs/S-056.md.** What is compared is which pull request a confirmed row stands under, or that it stands under none. Whether the row or a heading says the number, and the heading's title, no longer are: they are grey to the end (tests/acceptance/S-056). Planted on every run: another number, one that comes late and one that goes must be found; a number that only moves, and a heading with other words, must not.
+
+| Case | Before S-056, at cc6f9be8 | Now, at f8c738a6 |
 | --- | --- | --- |
-| a grey review comes beside a merge of its pull request, in which two steps are folded | **red:** the merge is grey, both steps confirmed | **red** |
-| a pull request with a row on each side of "Older steps are still being checked", one below it | **red:** #603 goes from the row to a heading | green: it draws no line |
-| the same, two rows below it | green; kept as a guard | green |
-| a handover filed on two branches, the older second, comes between two rows of one pull request | **red:** a heading, and in full #612 on each row | green: it compares no numbers |
+| a grey review comes beside a merge of its pull request, in which two steps are folded | **red:** the merge is grey, both steps confirmed; the command too | green; the fold is what it holds |
+| a pull request with a row on each side of "Older steps are still being checked", one below it | **red:** #603 goes from the row to a heading | green; only the place moves, which is allowed now |
+| the same, two rows below it | green | green |
+| a handover filed on two branches, the older second, comes between two rows of one pull request | **red** by the job's list alone | green; only the place moves |
+| a spec whose pull request is known only through a merge that is still grey, and that GitHub gives to #650 after the list is made | wasn't there | green: the spec stays grey |
+| a spec the list lacks, put back since, known only through that same merge | wasn't there | green: the page shows no such row until the old records come, then a grey one |
 
-- **The handover case is held by the job's list alone.** The page, once all is read, still has the handover at its old place, as it had on 7ecd6fdf, so by its own end nothing moves.
+- **The last two are guards,** not seen red on any build. In the fifth, nothing the spec's own rows say changes, only the number; with nothing newer the same rows are confirmed, so it does turn on the number.
+- **In the sixth the finished page and the job differ** on the spec's second row, "A spec is frozen": the page puts it at the commit that put the file back, with no number, the job at the merge, with #650. The test prints it and doesn't hold it, as with the handover.
+- **s038-desk.mjs leaves the number out of a row's words** by its name in the page, `prn`. "#630" in a title is still compared.
 - A card is known by the `cd` on its rows and a heading by its `tl-chd`, as the page names them today.
 
 **s038-sheet.test.mjs**, one browser, about half a minute. **What it holds isn't in the plan's words but in a ruling of 31 December 2026, L-0305,** given by the Orchestrator under AC3: nothing unchecked looks checked. The plan names only the row. The ruling adds the session's part of an opened sheet (its name, "Set out to", "It took"), "Rolled up", "Show N more steps", the sessions sheet and the reader's word on who recorded it. Grey is the colour the word "Show" on a fold's line has at that moment.

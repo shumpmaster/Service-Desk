@@ -1,8 +1,9 @@
 // A pull request's number stands on a card's heading, or on the row where the card has one row only (specs/S-035.md, "One
 // card"). So a neighbour that comes or goes, and the line "Older steps are still being checked", can move the number of a
-// row that is confirmed. Four made moments of that for s038-number.test.mjs, and the reading of the numbers and the folds.
-// Check author, from specs/S-038.md AC3 and specs/S-035.md, 31 December 2026, written blind to the build's mend. Not a test file.
-import { story, memo, iso, push, onBranch, mergeNow, opened, add, say, git, verdict, handover, sessionFile, lines, SID, NOW, SD, OWNER, T, CUT } from './s038-story.mjs';
+// row that is confirmed. Since specs/S-056.md it may: the number and the heading are grey till the end, and where they stand isn't
+// compared. Which pull request the row stands under, or none, is. Six made moments of that for s038-number.test.mjs, and the reading
+// of the numbers and the folds. Check author, from specs/S-038.md AC3, S-035 and S-056 AC2, 31 December 2026, blind to the build. Not a test file.
+import { story, specDoc, merged, memo, iso, push, onBranch, mergeNow, opened, pullOf, add, say, git, verdict, handover, sessionFile, lines, SID, NOW, SD, OWNER, T, CUT } from './s038-story.mjs';
 import { findAll, words, open, pullsOf, whole, close } from './s038-desk.mjs';
 import { make } from './s038-set.mjs';
 
@@ -14,6 +15,9 @@ const beside = (s, parts, when, { from = main(s) } = {}) => {
   const merge = add(s.r, [{ id: `nb-${n}`, at: when, who: 'orchestrator', merge: tip, message, files: parts.reduce((o, [, f]) => ({ ...o, ...f }), {}) }])[0]; opened(s, { number, title, branch, tip, body: 'A sample.\n', opened: when - 6 * 60000, updated: when, merged: when, merge, message, files: parts.flatMap(([, f]) => Object.keys(f)) }); return merge;
 };
 const later = (s) => { push(s, 'The last step before the list, again', { 'src/last.txt': 'a\n' }, { at: T(1) }); return s; }; // main's newest commit is the last by its day too
+const BROUGHT = 'specs/S-120.md'; const brought = { [BROUGHT]: specDoc('S-120', 'A spec that came in with a merge', { day: '<commit>' }) };
+const byHand = () => { const s = story(); const tip = onBranch(s, 'work/spec', 'Write the spec', brought, { at: T(5.5), from: main(s) }); opened(s, { number: 650, title: 'The change that brings the spec', branch: 'work/spec', tip, body: 'A sample.\n', opened: T(5.2), updated: T(5.2), files: [BROUGHT] }); s.host = add(s.r, [{ id: 'by-hand', at: T(3), who: 'orchestrator', merge: tip, message: say('Bring the spec in by hand'), files: brought }])[0]; return s; };
+const numbered = (s) => { const p = pullOf(s, 650); Object.assign(p, { merged: T(3), updated: at(8), merge: s.host, message: merged(650, p.title, p.branch) }); };
 const review = (number, who) => ({ [`reviews/${number}/${who}.md`]: verdict('PASS', String(number), { outcome: `It holds, says the ${who}` }) });
 const paper = (more) => Object.fromEntries(Object.entries(handover(SID('Hand'), T(36))).map(([k, v]) => [k, `${v}${more}`]));
 
@@ -34,6 +38,13 @@ export const CASES = [
   // still has it at the old one, as it had before S-038, so here only the comparison with the job's list bites.
   { name: 'a handover filed on two branches, the older merged second in its place, comes to stand between two rows of one pull request', make() { const s = story(); push(s, 'Open the session that hands over', { [sessionFile(SID('Hand'))]: lines(SID('Hand'), ['start', T(57)], ['end', T(36)]) }, { at: T(56), session: SID('Hand') }); for (const h of [55, 54]) push(s, `A step of that session, ${h} hours ago`, { [`research/Q-5${h}-memo.md`]: memo(`A memo of that session, ${h}`) }, { at: T(h), session: SID('Hand') }); s.from = main(s); beside(s, [[T(52), review(612, 'reviewer')], [T(46), review(612, 'critic')]], T(42)); beside(s, [[T(36), paper('\nThe first form.\n')]], T(35)); return later(s); },
     newer: (s) => { beside(s, [[T(49), paper('\nThe second form.\n')]], at(8), { from: s.from }); }, about: (s, end) => named(end, /reviews\/612\/reviewer/, /^[^ ]*\/handover\/.*01hand/i, /reviews\/612\/critic/) },
+  // S-035's fourth rule: the spec has its number from the merge it came in with, and that one from GitHub, which had the pull request as
+  // open when the list was made: somebody had merged its branch by hand, naming no pull request. Then GitHub marks it merged, by that merge
+  // and at that merge's own time, so that nothing else of the spec's two rows, drafted and frozen, tells of it.
+  { name: 'a spec whose pull request is known only through a merge, itself still grey, which gets its number after the list is made', gains: '650', make: () => later(byHand()), newer: numbered, about: (s, end) => named(end, /S-120\.md.*#:116$/, /S-120\.md.*#:120$/) },
+  // The same for a step the list lacks: the spec had been taken out before the list was made, and is put back after it. By the full reading
+  // it came in with that same merge.
+  { name: 'a spec the list lacks, put back since, whose pull request is known only through that merge', gains: '650', make() { const s = byHand(); push(s, 'Take the spec out', { [BROUGHT]: null }, { at: T(2) }); return later(s); }, newer: (s) => { push(s, 'Put the spec back', brought, { at: at(9) }); numbered(s); }, about: (s, end) => named(end, /S-120\.md.*#:116$/, /S-120\.md.*#:120$/) },
 ];
 
 // What each row shows of its pull request: { id, checked, on: 'row', 'heading' or null, number, title }. A card is known by the
@@ -49,8 +60,9 @@ export function numbers(d) {
 }
 // The full reading: the page with a list made of all the records as they now stand (s038-desk.mjs, `truth`), its numbers with it.
 export async function full(s) { const all = await make(s.r, { pulls: pullsOf(s), at: iso(NOW - 30000) }); if (all.code !== 0) throw new Error(`the setting: the maker made no set: ${all.said.slice(-600)}`); const d = await open(s, all); try { const end = await whole(d); return { end, numbers: numbers(d) }; } finally { close(); } }
-const short = (x) => x.split('/').slice(2).join('/').slice(-60); const say2 = (x) => (x.on ? `#${x.number} on ${x.on === 'row' ? 'the row' : `a heading, "${x.title}"`}` : 'no number');
-// looks: [{ what, rows: numbers(d) }]. A confirmed row whose number or heading is otherwise at the end.
+const short = (x) => x.split('/').slice(2).join('/').slice(-60); const say2 = (x) => (x.number ? `#${x.number}` : 'no number');
+// looks: [{ what, rows: numbers(d) }]. A confirmed row that stands under another number at the end, or under none where it had one, or the other way
+// round. Whether the number stands on the row or in a heading, and the heading's title, aren't compared (specs/S-056.md AC2).
 export function moved(looks, end, when = 'at the end') { const last = new Map(end.map((x) => [x.id, x])); return [...new Set(looks.flatMap((l) => l.rows.filter((x) => x.checked).flatMap((x) => { const y = last.get(x.id); return !y ? [`${short(x.id)}: not in the full reading`] : say2(x) === say2(y) ? [] : [`${short(x.id)}, ${l.what}: ${say2(x)}, and ${when} ${say2(y)}`]; })))]; }
 // The steps folded in each row, its fold opened: [{ host, checked, steps: [{ id, checked }] }].
 export async function folds(d) { const out = []; for (const e of d.rows().filter((x) => findAll(x, (y) => y.attrs && 'data-roll' in y.attrs).length)) { const host = e.attrs['data-event']; await d.show(host.split('/').slice(2).join('/')); const f = d.fold(host); const now = d.rows().find((x) => x.attrs['data-event'] === host); out.push({ host, checked: 'data-checked' in now.attrs, steps: f ? findAll(f, (x) => x.attrs && 'data-event' in x.attrs).map((x) => ({ id: x.attrs['data-event'], checked: 'data-checked' in x.attrs })) : [] }); } return out; }

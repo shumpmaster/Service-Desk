@@ -174,6 +174,26 @@ s038-meet.test.mjs, without a browser, about 11 minutes, and 15 or more where it
 - **A maker that says nothing at all** may end green, as where the stop record stops it, if its set isn't put up then.
 - **The small file waits for the first list,** so the cases that need it start with a set on the release.
 
+## The final run, in order
+
+Nothing else may run on the machine. First, two checkouts, main's and the finished commit's, each with this folder in it, joined as a deploy joins them, and with small files of its own version (s038-small.mjs). Then one command for each part, in this order, so that what is likeliest to stop the work comes first:
+
+`S018_CLONES=<clones> [S038_YEAR=yes] node tests/acceptance/S-038/s038-turns.mjs --plan <part> --keep <file of its own> --out <file> --side main=<checkout>:<small files> --side s038=<checkout>:<small files>`
+
+| | Part | Rounds | Minutes, by estimate |
+| --- | --- | --- | --- |
+| 1 | `S038_YEAR=yes`, Service-Desk/weak/slowed/5 | 5 | 21 |
+| 2 | Service-Desk/normal/slowed/5 | 5 | 11 |
+| 3 | Service-Desk/weak/slowed/5 | 5 | 15 |
+| 4 | Model-Lab/normal/slowed/5 | 5 | 6 |
+| 5 | Personal-Org-Operating-Model/normal/slowed/5 | 5 | 6 |
+| 6 | Model-Lab/weak/slowed/16 | 16, or on to 64 | 23 to 80 |
+| 7 | Personal-Org-Operating-Model/weak/slowed/16 | 16, or on to 64 | 23 to 80 |
+
+- **Parts 6 and 7 need 16 rounds, not five:** their first rows go by turns alone (L-0286). Their other times come from the same rounds.
+- **It ends with** 0 where all is met, 1 for a miss or no proof, 2 where 64 rounds can't tell. Part 1 is read by its last words (S-055 AC2).
+- **Stopped,** by a time limit, a restart or by hand: give the same command again. The round under way is lost, 1 to 3 minutes, and the start is made again, 3 to 5. A finished part runs no round again. No part is begun anew for a better figure.
+
 ## The dashed circle, 30 December 2026 (specs/S-055.md)
 
 - **The sentence** is now "Those with a dashed circle are still being checked." It stands in s038-calls, s038-desk, s038-standin-page, s038-world and s038-early-cases.test.
@@ -206,7 +226,7 @@ Alone on the machine, at the Build gate. All need S018_CLONES.
 - **The end of all the grey is the list's** (s038-grey.mjs). Every `.reading` counts but what stands in "At work now", whose dot tells of the desk's own reading of GitHub and may go on for minutes. It is taken only once no step or fold's line changes its look any more, so a grey by another name moves the end and is named.
 - **The desk's worker runs, and as slowly as the page** (s038-worker.mjs, s038-slow.mjs). It comes from the desk's own address with the lent opener put before it, some kilobytes more than a phone loads. Chromium slows no worker, so Linux holds its thread back to one part in four, as Chromium does the page's. Before the first opening a fixed piece of work is timed in both. **Where the machine can't do that, or a worker ran at full speed, the run says "NOT A WEAK PHONE'S TIMES" and ends with 1.** It needs a process that may write `/sys/fs/cgroup/cpu`. The kernel's shortest turn is 1 ms in 4, so short bursts are held back a little too little, never too much; each line says by how much its times can be too good at the most.
 - **The code must be joined as a deploy joins it:** in a copy that is thrown away, `node src/tools/join.mjs --write --tool .github/deploy-tools/node_modules/esbuild`. As many files, Service-Desk's first rows on weak came about a second later (30 December). A run on code that isn't joined says so and ends with 1.
-- **s038-turns.mjs** times two or more joined checkouts in turns, main's first, and throws away a round that ran beside other work. Main's own misses are printed and don't count; its void openings do. **First rows that never show in any opening of this work are a miss,** in the uncounted first one and in a thrown-away round too, in all three projects; in main's the setting is broken and the run stops. Its first lines name the commit each checkout stands at. `--try` never ends with 0.
+- **s038-turns.mjs** times two or more joined checkouts in turns, main's first, and throws away a round that ran beside other work. Main's own misses are printed and don't count; its void openings do. **First rows that never show in any opening of this work are a miss,** in the uncounted first one and in a thrown-away round too, in all three projects; in main's the setting is broken and the run stops. Its first lines name the commit each checkout stands at. `--try` never ends with 0. **`--keep <file>`** keeps each round as it is made (s038-kept.mjs): the same command again goes on after the last one. Other code, another part or a changed kit is refused, and so is a file begun more than a day ago, as turns are of one day (L-0282).
 - **Where the time goes** (s038-marks.mjs), a line for each opening: when the list came, was read and was drawn, the other answers, the worker's messages and the page's long tasks. A record only. `S038_NO_MARKS=1` leaves it out.
 - The five pushes after that list all exist and none changes a record over 800 KB, so #631 stands (s038-points.mjs).
 

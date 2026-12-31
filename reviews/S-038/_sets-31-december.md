@@ -1,6 +1,6 @@
 # The four sets on the finished code, 31 December 2026
 
-237 moments at 144 points of Service-Desk's and Model-Lab's own history and the third project's, as S-038's plan names them; tests/desk/S-038/points.mjs, 1 and 5 pushes ahead. Bounds: 0 wrong, 90% at the middle, at most 3 of 30 under half. No run was repeated for a better figure; each row is another build.
+237 moments at 144 points of Service-Desk's own history, in the four sets the trial of S-038 drew; tests/desk/S-038/points.mjs, 1 and 5 pushes ahead. Bounds: 0 wrong, 90% at the middle, at most 3 of 30 under half. No run was repeated for a better figure; each row is another build.
 
 | Build | Rule for a pull request's rows | Confirmed | Wrong | Old thirty, 1 / 5 | RULE-3's, 1 / 5 | Since 1 December, 1 / 5 | Newly drawn, 1 / 5 | Under half |
 |---|---|---|---|---|---|---|---|---|
@@ -12,4 +12,4 @@
 - The four moments under half all cross one merge, #605, with 783 files.
 - **15 of the 144 points** are cut at 14 days where the job would send one file. The first trial did the same.
 - What the last rule costs, at the same moments with and without it: 940 at 5, 84.3 to 72.5%; 1128 at 5, 51.7 to 39.7; Model-Lab 84 at 5, 97.6 to 88.5; five ordinary moments since 18 December at 1, 0 to 0.4 points.
-- The third project's moments weren't in the sets. The Reviewer ran 120 of them on c918db47 (_reviewer-c918db47.md).
+- The other two projects' moments aren't in the sets. The Reviewer ran 190 of Model-Lab's and 120 of the third project's on c918db47 (_reviewer-c918db47.md).

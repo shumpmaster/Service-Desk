@@ -129,7 +129,14 @@ The plan has all the trial's made-up cases run at every change to the reader. Th
 - `without`: how many go wrong with every guard off, with the notes ignored, and without the case's own kind of key alone. What goes wrong after a push that does nothing is taken off, as in the trial.
 - `otherwise`: how many steps nothing newer touches by their notes and that the full reading has otherwise, confirmed or not: `rule` with all the notes, which must be 0 in every case, and `key` without the case's own kind. The three `q` cases must show it at one of the third project's points or more; no step goes wrong there, for none is confirmed early.
 
-78 cases must bite on the made-up project, 89 on real history. Of the third project the reports give only at how many of its five points a case bit, so that many are asked. The 55 that never bit must run where they can be made and are wrong nowhere, but prove nothing. **Two cases must be mended as they come over:**
+78 cases must bite on the made-up project, each there. On real history 89 must, **each at half of the places it was measured at, rounded up, one at least,** whichever places those are. The one mended case below keeps its 3 of 4. The measure is the product's own reader, on 31 December 2026 (4ecf48eb): of the places the trial before gave, those that held. A case that bites at fewer places than then is printed; under half it is red.
+- **Why not at each place:** the first counts came from throwaway code on other clones. 24 of them asked for the notes where only the guards had been shown. Three cases need session files, which the third project doesn't have. And one can't be made where the clone still holds the branch it puts back.
+- **Each kind of key is held on real history too:** 19 by a case of their own, 13 by a case that goes wrong for want of that kind alone (`ALONE`). `gk` was seen at one place only and `kr` at two, one in each of two cases. `up` bites on the made-up project alone, `q` is held by the three `q` cases, and the others have their reasons (s038-kinds.mjs).
+- **Six cases are held twice** (`GUARDED`): with the notes ignored, at the few places that shows, and with every guard off.
+- **What no list shows:** which single guard is needed. 13 cases go wrong only with every guard off.
+- `S038_KEEP=<folder>` keeps the run's figures, which are otherwise deleted.
+
+The 55 that never bit must run where they can be made and are wrong nowhere, but prove nothing. **Two cases must be mended as they come over:**
 - **The opener's** ("opener: an open pull request, its head unsigned, that names an old session") makes its head commit before the pull request is opened. Made after, S-036 finds no commit it was opened at and never looks at the session its words name, so the case tests nothing. With the mend it goes wrong without the rule at 7 of the 8 places it can be made at, and it must: on the small project, and at 3 at least of Service-Desk 625 and 1012 and Model-Lab 85 and 129.
 - **"A branch rewritten"** gives no branch name twice. GitHub never does. Ours can't: its branches are read from Git.
 

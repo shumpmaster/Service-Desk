@@ -172,7 +172,7 @@ export const SHEET_WORDS = {
   recommended: 'Recommended',
   checks: 'Automatic checks',
   checksNotRead: 'Its checks are not read yet.',
-  wordsNotRead: 'The owner’s own words, if this record quotes them, are not read yet.',
+  wordsNotRead: 'If this record quotes what you said, those words are not read yet.',
   stepNotRead: 'The desk has not read this step’s record yet, so its choices are not shown here. Open on GitHub shows them.',
   gateNotRead: 'The desk has not read this gate’s whole record yet, so what it says is not shown here. Open on GitHub shows it.',
   askInRecord: ['This question lists no lettered choices. What it asks is ', 'in its record', ', one tap away.'],
@@ -554,8 +554,8 @@ export function recordRows(rows, label = SHEET_WORDS.records, from = null, by = 
 }
 
 // ---------- what is still to come (S-038 AC3; AC55) ----------
-/** Whether a file's text is still to come: none is here, and the page's reads take it. */
-const textDue = (ctx, path) => Boolean(path) && typeof (ctx.files || {})[path] !== 'string' && typeof ctx.fileState === 'function' && ctx.fileState(path) === 'coming';
+/** Whether a file's text is not read yet: none is here, and the page's reads take it, or tried and couldn't. */
+const textDue = (ctx, path) => Boolean(path) && typeof (ctx.files || {})[path] !== 'string' && typeof ctx.fileState === 'function' && ['coming', 'failed'].includes(ctx.fileState(path));
 /** A handover's line, grey while what it says is still to come. */
 export const lineClass = (words) => (words === NOT_YET ? 'ln due' : 'ln');
 /** Whether the session of a step is still to come: main holds its lines, and the desk hasn't read them. */
@@ -1196,6 +1196,9 @@ export function runRow(r, ownerRequired = false) {
   const { state, word } = runState(r, { ownerRequired });
   return { id: r.id, name: str(r.name) || 'The workflow run', word, tone: checkTone(state) };
 }
+
+/** Whether a session's own lines are among the files `unreadOf` gives, by its id. They are gone through once, when first asked for: every handover drawn asks. */
+export const dueOnce = (unreadOf) => { let due = null; return (sid) => { due = due || new Set(list(unreadOf()).map((path) => path.slice(path.lastIndexOf('/') + 1))); return due.has(`${sid}.jsonl`); }; };
 
 /** The branches of the pull requests the check of the newest steps was told of (scheduler.js `knew`): those among the new records, and those GitHub gave since, which go first. */
 export const headsThen = (knew) => new Map([...list(knew && knew.part), ...list(knew && knew.pulls)].filter((p) => p && Number.isInteger(p.number) && str(p.head)).map((p) => [p.number, p.head]));

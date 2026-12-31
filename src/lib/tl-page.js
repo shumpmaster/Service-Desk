@@ -478,10 +478,10 @@ export function pageModel(input) {
 }
 
 /**
- * What of a step's record may still come (eventSheet's `unread` and `fileState`): the page's list of pull requests, a file's text, and the
- * step's own session, where main holds its file and the desk hasn't read it.
+ * What of a step's record may still come (eventSheet's `unread` and `fileState`): the page's list of pull requests, not in
+ * yet or not to be read; a file's text; and the step's own session, where main holds its file and the desk hasn't read it.
  */
-const comingOf = (m) => ({ fileState: m.fileState, unread: { pulls: !m.parts.branches, sessions: (e) => Boolean(e.session && e.session.id && m.sessionDue(e.session.id)) } });
+const comingOf = (m) => ({ fileState: m.fileState, unread: { pulls: !m.parts.branches || Boolean(m.pullsFailed), sessions: (e) => Boolean(e.session && e.session.id && m.sessionDue(e.session.id)) } });
 
 /**
  * What the page draws over itself (piece 12): the sheet or reader its address opens, as { kind, node, places, records,

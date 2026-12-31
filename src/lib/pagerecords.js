@@ -4,10 +4,8 @@
 import { bodyOfWords, openList, PULLS_MAX, timelinePull } from './pulls.js';
 import { lineMerges, mergesOf, pullsOfMerges } from './pullcommits.js';
 import { sessionFilesOf } from './sessionevents.js';
-import { openedFile, pageFileClass, undatedPageFile } from './pagefiles.js';
+import { SESSION_PATH_RE, openedFile, pageFileClass, undatedPageFile } from './pagefiles.js';
 import { statusWord } from './recordevents.js';
-
-const SESSION_FILE = /^sessions\/chief-of-staff\/[^/]+\.jsonl$/;
 
 /**
  * A project's page reads (S-025) as J1's read form for the event reader (src/lib/eventreader.js): the commits main holds
@@ -156,7 +154,7 @@ export function sessionFiles(snap, files = null) {
   const unread = [];
   const sizes = [];
   for (const path of tree.keys()) {
-    if (!SESSION_FILE.test(path)) continue;
+    if (!SESSION_PATH_RE.test(path)) continue;
     const r = records.get(path);
     if (r && Array.isArray(r.lines)) {
       // the lines as written, those with the keys the model added later among them (cos.js `written`; J16, J17)

@@ -3,6 +3,8 @@
 import { GATE_CASE_RE } from './j11.js';
 
 export const LATER_WORK_PATH = 'intake/later-work.md';
+/** A session's lines (J13, v3_checks SESSION_FILE_RE): the one rule for the desk, the job and the newest steps' check. A file with another name is no record. */
+export const SESSION_PATH_RE = /^sessions\/chief-of-staff\/([A-Za-z0-9_-]{1,100})\.jsonl$/;
 
 /**
  * Round 3 (Reviewer B3, Design B1): whether a path is a record file the event reader needs for a project's page, and in

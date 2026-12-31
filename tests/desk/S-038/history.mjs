@@ -3,13 +3,15 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseSessionFile } from '../../../src/lib/cos.js';
 import { fileRecords, openDoor } from '../../../src/lib/door.js';
-import { drawnIn, drawnThrough, lastTimeOf, wordsOf } from '../../../src/lib/drawn.js';
+import { drawnIn, drawnThrough, lastTimeOf, withNewer, wordsOf } from '../../../src/lib/drawn.js';
 import { openNewest } from '../../../src/lib/newest.js';
 import { SESSION, nameable } from '../../../src/lib/notes.js';
 import { bodyWords, timelinePull } from '../../../src/lib/pulls.js';
 import { eventsAt } from '../../../src/lib/ready.js';
 import { pageFileClass } from '../../../src/lib/scheduler.js';
+import { cardsOf, listTree, planNames, pullEvent } from '../../../src/lib/tl-page.js';
 import { cutAt } from '../../../src/tools/ready-cut.mjs';
 import { commitsOf, gitAnswers, gitIn, makeSet, projectOf, textsAt } from '../../../src/tools/ready-list.mjs';
 
@@ -24,6 +26,27 @@ function pullsFrom(file) {
   return v.pages.flatMap((raw) => JSON.parse(raw).data.repository.pullRequests.nodes).filter(Boolean).map((n) => ({ number: n.number, title: n.title, body: n.body, created_at: n.createdAt, merged_at: n.mergedAt, closed_at: n.closedAt, updated_at: n.updatedAt, merge_commit_sha: n.mergeCommit ? n.mergeCommit.oid : null, head: { ref: n.headRefName, sha: n.headRefOid } }));
 }
 
+/** `S038_PLAIN=1`: every question put to Git afresh, to show that the answers kept below are the same. */
+const PLAIN = process.env.S038_PLAIN === '1';
+/**
+ * Git, but for one question put to it some 60 times in each reading: the commits of a branch that main doesn't hold (`log … --reverse <branch>
+ * ^<main>`). They hang on those two commits and the form alone, all three of them the key, and no commit ever changes. For another main that
+ * leads on from the first one asked about, they are the same as for that one, unless what main gained since holds one of them: then Git is asked.
+ */
+function quicker(git) {
+  const SHA = /^[0-9a-f]{40}$/; const kept = new Map(); const gained = new Map(); const first = new Map();
+  const names = (...a) => git(['rev-list', ...a]).toString('utf8').split('\n').filter(Boolean);
+  const since = (from, to) => { const k = `${from} ${to}`; if (!gained.has(k)) gained.set(k, names('-n', '1', from, `^${to}`).length ? null : new Set(names(to, `^${from}`))); return gained.get(k); };
+  return (args, input) => {
+    const [branch, main] = args.slice(-2); if (args[0] !== 'log' || input !== undefined || !args.includes('--reverse') || !SHA.test(branch) || !SHA.test(String(main).slice(1)) || main[0] !== '^') return git(args, input);
+    const key = args.join('\n'); if (kept.has(key)) return kept.get(key);
+    const form = args.slice(0, -1).join('\n'); const was = first.get(form); let out = null;
+    if (was) { const more = since(was.main, main.slice(1)); if (more && !was.shas.some((s) => more.has(s))) out = was.out; }
+    if (!out) { out = git(args); if (!was) first.set(form, { main: main.slice(1), out, shas: names(branch, main) }); }
+    kept.set(key, out); return out;
+  };
+}
+
 /**
  * A project's history in the clone `from` (its branches under refs/remotes/origin), read in a copy at `dir` that shares its objects:
  * what the cases commit is written there. `pulls`: its pull requests, or null to find them beside the clone or its folder.
@@ -32,7 +55,8 @@ export function openRepo({ repo, from, dir, pulls = null }) {
   const name = repo.split('/')[1]; const project = projectOf(repo);
   if (from !== dir) execFileSync('git', ['clone', '-q', '--mirror', '--shared', from, dir]);
   if (!pulls) { const file = [join(from, '..', `pulls-${name}.json`), join(from, '..', '..', `pulls-${name}.json`)].find(existsSync); if (!file) throw new Error(`the pull requests of ${repo} are needed beside its clone, as pulls-${name}.json: the file \`ready-list.mjs pulls\` writes`); pulls = pullsFrom(file); }
-  const git = gitIn(dir); const g = (...a) => git(a).toString('utf8');
+  const plain = gitIn(dir); if (!PLAIN) plain(['commit-graph', 'write', '--reachable']); // Git's own index of the commits: it answers the same, sooner
+  const git = PLAIN ? plain : quicker(plain); const g = (...a) => git(a).toString('utf8');
   const line = g('rev-list', '--first-parent', '--reverse', 'refs/remotes/origin/main').trim().split('\n');
   const tips = new Map(g('for-each-ref', '--format=%(refname) %(objectname)').split('\n').filter(Boolean).map((l) => l.split(' ')));
   const refs = [...tips.keys()].filter((r) => r.startsWith('refs/remotes/origin/') && !/\/(HEAD|main)$/.test(r)).map((r) => r.slice('refs/remotes/origin/'.length));
@@ -83,7 +107,7 @@ export function github(R, w) {
   const tree = treeOf(w.commit); const answers = gitAnswers(git, w.commit, tree, R.project.defaultBranch); const isIn = (a, b) => { try { git(['merge-base', '--is-ancestor', a, b]); return true; } catch { return false; } };
   const one = {
     tree: (it) => ({ ok: true, truncated: false, blobs: [...treeOf(it.sha)].map(([p, e]) => [p, e.sha]) }),
-    compare: (it) => { const all = commitsOf(git, ['--reverse', '--topo-order', it.head, `^${it.base}`]); return { ok: true, status: it.base === it.head ? 'identical' : isIn(it.base, it.head) ? 'ahead' : isIn(it.head, it.base) ? 'behind' : 'diverged', last: Math.max(1, Math.ceil(all.length / 100)), commits: all.slice((it.page - 1) * 100, it.page * 100), files: [] }; },
+    compare: (it) => { const all = commitsOf(git, ['--reverse', it.head, `^${it.base}`]); return { ok: true, status: it.base === it.head ? 'identical' : isIn(it.base, it.head) ? 'ahead' : isIn(it.head, it.base) ? 'behind' : 'diverged', last: Math.max(1, Math.ceil(all.length / 100)), commits: all.slice((it.page - 1) * 100, it.page * 100), files: [] }; },
     fileAt: (it) => { const t = textsAt(git, [`${it.ref}:${it.path}`]).get(`${it.ref}:${it.path}`); return typeof t === 'string' ? { ok: true, text: t } : { ok: false, status: 404 }; },
   };
   return { tree, answer: (it) => (one[it.k] ? one[it.k](it) : answers.round([it])[0]) };
@@ -93,7 +117,7 @@ export function phoneAt(R, set, w) {
   const hub = github(R, w); const m = openNewest({ repo: R.repo, list: set.list, part: set.part, tests: { on: true } }); const texts = new Map();
   const changed = w.pulls.filter((p) => (p.updated ?? ms(p.createdAt)) >= set.w.t).sort((a, b) => b.updated - a.updated || b.number - a.number);
   const ctx = { head: w.commit, tree: hub.tree, pulls: { changed: changed.slice(0, 100).map(timelinePull), more: changed.length > 100 },
-    session: (p) => { if (!SESSION.test(p)) throw new Error('not a session\'s file'); if (!texts.has(p)) texts.set(p, hub.answer({ k: 'blob', sha: hub.tree.get(p).sha }).text); return texts.get(p); } };
+    session: (p) => { if (!SESSION.test(p)) throw new Error('not a session\'s file'); if (!texts.has(p)) texts.set(p, parseSessionFile(hub.answer({ k: 'blob', sha: hub.tree.get(p).sha }).text, p).written.map((l) => `${l}\n`).join('')); return texts.get(p); } };
   for (let turn = 0; ; turn += 1) { const items = m.needs(ctx); if (!items.length) break; if (turn > 20) throw new Error('the phone never has what it needs'); for (const it of items) m.take(it, hub.answer(it)); }
   return { confirm: (o) => m.confirm(w.t, openOf(w), o) };
 }
@@ -105,16 +129,33 @@ function listRows(set, now) {
   const got = drawnIn(set.read.x.value, set.read.x.records.files); return (id) => rowOf({ ...(got.get(id) || drawn.get(id)), e: then.get(id) }, set.w.commit);
 }
 /**
+ * Where each step's row says its pull request's number, as the page draws the list whole (tl-page.js cardsOf): on the row itself where it
+ * stands alone, else on the heading over it. { on: a row's id -> 'row' or 'heading', heads: [the headings: { pull, title, ids }] }.
+ */
+export function numbersOf(value) {
+  const { events } = value; const on = new Map(); const heads = [];
+  const level = (rows) => { for (const c of cardsOf(rows.map((r) => (r.children ? {} : { event: r.event })), events)) if (c.pull) { const ids = c.items.map((x) => x.event.id); for (const id of ids) on.set(id, ids.length > 1 ? 'heading' : 'row'); if (ids.length > 1) { const p = pullEvent(c.pull, events); heads.push({ pull: c.pull, by: p ? p.id : null, title: p ? p.plain_title || p.title : null, ids }); } } for (const r of rows) if (r.children) level(r.children); };
+  level(listTree({ events, levels: value.levels, plans: planNames(value.plans || {}), sessions: value.sessions || value.sessionsSoFar || [] })); return { on, heads };
+}
+/** The confirmed rows whose number stands elsewhere in the whole reading than on the way, and the checked headings that aren't so there: their names. */
+export function numbersMoved(set, r, full, now) {
+  const { value } = set.list.built; const L = new Set(value.events.map((e) => e.id)); const newer = [...r.ok].filter((id) => !L.has(id)).map((id) => r.steps.get(id));
+  const v = withNewer(value, newer); const way = numbersOf({ ...v, events: eventsAt(v.events, [...set.list.turns, ...r.turns.filter((t) => r.ok.has(t.id) && !L.has(t.id))], now) }); const end = numbersOf(full);
+  const there = new Map(end.heads.map((h) => [h.pull, h]));
+  return [...[...r.ok].filter((id) => way.on.has(id) && end.on.has(id) && way.on.get(id) !== end.on.get(id)).map((id) => `${id}: its number, on its ${way.on.get(id)} on the way`),
+    ...way.heads.filter((h) => h.by && r.ok.has(h.by) && (there.get(h.pull) || {}).title !== h.title).map((h) => `the heading of #${h.pull}${there.has(h.pull) ? '' : ', gone in full'}`)];
+}
+/**
  * What a phone confirms at a later moment, held against the whole reading there: `with_(o)` -> { ok (how many), wrong (ids), untouched
  * (ids: named by the job, nothing newer touching their notes, and otherwise in full) }, `o` as confirm takes it.
  */
 export function judged(R, set, w) {
-  const phone = phoneAt(R, set, w); const full = readAt(R, w).drawn; const row = listRows(set, w.t);
+  const phone = phoneAt(R, set, w); const whole = readAt(R, w); const full = whole.drawn; const row = listRows(set, w.t);
   // a step the list's own commit made names that commit, as an address on main does: the two can't be told apart in the list, so both are put as one
   const either = (r) => r && r.split(`@${set.w.commit}`).join('@MAIN').split(`/blob/${set.w.commit}/`).join('/blob/MAIN/');
   return (o = {}) => {
     const r = phone.confirm(o); const is = (id) => full.has(id) && rowOf(full.get(id), w.commit);
-    return { ok: r.ok.size, wrong: [...r.ok].filter((id) => is(id) !== rowOf(r.steps.get(id), w.commit)), untouched: r.untouched.filter((id) => either(is(id)) !== either(row(id))) };
+    return { ok: r.ok.size, wrong: [...[...r.ok].filter((id) => is(id) !== rowOf(r.steps.get(id), w.commit)), ...(Object.keys(o).length ? [] : numbersMoved(set, r, whole.list.built.value, w.t))], untouched: r.untouched.filter((id) => either(is(id)) !== either(row(id))) };
   };
 }
 

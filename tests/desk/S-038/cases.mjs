@@ -76,7 +76,7 @@ function make(R, name, own, days) {
  * hide what the notes hold back, so they are off where the notes are.
  */
 function told(of, kind) {
-  const skip = new Set(['filed']); const ways = { rule: {}, guards: { bare: true }, notes: { drop: new Set(KINDS), skip }, ...(kind ? { key: { drop: new Set([kind]), skip } } : {}) };
+  const skip = new Set(['filed', 'card']); const ways = { rule: {}, guards: { bare: true }, notes: { drop: new Set(KINDS), skip }, ...(kind ? { key: { drop: new Set([kind]), skip } } : {}) };
   return Object.fromEntries(Object.entries(ways).map(([n, o]) => [n, of(o)]));
 }
 /** A push that does nothing, one file the desk reads nothing of: what goes wrong without a guard there is no case's doing. */
@@ -91,8 +91,8 @@ function place([key, i, days], { clones, only, say }) {
     for (const name of EVERY) {
       if (only && !name.includes(only)) continue; if (!toy && name.startsWith('key up')) continue; // no project has it, by the trial's own rule
       const made = make(R, name, own, days); if (!made) { say({ name, at, none: true }); continue; }
-      const kind = KEYED[name] ? KEYED[name].needs : null; const got = told(judged(R, made.set, made.w), kind); const was = told(made.set === own ? still : nothing(R, made.set), kind);
-      const less = (n) => got[n].wrong.filter((id) => !was[n].wrong.includes(id)).length;
+      const kind = KEYED[name] ? KEYED[name].needs : null; const got = told(judged(R, made.set, made.w), kind);
+      let was = null; const less = (n) => { if (!got[n].wrong.length && process.env.S038_PLAIN !== '1') return 0; was ??= told(made.set === own ? still : nothing(R, made.set), kind); return got[n].wrong.filter((id) => !was[n].wrong.includes(id)).length; }; // with nothing wrong, what goes wrong of itself isn't asked
       say({ name, at, confirmed: got.rule.ok, wrong: got.rule.wrong.length, without: { guards: less('guards'), notes: less('notes'), key: kind ? { [kind]: less('key') } : {} },
         otherwise: { rule: got.rule.untouched.length, key: kind ? { [kind]: got.key.untouched.length } : {} } });
     }

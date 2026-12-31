@@ -70,6 +70,7 @@
         "lib/tl-planmap.js",
         "lib/tl-sheets.js",
         "lib/tl-shell.js",
+        "lib/tl-tree.js",
         "lib/tl-waiting.js",
         "lib/universe.js",
         "lib/usage.js",
@@ -83,7 +84,7 @@
         "timeline.js",
         "tl-float.js"
       ],
-      "sha256": "de69973f2a5ea17bac162395f6e4ba134a43a351335a54e4c9d79555678acb39"
+      "sha256": "3eaf50fc3ccef8f8b153673f9d03ad15b3fb7c2eff42a634d32fbdcb0544642d"
     },
     "early.js": {
       "from": [
@@ -119,6 +120,7 @@
         "lib/pagefiles.js",
         "lib/pagerecords.js",
         "lib/pullcommits.js",
+        "lib/pullof.js",
         "lib/pulls.js",
         "lib/ready.js",
         "lib/recordevents.js",
@@ -127,9 +129,11 @@
         "lib/sessionevents.js",
         "lib/states.js",
         "lib/summaryrounds.js",
+        "lib/timeline.js",
+        "lib/tl-tree.js",
         "tl-build.js"
       ],
-      "sha256": "05d41d4633e37e1b171e46b92807e3ebc7873957597845c39c45962dc0eb673e"
+      "sha256": "e89ba18757629de9c2ef9a4954a61869b9dc7e96696d934daa1baf985ba3ebd7"
     }
   }
 }

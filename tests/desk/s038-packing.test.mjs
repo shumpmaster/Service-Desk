@@ -35,12 +35,12 @@ test('S-037 AC5, S-038: what was packed to measure the new records counts in the
   assert.equal(calls.filter((x) => x.level === 11).length, 1, 'the new records, and not the whole, which the quick one decides'); assert.equal(packs.seconds, 52);
   const text = Buffer.from(JSON.stringify(c.fresh)); const out = packSetTexts({ list: Buffer.from('the list'), new: text, reads: Buffer.from('the old records') }, 0, packs);
   assert.equal(calls.filter((x) => x.fresh && x.level === 11).length, 1, 'packed once'); assert.deepEqual([out.new.level, out.list.level, out.reads.level], [11, 11, 9]);
-  assert.equal(calls.filter((x) => x.level === 11).at(-1).limit, 18_000, 'the last has what the measuring and the list left'); assert.equal(out.seconds, 121, 'and the job counts it all');
+  assert.equal(calls.filter((x) => x.level === 11).at(-1).limit, 20_000, 'the last has what the measuring and the list left'); assert.equal(out.seconds, 123, 'and the job counts it all, the quick ones too');
 });
 
 test('S-037 AC5, S-038: once the two minutes are over nothing is packed at the highest level; the quick size decides then, as that file is the one that is sent', () => {
   const { calls, packs } = packer(500); assert.equal(cutToFit(set.whole, MOST, packs), null, '120 bytes at the quick level, over 110'); assert.equal(packs.stopped, true);
-  packSetTexts({ list: Buffer.from('the list'), reads: Buffer.from('the records') }, 0, packs); assert.equal(calls.filter((x) => x.level === 11).length, 1, 'the one that was stopped'); assert.equal(calls.find((x) => x.level === 11).limit, 119_000 - (calls.findIndex((x) => x.level === 11) - 1) * 1000, 'stopped by what is left');
+  packSetTexts({ list: Buffer.from('the list'), reads: Buffer.from('the records') }, 0, packs); assert.equal(calls.filter((x) => x.level === 11).length, 1, 'the one that was stopped'); assert.equal(calls.find((x) => x.level === 11).limit, 120_000, 'stopped by the two minutes');
 });
 
 test('S-037 AC5: records whose gzip already fits aren\'t packed at all to find that they do', () => {

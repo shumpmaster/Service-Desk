@@ -14,7 +14,7 @@ import { brotliDecompressSync, constants, createBrotliCompress } from 'node:zlib
 const ME = fileURLToPath(import.meta.url);
 export const LEVEL = 11;
 export const QUICK_LEVEL = 9; // some nine times quicker, its file an eighth larger
-export const LONGEST_MS = 120_000; // S-037 AC5: for all packing of a set together; what would take longer is stopped
+export const LONGEST_MS = 120_000; // S-037 AC5: for all packing of a set at the highest level together; what would take longer is stopped
 const LIST_BYTES = 850_000; // S-037 AC6
 const RECORDS_BYTES = 6_500_000;
 
@@ -32,24 +32,26 @@ export function opensTo(packed, text) {
 }
 
 /**
- * All the packing for one set, the measuring of what is to go in it (S-038) with it: two minutes together (S-037 AC5). `best` packs at the
- * highest level in what is left of them, and is `late` where that isn't enough; `quick` at the quick one. A text packed once is kept, so what
+ * All the packing for one set, the measuring of what is to go in it (S-038) with it: two minutes together at the highest level (S-037 AC5).
+ * `best` packs at it in what is left of them, and is `late` where that isn't enough; `quick` at the quick one. A text packed once is kept, so what
  * was packed to be measured is the file. `seconds`: the time all of it took; `stopped`: whether they ran out. `pack` (tests) stands in for packAt.
  */
 export function packings(pack = packAt) {
   const kept = new Map();
   let seconds = 0;
+  let high = 0;
   let stopped = false;
   const at = (text, level, limit, cut) => {
     const key = `${level} ${cut} ${createHash('sha256').update(text).digest('hex')}`;
     if (kept.has(key)) return { bytes: kept.get(key), late: false };
     const made = limit > 0 ? pack(text, level, limit, cut) : { bytes: null, seconds: 0, late: true };
     seconds += made.seconds;
+    if (level === LEVEL) high += made.seconds;
     if (made.late) stopped = true;
     if (made.bytes) kept.set(key, made.bytes);
     return made;
   };
-  return { best: (text, cut = 0) => at(text, LEVEL, LONGEST_MS - seconds * 1000, cut), quick: (text, cut = 0) => at(text, QUICK_LEVEL, LONGEST_MS, cut), get seconds() { return seconds; }, get stopped() { return stopped; } };
+  return { best: (text, cut = 0) => at(text, LEVEL, LONGEST_MS - high * 1000, cut), quick: (text, cut = 0) => at(text, QUICK_LEVEL, LONGEST_MS, cut), get seconds() { return seconds; }, get stopped() { return stopped; } };
 }
 
 const NAMES = { list: 'list', new: 'new records', reads: 'records' };

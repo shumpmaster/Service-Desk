@@ -369,7 +369,7 @@ From the Reviewer's reading of S-056's build (89409223), in s038-agree too. The 
 
 - **The session's file must change inside the new records,** by its end line, and another session makes the move. Otherwise the handover waits for other reasons, and the case shows nothing.
 - **A session's start that lies as far back as its first piece of work** is older than the new records, so it can't be checked early. Hence the start filed late.
-- **s038-newer's "a verdict whose pull request had no spec, and gains a commit that names an old one"** stands as locked, and is red at 89409223. There the pull request stays open; then the verdict takes nothing from the spec, and the page checks it rightly. The third case above is the one in which its words do rest on the spec.
+- **s038-newer's "a verdict whose pull request had no spec, and gains a commit that names an old one" no longer demands grey** (the owner's yes, L-0307, 31 December 2026). It is still held to nothing wrong. There the pull request stays open; then the verdict takes nothing from the spec, and the page may check it early. The third case above is the one in which its words do rest on the spec, and it must wait there.
 
 ## The number, the fold and the sheet
 

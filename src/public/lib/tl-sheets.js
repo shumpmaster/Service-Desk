@@ -40,6 +40,8 @@ import config from './config.js';
 export { gateCaseOf };
 
 export const NR = 'not recorded';
+/** What a line says while what it is taken from (the pull requests, the sessions, a file's text) is still to come: "not recorded" is said only once no record holds it (AC55). */
+export const NOT_YET = 'not read yet';
 const n = (tag, attrs, ...children) => ({ tag, attrs: attrs || {}, children: children.flat(Infinity).filter((c) => c != null && c !== false && c !== '') });
 export { OWNER_WORDS, handoverOf, ownerWordsOf };
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -170,6 +172,7 @@ export const SHEET_WORDS = {
   recommended: 'Recommended',
   checks: 'Automatic checks',
   checksNotRead: 'Its checks are not read yet.',
+  wordsNotRead: 'The owner’s own words, if this record quotes them, are not read yet.',
   stepNotRead: 'The desk has not read this step’s record yet, so its choices are not shown here. Open on GitHub shows them.',
   gateNotRead: 'The desk has not read this gate’s whole record yet, so what it says is not shown here. Open on GitHub shows it.',
   askInRecord: ['This question lists no lettered choices. What it asks is ', 'in its record', ', one tap away.'],
@@ -498,9 +501,9 @@ export function readRecord(text) {
 /**
  * RecordReader on a file: `text` the file as the desk read it (null: not read, a short reader), `version` the version
  * read, `rest` the line that says the rest is still to come, `back` { href, label } what opened it, `by` { writer, at } the event that recorded it, where the desk read one
- * (its writer's words and its time), `now` and `tz` for that time's words. Returns the reader's node.
+ * (its writer's words and its time), `unlisted` while the list may still bring that event, `now` and `tz` for that time's words. Returns the reader's node.
  */
-export function readerNode({ project, path, text, rest = null, state = null, version = null, back, by = null, now = null, tz = TZ, handover = null }) {
+export function readerNode({ project, path, text, rest = null, state = null, version = null, back, by = null, unlisted = false, now = null, tz = TZ, handover = null }) {
   const ghUrl = `https://github.com/${project}/blob/${version || 'main'}/${String(path).split('/').map(enc).join('/')}`;
   const kind = fileWords(path);
   // ‹ back names what opened it and returns there; Escape does the same (the page's Escape follows `.tl-sheet .tl-sheet-close`)
@@ -520,7 +523,7 @@ export function readerNode({ project, path, text, rest = null, state = null, ver
   const t = by && by.at ? Date.parse(by.at) : NaN;
   const who = by && str(by.writer) && by.writer !== NR ? by.writer : r.writer ? r.writer : null;
   const top = [code(path), version ? [' · ', code(version.slice(0, 7))] : null,
-    ` · ${who ? `Written by ${who}` : `Who wrote it: ${NR}`}`, Number.isFinite(t) ? `, ${clockWords(t, now, tz)}` : ''];
+    ` · ${who ? `Written by ${who}` : `Who wrote it: ${unlisted ? NOT_YET : NR}`}`, Number.isFinite(t) ? `, ${clockWords(t, now, tz)}` : ''];
   return n('article', { class: 'tl-sheet tl-reader', role: 'dialog', 'aria-label': r.title || kind, 'data-k': 'tl-reader', 'data-path': path }, head,
     n('p', { class: 'kd' }, icon('doc', 'dm'), kind),
     n('h2', {}, r.title || repoName(path)),
@@ -528,7 +531,7 @@ export function readerNode({ project, path, text, rest = null, state = null, ver
     r.opening ? n('p', { class: 'op' }, r.opening) : null,
     r.openingIsSummary ? n('p', { class: 'nt' }, SHEET_WORDS.noOpening) : null,
     r.preamble ? n('p', { class: 'nt pre' }, r.preamble.join(' ')) : null,
-    handover ? handoverReaderParts(path, text, handover.session, handover.item) : null,
+    handover ? handoverReaderParts(path, text, handover.session, handover.item, handover.session ? NR : NOT_YET) : null,
     r.sections.map((s) => n('section', { class: 'sc' }, s.heading ? n('h3', {}, s.heading) : null, s.lines.map((l) => n('p', {}, l)))), rest,
     n('p', { class: 'ft', 'data-k': 'tl-reader-foot' }, n('a', { class: 'tl-ink', href: ghUrl, target: '_blank', rel: 'noopener', 'data-k': 'tl-reader-github' }, icon('ext'), SHEET_WORDS.openGitHub)));
 }
@@ -550,10 +553,21 @@ export function recordRows(rows, label = SHEET_WORDS.records, from = null, by = 
       n('span', { class: 't' }, r.title), n('span', { class: 'f' }, code(r.file), r.note ? ` · ${r.note}` : null), icon('chev', 'cv')))))];
 }
 
+// ---------- what is still to come (S-038 AC3; AC55) ----------
+/** Whether a file's text is still to come: none is here, and the page's reads take it. */
+const textDue = (ctx, path) => Boolean(path) && typeof (ctx.files || {})[path] !== 'string' && typeof ctx.fileState === 'function' && ctx.fileState(path) === 'coming';
+/** A handover's line, grey while what it says is still to come. */
+export const lineClass = (words) => (words === NOT_YET ? 'ln due' : 'ln');
+/** Whether the session of a step is still to come: main holds its lines, and the desk hasn't read them. */
+const sessionsDue = (e, ctx) => Boolean(ctx.unread && typeof ctx.unread.sessions === 'function' && ctx.unread.sessions(e));
+/** A record's words where it holds a quotation: whether a step's record is one the page would quote. */
+const ANY_WORDS = '## The owner’s words, verbatim\n\n“…”\n';
+
 // ---------- an event's sheet (KindSheet; AC13) ----------
 /**
  * An event's sheet: `ctx` is { now, tz, closeHref, sessions (J16), runName(id) -> the workflow's name, pullHead(n) ->
- * GitHub's head branch }. Returns { node, records, tag, session, places }.
+ * GitHub's head branch, unread: { pulls, sessions(e) } whether those are still to come, for this step }, fileState(path) ->
+ * 'coming' while a file's text is }. Returns { node, records, tag, session, places }.
  */
 export function eventSheet(e, ctx) {
   const tz = ctx.tz || TZ;
@@ -566,7 +580,8 @@ export function eventSheet(e, ctx) {
   const parts = [];
   // SessionLink: the tag and its bubble
   if (link.tag) {
-    const bubble = link.tag === 'Claude' ? (s ? tookOf(s) : NR) : NR;
+    const none = link.tag === 'Claude' && !s && sessionsDue(e, ctx) ? NOT_YET : NR;
+    const bubble = link.tag === 'Claude' && s ? tookOf(s) : none;
     places['session bubble'] = bubble;
     parts.push(n('div', { class: 'tl-slink', 'data-k': 'tl-session-link' },
       n('span', { class: `tl-stag${link.tag === 'Claude' ? ' claude' : ''}` }, link.tag === 'Claude' ? n('i', { class: 'd', 'aria-hidden': 'true' }) : null,
@@ -574,7 +589,7 @@ export function eventSheet(e, ctx) {
       n('p', { class: 'bb' }, link.tag === 'Claude'
         ? [n('b', {}, s ? (sessionNameOf(s) !== NR ? s.name : sessionTagOf(s, tz)) : 'The session behind it'), ' ', code(link.session),
           s && str(s.doing) && s.doing !== NR ? n('span', { class: 'sl' }, n('b', {}, 'Set out to:'), ' ', s.doing) : null,
-          n('span', { class: 'sl' }, `It took: ${s ? itTookOf(s) : NR}`)]
+          n('span', { class: 'sl' }, `It took: ${s ? itTookOf(s) : none}`)]
         : [`The session that started it: ${NR}.`, link.tag === 'Run' ? ' A run on GitHub is a log, not a conversation.' : '']),
       n('span', { class: 'acts' },
         link.tag === 'Claude' ? n('a', { class: 'tl-ink', href: link.href, target: '_blank', rel: 'noopener' }, SHEET_WORDS.openClaude) : null,
@@ -595,8 +610,9 @@ export function eventSheet(e, ctx) {
   const pr = pullOf(e);
   if (e.kind === 'pull request' || (pr && e.kind === 'merge')) {
     const head = pr && typeof ctx.pullHead === 'function' ? ctx.pullHead(Number(pr[1])) : null;
-    places['pull branch'] = str(head) || NR;
-    parts.push(n('p', { class: 'by' }, 'Its branch: ', head ? code(head) : NR));
+    const none = ctx.unread && ctx.unread.pulls ? NOT_YET : NR;
+    places['pull branch'] = str(head) || none;
+    parts.push(n('p', { class: 'by' }, 'Its branch: ', head ? code(head) : none));
     if (e.kind === 'pull request') {
       const runs = pr && typeof ctx.pullChecks === 'function' ? ctx.pullChecks(Number(pr[1])) : null;
       parts.push(n('h3', {}, SHEET_WORDS.checks));
@@ -618,6 +634,7 @@ export function eventSheet(e, ctx) {
   const t = Date.parse(e.occurred_at !== NR ? e.occurred_at : e.recorded_at);
   const you = ownerMark(e);
   const quote = ownerWordsOf(e, ctx.files);
+  const unquoted = !quote && isDecision(e) && textDue(ctx, (fileOf(e.source) || {}).path) && Boolean(ownerWordsOf(e, { [fileOf(e.source).path]: ANY_WORDS }));
   const what = kindWhat(e.kind, e.kind === 'review' ? kindWord(e) : null);
   const node = sheetFrame(`${kindWord(e)}: ${titleOf(e)}`, ctx.closeHref, [
     // KindSheet's top: the kind's icon and word, then the one line on what the kind is
@@ -627,7 +644,7 @@ export function eventSheet(e, ctx) {
     n('p', { class: 'by' }, [e.state_word || NR, Number.isFinite(t) ? clockWords(t, ctx.now, tz) : null].filter(Boolean).join(' · '),
       // a gate the owner has still to rule on says so in its own words (YoursMark)
       you ? [' ', ownerMarkNode(you, you.waits && e.kind === 'gate' ? OWNER_WORDS.rule : you.words)] : null),
-    quote ? ownerWordsNode(quote) : null,
+    quote ? ownerWordsNode(quote) : unquoted ? n('p', { class: 'by', 'data-k': 'tl-words-unread' }, SHEET_WORDS.wordsNotRead) : null,
     outcome && outcome !== NR ? n('p', { class: 'oc' }, outcome) : null,
     parts,
     rolledPart(ctx.rolled, ctx),
@@ -706,11 +723,12 @@ export function handoverCard(e, ctx) {
   const item = ITEM.test(String(e.piece)) ? e.piece : s && Array.isArray(s.projects) && s.projects.length === 1 ? s.projects[0].project : null;
   const sn = snapshotOf(s, item);
   const places = {};
-  for (const [k, h] of HEADS) places[k] = firstUnder(text, h) || NR;
+  const unread = textDue(ctx, path) ? NOT_YET : NR;
+  for (const [k, h] of HEADS) places[k] = firstUnder(text, h) || unread;
   places.outlook = sn ? sn.outlook : NR;
   places.marks = sn ? (sn.marks.length ? sn.marks.join(', ') : '') : NR;
   places['outlook mark'] = sn ? sn.outlook : null;
-  places['it took'] = s ? itTookOf(s) : NR;
+  places['it took'] = s ? itTookOf(s) : sessionsDue(e, ctx) ? NOT_YET : NR;
   places['read the handover'] = path ? readerAddress(e.project, path) : NR;
   const part = (/-(\d+)\.md$/.exec(String(path)) || [])[1] || null;
   const title = (typeof text === 'string' && readRecord(text).title) || titleOf(e);
@@ -735,7 +753,7 @@ export function handoverCard(e, ctx) {
     n('p', { class: 'kd' }, kindIcon('handover'), `Handover${part ? ` · part ${part}` : ''}${Number.isFinite(t) ? ` · ${clockWords(t, ctx.now, tz)}` : ''}${name ? ` · ${name}` : ''}`),
     n('p', { class: 'kl' }, kindWhat('handover')),
     n('div', { class: 'tl-ho', 'data-k': 'tl-handover' },
-      body(n('h2', {}, title, partNode), (h, words) => n('p', { class: 'ln' }, n('b', {}, `${h}:`), ' ', words))),
+      body(n('h2', {}, title, partNode), (h, words) => n('p', { class: lineClass(words) }, n('b', {}, `${h}:`), ' ', words))),
     recordRows(rows, SHEET_WORDS.records, 'Handover', recordedBy(e)),
   ], 'tl-handover-sheet');
   return { node, places, body, title, partNode, name };
@@ -746,11 +764,11 @@ export function handoverCard(e, ctx) {
  * file, who wrote it (the session's plain name), what it means, then the idea, what got done, what you ruled, still
  * open, what the next session starts with, heading, outlook, what it took; Open the session in Claude.
  */
-function handoverReaderParts(path, text, s, item) {
+function handoverReaderParts(path, text, s, item, none) {
   const sn = snapshotOf(s, item);
-  const rows = [['The idea', sn ? sn.idea : NR], ...HEADS.map(([, h]) => [h, firstUnder(text, h) || NR]), ['Heading', sn ? sn.heading : NR],
-    ['Outlook', sn ? [sn.outlook, ...sn.marks].join(', ') : NR], ['What it took', s ? itTookOf(s) : NR]];
-  return n('section', { class: 'sc tl-ho-rd', 'data-k': 'tl-reader-handover' }, rows.map(([k, v]) => n('p', { class: 'ln' }, n('b', {}, `${k}:`), ' ', v)),
+  const rows = [['The idea', sn ? sn.idea : none], ...HEADS.map(([, h]) => [h, firstUnder(text, h) || NR]), ['Heading', sn ? sn.heading : none],
+    ['Outlook', sn ? [sn.outlook, ...sn.marks].join(', ') : none], ['What it took', s ? itTookOf(s) : none]];
+  return n('section', { class: 'sc tl-ho-rd', 'data-k': 'tl-reader-handover' }, rows.map(([k, v]) => n('p', { class: lineClass(v) }, n('b', {}, `${k}:`), ' ', v)),
     s ? n('p', { class: 'acts' }, n('a', { class: 'tl-textbtn', href: claudeUrl(s.session), target: '_blank', rel: 'noopener' }, SHEET_WORDS.openClaude)) : null);
 }
 
@@ -1178,6 +1196,9 @@ export function runRow(r, ownerRequired = false) {
   const { state, word } = runState(r, { ownerRequired });
   return { id: r.id, name: str(r.name) || 'The workflow run', word, tone: checkTone(state) };
 }
+
+/** The branches of the pull requests the check of the newest steps was told of (scheduler.js `knew`): those among the new records, and those GitHub gave since, which go first. */
+export const headsThen = (knew) => new Map([...list(knew && knew.part), ...list(knew && knew.pulls)].filter((p) => p && Number.isInteger(p.number) && str(p.head)).map((p) => [p.number, p.head]));
 
 /**
  * From a project's reads: the workflow's name for a run id (the check pages read for J4), GitHub's head branch for a

@@ -32,7 +32,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-part.test.mjs, s038-lost.test.mjs | AC3: a part of what is newer isn't read, after a push; and the page's worker lost at that moment (s038-lent.mjs lends one) | the same |
 | s038-apart.test.mjs, s038-lists.test.mjs | S-037 AC4: a step confirmed wrongly gets the line, the log and the count, whatever has landed since and whatever becomes of its list; one changed since gets none | the same |
 | s038-agree.test.mjs | AC3, The bounds and `join-test: S-038/J2`: what is newer could be read two ways, by the phone and by the job, and no step is confirmed on one's word alone | red at 7c5ef213 ("Where the phone and the job could go apart") |
-| s038-number.test.mjs | AC3, points 1 and 4, and `join-test: S-038/J2`: a confirmed row stands under the pull request the full reading puts it under, or under none, whatever comes beside it (S-056 AC2: where the number stands isn't compared), and no step is confirmed before the one it is folded into | no: green at f8c738a6, a guard ("The number, the fold and the sheet") |
+| s038-number.test.mjs | AC3, points 1 and 4, and `join-test: S-038/J2`: a confirmed row stands under the pull request the full reading puts it under, or under none, whatever comes beside it (S-056 AC2: where the number stands isn't compared), and no step is confirmed before the one it is folded into | no: green at f8c738a6, a guard; its #998 case is red at cc6f9be8 ("The number, the fold and the sheet") |
 | s038-sheet.test.mjs | AC3 by the ruling of 31 December, L-0305: what a sheet shows that rests on all the records stands grey until all is read. In a browser | red at cc6f9be8 |
 | s038-meet.test.mjs | AC1, AC3, S-032 AC5: the old records, or the whole list after its first piece, end before, during and after each turn of the worker, on Service-Desk's own history | red at 4f298ce2 at 8 to 10 of 18 moments ("Two arrivals together") |
 | s038-open.test.mjs | the log's note of a step still to be told apart, `put_right_open`, and the weekly count of them (the owner's yes: L-0295) | the same |
@@ -357,11 +357,25 @@ s038-agree.test.mjs, 31 December 2026, after an audit's list, written blind to t
 
 **The four green ones of the command prove little.** It does compare a branch's commits, but against a GitHub made up from the clone, which by the audit gives a comparison in `--topo-order` and no such 404. For those four only the page's case bites.
 
+### Three cases more, 31 December 2026
+
+From the Reviewer's reading of S-056's build (89409223), in s038-agree too. The first two hold S-056 AC2, "for a session's start or handover, which phase, milestone or sprint it stands under, or none".
+
+| Case | On the page at 89409223 | The command that only prints |
+| --- | --- | --- |
+| **a handover:** its session made a commit for one spec, and 24 days later, past the new records, one for another; both in M1. Then a push moves the first spec to M2 | **red:** checked under M1; in full at the project's own level | green |
+| **a session's start,** its line filed yesterday, after the first of those two commits | **red** in the same way, and its handover with it | green |
+| **a verdict** in the list whose pull request gains a commit that names an old spec, and is merged: in full its row says "reconstructed" | green: it stays grey. A guard | green |
+
+- **The session's file must change inside the new records,** by its end line, and another session makes the move. Otherwise the handover waits for other reasons, and the case shows nothing.
+- **A session's start that lies as far back as its first piece of work** is older than the new records, so it can't be checked early. Hence the start filed late.
+- **s038-newer's "a verdict whose pull request had no spec, and gains a commit that names an old one"** stands as locked, and is red at 89409223. There the pull request stays open; then the verdict takes nothing from the spec, and the page checks it rightly. The third case above is the one in which its words do rest on the spec.
+
 ## The number, the fold and the sheet
 
 31 December 2026, after the Reviewer's reading of cc6f9be8, written blind to the mend.
 
-**s038-number.test.mjs**, no browser, about a minute and a half. Six cases on the small project, each on the desk's page and through the command that only prints. Every look at the page until the old records are in is held to the page's own end and to the job's full reading.
+**s038-number.test.mjs**, no browser, about two minutes. Seven cases on the small project, each on the desk's page and through the command that only prints. Every look at the page until the old records are in is held to the page's own end and to the job's full reading.
 
 **Changed with specs/S-056.md.** What is compared is which pull request a confirmed row stands under, or that it stands under none. Whether the row or a heading says the number, and the heading's title, no longer are: they are grey to the end (tests/acceptance/S-056). Planted on every run: another number, one that comes late and one that goes must be found; a number that only moves, and a heading with other words, must not.
 
@@ -373,8 +387,9 @@ s038-agree.test.mjs, 31 December 2026, after an audit's list, written blind to t
 | a handover filed on two branches, the older second, comes between two rows of one pull request | **red** by the job's list alone | green; only the place moves |
 | a spec whose pull request is known only through a merge that is still grey, and that GitHub gives to #650 after the list is made | wasn't there | green: the spec stays grey |
 | a spec the list lacks, put back since, known only through that same merge | wasn't there | green: the page shows no such row until the old records come, then a grey one |
+| a new spec brought by pull request #998, which has no description and whose merge names an old spec the phone lacks, so that the merge waits | wasn't there; run since: **red**, both rows of the spec checked with no number | green: the page shows neither merge nor spec until the old records come |
 
-- **The last two are guards,** not seen red on any build. In the fifth, nothing the spec's own rows say changes, only the number; with nothing newer the same rows are confirmed, so it does turn on the number.
+- **The fifth and the sixth are guards,** not seen red on any build. In the fifth, nothing the spec's own rows say changes, only the number; with nothing newer the same rows are confirmed, so it does turn on the number.
 - **In the sixth the finished page and the job differ** on the spec's second row, "A spec is frozen": the page puts it at the commit that put the file back, with no number, the job at the merge, with #650. The test prints it and doesn't hold it, as with the handover.
 - **s038-desk.mjs leaves the number out of a row's words** by its name in the page, `prn`. "#630" in a title is still compared.
 - A card is known by the `cd` on its rows and a heading by its `tl-chd`, as the page names them today.

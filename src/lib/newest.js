@@ -279,19 +279,25 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
   /**
    * What a row shows that rests on other steps (S-056 AC2). Its pull request's number: where a row's own record doesn't name it, it is that of
    * the merge its record names (pullof.js), so the row waits while that commit's step is grey. A session's start or handover: the part of the
-   * plan its commits share, so it waits while one of them is grey, unless the checked ones share none already. Either waits too where the list
-   * has it otherwise. Where the number stands, on the row or in a heading, holds nothing: both are drawn grey until all is read (AC1).
+   * plan its commits share, so it waits while any commit of its session is grey, unless its record names its piece of work
+   * and the checked ones share none already. Either waits too where the list has it otherwise. Where the number stands, on the row or in a
+   * heading, holds nothing: both are drawn grey until all is read (AC1).
    */
   function keepOthers(ok, steps, L, folded, sk) {
     const { value } = list.built; const plans = planNames(value.plans || {}); const evs = steps.events; const items = evs.filter((e) => SESSION_ITEMS.has(e.kind)); const listEvents = [...L.values()];
     const partsIn = (events, v) => { const m = new Map(); const walk = (rows, part) => { for (const x of rows) if (x.children) walk(x.children, `${part}/${x.id || x.code || x.title}`); else if (SESSION_ITEMS.has(x.event.kind)) m.set(x.event.id, part); };
       walk(listTree({ events, levels: v.levels, plans, sessions: v.sessions || v.sessionsSoFar || [], facts: v.facts || null }), ''); return m; };
     const grey = (e) => !ok.has(e.id) && (!steps.has(e.id) || !listed.has(e.id) || lastTimeOf(e) >= from || last.missing(e.id, new Set()) !== null);
-    // a session may be longer than the new records reach back: its older commits stand in the list alone, and where they do now isn't known here.
-    // With the head of the list alone, even whether it has any isn't
-    const ofCommits = evs.filter((e) => e.kind === 'merge' || e.kind === 'commit'); const commits = [...evs, ...listEvents.filter((e) => !steps.has(e.id))].filter((e) => e.kind === 'commit'); const starts = new Map(evs.filter((e) => e.kind === 'session start').map((e) => [sessionOf(e), e]));
-    const ownOf = (e) => { const start = starts.get(sessionOf(e)); return commits.filter((c) => (start && start.reconstructed === true ? (start.supported_by || []).includes(c.source) : sessionOf(c) === sessionOf(e))); };
-    const placed = (e) => String(e.number || '').includes('.'); const end = partsIn(evs, steps); const none = [];
+    const ofCommits = evs.filter((e) => e.kind === 'merge' || e.kind === 'commit'); const none = []; const end = partsIn(evs, steps);
+    // every commit that is a session's, by its own trailer or by the support of its start, as built here or as the list has it. A session may be
+    // longer than the new records reach back: its older commits stand in the list alone, and where they do now isn't known here
+    const here = new Map(); const add = (sid, c) => { if (!sid) return; if (!here.has(sid)) here.set(sid, new Set()); here.get(sid).add(c); };
+    const commits = [...evs, ...listEvents.filter((e) => !steps.has(e.id))].filter((e) => e.kind === 'commit'); const bySource = new Map(commits.map((c) => [c.source, c])); for (const c of commits) add(sessionOf(c), c);
+    const startsOf = (es) => new Map(es.filter((e) => e.kind === 'session start').map((e) => [sessionOf(e), e])); const starts = startsOf(evs); const before = startsOf(listEvents);
+    for (const m of [starts, before]) for (const [sid, x] of m) for (const l of x.supported_by || []) if (bySource.has(l)) add(sid, bySource.get(l));
+    const named = new Set(); for (const [ss, m] of [[steps.sessions, starts], [value.sessions || value.sessionsSoFar, before]]) for (const x of ss || []) if ((m === starts || !starts.has(x.session)) && Array.isArray(x.projects) && x.projects.length) named.add(x.session);
+    /** Whether a session whose own record names its piece of work has checked commits that share no part already: one more can't make them share one. */
+    const apart = (sid) => { const at = !named.has(sid) ? [] : [...here.get(sid) || []].filter((c) => !grey(c)).map((c) => String(c.number || '').split('.').slice(0, -1)).filter((x) => x.length); return at.some((x) => x[0] !== at[0][0]); };
     for (let more = true; more;) { // what goes may be what another rests on
       const n = ok.size; const v = value.facts ? { ...value, events: listEvents } : withNewer({ ...value, events: listEvents }, [...ok].filter((id) => !listed.has(id)).map((id) => steps.get(id)));
       if (!sk.has('pull')) {
@@ -299,8 +305,8 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
         for (const e of evs) if (ok.has(e.id) && !SESSION_ITEMS.has(e.kind) && (!sure(e) || pullOf(e, evs) !== (L.has(e.id) ? pullOf(L.get(e.id), listEvents) : pullOf(e, v.events)))) ok.delete(e.id);
       }
       if (!sk.has('part')) {
-        const way = partsIn(v.events, v); const sure = partsIn(evs.filter((e) => e.kind !== 'commit' || !grey(e)), steps);
-        for (const e of items) if (ok.has(e.id)) { const own = ownOf(e); const all = (!partial && !own.some(grey)) || (sure.get(e.id) === '' && own.some((c) => !grey(c) && placed(c))); if (!all || (way.has(e.id) && way.get(e.id) !== end.get(e.id))) ok.delete(e.id); }
+        const way = partsIn(v.events, v); // with the head of the list alone, whether a session has an older commit isn't known at all
+        for (const e of items) if (ok.has(e.id)) { const sid = sessionOf(e); const all = !sid || (!partial && ![...here.get(sid) || []].some(grey)) || apart(sid); if (!all || (way.has(e.id) && way.get(e.id) !== end.get(e.id))) ok.delete(e.id); }
       }
       folded(); more = ok.size < n;
     }

@@ -19,7 +19,7 @@ import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE, d
 import { readTimeline } from './lib/eventreader.js';
 import { newestTurn } from './lib/newest.js';
 import { putRight, withNewer } from './lib/drawn.js';
-import { wordsNode, headsThen, pageExtras } from './lib/tl-sheets.js';
+import { wordsNode, dueOnce, headsThen, pageExtras } from './lib/tl-sheets.js';
 import { formThen, knownThen, leftKey, leftUnread, pageForm, pullsOf, sameThen, sessionFiles } from './lib/pagerecords.js';
 import { parseWorkflowRuns } from './lib/records.js';
 import { carriersOf } from './lib/pullcommits.js';
@@ -789,7 +789,7 @@ export function deskWorld(built, desk, nowMs) {
         return none ? null : gone ? 'failed' : 'coming';
       },
       // whether a session's own lines are on main and not read here yet, in a project whose sessions the desk reads
-      sessionDue: (sid) => st.project.model === 'v3' && sessionFiles(snap).unread.some((path) => path.endsWith(`/${sid}.jsonl`)),
+      sessionDue: dueOnce(() => (st.project.model === 'v3' ? sessionFiles(snap).unread : [])),
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
       held: heldTexts(records, paths), heldAt: snap.head || null, ...pageExtras(repo, snap, pr, pullsOf(snap)) };
     // S-027 AC2, AC3, AC5: a ready-made list not confirmed yet, the connection, and today's reading of every record

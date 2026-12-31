@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { overlayOf, pageModel } from '../../src/lib/tl-page.js';
-import { headsThen, NOT_YET, NR, SHEET_WORDS } from '../../src/lib/tl-sheets.js';
+import { dueOnce, headsThen, NOT_YET, NR, SHEET_WORDS } from '../../src/lib/tl-sheets.js';
 import { readFileSync } from 'node:fs';
 import { textOf, toHtml } from '../../src/lib/tl-shell.js';
 
@@ -58,4 +58,21 @@ test('the reader on a handover: the parts its session gives are not read yet til
 test('the owner\'s words on a ruling: said to be not read yet till its text is in, and quoted then', () => {
   assert.ok(said(on(at(ruled))).includes(SHEET_WORDS.wordsNotRead)); assert.ok(!said(on(at(ruled), WHOLE)).includes(SHEET_WORDS.wordsNotRead)); assert.ok(!said(on(at(pull))).includes(SHEET_WORDS.wordsNotRead));
   const words = said(on(at(ruled), { files: { [ASK]: QUOTED } })); assert.match(words, /Yes, do it\./); assert.ok(!words.includes(SHEET_WORDS.wordsNotRead));
+});
+
+test('a read that failed is not a record that says nothing: a handover\'s text and a decision\'s that couldn\'t be read are not read yet', () => {
+  const failed = { ...WHOLE, fileState: () => 'failed' };
+  const p = overlayOf(on(at(handover), failed)).places; for (const k of ['got done', 'you ruled', 'still open', 'next starts with']) assert.equal(p[k], NOT_YET, k);
+  assert.ok(said(on(at(ruled), failed)).includes(SHEET_WORDS.wordsNotRead)); assert.equal(overlayOf(on(at(handover), WHOLE)).places['got done'], NR, 'no file of it on main');
+});
+
+test('the pull requests couldn\'t be read, all else is in: a branch the desk has no word of is not read yet, and one it has stands', () => {
+  for (const e of [pull, merge]) for (const pullsFailed of [true, '2026-12-09T11:30:00Z']) {
+    assert.match(said(on(at(e), { ...WHOLE, pullsFailed })), /Its branch: not read yet/); assert.match(said(on(at(e), { ...WHOLE, pullsFailed, pullHead: () => 'work/now' })), /Its branch: work\/now/);
+  }
+});
+
+test('which sessions are unread is worked out once in a draw, however many handovers ask, and not at all where none does', () => {
+  let n = 0; const due = dueOnce(() => { n += 1; return ['docs/sessions/session_A.jsonl']; }); assert.equal(n, 0);
+  assert.deepEqual(['session_A', 'session_B', 'A', 'session_A'].map(due), [true, false, false, true]); assert.equal(n, 1); assert.equal(dueOnce(() => null)('session_A'), false);
 });

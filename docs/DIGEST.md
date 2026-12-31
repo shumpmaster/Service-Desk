@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-31: 116 active rulings and 0 kills, from 305 ledger entries.
+As of 2026-12-31: 116 active rulings and 0 kills, from 306 ledger entries.
 
 ## Active rulings
 
@@ -81,13 +81,13 @@ As of 2026-12-31: 116 active rulings and 0 kills, from 305 ledger entries.
 | L-0256 | Still in force: a greyed list tries a failed read of pull requests again after one minute, there only; desk_config_check.py refuses any link under src/; … | 2026-12-27 | never |
 | L-0257 | "Yes to all three, create the private Sandbox repo". No key that can write, no change to the desk's read key and no build is … | 2026-12-27 | never |
 | L-0273 | "Yes and yes", then "A and a". S-047 is frozen as shown (3286967b) and built before S-038. (1) Production's stop is lifted by S-047 AC4's … | 2026-12-28 | never |
-| L-0282 | "All recommendations proceed", so A. This merge may go in with Model-Lab at about 6.1 s and the operating model at about 5.6 s. From … | 2026-12-28 | never |
 | L-0294 | "Yes I M". The message is cut off; read as yes to the one question open, so A and both fixes, and the owner was … | 2026-12-30 | never |
 | L-0295 | "Yes I approve". Both. S-029 AC5, S-027 AC4 and AC9 and S-038's table change in those words only. The final timing is made with the … | 2026-12-30 | never |
 | L-0296 | "Approve A". Service-Desk, first rows / whole list / newest / all: normal 3.5 / 5 / 20 / 28, weak 7 / 12 / … | 2026-12-30 | never |
 | L-0300 | "Yes". Only those 202, only in Service-Desk, only after S-038's merge. On the day each is looked at again: one that has moved, isn't whole … | 2026-12-31 | never |
 | L-0301 | "Agreed, hand over right after S-038's merge". The handoff (part 52) and the start prompt are written then. S-052's build belongs to the next session. … | 2026-12-31 | never |
 | L-0306 | "Yes". Both parts: the numbers and headings, and what an opened step shows from other steps. S-056 is frozen with it and lands with S-038; … | 2026-12-31 | never |
+| L-0307 | "Yes approved". Only s038-cases.mjs:73 changes: that one case of S-038 J2 no longer demands grey, and is still held to nothing wrong. No code changes … | 2026-12-31 | never |
 
 ### project
 | ID | Decision | Since | Expires |

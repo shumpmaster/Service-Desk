@@ -4371,3 +4371,18 @@ options_considered: B, patching the rule again and relaxing the bound; before th
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Yes")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0307 — A verdict on an open pull request may be checked early; the test asks only that it is never wrong
+date: 2026-12-31
+type: ruling
+supersedes: [L-0282]
+spec: S-056
+scope: P-005
+expires: never
+asked: "Do you approve A: the test for a verdict on an open pull request no longer demands that the step stay grey, only that it's never wrong?" Told with it: S-038's plan lists the case among steps that must stay grey; the finished build checks it early and rightly, as nothing the verdict shows comes from the old plan while the pull request is open; the builder tried 28 variations and the check author 13, none wrong; once merged it stays grey, with a new test; S-056 says work stops if a test it doesn't name must change.
+decision: "Yes approved". Only s038-cases.mjs:73 changes: that one case of S-038 J2 no longer demands grey, and is still held to nothing wrong. No code changes for it. This entry also takes over L-0282, which stands: Model-Lab's and the operating model's first rows on a weak signal may be no slower than the code before, timed in turns on the same day, until a plan makes them faster and names new seconds; S-049 stands as approved, and the ring stays blue while the map is grey.
+licenses_next: that one change in the locked test; then S-038's pull request
+options_considered: B, the step stays grey by an extra rule, with another round of runs
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Yes approved")
+proposed_by: chief-of-staff
+reversibility: reversible

@@ -4297,3 +4297,18 @@ options_considered: going on in this session with S-052
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Agreed, hand over right after S-038's merge")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0302 — S-038 merges with the year's first steps at 7.2 seconds instead of 7
+date: 2026-12-31
+type: ruling
+supersedes: [L-0297]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve A, merging S-038 with the first steps at 7.2 seconds instead of 7 for a history five times as long, with the fix going into the plan for faster first steps?" Told with it, medians of five in the final timing, weak signal, five times today's history: S-038 7.22 s, today's desk 7.35, limit 7 (S-032 AC2). With today's history every Service-Desk limit is met on both signals.
+decision: "A". S-038 merges with that miss recorded, for this build only; S-032 AC2's limit stands, and its fix goes into S-050's plan. This entry also takes over L-0297, whose two answers stand: the dashed circle and "Those with a dashed circle are still being checked." are in S-038 (S-055), and S-038 merges with the year's 30 seconds for the newest steps missed and recorded (66.7 s in the final timing), its fix in a plan after S-052 together with S-050.
+licenses_next: S-038's pull request, once the final timing's last two parts and the locked checks are through
+options_considered: B, holding the merge until the first steps are fast enough
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "A")
+proposed_by: chief-of-staff
+reversibility: reversible

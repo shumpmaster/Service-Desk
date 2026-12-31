@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-31: 116 active rulings and 0 kills, from 300 ledger entries.
+As of 2026-12-31: 116 active rulings and 0 kills, from 301 ledger entries.
 
 ## Active rulings
 
@@ -85,9 +85,9 @@ As of 2026-12-31: 116 active rulings and 0 kills, from 300 ledger entries.
 | L-0294 | "Yes I M". The message is cut off; read as yes to the one question open, so A and both fixes, and the owner was … | 2026-12-30 | never |
 | L-0295 | "Yes I approve". Both. S-029 AC5, S-027 AC4 and AC9 and S-038's table change in those words only. The final timing is made with the … | 2026-12-30 | never |
 | L-0296 | "Approve A". Service-Desk, first rows / whole list / newest / all: normal 3.5 / 5 / 20 / 28, weak 7 / 12 / … | 2026-12-30 | never |
-| L-0297 | "Yes both approved". (1) The circle and the sentence go into S-038, before its merge; S-037 AC4's "Those in grey are still being checked." changes … | 2026-12-30 | never |
 | L-0300 | "Yes". Only those 202, only in Service-Desk, only after S-038's merge. On the day each is looked at again: one that has moved, isn't whole … | 2026-12-31 | never |
 | L-0301 | "Agreed, hand over right after S-038's merge". The handoff (part 52) and the start prompt are written then. S-052's build belongs to the next session. … | 2026-12-31 | never |
+| L-0302 | "A". S-038 merges with that miss recorded, for this build only; S-032 AC2's limit stands, and its fix goes into S-050's plan. This entry also … | 2026-12-31 | never |
 
 ### project
 | ID | Decision | Since | Expires |

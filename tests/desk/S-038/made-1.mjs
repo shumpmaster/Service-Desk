@@ -19,7 +19,7 @@ export function kit(R, w0, N, list) {
     const t = at || (clock += 60_000);
     run(['read-tree', tree || parents[0]]);
     for (const [p, text] of Object.entries(files)) {
-      if (text === null) run(['update-index', '--force-remove', '--', p]);
+      if (text === null) run(['update-index', '--index-info'], { input: `0 ${'0'.repeat(40)}\t${p}\n` }); // a real project's copy has no work tree
       else { const b = run(['hash-object', '-w', '--stdin'], { input: text }); run(['update-index', '--add', '--cacheinfo', `100644,${b},${p}`]); }
     }
     const id = run(['write-tree']);

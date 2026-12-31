@@ -4386,3 +4386,18 @@ options_considered: B, the step stays grey by an extra rule, with another round 
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Yes approved")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0308 — For the rest of S-038, tests that demand at least as much may change without asking the owner
+date: 2026-12-31
+type: ruling
+supersedes: [L-0307]
+spec: S-056
+scope: P-005
+expires: when S-038 is merged
+asked: "Do you approve A: this test taps "Earlier" first, and for the rest of S-038 I may change tests that demand at least as much as before, and tell you each time?" Told with it: S-056 names s038-meet among the tests that don't change; the finished build shows only the newest 20 steps by then, and the planted mistake sits at step 43; the test still has to find it, and compares 60 steps at the end instead of 20; anything that makes a test demand less still comes to the owner, the 147 changes' list too.
+decision: "A". Both parts: s038-meet's one check taps "Earlier" twice (547fd025); and until S-038 is merged, a locked test that still demands at least as much as before may be changed by the Check author without asking, each time told to the owner. One that would demand less needs the owner's yes. This entry also takes over L-0307, which stands: a verdict on an open pull request may be checked early and is still never wrong; and through it L-0282: Model-Lab's and the operating model's first rows on a weak signal no slower than the code before, timed in turns on the same day, until a plan names new seconds; S-049 as approved, the ring blue while the map is grey.
+licenses_next: 547fd025's merge; such changes in S-038's tests; then its pull request
+options_considered: B, this one test alone, and asking about each of the others
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "A")
+proposed_by: chief-of-staff
+reversibility: reversible

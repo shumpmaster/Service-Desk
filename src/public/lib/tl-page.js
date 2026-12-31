@@ -1000,7 +1000,7 @@ function sprintLineOf(r, m) {
  * S-038 AC4: the step above which the list says that the older ones are still being checked: the first since `from` after one
  * from before it, where the days turn once and not back and forth (the longest run on both sides). Null with none in view.
  */
-function olderAt(rows, from) {
+export function olderAt(rows, from) {
   const day = rows.filter((r) => r.time != null).map((r) => ({ id: r.event.id, new: r.time >= Date.parse(from) }));
   let [best, most, run, i] = [null, 0, 0, 0];
   while (i < day.length) {

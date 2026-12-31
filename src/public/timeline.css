@@ -380,6 +380,11 @@ html.tl-page .tl .tl-pp.reading .tl-list .tl-lv .hd .t, html.tl-page .tl .tl-pp.
 html.tl-page .tl .tl-pp.reading .tl-list .tl-what b, html.tl-page .tl .tl-pp.reading .tl-list .tl-roll b, .tl-pp.reading .tl-list .tl-chd:not(.ck), .tl-pp.reading .tl-list .prn:not(.ck *) { color: var(--text-2); }
 html.tl-page .tl .tl-pp.reading .tl-list a.tl-work, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t, html.tl-page .tl .tl-pp.reading .tl-list .tl-work .t > b,
 html.tl-page .tl .tl-pp.reading .tl-list .tl-work p b { color: var(--text-2-on-field); }
+/* and over the list: what a sheet says that comes of other steps or of a session's file, which a checked step's row doesn't answer for
+   (S-038): the session behind it, what is rolled up in it and the project's sessions. "Show … more steps" and the reader's line on who
+   recorded a file are drawn in this grey as it is */
+html.tl-page .tl .tl-pp.reading :is(.tl-slink .tl-stag, .tl-slink .bb, .tl-slink .sl b, .tl-rollpart ul, .tl-rollpart li a, .tl-ses p, .tl-ses .sl b) { color: var(--text-2-on-field); }
+html.tl-page .tl .tl-pp.reading :is(.tl-slink .tl-stag, .tl-ses .st) .d { opacity: .55; }
 /* Ahead, kept while a later commit is read (tl-ahead.js asLastWhole): the same, and the gate, the ring and the wash that say
    where the project stands now lose their colours until that is known, the first milestone's tag among them; after failed
    reads they stay so until one works (`asread`; S-031 AC7). Colours alone: nothing changes its size. */

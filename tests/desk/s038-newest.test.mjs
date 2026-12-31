@@ -169,20 +169,39 @@ test('a spec waits where the merge that brought it is grey: which pull request i
   const r = phone.confirm({}); assert.ok(!r.ok.has(id)); assert.deepEqual(numbersMoved(set, r, full, w.t), []);
 });
 
-test('a handover waits where its session has a commit older than the new records: the list alone has it, and where it stands may have changed', () => {
-  // the first piece's spec moves from M1 to M2 since the list; the handover then stands in no part of the plan, as its session's commits share none
-  clock = commitTime(R, at.commit) + 2 * 864e5; const X = '\n\nAgent-Session: session_01C9'; const of = (id, m) => `# Spec ${id}\n\nstatus: draft\ndesign_id: P-001   milestones: ${m}\n\nWords.\n`;
-  const specs = commit([commit([at.commit], 'specs/S-094.md', of('S-094', 'M1'), `Its spec${S}`)], 'specs/S-095.md', of('S-095', 'M1'), `Another${S}`); const began = clock;
-  const early = commit([specs], 'src/e.js', '1', `The first piece${X}\nSpec: S-094`); clock += 24 * 864e5; let last = early; for (let i = 0; i < 12; i += 1) last = commit([last], 'src/g.js', String(i), `Other work ${i}${S}`); const late = commit([last], 'src/f.js', '1', `The second piece${X}\nSpec: S-095`);
-  const lines = ['start', 'end'].map((event, n) => `${JSON.stringify({ event, session: 'session_01C9', time: new Date(n ? clock : began).toISOString(), ...(n ? {} : { doing: 'Two pieces', project: ['P-001'] }) })}\n`).join('');
-  const over = commit([commit([late], 'docs/handoff/2026-12-26-chief-of-staff-p001-9.md', '# Handover, the two pieces\n\nWritten by the Chief of Staff (session_01C9)\n', `Hand over${X}`)], 'sessions/chief-of-staff/session_01C9.jsonl', lines, `Session lines${X}`);
-  const w0 = moment(over); const from = setAt(R, w0, readAt(R, w0), 14); const w = moment(commit([over], 'specs/S-094.md', of('S-094', 'M2'), `Move it${S}`));
-  const phone = phoneAt(R, from, w); const full = readAt(R, w).list.built.value; const without = phone.confirm({ skip: new Set(['part']) }); const r = phone.confirm({});
-  const e = full.events.find((x) => x.kind === 'handover' && /p001-9/.test(x.source)); assert.ok(e, 'the setting: a handover'); assert.ok(!r.steps.has(`${R.repo}/commit/${early}`), 'the setting: the phone lacks the first piece');
-  assert.ok(without.ok.has(e.id)); assert.ok(numbersMoved(from, without, full, w.t).includes(`${e.id}: the part it stands in, "Design / M1" on the way`), 'the setting: without the rule it goes wrong'); assert.ok(!r.ok.has(e.id)); assert.deepEqual(numbersMoved(from, r, full, w.t), []);
-  // with the head of the list alone, nothing says that the session has an older commit at all
-  const small = phoneAt(R, from, w, { head: 0.01 }); const there = new Set(small.list.built.value.events.map((x) => x.id)); assert.ok(there.has(e.id) && !there.has(`${R.repo}/commit/${early}`), 'the setting: the head has the handover and not that commit');
-  assert.ok(small.confirm({ skip: new Set(['part']) }).ok.has(e.id)); assert.ok(!small.confirm({}).ok.has(e.id));
+/**
+ * A session with one piece of work before the new records and one within them, handed over; since the list, the first piece's spec moved from M1
+ * to M2. So the handover stands in no part now, as its session's commits share none, and the list has it under the first milestone still.
+ * `touch`: what its commits change is a record of the plan's own work; `project`: its start line names its piece of work, or its commits place it;
+ * `filed`: its start line's file came before the first piece ('early') or with the end line; `third`: one more commit, a record of nothing;
+ * `apart`: the second and a third piece stand in two milestones as it is; `moves`: the spec that moves, the third piece's from M2 to M1.
+ */
+let nth = 0;
+function long({ touch = false, project = ['P-001'], filed = 'end', third = false, apart = false, moves = 'S-094' }) {
+  nth += 1; const sid = `session_01C${nth}`; const X = `\n\nAgent-Session: ${sid}`; const at_ = (n) => (touch ? `decisions/P-001/piece-${nth}-${n}.md` : `src/piece-${nth}-${n}.js`); clock = commitTime(R, at.commit) + 2 * 864e5;
+  const of = (id, m) => `# Spec ${id}\n\nstatus: draft\ndesign_id: P-001   milestones: ${m}\n\nWords ${nth}.\n`; let head = at.commit; const put = (path, text, msg) => (head = commit([head], path, text, msg));
+  put('specs/S-094.md', of('S-094', 'M1'), `Its spec${S}`); const line = (event, more = {}) => `${JSON.stringify({ event, session: sid, time: new Date(clock).toISOString(), ...more })}\n`; const file = `sessions/chief-of-staff/${sid}.jsonl`;
+  const first = line('start', { doing: 'Two pieces', ...(project ? { project } : {}) }); if (filed === 'early') put(file, first, `Session lines${S}`); const early = put(at_(1), 'One.\n', `The first piece${X}\nSpec: S-094`);
+  clock += 24 * 864e5; for (let i = 0; i < 12; i += 1) put('src/g.js', `${nth} ${i}`, `Other work ${i}${S}`); put('specs/S-095.md', of('S-095', 'M1'), `Another${S}`); put('specs/S-097.md', of('S-097', 'M2'), `A third${S}`);
+  put(at_(2), 'Two.\n', `The second piece${X}\nSpec: S-095`); if (apart) put(at_(3), 'Three.\n', `The third piece${X}\nSpec: S-097`); if (third) put(`src/more-${nth}.js`, 'x', `Some more${X}`);
+  put(`docs/handoff/2026-12-26-chief-of-staff-p001-${30 + nth}.md`, `# Handover, the pieces\n\nWritten by the Chief of Staff (${sid})\n`, `Hand over${X}`); put(file, first + line('end'), `Session lines${S}`);
+  const w0 = moment(head); const from = setAt(R, w0, readAt(R, w0), 14); const w = moment(put(`specs/${moves}.md`, of(moves, moves === 'S-097' ? 'M1' : 'M2'), `Move it${S}`)); const full = readAt(R, w).list.built.value;
+  const e = full.events.find((x) => x.kind === 'handover' && x.source.includes(`p001-${30 + nth}.md`)); const start = full.events.find((x) => x.kind === 'session start' && x.session.id === sid); assert.ok(e && start, 'the setting: a handover and its session\'s start'); assert.equal(start.reconstructed, !project, 'the setting: how its session is placed');
+  return { from, w, full, id: e.id, early: `${R.repo}/commit/${early}`, phone: phoneAt(R, from, w), bad: (r) => numbersMoved(from, r, full, w.t) };
+}
+const PART = { skip: new Set(['part']) };
+for (const [name, o] of [['', {}], [', its start placed by its commits', { touch: true, project: null, filed: 'early' }], [', its start placed by its commits and filed late', { touch: true, project: null }], [', its start placed by its commits, and another commit that places nothing', { touch: true, project: null, filed: 'early', third: true }]]) {
+  test(`a handover waits where its session has a commit older than the new records${name}: the list alone has it, and where it stands may have changed`, () => {
+    const c = long(o); const without = c.phone.confirm(PART); const r = c.phone.confirm({}); assert.ok(!r.steps.has(c.early), 'the setting: the phone lacks the first piece');
+    assert.ok(without.ok.has(c.id)); assert.ok(c.bad(without).includes(`${c.id}: the part it stands in, "Design / M1" on the way`), 'the setting: without the rule it goes wrong'); assert.ok(!r.ok.has(c.id)); assert.deepEqual(c.bad(r), []);
+    if (o.project === null) return;
+    // with the head of the list alone, nothing says that the session has an older commit at all
+    const small = phoneAt(R, c.from, c.w, { head: 0.01 }); const there = new Set(small.list.built.value.events.map((x) => x.id)); assert.ok(there.has(c.id) && !there.has(c.early), 'the setting: the head has the handover and not that commit');
+    assert.ok(small.confirm(PART).ok.has(c.id)); assert.ok(!small.confirm({}).ok.has(c.id));
+  });
+}
+test('a handover whose checked commits share no part already is checked, whatever the older ones do: one more can\'t make them share one', () => {
+  const c = long({ apart: true }); const r = c.phone.confirm({}); assert.ok(!r.steps.has(c.early), 'the setting: the phone lacks the first piece'); assert.ok(r.ok.has(c.id)); assert.equal(numbersOf(c.full).part.get(c.id), ''); assert.deepEqual(c.bad(r), []);
 });
 
 test('the trials see another number, one that comes or goes, and a step confirmed without the one it is folded into; not where a number stands', () => {
@@ -235,4 +254,14 @@ test('what the whole reading has otherwise, or lacks, is put right; its number, 
   assert.deepEqual(say(other((v) => { ev(v, ids[0]).title = 'Otherwise'; })), [ids[0]]);
   assert.deepEqual(say(other((v) => { v.events = v.events.filter((e) => e.id !== ids[1]); })), [ids[1]]);
   assert.deepEqual(say(other((v) => { const e = ev(v, ids[2]); if (e.number != null) e.number = `${e.number}9`; })), []);
+});
+
+test('a handover whose checked commits shared no part waits again where one of them moves to the other\'s', () => {
+  const c = long({ apart: true, moves: 'S-097' }); const r = c.phone.confirm({}); assert.ok(!r.steps.has(c.early), 'the setting: the phone lacks the first piece'); assert.match(numbersOf(c.full).part.get(c.id), /M1/, 'the setting: all three stand in one part now'); assert.equal(numbersOf(c.from.list.built.value).part.get(c.id), '', 'the setting: in none by the list');
+  assert.ok(!r.ok.has(c.id)); assert.deepEqual(c.bad(r), []);
+});
+
+test('the trials\' phone reads no session file where the project\'s operating model has none, as the desk doesn\'t: the check waits, and nothing is confirmed', () => {
+  const line = `${JSON.stringify({ event: 'start', session: 'session_01NONE', time: new Date(clock).toISOString(), doing: 'New today' })}\n`; const w = moment(commit([at.commit], 'sessions/chief-of-staff/session_01NONE.jsonl', line, `Session lines${S}`));
+  assert.ok(phoneAt(R, set, w).confirm({}).ok.size > 0, 'the setting: a project that has them'); const r = phoneAt({ ...R, project: { ...R.project, model: 'v2.5' } }, set, w).confirm({}); assert.equal(r.ok.size, 0); assert.match(r.all, /waits/);
 });

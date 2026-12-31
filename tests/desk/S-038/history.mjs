@@ -3,10 +3,10 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseSessionFile } from '../../../src/lib/cos.js';
 import { fileRecords, openDoor } from '../../../src/lib/door.js';
 import { drawnIn, drawnThrough, lastTimeOf, withNewer, wordsOf } from '../../../src/lib/drawn.js';
 import { openNewest } from '../../../src/lib/newest.js';
+import { parseRecord, recordKind } from '../../../src/lib/model.js';
 import { SESSION, nameable } from '../../../src/lib/notes.js';
 import { bodyWords, timelinePull } from '../../../src/lib/pulls.js';
 import { eventsAt } from '../../../src/lib/ready.js';
@@ -69,7 +69,7 @@ export function openRepo({ repo, from, dir, pulls = null }) {
   const pullsAt = (t) => pulls.filter((p) => ms(p.created_at) <= t).map((p) => {
     const merged = p.merged_at && ms(p.merged_at) <= t; const closed = !merged && !p.merged_at && p.closed_at && ms(p.closed_at) <= t; const h = !merged && !closed && have.has(p.head.sha) ? headAt(p.head.sha, t) || p.head.sha : null;
     return { number: p.number, title: p.title, state: merged ? 'MERGED' : closed ? 'CLOSED' : 'OPEN', createdAt: p.created_at, mergedAt: merged ? p.merged_at : null, mergeCommit: merged ? p.merge_commit_sha : null, head: p.head.ref, ...(h ? { headSha: h } : {}), words: bodyWords(p.body), body: p.body || '',
-      closedAt: merged || closed ? ms(p.closed_at || p.merged_at) : null, updated: Math.max(...[p.created_at, p.merged_at, p.closed_at, p.updated_at].map((x) => (x ? ms(x) : NaN)).concat(h ? (walk(p.head.sha).find(([x]) => x === h) || [])[1] : []).filter((x) => x <= t)) };
+      closedAt: merged || closed ? Math.min(t, ms(p.closed_at || p.merged_at)) : null, /* GitHub may close one a second after its merge */ updated: Math.max(...[p.created_at, p.merged_at, p.closed_at, p.updated_at].map((x) => (x ? ms(x) : NaN)).concat(h ? (walk(p.head.sha).find(([x]) => x === h) || [])[1] : []).filter((x) => x <= t)) };
   }).sort((a, b) => b.number - a.number);
   /** The branches at `t`, [name, head]: today's, and those of the pull requests open then. */
   const branchesAt = (t, list) => {
@@ -120,9 +120,10 @@ export function phoneAt(R, set, w, { head = null } = {}) {
   const hub = github(R, w); const m = openNewest({ repo: R.repo, list, part: set.part, partial: head !== null, tests: { on: true } }); const texts = new Map();
   const changed = w.pulls.filter((p) => (p.updated ?? ms(p.createdAt)) >= set.w.t).sort((a, b) => b.updated - a.updated || b.number - a.number);
   const ctx = { head: w.commit, tree: hub.tree, pulls: { changed: changed.slice(0, 100).map(timelinePull), more: changed.length > 100 },
-    session: (p) => { if (!SESSION.test(p)) throw new Error('not a session\'s file'); if (!texts.has(p)) texts.set(p, parseSessionFile(hub.answer({ k: 'blob', sha: hub.tree.get(p).sha }).text, p).written.map((l) => `${l}\n`).join('')); return texts.get(p); } };
+    // a session file's text as the desk hands it in: by the project's own operating model (scheduler.js recordsFor, changedSessions). Where that has no such files, none is ever read, and the check waits
+    session: (p) => { if (!SESSION.test(p)) throw new Error('not a session\'s file'); if (!texts.has(p)) { const kind = recordKind(p, R.project.model); const r = kind && parseRecord(kind, hub.answer({ k: 'blob', sha: hub.tree.get(p).sha }).text, p); texts.set(p, r && Array.isArray(r.written) ? `${r.written.join('\n')}\n` : null); } return texts.get(p); } };
   for (let turn = 0; ; turn += 1) { const items = m.needs(ctx); if (!items.length) break; if (turn > 20) throw new Error('the phone never has what it needs'); for (const it of items) m.take(it, hub.answer(it)); }
-  return { list, confirm: (o) => m.confirm(w.t, openOf(w), o) };
+  return { list, confirm: (o) => (m.ready ? m.confirm(w.t, openOf(w), o) : { ok: new Set(), steps: Object.assign(new Map(), { events: [] }), untouched: [], turns: [], all: 'it waits for a session\'s file the desk doesn\'t read' }) };
 }
 
 const rowOf = (x, main) => JSON.stringify([wordsOf(x, main), x.said, x.opens]);

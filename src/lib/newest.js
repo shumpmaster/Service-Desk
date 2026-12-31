@@ -286,8 +286,10 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
     const { value } = list.built; const plans = planNames(value.plans || {}); const evs = steps.events; const items = evs.filter((e) => SESSION_ITEMS.has(e.kind)); const listEvents = [...L.values()];
     const partsIn = (events, v) => { const m = new Map(); const walk = (rows, part) => { for (const x of rows) if (x.children) walk(x.children, `${part}/${x.id || x.code || x.title}`); else if (SESSION_ITEMS.has(x.event.kind)) m.set(x.event.id, part); };
       walk(listTree({ events, levels: v.levels, plans, sessions: v.sessions || v.sessionsSoFar || [], facts: v.facts || null }), ''); return m; };
-    const grey = (e) => !ok.has(e.id) && (!listed.has(e.id) || lastTimeOf(e) >= from || last.missing(e.id, new Set()) !== null);
-    const ofCommits = evs.filter((e) => e.kind === 'merge' || e.kind === 'commit'); const commits = evs.filter((e) => e.kind === 'commit'); const starts = new Map(evs.filter((e) => e.kind === 'session start').map((e) => [sessionOf(e), e]));
+    const grey = (e) => !ok.has(e.id) && (!steps.has(e.id) || !listed.has(e.id) || lastTimeOf(e) >= from || last.missing(e.id, new Set()) !== null);
+    // a session may be longer than the new records reach back: its older commits stand in the list alone, and where they do now isn't known here.
+    // With the head of the list alone, even whether it has any isn't
+    const ofCommits = evs.filter((e) => e.kind === 'merge' || e.kind === 'commit'); const commits = [...evs, ...listEvents.filter((e) => !steps.has(e.id))].filter((e) => e.kind === 'commit'); const starts = new Map(evs.filter((e) => e.kind === 'session start').map((e) => [sessionOf(e), e]));
     const ownOf = (e) => { const start = starts.get(sessionOf(e)); return commits.filter((c) => (start && start.reconstructed === true ? (start.supported_by || []).includes(c.source) : sessionOf(c) === sessionOf(e))); };
     const placed = (e) => String(e.number || '').includes('.'); const end = partsIn(evs, steps); const none = [];
     for (let more = true; more;) { // what goes may be what another rests on
@@ -298,7 +300,7 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
       }
       if (!sk.has('part')) {
         const way = partsIn(v.events, v); const sure = partsIn(evs.filter((e) => e.kind !== 'commit' || !grey(e)), steps);
-        for (const e of items) if (ok.has(e.id)) { const own = ownOf(e); const all = !own.some(grey) || (sure.get(e.id) === '' && own.some((c) => !grey(c) && placed(c))); if (!all || (way.has(e.id) && way.get(e.id) !== end.get(e.id))) ok.delete(e.id); }
+        for (const e of items) if (ok.has(e.id)) { const own = ownOf(e); const all = (!partial && !own.some(grey)) || (sure.get(e.id) === '' && own.some((c) => !grey(c) && placed(c))); if (!all || (way.has(e.id) && way.get(e.id) !== end.get(e.id))) ok.delete(e.id); }
       }
       folded(); more = ok.size < n;
     }

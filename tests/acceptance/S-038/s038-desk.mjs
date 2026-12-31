@@ -33,7 +33,7 @@ const tidy = (l) => l.join(' ').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, 
 export function rowsOf(d) {
   const up = new Map(); const walk = (e) => { for (const c of e.children || []) { up.set(c, e); walk(c); } }; walk(d.app.view); const out = new Map();
   for (const r of d.rows()) {
-    const says = tidy(within(r, (e) => has(e, 'data-roll') || / (code|tl-dot|dot) /.test(cls(e)))).replace(/Waiting for your decision( #\d+)?/, 'waits').replace(/\b(written|recorded) (by|at)\b/g, ''); const place = [];
+    const says = tidy(within(r, (e) => has(e, 'data-roll') || / (code|tl-dot|dot|prn) /.test(cls(e)))).replace(/Waiting for your decision/, 'waits').replace(/\b(written|recorded) (by|at)\b/g, ''); const place = [];
     for (let x = up.get(r); x; x = up.get(x)) if (has(x, 'data-fold') && x.tag === 'details') place.push(tidy(within((x.children || [])[0] || {}, () => false)).replace(/^(Milestone|Sprint|Phase|Iteration) [\d.]+ /, '').replace(/ \d+ (events?|steps?)\b.*$/, ''));
     const id = r.attrs['data-event']; out.set(id, { id, says, place: place.reverse().join(' > '), checked: has(r, 'data-checked') });
   }

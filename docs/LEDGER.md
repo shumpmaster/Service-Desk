@@ -4267,3 +4267,18 @@ options_considered: new labels on pushed commits, which would rewrite history
 decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0300 — 202 branches that are whole in main go from GitHub after S-038's merge
+date: 2026-12-31
+type: ruling
+supersedes: [L-0255]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve deleting the 202 fully merged branches from Service-Desk on GitHub, right after S-038's merge?" Told with it: each of their commits is already in main, their names and last commits are saved so any can be put back, no open pull request uses them, and the newest one's last commit is from 21 December; the 57 others that hold commits main doesn't have stay. On a test copy the desk's page and its ready-made list were the same with and without them. At most two old links to a branch stop working, and an open desk's newest steps may go grey again until its next check.
+decision: "Yes". Only those 202, only in Service-Desk, only after S-038's merge. On the day each is looked at again: one that has moved, isn't whole in main any more or has an open pull request stays. L-0255 is done, S-041 and S-036 being on main and the sandbox a repository of its own (L-0257).
+licenses_next: deleting those 202 branches after S-038's merge
+options_considered: leaving them; the 57 others, which get a look of their own
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Yes")
+proposed_by: chief-of-staff
+reversibility: reversible

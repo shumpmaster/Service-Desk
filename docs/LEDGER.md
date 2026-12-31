@@ -4401,3 +4401,19 @@ options_considered: B, this one test alone, and asking about each of the others
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "A")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0309 — The mend of the "not recorded" lines may touch the page's sheets
+date: 2026-12-31
+type: reading
+supersedes: []
+spec: S-056
+scope: P-005
+expires: never
+extends_scope: src/lib/tl-sheets.js, src/public/lib/tl-sheets.js
+asked: The scope check refuses c5f573ee, labelled S-056, which changes src/lib/tl-sheets.js and its copy. S-056's areas don't list that file; S-038's do (src/lib/**, src/public/**), and S-056 lands inside S-038's change. Does it belong?
+decision: Yes, as in L-0299. The mend is what S-038 asks: an opened step may not say otherwise than the full reading, and its locked test (s038-meet) found the lines. The file is within what the owner approved for S-038, in the same pull request, and the commit is being reviewed there. No commit is relabelled.
+licenses_next: S-038's pull request
+options_considered: another label on the commit, which only the owner may allow
+decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
+proposed_by: chief-of-staff
+reversibility: reversible

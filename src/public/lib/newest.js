@@ -8,7 +8,6 @@ import { drawnIn, drawnThrough, lastTimeOf, textsOf, wordsOf } from './drawn.js'
 import { LEDGER, READER, SESSION, asksThen, closure, hasWord, heldOf, isRecord, kindOf, listTells, nameable, ownShas, readMarks, readNotes, shaOf, sourcePath, sumsOf, treeTells, valueOf, wholeAsks } from './notes.js';
 import { lineKeys, pathKeys, sidLed, sidOf, textKeys, verdictWords } from './filing.js';
 import { recordsWith } from './pagerecords.js';
-import { pullOf } from './pullof.js';
 import { statusWord } from './recordevents.js';
 import { pageFileClass, undatedPageFile } from './pagefiles.js';
 
@@ -256,12 +255,6 @@ export function openNewest({ repo, list, part, partial = false, tests = {} }) {
         if (!(lastTimeOf(x.e) >= from) || (!sk.has('newer') && notNewer(x.e)) || (!sk.has('freeze') && mayFreeze(x.e)) || all || missing(id, d) !== null) continue;
       }
       ok.add(id);
-    }
-    // a pull request's rows stand on one card where they are neighbours: with one of them new or changed and still grey, all wait
-    if (!bare && !sk.has('card')) {
-      const here = [...steps.values()].map((x) => x.e); const grey_ = new Set();
-      for (const [id, x] of steps) if (!ok.has(id) && lastTimeOf(x.e) >= from && (!L.has(id) || wordsOf(x, P.head) !== wordsOf(listStep(id), commit))) { const n = pullOf(x.e, here); if (n) grey_.add(n); }
-      if (grey_.size) for (const id of ok) if (grey_.has(pullOf(steps.get(id).e, here))) ok.delete(id);
     }
     // a step folded into another goes with it
     if (!bare) for (let more = true; more;) { more = false; for (const id of ok) { const to = steps.get(id).e.rolls_into; if (to && !ok.has(to)) { ok.delete(id); more = true; } } }

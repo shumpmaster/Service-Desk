@@ -33,6 +33,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-apart.test.mjs, s038-lists.test.mjs | S-037 AC4: a step confirmed wrongly gets the line, the log and the count, whatever has landed since and whatever becomes of its list; one changed since gets none | the same |
 | s038-meet.test.mjs | AC1, AC3, S-032 AC5: the old records, or the whole list after its first piece, end before, during and after each turn of the worker, on Service-Desk's own history | red at 4f298ce2 at 8 to 10 of 18 moments ("Two arrivals together") |
 | s038-open.test.mjs | the log's note of a step still to be told apart, `put_right_open`, and the weekly count of them (the owner's yes: L-0295) | the same |
+| s038-packing.test.mjs | S-037 AC5, S-027 AC9: all packing at the highest level, to measure or to keep, within two minutes together; the job within five | red at ab71bd78 for the set cut in two ("The maker's two minutes") |
 | s038-rename.test.mjs | S-025 AC6 and S-039 AC1: a record goes and another comes in one push | red without a ready-made list, on main at 7ecd6fdf too; green with one |
 
 ## What the Builder provides
@@ -164,6 +165,17 @@ s038-meet.test.mjs, without a browser, about 11 minutes, and 15 or more where it
 
 - **Some openings confirm nothing on the way,** as everything comes at once: 5 of the 18 at 65e8f15c. They show only that the grey goes. Each part must have at least one opening with confirmed steps on the way, or it stops and says so.
 - **Each opening prints** how many steps were confirmed on the way, when the grey went or that it hadn't, and what the page asked for last.
+
+## The maker's two minutes, 31 December 2026
+
+s038-packing.test.mjs, no browser, about a minute. Every packing is written down as the maker runs, whatever process it is in, by the maker's own clock, which runs 40 times the wall's (s038-zlib.mjs).
+
+- **Asked,** on a slow machine (200 s more for each packing at level 11) and a middling one (60 s), with the records whole and cut in two: level 11 takes two minutes in all, measuring included; none begins after that; the job ends within five minutes, with every file made and level 9 named.
+- **At ab71bd78** the cut set is red on both. The maker packs all the records once at 11 to measure them, with nothing to stop it, and then gives the kept files two minutes of their own.
+- **A margin of 60 s** of that clock, a second and a half of ours, is left for stopping one packing and starting the next. So an overrun shorter than that goes unseen.
+- **A packing that was stopped leaves no end.** It counts as lasting until the next one at a lower level, or the end of the job.
+- **`S038_PACK_PLANT=right`** makes the maker measure at 9 at most, and the cut set is then green. `late` packs at 11 after the time is over, and is found on both machines.
+- **S-037/s037-maker's own check** of the two minutes stays as it is. It counts every packing at 9, a measuring one too, as the end of the time.
 
 ## The job's red end, 30 December 2026
 

@@ -11,6 +11,7 @@ import { SESSION, nameable } from '../../../src/lib/notes.js';
 import { bodyWords, timelinePull } from '../../../src/lib/pulls.js';
 import { eventsAt } from '../../../src/lib/ready.js';
 import { pageFileClass } from '../../../src/lib/scheduler.js';
+import { headOf } from '../../../src/lib/ready-head.js';
 import { cardsOf, listTree, planNames } from '../../../src/lib/tl-page.js';
 import { cutAt } from '../../../src/tools/ready-cut.mjs';
 import { commitsOf, gitAnswers, gitIn, makeSet, projectOf, textsAt } from '../../../src/tools/ready-list.mjs';
@@ -112,14 +113,16 @@ export function github(R, w) {
   };
   return { tree, answer: (it) => (one[it.k] ? one[it.k](it) : answers.round([it])[0]) };
 }
-/** A phone with `set` at a later moment, everything it asks for given: `confirm(o)`, lib/newest.js's own. */
-export function phoneAt(R, set, w) {
-  const hub = github(R, w); const m = openNewest({ repo: R.repo, list: set.list, part: set.part, tests: { on: true } }); const texts = new Map();
+/** A phone with `set` at a later moment, everything it asks for given: `confirm(o)`, lib/newest.js's own. With `head`, it has the head of the list alone (S-032): 0, the smallest there can be, to 1, the longest. */
+export function phoneAt(R, set, w, { head = null } = {}) {
+  const sizes = []; if (head !== null) headOf(set.read.list, (t) => { sizes.push(t.length); return Infinity; }); // of the longest it may be, and of the shortest
+  const list = head !== null ? { commit: set.list.commit, ...JSON.parse(JSON.stringify(headOf(set.read.list, (t) => (t.length <= sizes[1] + head * (sizes[0] - sizes[1]) ? 0 : Infinity)))) } : set.list;
+  const hub = github(R, w); const m = openNewest({ repo: R.repo, list, part: set.part, partial: head !== null, tests: { on: true } }); const texts = new Map();
   const changed = w.pulls.filter((p) => (p.updated ?? ms(p.createdAt)) >= set.w.t).sort((a, b) => b.updated - a.updated || b.number - a.number);
   const ctx = { head: w.commit, tree: hub.tree, pulls: { changed: changed.slice(0, 100).map(timelinePull), more: changed.length > 100 },
     session: (p) => { if (!SESSION.test(p)) throw new Error('not a session\'s file'); if (!texts.has(p)) texts.set(p, parseSessionFile(hub.answer({ k: 'blob', sha: hub.tree.get(p).sha }).text, p).written.map((l) => `${l}\n`).join('')); return texts.get(p); } };
   for (let turn = 0; ; turn += 1) { const items = m.needs(ctx); if (!items.length) break; if (turn > 20) throw new Error('the phone never has what it needs'); for (const it of items) m.take(it, hub.answer(it)); }
-  return { confirm: (o) => m.confirm(w.t, openOf(w), o) };
+  return { list, confirm: (o) => m.confirm(w.t, openOf(w), o) };
 }
 
 const rowOf = (x, main) => JSON.stringify([wordsOf(x, main), x.said, x.opens]);

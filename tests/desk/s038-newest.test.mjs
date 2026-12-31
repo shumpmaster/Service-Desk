@@ -10,6 +10,7 @@ import { commitTime, github, momentAt, openRepo, readAt, setAt } from './S-038/h
 import { madeUp } from './S-038/made-up.mjs';
 import { newestTurn } from '../../src/lib/newest.js';
 import { drawnIn, putRight, withNewer } from '../../src/lib/drawn.js';
+import { pullOf } from '../../src/lib/pullof.js';
 
 const dir = mkdtempSync(join(tmpdir(), 's038-newest-')); after(() => rmSync(dir, { recursive: true, force: true }));
 const made = madeUp(join(dir, 'made')); const R = openRepo({ repo: 'shumpmaster/Service-Desk', from: made.dir, dir: made.dir, pulls: made.pulls });
@@ -44,6 +45,16 @@ test('a newer commit: its steps are drawn beside the list\'s own, and none of wh
   assert.ok(r.ok.length > 1); assert.deepEqual(r.newer.map((x) => x.e.kind), ['commit']); assert.equal(r.from, set.part.from);
   assert.deepEqual(newestTurn(new Map(), { repo: R.repo, answers: [], head: w.commit }), { lost: true }, 'a new worker says it holds no such set');
   assert.deepEqual(newestTurn(held, { repo: R.repo, over: true }), {}); assert.equal(held.size, 0, 'nothing is held once it is over');
+});
+
+test('one row of a pull request\'s card is newer and still grey: the untouched rows beside it are checked all the same', () => {
+  // the newer review is filed in a commit that also freezes a spec that day: such a commit, and what it filed, stays grey (mayFreeze)
+  const day = new Date(clock).toISOString().slice(0, 10); const first = commit([at.commit], 'specs/S-099.md', `# Spec S-099\n\nstatus: frozen   frozen_at: ${day}\n`, 'Freeze it\n\nAgent-Session: session_01A8');
+  const w = now(commit([first], 'reviews/24/owner.md', '# The verdict\n\nVerdict: PASS\n', 'The owner\'s verdict\n\nAgent-Session: session_01A8')); const { r } = turns(w); assert.ok(r.ok, JSON.stringify(r).slice(0, 300));
+  const full = [...readAt(R, w).drawn.values()].map((x) => x.e); const card = (l) => l.filter((e) => pullOf(e, full) === '24').map((e) => e.id); const newer = card(full).filter((id) => /reviews\/24\/owner\.md$/.test(id)); const ok = new Set(r.ok);
+  assert.equal(newer.length, 1, 'the setting: a newer row on the card'); assert.ok(!ok.has(newer[0]) && !r.newer.some((x) => x.e.id === newer[0]), 'the setting: it is still grey');
+  const old = card(full).filter((id) => set.part.right.includes(id)); assert.ok(old.length >= 5 && old.some((id) => /pull request\/24$/.test(id)), 'the setting: the card\'s older rows');
+  assert.deepEqual(old.filter((id) => !ok.has(id)), [], 'an untouched row waits for a neighbour');
 });
 
 test('nothing newer: every step named stands, and none is new', () => {

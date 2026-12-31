@@ -76,7 +76,7 @@ function make(R, name, own, days) {
  * hide what the notes hold back, so they are off where the notes are.
  */
 function told(of, kind) {
-  const skip = new Set(['card', 'filed']); const ways = { rule: {}, guards: { bare: true }, notes: { drop: new Set(KINDS), skip }, ...(kind ? { key: { drop: new Set([kind]), skip } } : {}) };
+  const skip = new Set(['filed']); const ways = { rule: {}, guards: { bare: true }, notes: { drop: new Set(KINDS), skip }, ...(kind ? { key: { drop: new Set([kind]), skip } } : {}) };
   return Object.fromEntries(Object.entries(ways).map(([n, o]) => [n, of(o)]));
 }
 /** A push that does nothing, one file the desk reads nothing of: what goes wrong without a guard there is no case's doing. */

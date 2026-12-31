@@ -52,6 +52,15 @@ test('S-038 AC3: a card’s heading loses its grey with its pull request’s own
   assert.equal(without([top]), true); assert.equal(without([BRANCH, LATER].filter((e) => e !== top)), false);
 });
 
+test('S-038 AC3: whichever of a card’s rows are checked, its heading is never shown checked before its pull request’s row, nor later', () => {
+  const card = [PULL, BRANCH, LATER]; const grey = (m, e) => all(page(m), (x) => x.attrs && x.attrs['data-event'] === e.id && has('tl-ev')(x)).some((r) => all(r, (x) => x.attrs && x.attrs['aria-describedby']).length > 0); const seen = new Set();
+  for (let bits = 0; bits < 8; bits += 1) {
+    const m = half(card.filter((_, i) => bits & (1 << i))); const [h, ...more] = all(page(m), has('tl-chd')); assert.ok(h && !more.length, 'the setting: one card');
+    const shown = has('ck')(h); assert.equal(shown, !grey(m, PULL), `with ${card.filter((_, i) => bits & (1 << i)).map((e) => e.number)} checked`); seen.add(shown);
+  }
+  assert.equal(seen.size, 2);
+});
+
 test('S-038 AC3: while the list is half checked, a row that isn’t says so to a screen reader; a checked one doesn’t, and none does before or after', () => {
   const rows = (m) => new Map(all(page(m), (x) => x.attrs && x.attrs['data-event'] && has('tl-ev')(x)).map((r) => [r.attrs['data-event'], all(r, (x) => x.attrs && x.attrs['aria-describedby'])]));
   const m = half([PULL, ALONE]); const r = rows(m); assert.equal(r.size, 4);

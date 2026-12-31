@@ -4341,3 +4341,18 @@ options_considered: taking the missed bounds to the owner; a narrower rule, whic
 decided_by: chief-of-staff (L-0070); the owner was told on 31 December
 proposed_by: builder
 reversibility: reversible
+
+## L-0305 — What a checked step shows from elsewhere waits until it is settled
+date: 2026-12-31
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: L-0304 dropped the build's waiting rule whole. S-038's checks then went red: a checked row gained or lost its "#N" as a neighbour came in. The 147 cases on real history and a reading of every place where the phone and the job decide what counts found more. What does AC3's "nothing confirmed wrongly" cover?
+decision: (1) Dropping the rule whole went too far. A narrower one takes its place: a checked row waits when its number or heading may still change through a step that is grey and new, changed, gone or of unsure place, or through the line "Older steps are still being checked". (2) The job puts a branch's commits in GitHub's own order, as the page does; 19 of Service-Desk's 57 open branches differed, and the trials hadn't seen it because they answered in the job's order. (3) A record added on two branches, a pull request moved to another base, a branch with no history in common with main, and main's file list cut short leave steps grey. (4) A folded step waits for the one it is folded into (AC3, point 4). (5) In an opened sheet, what comes from other steps (its session, what is rolled up, who recorded it) is grey until all is read, as the fold line is. AC3 names the row only; this is a reading of its purpose. (6) Known limits, left for later: a map mark's place and line, and the number while a map filter is on. (7) What L-0304 says is run again is run on the commit that holds all this.
+licenses_next: one finished commit with all of it, its locked cases, and its runs
+options_considered: showing new steps before they are checked, which the plan doesn't have
+decided_by: chief-of-staff (L-0070); the owner was told on 31 December
+proposed_by: reviewer
+reversibility: reversible

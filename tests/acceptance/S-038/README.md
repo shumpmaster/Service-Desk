@@ -32,6 +32,8 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-part.test.mjs, s038-lost.test.mjs | AC3: a part of what is newer isn't read, after a push; and the page's worker lost at that moment (s038-lent.mjs lends one) | the same |
 | s038-apart.test.mjs, s038-lists.test.mjs | S-037 AC4: a step confirmed wrongly gets the line, the log and the count, whatever has landed since and whatever becomes of its list; one changed since gets none | the same |
 | s038-agree.test.mjs | AC3, The bounds and `join-test: S-038/J2`: what is newer could be read two ways, by the phone and by the job, and no step is confirmed on one's word alone | red at 7c5ef213 ("Where the phone and the job could go apart") |
+| s038-number.test.mjs | AC3, points 1 and 4, and `join-test: S-038/J2`: a confirmed row's pull request number or heading is the full reading's, whatever comes beside it, and no step is confirmed before the one it is folded into | red at cc6f9be8, 4 of 8 ("The number, the fold and the sheet") |
+| s038-sheet.test.mjs | AC3 by the ruling of 31 December, L-0305: what a sheet shows that rests on all the records stands grey until all is read. In a browser | red at cc6f9be8 |
 | s038-meet.test.mjs | AC1, AC3, S-032 AC5: the old records, or the whole list after its first piece, end before, during and after each turn of the worker, on Service-Desk's own history | red at 4f298ce2 at 8 to 10 of 18 moments ("Two arrivals together") |
 | s038-open.test.mjs | the log's note of a step still to be told apart, `put_right_open`, and the weekly count of them (the owner's yes: L-0295) | the same |
 | s038-packing.test.mjs | S-037 AC5, S-027 AC9: all packing at the highest level, to measure or to keep, within two minutes together; the job within five | red at ab71bd78 for the set cut in two ("The maker's two minutes") |
@@ -353,6 +355,28 @@ s038-agree.test.mjs, 31 December 2026, after an audit's list, written blind to t
 | a new branch with no history in common with main | **red:** one commit for three | green |
 
 **The four green ones of the command prove little.** It does compare a branch's commits, but against a GitHub made up from the clone, which by the audit gives a comparison in `--topo-order` and no such 404. For those four only the page's case bites.
+
+## The number, the fold and the sheet
+
+31 December 2026, after the Reviewer's reading of cc6f9be8, written blind to the mend.
+
+**s038-number.test.mjs**, no browser, about a minute. Four cases on the small project, each on the desk's page and through the command that only prints. Every look at the page until the old records are in is held to the page's own end and to the job's full reading.
+
+| Case, at cc6f9be8 | On the page | The command that only prints |
+| --- | --- | --- |
+| a grey review comes beside a merge of its pull request, in which two steps are folded | **red:** the merge is grey, both steps confirmed | **red** |
+| a pull request with a row on each side of "Older steps are still being checked", one below it | **red:** #603 goes from the row to a heading | green: it draws no line |
+| the same, two rows below it | green; kept as a guard | green |
+| a handover filed on two branches, the older second, comes between two rows of one pull request | **red:** a heading, and in full #612 on each row | green: it compares no numbers |
+
+- **The handover case is held by the job's list alone.** The page, once all is read, still has the handover at its old place, as it had on 7ecd6fdf, so by its own end nothing moves.
+- A card is known by the `cd` on its rows and a heading by its `tl-chd`, as the page names them today.
+
+**s038-sheet.test.mjs**, one browser, about half a minute. **What it holds isn't in the plan's words but in a ruling of 31 December 2026, L-0305,** given by the Orchestrator under AC3: nothing unchecked looks checked. The plan names only the row. The ruling adds the session's part of an opened sheet (its name, "Set out to", "It took"), "Rolled up", "Show N more steps", the sessions sheet and the reader's word on who recorded it. Grey is the colour the word "Show" on a fold's line has at that moment.
+
+- **Red at cc6f9be8:** the session's name and "Set out to:" on a commit's sheet, on a session's start's and on the sessions sheet; and the titles under "Rolled up".
+- **Never red by colour:** what the session set out to do, "It took", the count under "Rolled up", "Show 12 more steps" and "Written by …" are drawn in that same grey at all times, also once all is read. There the check only holds that they don't grow darker while anything is checked, and that their words stay.
+- On the sessions sheet the line of when it began or ended, and "Checking …", do change as the check ends, as before; they aren't held.
 
 ## Clones for three older checks, 31 December 2026
 

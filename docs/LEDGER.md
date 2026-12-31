@@ -4326,3 +4326,18 @@ options_considered: none
 decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
 proposed_by: reviewer
 reversibility: reversible
+
+## L-0304 — The rule that made a pull request's steps wait together is dropped
+date: 2026-12-31
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: S-038's four sets of 30 earlier moments, run for the first time on the finished code (src of 391a0715), gave 0 wrong steps of 262,641 confirmed, but four of the bounds were missed: the middle was 88.5% in the old thirty at 5 pushes and 82.7 and 77.9% in RULE-3's at 1 and 5, against 90, and the newly drawn had 4 moments under half, against 3.
+decision: (1) The cause is one rule of the build's own, which the plan doesn't ask for: with one row of a pull request new, changed or not named by the job, and still grey, all its rows waited. It is dropped. Without it the same moments gave 96.0 to 99.0% at the middle, 0 wrong. One card can now show checked steps beside some with the circle; its heading still waits for its pull request's row (AC3). (2) This makes a new finished commit. On it the four sets, the 147 cases on real history, S-038's checks and Service-Desk's three parts of the timing are run again, once, and count as they come out. The first timing, on cc045145, stays on record beside it. (3) tests/acceptance/S-033/s033d-size.test.mjs, which specs/S-038.md:133 names, now gets Service-Desk's pull requests and reads the new file itself; no limit moved, and its helper is untouched.
+licenses_next: the new finished commit, its runs and its last review
+options_considered: taking the missed bounds to the owner; a narrower rule, which still left 4 moments under half
+decided_by: chief-of-staff (L-0070); the owner was told on 31 December
+proposed_by: builder
+reversibility: reversible

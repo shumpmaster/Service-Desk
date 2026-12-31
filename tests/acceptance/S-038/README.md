@@ -223,7 +223,7 @@ Then one command for each part, in this order, so that what is likeliest to stop
 
 ## Two mends to s038-page, 30 December 2026
 
-- **A card's heading goes with its pull request's row** (AC3), not with the card's first row, which is often the branch's. Only a card without its pull request's row on the page is judged by its first. Two real cards hold it: the job doesn't name #651's branch, nor #652's pull request, so each card has one grey and one confirmed step. The notes stand in the order of `right`, so an unnamed step keeps its place there under the name of no step; taken out, it would shift every note after it, and all stays grey.
+- **A card's heading goes with its pull request's row** (AC3), not with the card's first row, which is often the branch's. **It goes with that row wherever it stands in the list, on this card or another, and stays grey while the list has no such step** (31 December 2026; until then such a card was judged by its first row, which let a heading stand checked with an old title). A case of its own holds it: #641, with its row on one card and its reviews on another, renamed after the list was made, and #698, which GitHub doesn't have. It is red on dd418c54, for both headings. The stand-in page passes it, on main's src (7ecd6fdf) from before the build, and fails it with `S038_PAGE=first`, the old way. Two real cards hold it: the job doesn't name #651's branch, nor #652's pull request, so each card has one grey and one confirmed step. The notes stand in the order of `right`, so an unnamed step keeps its place there under the name of no step; taken out, it would shift every note after it, and all stays grey.
 - **"1 step was put right after the full check." must be in sight** while the page stands at Now, whole and with nothing painted over it (S-037 AC4). A link's tap area that reaches over it paints nothing, so it doesn't count: the check first took one for a cover, on 65e8f15c. The same words planted at the top of the list are found out of sight, planted on the screen in sight, and there with a white sheet over them out of sight.
 
 ## The 15 seconds of a second reading
@@ -328,8 +328,21 @@ s038-share ends at once today, as it should: "the maker cut nothing". s038-measu
 - **Kinds of key no case shows to be needed:** `l`, `ph`, `bh`, `in`, `be`, `has`, `*` and `fz`. Each has its reason in writing (s038-kinds.mjs says where). `*` is kept as the safe answer and is untried: no list in the trials has a step that asks it. `fz` does show when each step is built from its notes alone, and s038-door and s038-real ask that wherever a step has it. `q` is needed: without it a decision nothing newer touches reads otherwise in full (_audit-round2.md). Four cases in s038-door hold that, one of them the audit's own; its row looks the same, only its links change, so the page's checks can't see it.
 - **Main's own line can move:** a merge whose first parent is a branch takes the commit that froze a spec off it, and the spec's step goes from the full reading. One case has that. **By L-0292 every step then stays grey,** with its own cause in `all_grey` and in the device's log, and GitHub is asked for no more than after the same work merged the ordinary way, which must free its steps. So the merge case shows that guard at work and says nothing of `in`. Two more cases in s038-early keep the phone from following the line: too long for what GitHub's lists give, and one commit missing from it. There the log must name a cause; it isn't held to be L-0292's own, for a list that isn't whole may stop the phone sooner.
 - **Rulings made from the ledger stay grey till the full check,** in the third project: the phone never has the ledger. AC2's limit of 1 in 20 is met there now, by the letter; these checks don't show the rest.
-- **The job's red end** (AC5), after the upload and on each later run: it is a change to the three workflow files, which goes to the owner. The check is written when that change is there.
 - **The four sets of 30 points and the reader's own time:** the trial's harness runs these; nothing here does. **The repeat runs with L-0292's guard in, and counts a point it keeps grey as all grey in the 3 in 30.** Such points aren't named and set apart, as those over 800 KB are. The Builder runs the repeat, and the Orchestrator confirms this before the merge.
+
+## Clones for three older checks, 31 December 2026
+
+S-027/s027-pulls, S-032/s032-year and S-033/s033d-size take every branch of Service-Desk that `S018_CLONES` holds, the clone's own local ones too. **Give them a clone with GitHub's own branches only,** made fresh, with no local branch but main. GitHub had about 260 then. Runs of S-038's build (215d2ed9; s033d-size on 79e1dcb0) and of main (7ecd6fdf), on a busy machine:
+
+| Check, its limit | 261 branches: build | main | 210 local ones more: build | main |
+| --- | --- | --- | --- | --- |
+| s027-pulls, the grey gone in 20 s | 12.9, 15.2, 12.4 | 13.7, 18.9, 10.2 | 31.9, 24.2, 33.2, 22.6, 21.9: **red** | 17.9, 21.1, 17.1, 17.0: one of four **red** |
+| s032-year AC1, 94 KB more | green | green | 163: **red** | 163: **red** |
+| s032-year AC2, a head of 200 KB | 162 KB, but **red** on its setting | **red** on its setting | 319: **red** | 319: **red** |
+| s033d-size, at most 60% packed | 56.6% | not run with this version | 17.4%, which proves little | not run with this version |
+
+- **No limit is loosened.** With many branches s027-pulls is slower on S-038's build than on main.
+- **s032-year's AC2 is red on main too with every clone tried.** With GitHub's branches its setting fails: it makes ten old rows wait, picked by their place in the list, and today none of the ten has a number on a phase's map. The list has 9,571 steps now and had 8,002 when the check was written, so most likely other rows are picked. S-038 doesn't name that check, so it stays as it is.
 
 ## Older checks changed, for the owner's approval of the merge
 
@@ -338,7 +351,7 @@ Only those the plan names ("Locked tests that must change"):
 | File | What changed |
 | --- | --- |
 | S-033/s033d-job.test.mjs | six files: old records, new records, list |
-| S-033/s033d-size.test.mjs | Service-Desk's records are two files, counted together; the new ones under 1.5 MB |
+| S-033/s033d-size.test.mjs | Service-Desk's records are two files, counted together; the new ones under 1.5 MB. The maker is given its pull requests, as s038-real gives them: with GitHub's open list alone it cuts nothing |
 | S-033/s033d-steady.test.mjs | ends at the last grey, not the first; one request for the new records |
 | S-027/s027-set.mjs, s027-github.mjs | the sample sets carry the new records where there are any |
 | S-037/s037-maker.test.mjs | J1: version 3 for 2, and a second set, its records cut in two, of six files; the four files of a set not cut stay asked for |

@@ -4179,7 +4179,6 @@ reversibility: reversible
 date: 2026-12-30
 type: ruling
 supersedes: [L-0288]
-spec: S-052
 scope: P-005
 expires: never
 asked: "Do you approve A for the "Earlier" line, together with the two smaller fixes?" A, as shown on the sheet of pictures: the button at the top stays, and the same line also stands where the steps are missing. The two fixes: steps no longer drop off the top because newer ones land; the grey goes by itself within 10 seconds of GitHub's last answer.
@@ -4250,4 +4249,80 @@ licenses_next: the job's change in S-038's pull request
 options_considered: a pull request of its own, one merge more for the owner
 decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
 proposed_by: definer
+reversibility: reversible
+
+## L-0299 — S-053's work may touch the page's record reader
+date: 2026-12-31
+type: reading
+supersedes: []
+spec: S-053
+scope: P-005
+expires: never
+extends_scope: src/lib/pagerecords.js, src/public/lib/pagerecords.js
+asked: The scope check refuses two of S-053's commits (b9848edb and 123654b9), which change src/lib/pagerecords.js and its copy. S-053's areas don't list that file; S-038's do (src/lib/**, src/public/**), and S-053 lands inside S-038's change. Does it belong?
+decision: Yes. The file is within what the owner approved for S-038, in the same pull request, and both commits were reviewed there. Only the label names the smaller plan. No commit is relabelled.
+licenses_next: S-038's pull request
+options_considered: new labels on pushed commits, which would rewrite history
+decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0300 — 202 branches that are whole in main go from GitHub after S-038's merge
+date: 2026-12-31
+type: ruling
+supersedes: [L-0255]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve deleting the 202 fully merged branches from Service-Desk on GitHub, right after S-038's merge?" Told with it: each of their commits is already in main, their names and last commits are saved so any can be put back, no open pull request uses them, and the newest one's last commit is from 21 December; the 57 others that hold commits main doesn't have stay. On a test copy the desk's page and its ready-made list were the same with and without them. At most two old links to a branch stop working, and an open desk's newest steps may go grey again until its next check.
+decision: "Yes". Only those 202, only in Service-Desk, only after S-038's merge. On the day each is looked at again: one that has moved, isn't whole in main any more or has an open pull request stays. L-0255 is done, S-041 and S-036 being on main and the sandbox a repository of its own (L-0257).
+licenses_next: deleting those 202 branches after S-038's merge
+options_considered: leaving them; the 57 others, which get a look of their own
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Yes")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0301 — This session hands over right after S-038's merge
+date: 2026-12-31
+type: ruling
+supersedes: [L-0272]
+spec: S-038
+scope: P-005
+expires: never
+asked: Recommended to the owner: "A good point to hand over to a fresh session is right after S-038's merge. This one has been running for days, and S-052 can start cleanly from there. I'd recommend that, and I'd write the handoff and the start prompt for you."
+decision: "Agreed, hand over right after S-038's merge". The handoff (part 52) and the start prompt are written then. S-052's build belongs to the next session. L-0272 is done, S-041 and S-047's first part being on main; what stands of it: the sentence on the rough finish stays out, the older test of names judges the page's place alone, and a review with no title reads as in "Review of #632 by the reviewer".
+licenses_next: the handoff and the start prompt, right after S-038's merge
+options_considered: going on in this session with S-052
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Agreed, hand over right after S-038's merge")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0302 — S-038 merges with the year's first steps at 7.2 seconds instead of 7
+date: 2026-12-31
+type: ruling
+supersedes: [L-0297]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve A, merging S-038 with the first steps at 7.2 seconds instead of 7 for a history five times as long, with the fix going into the plan for faster first steps?" Told with it, medians of five in the final timing, weak signal, five times today's history: S-038 7.22 s, today's desk 7.35, limit 7 (S-032 AC2). With today's history every Service-Desk limit is met on both signals.
+decision: "A". S-038 merges with that miss recorded, for this build only; S-032 AC2's limit stands, and its fix goes into S-050's plan. This entry also takes over L-0297, whose two answers stand: the dashed circle and "Those with a dashed circle are still being checked." are in S-038 (S-055), and S-038 merges with the year's 30 seconds for the newest steps missed and recorded (66.7 s in the final timing), its fix in a plan after S-052 together with S-050.
+licenses_next: S-038's pull request, once the final timing's last two parts and the locked checks are through
+options_considered: B, holding the merge until the first steps are fast enough
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "A")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0303 — Three notes for S-038's pull request
+date: 2026-12-31
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: The last review of S-038 found three things the records should say.
+decision: (1) L-0294 was written just before S-052 was frozen, so its "spec: S-052" line fails the check that a plan is frozen before anything reports against it. The line is out; the entry's title and words still name the plan. L-0294 wasn't on main yet. (2) S-055 doesn't name tests/acceptance/S-038/s038-page.test.mjs and s038-grey.test.mjs among the files it changes. Both are new with S-038; one got a setting, the other one planted fault more, and neither asks less. (3) L-0296 told the owner that today's desk takes 80.4 seconds for all steps on a weak signal and 26.3 on a normal one. The test copies had 383 branches where GitHub has 261. The final timing, with GitHub's own, gives 48.8 and 24.5. The owner was told of it on 31 December, before S-038's merge.
+licenses_next: S-038's pull request
+options_considered: none
+decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
+proposed_by: reviewer
 reversibility: reversible

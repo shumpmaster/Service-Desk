@@ -44,7 +44,7 @@ import { SESSION_ITEMS, sessionIdOf, placedSessions, sessionState } from './sess
 import { summaryNode, summaryLine, aboutSheet, aheadNode, milestoneSheet, planOf, purposeOf, cantSinceOf, noListName } from './tl-ahead.js';
 import { CHECKS_WORDS, placeChecks, isRunId, runSheet, foldLine, checkLine, keyWords } from './tl-checks.js';
 import { eventSheet, handoverCard, waitSheet, readerNode, keyNode, sessionPlaces, sessionNameOf, sessionTagOf, itTookOf, kindWord, titleOf, plainMarks, refOf, NR as SNR,
-  sheetFrame, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, writerWords, ownerMark, ownerMarkNode, ownerWordsOf, ownerWordsNode, recordedBy, STATE_CLASS, fileWords, rolledWords, SHEET_WORDS } from './tl-sheets.js';
+  sheetFrame, lineClass, recordRows, recordsOf, recordPathOf, readerAddress, kindIcon, kindWhat, writerWords, ownerMark, ownerMarkNode, ownerWordsOf, ownerWordsNode, recordedBy, STATE_CLASS, fileWords, rolledWords, SHEET_WORDS } from './tl-sheets.js';
 export { writerWords };
 import { GATE_NAMES, GATE_KINDS, projectConfigOf } from './tl-waiting.js';
 import { stateWord } from './states.js';
@@ -452,6 +452,9 @@ export function pageModel(input) {
     runName: typeof input.runName === 'function' ? input.runName : null, pullHead: typeof input.pullHead === 'function' ? input.pullHead : null,
     version: typeof input.version === 'string' ? input.version : null, pointer,
     pullChecks: typeof input.pullChecks === 'function' ? input.pullChecks : null,
+    sessionDue: typeof input.sessionDue === 'function' ? input.sessionDue : () => false,
+    // a pull request's branch as the check of the newest steps read it, before the page's own list of them is in
+    earlyHead: (k) => (input.earlyHeads instanceof Map && input.earlyHeads.get(k)) || null,
     // S-036 AC5: the checks and deploys of the small file, by the row each is folded into
     checks, checksState: input.checks ? input.checks.state : null,
     // the waiting steps' own records as the desk's list read them, and the head it read them at (timeline.js heldTexts)
@@ -475,6 +478,12 @@ export function pageModel(input) {
 }
 
 /**
+ * What of a step's record may still come (eventSheet's `unread` and `fileState`): the page's list of pull requests, a file's text, and the
+ * step's own session, where main holds its file and the desk hasn't read it.
+ */
+const comingOf = (m) => ({ fileState: m.fileState, unread: { pulls: !m.parts.branches, sessions: (e) => Boolean(e.session && e.session.id && m.sessionDue(e.session.id)) } });
+
+/**
  * What the page draws over itself (piece 12): the sheet or reader its address opens, as { kind, node, places, records,
  * tag, session } or null. An event's sheet (AC13), the handover card (AC51), a waiting step's own sheet and its wait
  * sheet (AC57; J4's entry by its id), the project's sessions (SessionList, AC49, AC51) and the reader.
@@ -482,7 +491,7 @@ export function pageModel(input) {
 export function overlayOf(m) {
   const closeHref = m.closeTo || pageHref(m.project); // AC48: over an event's own page, back to it (timeline.js)
   const ctx = { now: m.now, tz: m.tz, closeHref, sessions: m.allSessions, files: { ...m.held, ...m.files, ...Object.fromEntries(Object.entries(m.held).filter(([, t]) => typeof t === 'string')) }, url: m.url,
-    runName: m.runName, pullHead: m.pullHead, pullChecks: m.pullChecks, checkOf: (k) => (m.checks ? list(m.checks.by.get(`${m.project}/pull request/${k}`))[0] : null), noChecks: (k) => (m.checks && m.checks.bare.has(k) ? CHECKS_WORDS.sheetNoChecks(clockWords(m.checks.bare.get(k), m.now, m.tz)) : null), holdPage: m.holdPage, jumped: m.jumped === true };
+    ...comingOf(m), runName: m.runName, pullHead: (k) => m.pullHead && m.pullHead(k) || m.earlyHead(k), pullChecks: m.pullChecks, checkOf: (k) => (m.checks ? list(m.checks.by.get(`${m.project}/pull request/${k}`))[0] : null), noChecks: (k) => (m.checks && m.checks.bare.has(k) ? CHECKS_WORDS.sheetNoChecks(clockWords(m.checks.bare.get(k), m.now, m.tz)) : null), holdPage: m.holdPage, jumped: m.jumped === true };
   if (m.reader) {
     // the event that recorded the file, where the desk read one: who wrote it and when, and the version it was read at
     const own = m.events.find((e) => { const r = refOf(e.project, e.source); return r && r.path === m.reader; }) || null;
@@ -490,6 +499,9 @@ export function overlayOf(m) {
     const by = own ? { writer: own.writer && own.writer !== NR ? writerWords(own.writer) : null, at: own.recorded_at !== NR ? own.recorded_at : own.occurred_at !== NR ? own.occurred_at : null } : null;
     // a handover is read decoded in the card map's parts, from the session that wrote it (RecordReader v54)
     const wrote = /^docs\/handoff\//.test(m.reader) ? m.allSessions.find((x) => x && x.handover === m.reader) || null : null;
+    // while its session, or the list that names it, is still to come its parts say so
+    const unlisted = !own && (!m.parts.events || Boolean(m.head));
+    const decodes = !wrote && /^docs\/handoff\//.test(m.reader) && (own ? comingOf(m).unread.sessions(own) : unlisted);
     const item = own && /^[PQE]-\d{3,}$/.test(String(own.piece)) ? own.piece : null;
     // a record the desk reads only when it is opened (a gate's case, a question's file; timeline.js world.opened)
     const opened = m.opened && m.opened.path === m.reader ? m.opened : null;
@@ -504,7 +516,7 @@ export function overlayOf(m) {
     const due = state === 'coming' && !m.parts.records;
     const stuck = text === null && (state === 'failed' || (due && m.state === 'cant' && m.net !== 'offline'));
     return { kind: 'reader', node: readerNode({ rest: cut || (due && !stuck) ? restNode(m) : null, project: m.project, path: m.reader, text, state: opened ? opened.state : stuck ? 'failed' : null,
-      version: (ref && ref.version) || (typeof m.files[m.reader] !== 'string' && typeof m.held[m.reader] === 'string' && m.heldAt) || m.version, back, by, now: m.now, tz: m.tz, handover: wrote ? { session: wrote, item } : null }), places: {} };
+      version: (ref && ref.version) || (typeof m.files[m.reader] !== 'string' && typeof m.held[m.reader] === 'string' && m.heldAt) || m.version, back, by, now: m.now, tz: m.tz, unlisted, handover: wrote || decodes ? { session: wrote, item } : null }), places: {} };
   }
   const sh = m.sheet;
   if (!sh) return null;
@@ -1381,12 +1393,12 @@ function rolledNode(event, m) {
 
 /** SessionItem's handover (AC51): the full card in the list, its title opening the card's own sheet. */
 function handoverItemNode(e, m) {
-  const c = handoverCard(e, { now: m.now, tz: m.tz, closeHref: '', sessions: m.allSessions, files: m.files });
+  const c = handoverCard(e, { now: m.now, tz: m.tz, closeHref: '', sessions: m.allSessions, files: m.files, ...comingOf(m) });
   const href = pageHref(m.project, { sheet: { kind: 'handover', id: e.id } });
   return n('div', { class: 'tl-ho', 'data-k': `tl-ho ${e.id}` },
     c.body(n('a', { class: 't', href }, c.title, c.partNode), (h, words) => {
       const long = longWords(`${h}: ${words}`, `${h} ${e.id}`, m.long);
-      return [n('p', { ...long.attrs, class: `ln${long.attrs.class ? ` ${long.attrs.class}` : ''}` }, n('b', {}, `${h}:`), ' ', words), long.more];
+      return [n('p', { ...long.attrs, class: `${lineClass(words)}${long.attrs.class ? ` ${long.attrs.class}` : ''}` }, n('b', {}, `${h}:`), ' ', words), long.more];
     }));
 }
 

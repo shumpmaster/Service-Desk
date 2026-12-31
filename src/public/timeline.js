@@ -19,7 +19,7 @@ import { pageModel, pageNode, mapCardNode, pageLabelPhase, hasStep, PAGE_SIZE, d
 import { readTimeline } from './lib/eventreader.js';
 import { newestTurn } from './lib/newest.js';
 import { putRight, withNewer } from './lib/drawn.js';
-import { wordsNode, pageExtras } from './lib/tl-sheets.js';
+import { wordsNode, headsThen, pageExtras } from './lib/tl-sheets.js';
 import { formThen, knownThen, leftKey, leftUnread, pageForm, pullsOf, sameThen, sessionFiles } from './lib/pagerecords.js';
 import { parseWorkflowRuns } from './lib/records.js';
 import { carriersOf } from './lib/pullcommits.js';
@@ -788,6 +788,8 @@ export function deskWorld(built, desk, nowMs) {
         const gone = (pr && pr.gaveUp && pr.gaveUp(path)) || (Boolean(st.failure) && !(pr && pr.net === 'offline'));
         return none ? null : gone ? 'failed' : 'coming';
       },
+      // whether a session's own lines are on main and not read here yet, in a project whose sessions the desk reads
+      sessionDue: (sid) => st.project.model === 'v3' && sessionFiles(snap).unread.some((path) => path.endsWith(`/${sid}.jsonl`)),
       runsActive: pr && Array.isArray(pr.active) ? pr.active : null, runsFailed: Boolean(pr && pr.activeFailed), more: false,
       held: heldTexts(records, paths), heldAt: snap.head || null, ...pageExtras(repo, snap, pr, pullsOf(snap)) };
     // S-027 AC2, AC3, AC5: a ready-made list not confirmed yet, the connection, and today's reading of every record
@@ -813,6 +815,7 @@ export function deskWorld(built, desk, nowMs) {
         v = drawnEarly.get(repo).value;
         // something newer is known and not read: its rows stay where they are, all of them grey
         if (!pr.earlyUnread) pages[repo].early = { ok: early.ok, from: early.from };
+        pages[repo].earlyHeads = headsThen(early.knew);
       }
       if (v) Object.assign(pages[repo], { events: v.events, levels: v.levels, offMain: v.offMain, sessions: v.sessions || v.sessionsSoFar || null,
         // S-032: only the head of a ready-made list is here, with what it says of the whole
@@ -1072,7 +1075,7 @@ export function pageOf(pl, world, home, view, opener = null) {
     // a page that keeps no list (the portfolio): what home's read holds of it, its last move (M7 audit B2)
     lists: pg.lists !== false, lastMoved: pg.lists === false && hp.newest != null ? hp.newest : null,
     held: pg.held, heldAt: pg.heldAt,
-    reader: pl.reader, fileState: pg.fileState, opened: pg.opened || null, runName: pg.runName, pullHead: pg.pullHead, drafts: pg.drafts, pullChecks: pg.pullChecks, checks: pg.checks || null, holdPage: pg.holdPage, version: pg.version,
+    reader: pl.reader, fileState: pg.fileState, opened: pg.opened || null, runName: pg.runName, pullHead: pg.pullHead, earlyHeads: pg.earlyHeads || null, sessionDue: pg.sessionDue, drafts: pg.drafts, pullChecks: pg.pullChecks, checks: pg.checks || null, holdPage: pg.holdPage, version: pg.version,
     opener: opener && opener.from ? { href: opener.from, label: opener.label } : null,
     unfinished: hp.state === 'checking' && pg.sure !== true, cantShow: hp.state === 'error', keptAt: hp.keptAt || (pg.failing ? pg.listAt : undefined),
     waiting: home.rows.filter((e) => e.project === pl.project), status: home.status,

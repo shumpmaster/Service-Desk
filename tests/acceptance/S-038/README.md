@@ -33,6 +33,7 @@ Written by the check author from specs/S-038.md (frozen 27 December 2026), befor
 | s038-apart.test.mjs, s038-lists.test.mjs | S-037 AC4: a step confirmed wrongly gets the line, the log and the count, whatever has landed since and whatever becomes of its list; one changed since gets none | the same |
 | s038-meet.test.mjs | AC1, AC3, S-032 AC5: the old records, or the whole list after its first piece, end before, during and after each turn of the worker, on Service-Desk's own history | red at 4f298ce2 at 8 to 10 of 18 moments ("Two arrivals together") |
 | s038-open.test.mjs | the log's note of a step still to be told apart, `put_right_open`, and the weekly count of them (the owner's yes: L-0295) | the same |
+| s038-packing.test.mjs | S-037 AC5, S-027 AC9: all packing at the highest level, to measure or to keep, within two minutes together; the job within five | red at ab71bd78 for the set cut in two ("The maker's two minutes") |
 | s038-rename.test.mjs | S-025 AC6 and S-039 AC1: a record goes and another comes in one push | red without a ready-made list, on main at 7ecd6fdf too; green with one |
 
 ## What the Builder provides
@@ -164,6 +165,19 @@ s038-meet.test.mjs, without a browser, about 11 minutes, and 15 or more where it
 
 - **Some openings confirm nothing on the way,** as everything comes at once: 5 of the 18 at 65e8f15c. They show only that the grey goes. Each part must have at least one opening with confirmed steps on the way, or it stops and says so.
 - **Each opening prints** how many steps were confirmed on the way, when the grey went or that it hadn't, and what the page asked for last.
+
+## The maker's two minutes, 31 December 2026
+
+s038-packing.test.mjs, no browser, about a minute and a half. Every packing is written down as the maker runs, whatever process it is in, by the maker's own clock, which runs 40 times the wall's (s038-zlib.mjs).
+
+- **Asked,** on a slow machine (200 s more for each packing at level 11) and a middling one (60 s), with the records whole and cut in two: level 11 takes two minutes in all, measuring included, and none goes on after that; the job ends within five minutes, with every file made and level 9 named.
+- **At ab71bd78** the cut set is red on both. The maker packs all the records once at 11 to measure them, with nothing to stop it, and then gives the kept files two minutes of their own.
+- **What counts is the sum,** not when a packing begins. A maker that stops its measuring at 110 s may use the last 10.
+- **A busy machine:** half a second lost in stopping a packing is 20 s on that clock. A right maker takes 114 to 121 s, and 20 s of room are left. The loss only ever adds, so a run that is over by less than 60 s is made again, three times in all, and one within the time is enough. A maker that is over by itself is over each time. So 27 s and more of measuring beside the two minutes are found each time; between 20 and 27 it is chance, and less goes unseen.
+- **The five minutes:** only the packing at level 11 is slowed on purpose. The maker's other work counts ten times the wall's, not 40, or a busy machine would turn a right maker red. It took 45 to 55 s of the 40-fold clock in quiet and up to 425 with six spinning programs beside it on four processors. There the maker once stopped a packing at 9 too; such a run is also made again.
+- **A packing that was stopped** can't write its end. It counts until its process or thread is over, which the maker's own process writes down.
+- **`S038_PACK_PLANT=right`** makes the maker measure at 9 at most, and the cut set is then green. `late60` packs at 11 as the job ends, after the time is over, and is found on both machines. `own30` and `own50` measure at 11 for so many seconds uncounted, and are found three times of three. Not 25: with a right maker at 114 s that makes 139, under the 140 allowed. All are laid beside whatever the maker does, so they still bite when it packs otherwise.
+- **S-037/s037-maker's own check** of the two minutes stays as it is. It counts every packing at 9, a measuring one too, as the end of the time.
 
 ## The job's red end, 30 December 2026
 
@@ -301,6 +315,7 @@ Only those the plan names ("Locked tests that must change"):
 | S-033/s033d-size.test.mjs | Service-Desk's records are two files, counted together; the new ones under 1.5 MB |
 | S-033/s033d-steady.test.mjs | ends at the last grey, not the first; one request for the new records |
 | S-027/s027-set.mjs, s027-github.mjs | the sample sets carry the new records where there are any |
+| S-037/s037-maker.test.mjs | J1: version 3 for 2, and a second set, its records cut in two, of six files; the four files of a set not cut stay asked for |
 | S-018/d3-j9-device-log.test.mjs:40 | the log's "list" line may hold `none_early` and `put_right` |
 
 tests/desk's check that the version rises is the Builder's.

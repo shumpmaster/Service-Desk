@@ -1,7 +1,7 @@
 // S-037 J1, AC5 and AC6 at the maker: a set is four files, the list and the records, each plain and packed; the packed
 // list's head opens by itself; each packed file is opened again; and the sign that older steps are due to be left out.
-// The records stay in one file: the cut in two waits for S-038 (L-0234, L-0235). Check author, from specs/S-037.md
-// (frozen 2026-12-26), before any work exists. Red today because the list isn't packed.
+// Check author, from specs/S-037.md (frozen 2026-12-26), before any work existed. J1 since S-038 (specs/S-038.md:128): version 3, and six files
+// where the records are cut in two. This sample's are under 1.5 MB, so its set stays at four.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -10,6 +10,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { keep, DAY, MADE, SD, OWNER } from './s037-lib.mjs';
 import { make, kinds, unpack, unzip, pack, SET } from './s037-set.mjs';
+import { make as cutMake, cutLimit, CUT } from '../S-038/s038-set.mjs';
 import { serviceDesk, stopRecord, commitTo } from '../S-027/s027-projects.mjs';
 import { longDesk } from '../S-032/s032-samples.mjs';
 
@@ -18,8 +19,10 @@ const fit = (m, l = ['list', 'reads']) => { for (const p of l) assert.ok(unpack(
 let one = null; const good = () => (one ||= (async () => { const k = keep(); const o = { pulls: k.pulls }; const m = await make(k.sample, o); ok(m, SET); return { k, o, m }; })());
 describe('S-037, the maker', { concurrency: 2 }, () => {
   // join-test: S-037/J1
-  test('J1: a set is the list and the records, each plain and packed, of version 2 and one commit; each packed one opens to its plain one, and each names the set it is of', async () => {
-    const { m } = await good(); fit(m); for (const p of ['list', 'reads']) { const o = m.open(p); assert.deepEqual([o.project, o.version, o.commit, o.made_at, o.run, o.part], [`${OWNER}/${SD}`, 2, m.commit, m.at, m.run, p], p); } assert.equal(m.version, 2, 'the version'); assert.equal(new Set(m.names.map((f) => f.match(/^\d+-[0-9a-f]{40}/)?.[0]).filter(Boolean)).size, 1, m.names.join(', ')); assert.doesNotMatch(m.said, /differ/i); assert.doesNotMatch(m.said, SIGN);
+  test('J1: a set is the list and the records, each plain and packed, of version 3 and one commit, and with the records cut in two the new ones as well; each packed one opens to its plain one, and each names the set it is of', async () => {
+    const { k, o: how, m: whole } = await good(); const cut = await cutMake(k.sample, { ...how, limit: await cutLimit(k.sample, how) }); ok(cut, CUT, 'the records cut in two');
+    for (const [m, parts] of [[whole, ['list', 'reads']], [cut, ['list', 'new', 'reads']]]) {
+    fit(m, parts); for (const p of parts) { const o = m.open(p); assert.deepEqual([o.project, o.version, o.commit, o.made_at, o.run, o.part], [`${OWNER}/${SD}`, 3, m.commit, m.at, m.run, p], p); } assert.equal(m.version, 3, 'the version'); assert.equal(new Set(m.names.map((f) => f.match(/^\d+-[0-9a-f]{40}/)?.[0]).filter(Boolean)).size, 1, m.names.join(', ')); assert.doesNotMatch(m.said, /differ/i); assert.doesNotMatch(m.said, SIGN); }
   });
   for (const part of ['list', 'reads']) for (const [why, fault] of [['opens to another text', 'differs'], ['won\'t open', 'broken']]) test(`AC5: the packed ${part === 'reads' ? 'records' : 'list'} ${why}: that file alone is left out, and the job says so and goes on`, async () => {
     const { k, o } = await good(); const m = await make(k.sample, { ...o, fault, only: `"part":"${part}"` }); ok(m, SET.filter((x) => x !== `${part}.br`), why); assert.match(m.said, /packed[^\n]*differ|differ[^\n]*packed/i, m.said.slice(-600)); fit(m, ['list', 'reads'].filter((x) => x !== part));

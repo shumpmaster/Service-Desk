@@ -4432,3 +4432,18 @@ options_considered: B, only the wrong places corrected, every other place kept; 
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Approve")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0311 — L-0310's figure put right, and its test made to do what the owner was told
+date: 2027-01-01
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: L-0310 told the owner "1,163 of 1,216 places", that half of today's places must still bite, and that a change skipped at any moment fails the test. Does d6cd07dd do that?
+decision: Not quite. The count is 1,163 of 1,213. The test also counted new places towards the half, and let a change pass that couldn't be made at a moment. 9649fa84 mends both, and asks more: only the places measured count, and the 457 of 2,920 that can't be made are listed by name, any other is red. The owner was told both on 1 January 2027, before the merge.
+licenses_next: S-038's pull request
+options_considered: leave the test and only correct the words
+decided_by: chief-of-staff, under the leave L-0310 carries over from L-0308
+proposed_by: the Reviewer
+reversibility: reversible

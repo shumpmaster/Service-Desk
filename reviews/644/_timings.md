@@ -77,7 +77,7 @@ The plan asks for these times to be told (specs/S-038.md, first step 6). Service
 
 | | First rows | Whole list | Newest | All |
 |---|---|---|---|---|
-| Normal, before | 2.06 | 4.17 | none | 78.90 |
+| Normal, before | 2.03 | 4.17 | none | 78.90 |
 | Normal, this | 2.03 | 4.20 | none in 5 of 5 | 80.45 |
 | Weak, before | 6.64 | 8.98 | none | 87.52 |
 | Weak, this | 6.70 | 9.02 | none in 5 of 5 | 88.35 |
@@ -88,7 +88,9 @@ The plan asks for these times to be told (specs/S-038.md, first step 6). Service
 
 **Two first openings at 5 pushes don't count:** the code wasn't joined and the worker was slowed too much. They showed 81 and 83 seconds.
 
-**The one miss is in part 1,** and the owner has accepted it (L-0302, now L-0306): the newest steps after 59.66 s against 30, seen on the 28 of 304 that are drawn; 11 of them were checked at about 48. The first rows are 6.96 against 7; the owner had accepted 7.2, from the timing before.
+## What the seven parts show
+
+**The one missed limit of time is in part 1,** and the owner has accepted it (L-0302, now L-0306): the newest steps after 59.66 s against 30, seen on the 28 of 304 that are drawn; 11 of them were checked at about 48. The first rows are 6.96 against 7; the owner had accepted 7.2, from the timing before.
 
 **"None" in part 2, this:** in two of five openings no early check came. The raw rounds show only that, and an earlier end. By the Builder's reading of the code and the kept lines, most likely the older records landed before the early check had its second turn. The desk then goes straight on to the whole reading, and all is checked sooner than in the other three. That is the intended way out. Three of five is the least S-054 allows, and the middle, 19.62, is close to the limit of 20.
 

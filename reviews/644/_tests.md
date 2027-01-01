@@ -25,7 +25,10 @@ The page's code is 13486e56. What decides which steps are checked early (newest.
 |---|---|---|
 | s038-meet, five times | 13486e56 | 4 of 4 each time |
 | 24 files that open a step or draw the page (S-028, S-031, S-032, S-035, S-036, S-038, S-049, S-055, S-056) | 13486e56 | all green |
-| s038-newer 79, agree 28, number 14, branches 9 and the rest of S-038's and S-053's, about thirty files, and the job's red end (s038-job 21) | 253c7d48 | green, but s038-grey, s038-meet and s027-set, below. Not run again: since then only tl-page.js, tl-sheets.js, timeline.js, timeline.css and the fingerprints changed in src |
+| The rest of S-038's files: newer 79, number 14, again 3, lists 2, part 3, open 3, early-cases 6, apart 10, lost 6, turns 25, maker 20, job 21 (the red end too), packing 9, weekly 9, rename 9, judge 8, year 7, server 8; s053-worker 7; s033d-size 4; s036-weekly 1; s027-job 9 | 13486e56 | all green, run by the Reviewer |
+| s038-agree 28, mended, see below | 13486e56 | 28 of 28, run by its maker and by the Reviewer |
+| s038-branches 9, with the private project's list of branches | 13486e56 | 9 of 9 |
+| 47 more files: those that S-038's and S-053's plans name from S-027, S-029, S-032, S-033, S-036 and S-037, s038-putright 18 and s020-sheets 60 | 13486e56 | all green |
 | s038-real | 13486e56 | 14 of 14 |
 | s038-meet | 253c7d48 | 2 of 4: an opened step said "not recorded" too early, mended since, and one fault of the test's own setting |
 | s027-set | 253c7d48 | 17 of 21, tests 14 to 17 red; 21 of 21 on 215d2ed9 before it. Alone on 13486e56: 21 of 21, one run, so load is likely, not proven |
@@ -115,6 +118,7 @@ The Builder's own faults, run again rightly: one building of the year without it
 - **L-0306 (S-056):** numbers and headings are asked to be grey until all is read.
 - **L-0307:** a verdict on an open pull request no longer has to stay grey; it is still held to nothing wrong.
 - **L-0308:** s038-meet taps "Earlier" first and compares 60 steps, not 20.
+- **Under the same leave (now L-0312), asking more:** s038-agree (e75a0820). It was 28 of 28 on 253c7d48 and 10 of 28 red on 13486e56, found by the Reviewer: it drew the job's list while the old records were held back, where a handover now rightly says "not read yet". It now reads the job's handovers with the records in, and holds "Got done" to them too. Each page case plants three wrong handovers, and each is found. 28 of 28 on 13486e56's src.
 - **L-0310:** the list of the 147 changes. Of its 32 red places, 24 were recorded wrongly from an early trial (only the guards had been shown there, not the notes); three lines need session files, which the third project doesn't have; one depends on which branches a clone still holds; and one line's third-project places were guards too. Each line must now bite at half or more of the places measured for it; new places are printed and count for nothing. 13 notes are each shown to be needed alone. The 457 of 2,920 pairs of case and moment that can't be made are listed by name, and any other that is skipped is red (L-0311). The list names 1,199 places. Five lines and the note `gk` were measured at one place; four lines and the note `kr` at two, so one is enough for them too. A 148th case, which never goes wrong, is run beside the owner's 147; skipping it is red as well.
 
 L-0309 is a reading, not the owner's: the mend of the "not recorded" lines touches src/lib/tl-sheets.js, which S-038's plan covers and S-056's doesn't name.

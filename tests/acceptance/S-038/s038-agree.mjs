@@ -80,13 +80,18 @@ export function jobsPulls(c, s) { const p = pullsOf(s); const gone = new Set(c.m
 // ---------- what is read, and what is wrong with it ----------
 // A step's sheet, by the addresses it leads to, in their order: its session, what is rolled up in it, its records.
 async function sheets(d, ids) { const out = {}; for (const x of ids) { const text = await d.card(SD, x.replace(`${OWNER}/${SD}/`, '')); const box = d.by('role', 'dialog').at(-1); out[x] = text && box ? findAll(box, (e) => e.tag === 'a' && !!e.attrs?.href).map((e) => decodeURIComponent(String(e.attrs.href)).replace(/^.*\/s\/event\//, 'step ').replace(/^.*\/(commit|session)[/_]/, '$1 ')) : null; } return out; }
-// What a handover got done stands in its record's text, which a list alone doesn't show: that line is held to the page's own reading only.
-const wordless = (rows) => { for (const r of rows.values()) r.says = r.says.replace(/^(Handover\b.*) Got done: .*? You ruled: /, '$1 Got done: (in the record) You ruled: '); return rows; };
-export const asListed = (rows) => wordless(new Map([...rows].map(([k, r]) => [k, { ...r }])));
-// The job's full reading as its list alone shows it, before the page has read anything itself: every step is still grey.
+const HANDOVER = /^Handover\b/;
+// The job's full reading as its next set shows it, before the page has read anything itself: every step is still grey. What a handover
+// says stands in its record, not in the list, and until the records are in the page says "not read yet" there. So a handover's words
+// come from a second opening: the set's records are in, and every question to GitHub stays unanswered. What the list does say must stand there too.
+async function recordsIn(s, set, g) {
+  const d = await open(s, set, { before: g.lay, onCall: async (k, p) => { if (k.path !== '/api/ready') await p.hold(new Promise(() => {})); return null; } });
+  try { await d.pass(5000); await d.unfold(); const rows = rowsOf(d); if (checkedOf(rows).length || !/checking for anything newer/.test(d.text())) throw new Error('the setting: the page has checked the job\'s list, with GitHub silent'); const bare = [...rows.values()].find((r) => HANDOVER.test(r.says) && /not read yet/.test(r.says)); if (bare) throw new Error(`the setting: the records are in, and a handover isn't read: ${bare.says.slice(0, 200)}`); return rows; } finally { close(); }
+}
 export async function jobs(c, s, ids) {
   const set = await make(s.r, { pulls: jobsPulls(c, s), at: iso(NOW - 30000) }); if (set.code !== 0) throw new Error(`the setting: the maker made no set: ${set.said.slice(-600)}`); const g = github(c, s);
-  const d = await open(s, set, { hold: ['reads'], before: g.lay }); try { await d.pass(5000); await d.unfold(); const rows = wordless(rowsOf(d)); if (checkedOf(rows).length) throw new Error('the setting: the page has checked some of the job\'s list already'); return { rows, sheets: await sheets(d, ids), events: set.open('list').built.value.events, set }; } finally { close(); }
+  const d = await open(s, set, { hold: ['reads'], before: g.lay }); let out; try { await d.pass(5000); await d.unfold(); const rows = rowsOf(d); if (checkedOf(rows).length) throw new Error('the setting: the page has checked some of the job\'s list already'); out = { rows, sheets: await sheets(d, ids), events: set.open('list').built.value.events, set }; } finally { close(); }
+  const said = await recordsIn(s, set, g); for (const [x, r] of out.rows) if (HANDOVER.test(r.says)) { const z = said.get(x); if (!z) throw new Error(`the setting: with the records in, ${x} isn't drawn`); if (!new RegExp(`^${r.says.split('not read yet').map((y) => y.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')).join('.+?')}$`).test(z.says) || z.place !== r.place) throw new Error(`the job's list has a handover otherwise than its records: "${r.says.slice(0, 200)}", and "${z.says.slice(0, 200)}"`); r.says = z.says; } return out;
 }
 // The page's own full reading, once every file is in and all the grey is gone.
 // `never`: it never ends, so there is none.

@@ -43,6 +43,7 @@ The page's code is 13486e56. What decides which steps are checked early (newest.
 | S-033/s033d-steady, three runs each in turns | main and 13486e56 | red on both, the same names: 243, 244, 242 s on main and 244, 243, 243 here, 240 allowed |
 | The ready-made file's extra making time, medians of ten in turns | 13486e56 | 0.073 s **shorter** (7.3%): 1.001 s before, 0.928 here; 0.100 s longer allowed |
 | The desk's own tests | 13486e56 | 2,949 passed, 0 failed, 5 skipped |
+| The same on GitHub's machine | 4c88716e | 1 failed: tests/desk/s038-newest.test.mjs made a commit with no author's name, which our machine fills in and GitHub's doesn't. Mended in 73dcbe06, the test alone; then 2,949 passed, 0 failed, 5 skipped with every git name and setting taken away |
 
 **s027-keep's red test** closes the desk halfway and opens it again. It counts the small file of checks (S-036) as a wrong request; the test is older than that file, and s027-count leaves it out. The desk asks for it at the end of a project's first check, so it is a race, by a rule that is the same on main, where the test was red on 31 December. In a throwaway copy that left that file out, 3 of 3 were green on each side. In a second one that printed the race, it came in 3 of 6 runs here and 2 of 6 on main, and all 12 were green to the last check. The locked test isn't changed; its mend, and those of s032-year and d3-j9, wait for the owner's word.
 

@@ -24,7 +24,29 @@ const ev = (k, over = {}) => {
 
 const NEWEST = 40;
 const steps = () => [...Array.from({ length: 30 }, (_, k) => ev(k + 1, { milestones: ['M1'] })), ...Array.from({ length: NEWEST }, (_, k) => ev(100 + k))];
-const wait = (n) => new Promise((k) => { setTimeout(k, n); });
+
+/**
+ * The page's own later turns (its timers and frames), held in `turns` until each is over: `quiet()` waits for the last of them,
+ * however slow the machine, and `end()` stops what is left, so that no page draws in the next test's.
+ */
+const QUIET_MS = 120_000;
+function turnsOf() {
+  const real = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, requestAnimationFrame: globalThis.requestAnimationFrame };
+  const turns = new Set();
+  const later = (f, ms, ...a) => { const t = real.setTimeout(() => { try { f(...a); } finally { turns.delete(t); } }, ms); turns.add(t); return t; };
+  Object.assign(globalThis, { setTimeout: later, clearTimeout: (t) => { turns.delete(t); real.clearTimeout(t); }, requestAnimationFrame: (f) => later(f, 0) });
+  const end = () => { for (const t of turns) real.clearTimeout(t); turns.clear(); Object.assign(globalThis, real); };
+  return {
+    end,
+    async quiet() {
+      for (const until = Date.now() + QUIET_MS; ;) {
+        await new Promise((k) => { real.setTimeout(k, 1); });
+        if (!turns.size) return;
+        if (Date.now() > until) { const n = turns.size; end(); assert.fail(`the page still has ${n} turns to come after ${QUIET_MS / 1000} s`); }
+      }
+    },
+  };
+}
 
 /** The project's page opened on a phone that keeps M1 unfolded and holds nothing else, while the desk still reads the records. */
 async function opened(pl = { project: REPO }) {
@@ -33,8 +55,7 @@ async function opened(pl = { project: REPO }) {
   numberEvents(events, () => PLAN, () => [], levels);
   const address = addressOf(place(pl.event ? 'event' : 'project', pl));
   const dom = installDom(address);
-  const had = globalThis.requestAnimationFrame;
-  globalThis.requestAnimationFrame = (f) => setTimeout(f, 0);
+  const turns = turnsOf();
   const { createTimeline } = await import(`../../src/public/timeline.js?late=${Math.random()}`);
   const page = { events, levels, files: PLAN, sessions: [], runsActive: [], unread: { records: true } };
   const project = { project: REPO, url: 'u', read: { ok: NOW, failed: null }, events: [], newest: null, phase: null };
@@ -45,11 +66,11 @@ async function opened(pl = { project: REPO }) {
   dom.document.body.append(tl.view(address, world).node);
   tl.restorePlace(address);
   const { document } = dom;
-  const draw = async () => { document.querySelector('section.tl').replaceWith(tl.view(address, world).node); tl.restorePlace(address); await wait(20); };
+  const draw = async () => { document.querySelector('section.tl').replaceWith(tl.view(address, world).node); tl.restorePlace(address); await turns.quiet(); };
   const part = () => document.querySelector('.tl-list [data-part="M1"]');
   const own = () => part().querySelectorAll('[data-event]').length;
-  await wait(20);
-  return { dom, page, project, draw, part, own, restore() { globalThis.requestAnimationFrame = had; dom.restore(); } };
+  await turns.quiet();
+  return { dom, page, project, draw, part, own, restore() { turns.end(); dom.restore(); } };
 }
 
 test('AC10: while the page is checked, a part kept open stands open with its steps counted, and each drawing is of the rows round Now', async () => {

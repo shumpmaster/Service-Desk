@@ -68,3 +68,7 @@ It opens with a plain "What this means for you", at 150 words the most it may ha
 ## Open questions
 
 None.
+
+## Added after the verdict: one test line
+
+The PASS holds at 1dd98038. Since the head I reviewed, 03596e3e, one line of code has changed: 73dcbe06 gives a commit that a desk test makes (tests/desk/s038-newest.test.mjs:115) an author's name and address, which GitHub's machine doesn't fill in. What the test checks is the same, no locked test moved, and src is still that of 13486e56. I read the change and ran nothing; that the desk's own tests are green again (2,949 passed, 5 skipped) is the Builder's report in _tests.md.

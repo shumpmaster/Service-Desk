@@ -37,6 +37,10 @@ The page's code is 13486e56. What decides which steps are checked early (newest.
 | s027-keep, four turns a side | main and 13486e56 | 5 of 5 four times on main; here three times, and 4 of 5 once: see below |
 | S-032/s032-year | main and 13486e56 | AC2 red on both, at the test's own setting ("none of them is on a map"), so it proves nothing; AC1 green on both |
 | S-018/d3-j9-device-log | main and 13486e56 | all 8 red on both: the test's adapter gives no list of lines, so this file tests nothing of the device's log |
+| Outside the plans' names, as a change of words had turned s038-agree red: S-035 band and look, S-041, S-047, S-049's other seven, S-051 | 13486e56 | all green; s035-bytes' one check is skipped by its own note |
+| Older files that read a row's or a record's words: five of S-028 and S-030, s031-checking, five of S-034 | 13486e56 | all green |
+| S-018, S-020, S-023, S-024 and S-025, run together by S-025's folder | main and 13486e56 | 434 passed here, 68 red, 80 skipped; on main the same 68 red, messages included. Main's run ended 11 checks early; cause not looked into, and all 11 are green here |
+| S-019, 13 files, which S-020 replaces | main and 13486e56 | the same 26 checks red on both, messages included |
 | s038-grey | 253c7d48 | 15 of 16: the test's own way to slow a worker measured 1.48, 0.8 to 1.25 allowed, with two other lanes of tests beside it; it loads none of the desk's code; cause not proven |
 | s038-grey, whole, alone | 13486e56 | 16 of 16; held back 168 ms, the page 170 |
 | S-018/d2-j13, S-018/d2-j17, S-019/s019-j13, S-020/s020-j13 | 13486e56 | red, in the same tests as on main (7ecd6fdf) |
@@ -125,6 +129,7 @@ The Builder's own faults, run again rightly: one building of the year without it
 L-0309 is a reading, not the owner's: the mend of the "not recorded" lines touches src/lib/tl-sheets.js, which S-038's plan covers and S-056's doesn't name.
 
 ## Not run
+- Past the point where an old check is red on main, it can't show a new change of words. Two of the 68 are about words (S-020's J17 and AC53); s038-agree and the files run above hold an opened record's words instead.
 - On a real phone, or in Safari.
 - Failed and late reads in the trial; only the desk's own tests and two browser runs have them.
 - Whether each guard is needed alone: shown only for those in the table of the ten cases.

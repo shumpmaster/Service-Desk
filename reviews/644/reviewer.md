@@ -72,3 +72,11 @@ None.
 ## Added after the verdict: one test line
 
 The PASS holds at 1dd98038. Since the head I reviewed, 03596e3e, one line of code has changed: 73dcbe06 gives a commit that a desk test makes (tests/desk/s038-newest.test.mjs:115) an author's name and address, which GitHub's machine doesn't fill in. What the test checks is the same, no locked test moved, and src is still that of 13486e56. I read the change and ran nothing; that the desk's own tests are green again (2,949 passed, 5 skipped) is the Builder's report in _tests.md.
+
+## Added after the verdict: two desk tests that came and went
+
+The PASS holds at d3f4a640. Since 1dd98038 only files in tests/desk and the record have changed (591e9a53); src is still that of 13486e56, and no locked file changed. Two desk tests rested on a fixed wait and on which of two answers came first. They now wait until the page is at rest, and name the order.
+
+I reviewed the change as strictly as the page's own code. With rows that never come, rows drawn while the page is still checked, and a page that never comes to rest, the test goes red. It gives up one thing: rows that come seconds late no longer turn it red. It caught that only by accident, and no plan sets that time. The new waiting helper also serves the locked checks of S-034, S-036 and S-038. It waits for work on other threads only, and ends red if that never ends.
+
+I ran both tests, s038-open, s038-agree, s038-newer, three of S-036's files and the whole desk suite. All are green, once my copy had the joining tool that 13 of the desk's tests need. GitHub's build check on this head is green too.

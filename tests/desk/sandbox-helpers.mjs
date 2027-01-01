@@ -5,6 +5,7 @@ import { join, relative } from 'node:path';
 import { FIX } from './helpers.mjs';
 import { recordKind, parseRecord } from '../../src/lib/model.js';
 import { gitSha } from './fake-desk.mjs';
+import { turnsPast } from './off-thread.mjs';
 
 export const J11_DIR = join(FIX, 'j11-3117150');
 export const SD3 = { name: 'Service-Desk', repo: 'shumpmaster/Service-Desk', defaultBranch: 'main', model: 'v3',
@@ -179,7 +180,7 @@ export async function loadSandbox({ config, repos, hash = '#/', search = '', now
   // would refuse (J7's `portfolio` takes `repo` and `defaultBranch` alone), so the page's drawing of them can be tested.
   const server = fakeServer(repos, serverConfig || config, { now: () => now });
   const held = { server };
-  const flush = async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r)); };
+  const flush = () => turnsPast(10);
   let mod = null;
   let desk = null;
   if (entry) {

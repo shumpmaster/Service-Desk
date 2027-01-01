@@ -183,6 +183,7 @@ function deployWaiting(gh, head) {
   const html = 'https://github.com/shumpmaster/Service-Desk/actions/runs/9002';
   const run = { id: 9002, name: 'desk-deploy', path: '.github/workflows/desk-deploy.yml', event: 'workflow_dispatch', status: 'waiting', conclusion: null, head_sha: head, head_branch: 'main', created_at: at, updated_at: at, run_started_at: at, run_number: 3, run_attempt: 1, html_url: html };
   const said = { deployments: 0, statuses: 0 };
+  const far = new Promise((r) => { said.reached = r; });
   const J = (v, headers) => new Response(JSON.stringify(v), { headers });
   const f = async (url, init) => {
     const u = new URL(String(url));
@@ -191,7 +192,7 @@ function deployWaiting(gh, head) {
     if (/\/deployments\/7001\/statuses$/.test(u.pathname)) { said.statuses += 1; return J([{ id: 1, state: 'waiting', environment: 'preview', created_at: at, updated_at: at, target_url: `${html}/job/1`, log_url: `${html}/job/1` }]); }
     if (/\/commits$/.test(u.pathname) && !u.searchParams.get('path')) {
       const page = Number(u.searchParams.get('page') || 1);
-      if (page === 13) { u.searchParams.set('page', '1'); return gh.f(u.href, init); }
+      if (page === 13) { said.reached(null); u.searchParams.set('page', '1'); return gh.f(u.href, init); }
       const date = new Date(Date.parse(at) - page * 60_000).toISOString();
       const sha = (n) => (page * 1000 + n).toString(16).padStart(40, 'e');
       return J(Array.from({ length: 100 }, (_, n) => ({ sha: sha(n), parents: [{ sha: sha(n + 1) }], commit: { message: 'A step', author: { name: 'orchestrator', date }, committer: { name: 'orchestrator', date } } })),
@@ -199,13 +200,14 @@ function deployWaiting(gh, head) {
     }
     return gh.f(url, init);
   };
-  return { f, said };
+  return { f, said, far };
 }
 
 test('S-027 AC1, AC6, AC8: a deploy waiting for approval, 30 questions far back on main and 850 pull requests: the grey still goes within the first calls', async () => {
   const F = await import('./s027-opening.mjs?waiting=30&newer=0');
   const gh = deployWaiting(longList(F.github(F.NEW, F.merged, { pulls: 'answers' })), F.NEW);
-  const o = await F.opening(F.at, gh, F.phoneOf(), null, null, { on: true }, true);
+  // the list's second part lands after main's older commits are asked for: once in, its comparison says what they would
+  const o = await F.opening(F.at, gh, F.phoneOf(), null, (part) => (part === 'reads' ? gh.far : null), { on: true }, true);
   const v = await o.look(5);
   await o.stop();
   const said = JSON.stringify(o.asked.map((c) => [c.at, units(c.body), c.body.pulls ? 'pulls' : '', (c.body.page || []).map((x) => x.k).join()]));

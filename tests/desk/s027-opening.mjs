@@ -13,6 +13,7 @@ import { pageNode } from '../../src/lib/tl-page.js';
 import { homeModel } from '../../src/lib/tl-home.js';
 import { makeSet, packSet } from '../../src/tools/ready-list.mjs';
 import { FIXED_AT, fixedPulls, githubOver, makeRepo } from './ready-records.mjs';
+import { atRest } from './off-thread.mjs';
 import { CONFIG, ENV, SD, certsRoute, fakeClock, goodClaims, makeKey, request, signJwt } from './helpers.mjs';
 
 // `?project=<name>`: the page is that project's, its repository the same small one, with Service-Desk beside it (`beside`)
@@ -137,7 +138,7 @@ export async function opening(start, gh, phone, before_ = null, answer = null, n
     ready, builtForm: BUILT_FORM, startedAt: start });
   /** The world drawn from the desk, or from one whose page reads stand as `reads(what they are)` says, with nothing built yet. */
   const world = (reads = null) => deskWorld(config.projects.map((project) => ({ project, model: desk.model(project.name), snap: desk.snapshot(project.name) })), reads ? { ...desk, pageReads: (n) => reads(desk.pageReads(n)) } : desk, clock.now());
-  const settle = async () => { for (let still = 0, c = calls; still < 6; c = calls) { await new Promise((r) => setTimeout(r, 5)); world(); still = c === calls ? still + 1 : 0; } };
+  const settle = () => atRest(() => calls, { turns: 6, ms: 5, each: world });
   desk.start();
   if (onPage === true) world().shown(PAGE.repo); // opened at the project's page, not on home first
   await clock.runUntil(start + 10);

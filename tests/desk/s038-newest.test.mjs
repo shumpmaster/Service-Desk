@@ -112,7 +112,7 @@ test('a pull request open by the list, moved to another branch since: neither it
 });
 
 test('a new branch GitHub can\'t compare with main stays grey', () => {
-  const root = commit([at.commit], 'src/r.js', '1', `x${S}`); const a = R.git(['commit-tree', `${root}^{tree}`, '-m', `Apart${S}`]).toString('utf8').trim(); const tip = commit([a], 'src/r2.js', '2', `Apart too${S}`);
+  const root = commit([at.commit], 'src/r.js', '1', `x${S}`); const a = R.git(['-c', 'user.name=Builder', '-c', 'user.email=builder@agents.invalid', 'commit-tree', `${root}^{tree}`, '-m', `Apart${S}`]).toString('utf8').trim(); const tip = commit([a], 'src/r2.js', '2', `Apart too${S}`);
   const { wrong, r } = held(moment(plain(), { branches: branch('claude/apart', tip) }), { compare404: tip }); assert.ok(r.ok.size > 90, `${r.all}`); assert.deepEqual(wrong, []); assert.ok(!r.ok.has(`${R.repo}/branch/claude/apart`));
 });
 

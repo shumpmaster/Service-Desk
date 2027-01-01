@@ -3,10 +3,14 @@
 // docs/LEDGER.md L-0142). Every set on the project's release is made again as things stood when it was made, with the
 // desk's code that made it, and everything in it but its time and its run is compared. Where a set has its packed records
 // too (S-033 AC5), they are held against today's file of that set, byte for byte once opened; a set may stand without them.
+// A set cut in two (S-038) has a third part, its new records: the two halves are compared put together, and beside them how they
+// were cut, the steps named and the notes behind them. The report counts the confirmed steps a phone would have to put right
+// and the sets that failed their proof, and, from the devices' logs, the openings that confirmed no step early.
 // The newest small file of checks and deploys (S-036) is read again from GitHub with them, by ready-weekly-checks.mjs.
 //
 //   node src/tools/ready-weekly.mjs --project <owner/repo> --clone <a full copy of it> --desk <a full copy of Service-Desk>
 //       [--report <file>]   every difference with both values, as JSON
+//       [--logs <folder>]   the devices' logs, one line of JSON each
 //
 // It ends with 0: every set is the same; 1: a difference that nothing explains, which withdraws sets as AC9 says; 3: the
 // only differences rest on pull requests GitHub shows have changed since, each to be checked by hand; 2: the check was
@@ -23,13 +27,14 @@
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { drawnIn, lastTimeOf } from '../lib/drawn.js';
 import { PULLS_MAX } from '../lib/pulls.js';
-import { READY_TAG, READY_UPLOADER, READY_VERSION, STOP_REPO, packedFile, readyFileOf, readyLabelOf, timeOf } from '../lib/ready.js';
+import { READY_TAG, READY_UPLOADER, READY_VERSION, STOP_REPO, joinReads, packedFile, readyFile, readyFileOf, readyLabelOf, timeOf } from '../lib/ready.js';
 import { opensTo, timeToLeaveOut } from './ready-pack.mjs';
 import { compareSmall } from './ready-weekly-checks.mjs';
 
@@ -214,8 +219,17 @@ export function differences(there, again, at = [], out = []) {
 }
 const pathOf = (d) => d.at.join(' > ');
 const bare = ({ made_at, run: _run, ...rest }) => rest;
-/** Two sets ({ list, reads }) compared whole but for their times and runs. */
-export const setDifferences = (there, again) => ['list', 'reads'].flatMap((part) => differences(bare(there[part]), bare(again[part]), [part]));
+/**
+ * A cut set's records put together again as `reads`, with `new` what its new part says beside them: how they were cut, the
+ * steps named and the notes behind them (S-038). A set that isn't cut, or whose halves don't fit, as it is.
+ */
+export function together(set) {
+  if (!set.new || !set.reads) return set;
+  const { keep: _, ...said } = set.new;
+  try { return { ...set, new: said, reads: joinReads(set.new, set.reads) }; } catch { return set; }
+}
+/** Two sets ({ list, reads, new }, as `together` gives them) compared whole but for their times and runs. */
+export const setDifferences = (there, again) => ['list', 'reads', ...(there.new && again.new ? ['new'] : [])].flatMap((part) => differences(bare(there[part]), bare(again[part]), [part]));
 
 /** The numbers of the pull requests a value names. */
 const pullsIn = (v, repo) => {
@@ -284,7 +298,8 @@ function opened(set, read, project, faults) {
     if (a.digest && `sha256:${createHash('sha256').update(body).digest('hex')}` !== a.digest) throw new NotDone(`the file ${a.name} did not come whole`);
     return body;
   };
-  for (const part of ['reads', 'list']) {
+  const NAMES = { list: 'list', new: 'new records', reads: 'records' };
+  for (const part of ['reads', 'new', 'list']) {
     const a = set[part];
     if (!a) continue; // compareSets says so, once it knows whether the job is running
     const body = whole(a, `${part} part`);
@@ -292,22 +307,33 @@ function opened(set, read, project, faults) {
     try { text = gunzipSync(body); } catch { /* it does not open */ }
     const p = set[`packed ${part}`];
     if (p) {
-      const name = part === 'reads' ? 'records' : 'list';
+      const name = NAMES[part];
       const packed = whole(p, `packed ${name}`);
       there.packed = { ...there.packed, [part]: packed.length };
-      if (text && !opensTo(packed, text)) faults.push(part === 'reads' ? 'its packed records do not open to the text of its reads part' : 'its packed list does not open to the text of its list part');
-      if (p.label !== a.label) faults.push(`its packed ${name}${part === 'reads' ? "'" : "'s"} run or time is not its ${part} part's`);
+      if (text && !opensTo(packed, text)) faults.push(`its packed ${name} ${part === 'list' ? 'does' : 'do'} not open to the text of its ${part} part`);
+      if (p.label !== a.label) faults.push(`its packed ${name}${part === 'list' ? "'s" : "'"} run or time is not its ${part} part's`);
     }
     let v = null;
     try { v = JSON.parse(text.toString('utf8')); } catch { /* it does not open */ }
-    if (v === null || typeof v !== 'object' || (part === 'list' && !Array.isArray(v.built?.value?.events)) || (part === 'reads' && !Array.isArray(v.keep?.branches?.list))) { faults.push(`its ${part} part does not open as a ready-made list`); continue; }
+    if (v === null || typeof v !== 'object' || (part === 'list' && !Array.isArray(v.built?.value?.events)) || (part !== 'list' && !Array.isArray(v.keep?.branches?.list)) || (part === 'new' && !Array.isArray(v.right))) { faults.push(`its ${part} part does not open as a ready-made list`); continue; }
     const label = readyLabelOf(a.label);
     if (v.commit !== set.commit || v.version !== set.version || v.part !== part || v.project !== project.repo) faults.push(`its ${part} part names another set than its file's name`);
     if (!label || label.run !== v.run || label.at !== v.made_at) faults.push(`its ${part} part's run or time is not its label's`);
     there[part] = v;
   }
   if (there.list && there.reads && (there.list.run !== there.reads.run || there.list.made_at !== there.reads.made_at)) faults.push('its two parts are of different runs');
+  if (there.new && there.reads && (there.new.run !== there.reads.run || there.new.made_at !== there.reads.made_at)) faults.push('its new records are of another run');
+  if (there.new && there.reads && !there.reads.cut) faults.push('it has new records, and its reads part holds them all');
   return there;
+}
+
+/** What a cut set says of its newest steps (S-038 AC5): { unproved } the kind of key its proof failed on, or { share } how many of them are named. */
+function newOf({ list, new: part }) {
+  if (part.unproved) return { unproved: clean(part.unproved) };
+  if (!Array.isArray(list?.built?.value?.events) || !Array.isArray(part.right)) return {};
+  const from = Date.parse(part.from); const ids = new Set(part.right);
+  const newest = [...drawnIn(list.built.value, part.keep.files || {})].filter(([, x]) => lastTimeOf(x.e) >= from);
+  return { share: newest.length ? newest.filter(([id]) => ids.has(id)).length / newest.length : 1 };
 }
 
 /** What readyFileOf says of a file's name, for a packed file. */
@@ -349,13 +375,14 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
     out.push(r);
     const there = opened(s, read, project, r.faults);
     Object.assign(r, { made_at: (there.list || there.reads)?.made_at ?? null, run: (there.list || there.reads)?.run ?? null, ...(there.packed ? { packed: there.packed } : {}) });
-    const missing = ['reads', 'list'].filter((part) => !s[part]);
+    const missing = ['reads', ...(there.reads?.cut ? ['new'] : []), 'list'].filter((part) => !s[part]);
     if (missing.length) {
       running ??= atWork(read, repo, asked);
       const words = `its ${missing[0]} part is not on the release`;
       if (running) r.wait = `${words}, and the job is at work: look again in some minutes`; else r.faults.push(`${words}, and the job is not running`);
     }
-    all.push({ ...s, there, r });
+    if (there.new) Object.assign(r, newOf(there));
+    all.push({ ...s, there: together(there), r });
   }
   const from = (s) => ms((s.there.list || s.there.reads)?.made_at);
   const oldest = Math.min(...all.map(from).filter((t) => t != null));
@@ -438,7 +465,8 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
           '--now', r.made_at, '--run', r.run, '--out', join(dir, 'set')], { env, maxBuffer: 1 << 26 });
         if (m.status !== 0) throw new NotDone(`the desk's code could not make the set again (${clean(m.stderr)})`);
         const part = (p) => { try { return JSON.parse(gunzipSync(readFileSync(join(dir, 'set', `${s.version}-${s.commit}-${p}.json.gz`))).toString('utf8')); } catch { throw new NotDone(`the desk's code at ${pinned.slice(0, 7)} made no set of version ${s.version}`); } };
-        return { list: part('list'), reads: part('reads'), noHead: noHeadOf(m.stdout) };
+        const cut = existsSync(join(dir, 'set', readyFile(s.version, s.commit, 'new')));
+        return together({ list: part('list'), reads: part('reads'), ...(cut ? { new: part('new') } : {}), noHead: noHeadOf(m.stdout) });
       } finally { rmSync(dir, { recursive: true, force: true }); }
     };
     // one opened while the job ran may be in it or not (point 3): each moment it may have read them at is tried, and the nearest taken
@@ -453,6 +481,12 @@ export async function compareSets({ project, clone, desk, get = ghGet, say = () 
     // S-032 AC3: the code that made it can't make or prove a head for it, so the set and the same made again both lack one
     const { noHead } = best.again;
     if (noHead) (noHead.fault ? r.faults : r.notes).push(noHead.why.replace(/\.$/, ''));
+    const { new: mine } = s.there; const { new: its } = best.again;
+    if (!mine !== !its) r.faults.push(mine ? 'its records are cut in two, and made again they are not' : 'its records are not cut in two, and made again they are');
+    else if (mine && (mine.unproved || null) !== (its.unproved || null)) {
+      r.faults.push(mine.unproved ? `it failed its proof, and made again it ${its.unproved ? 'fails on another kind of key' : 'does not'}` : 'made again it fails its proof');
+      best.diffs = best.diffs.filter((d) => d.at[0] !== 'new'); // a set that failed names no step and has no notes
+    } else if (mine) { const right = new Set(its.right); r.put_right = mine.right.filter((id) => !right.has(id)).length; }
     if (!best.diffs.length) { finish(r); continue; }
     r.unsorted = best.diffs; // told as they are if what follows can't be done
     const changed = r.changed.filter(best.keep);
@@ -499,6 +533,28 @@ function whatChanged(p, pushes, start) {
 }
 
 // ---------- what is said ----------
+/** S-038 AC5's lines on the sets cut in two: the confirmed steps a phone would put right, and the sets that failed their proof, by the kind of key; and each set that names under 9 in 10 of its newest steps. */
+function linesOfCut(rs) {
+  const wrong = rs.reduce((n, r) => n + (r.put_right || 0), 0); const failed = rs.filter((r) => r.unproved);
+  return [`${wrong} confirmed ${wrong === 1 ? 'step' : 'steps'} would be put right after the full check${wrong ? ': the aim is 0. Tell the owner today' : ''}.`,
+    `${failed.length} ${failed.length === 1 ? 'set' : 'sets'} failed ${failed.length === 1 ? 'its' : 'their'} proof${failed.length ? `, on a key of the kind ${[...new Set(failed.map((r) => r.unproved))].join(', ')}. No phone confirms a step early from ${failed.length === 1 ? 'it' : 'them'}` : ''}.`,
+    ...rs.filter((r) => r.share < 0.9).map((r) => `Set ${r.version}-${r.commit.slice(0, 7)} names ${Math.floor(r.share * 100)}% of its newest steps, under 9 in 10: the others stay grey until all is read.`)];
+}
+/** The devices' logs' lines of the project's openings (S-027 AC9): how many confirmed no step early, by cause, and how many steps were put right. A line that can't be read is counted. */
+export function linesOfLogs(folder, repo) {
+  const lines = []; let said = []; let odd = 0;
+  for (const f of readdirSync(folder).filter((x) => x.endsWith('.jsonl')).sort()) for (const l of readFileSync(join(folder, f), 'utf8').split('\n')) {
+    if (!l.trim()) continue;
+    try { const v = JSON.parse(l); if (v.event === 'list' && v.project === repo) { said.push(v); if (v.confirmed_ms != null) lines.push(v); } } catch { odd += 1; }
+  }
+  const none = lines.filter((v) => v.none_early); const by = new Map(); for (const v of none) by.set(clean(v.none_early), (by.get(clean(v.none_early)) || 0) + 1);
+  // a page closed right after the draw that ends the grey leaves a line without its times: the steps it notes count all the same (S-053 AC2), but once
+  said = said.filter((v) => v.confirmed_ms != null || !lines.some((x) => x.at === v.at));
+  const put = said.reduce((n, v) => n + (Array.isArray(v.put_right) ? v.put_right.length : 0), 0); const days = lines.map((v) => String(v.at).slice(0, 10)).sort();
+  const open = said.reduce((n, v) => n + (Array.isArray(v.put_right_open) ? v.put_right_open.length : 0), 0);
+  return [`${none.length} of ${lines.length} openings confirmed no step early${days.length ? `, ${days[0]} to ${days[days.length - 1]}` : ''}${none.length ? `: ${[...by].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${n} because ${why}`).join('; ')}` : ''}.`,
+    `${put} ${put === 1 ? 'step was' : 'steps were'} put right after the full check on the devices.`, ...(open ? [`${open} ${open === 1 ? 'step was' : 'steps were'} still to be told apart.`] : []), ...(odd ? [`${odd} ${odd === 1 ? 'line' : 'lines'} of the logs can't be read.`] : [])];
+}
 const short = (v) => { const s = v === undefined ? 'nothing' : JSON.stringify(v); return s.length > 160 ? `${s.slice(0, 157)}…` : s; };
 /** One set's outcome in lines. Nothing is left out: the list is as long as it has to be. */
 export function linesOf(r) {
@@ -528,8 +584,10 @@ export async function main(argv, { get = ghGet, log = console.log, projects = nu
   const told = () => {
     for (const r of rs) for (const l of linesOf(r)) log(l);
     const most = (part) => Math.max(0, ...rs.map((r) => (r.packed && r.packed[part]) || 0));
-    const sign = timeToLeaveOut({ list: most('list'), reads: most('reads') });
+    const sign = timeToLeaveOut({ list: most('list'), reads: Math.max(0, ...rs.map((r) => (r.packed?.reads || 0) + (r.packed?.new || 0))) });
     if (sign) log(sign);
+    if (rs.some((r) => r.unproved || r.share != null)) for (const l of linesOfCut(rs)) log(l);
+    if (o.logs) for (const l of linesOfLogs(resolve(o.logs), o.project)) log(l);
     const s = rs.small;
     if (s) {
       log(`Small file of checks, made ${s.made_at ?? 'at an unknown time'} by run ${s.run}: ${s.faults.length ? `${s.faults.length} different` : 'the same as read again'}; ${s.lines} lines${s.changed ? `, ${s.changed} changed on GitHub since` : ''}${s.left ? `, ${s.left} pull requests it says it couldn't get to` : ''}.`);
@@ -539,7 +597,7 @@ export async function main(argv, { get = ghGet, log = console.log, projects = nu
   };
   try {
     for (let i = 0; i < argv.length; i += 2) {
-      const k = /^--(project|clone|desk|report)$/.exec(argv[i]);
+      const k = /^--(project|clone|desk|report|logs)$/.exec(argv[i]);
       if (!k || argv[i + 1] === undefined) throw new NotDone(`can't read ${argv[i]}`);
       o[k[1]] = argv[i + 1];
     }

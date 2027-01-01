@@ -4144,3 +4144,321 @@ options_considered: none; a reading
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-29: "Verdict applied and merged")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0292 — S-038 gets one cause more for keeping every step grey: main's own line no longer leads to the list's commit
+date: 2026-12-30
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: The Builder found that a merge whose first parent is another branch can move the commit that froze a plan off main's own line, and that a step was then confirmed wrongly. S-038 AC3 lists when all steps stay grey, and this isn't on the list. May it be added?
+decision: Yes, as an addition to AC3. If main's first-parent line, as far as the phone can follow it with what it has, doesn't lead to the list's commit, every step stays grey until the full check ends. It gives its cause in `all_grey` and in the device's log, asks GitHub for nothing more, and counts as all grey in the bound of 3 in 30. It can only leave steps grey, never confirm one. GitHub's merge button doesn't cause it; one such merge was found on Service-Desk's line since 1 October. The owner is told.
+licenses_next: the guard in S-038's build
+options_considered: leaving it out, which confirmed a step wrongly in one made-up case
+decided_by: chief-of-staff (L-0070; the Reviewer found it safe)
+proposed_by: builder
+reversibility: reversible
+
+## L-0293 — #643 is merged: the style files go out without their notes, and S-033's check is corrected
+date: 2026-12-30
+type: reading
+supersedes: []
+spec: S-051
+scope: P-005
+expires: never
+asked: The owner's verdict on #643 (S-051's build, one line of S-029's test, two lines of S-033's check).
+decision: "643 verdict applied and merged". PASS, merged at 00:25 UTC as 7ecd6fdf. #642's preview deploy went through before it, by 00:18 UTC.
+licenses_next: S-038's build, already begun, as the next merge
+options_considered: none; a reading
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "643 verdict applied and merged")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0294 — The "Earlier" line stands in both places (S-052), with the two smaller fixes
+date: 2026-12-30
+type: ruling
+supersedes: [L-0288]
+scope: P-005
+expires: never
+asked: "Do you approve A for the "Earlier" line, together with the two smaller fixes?" A, as shown on the sheet of pictures: the button at the top stays, and the same line also stands where the steps are missing. The two fixes: steps no longer drop off the top because newer ones land; the grey goes by itself within 10 seconds of GitHub's last answer.
+decision: "Yes I M". The message is cut off; read as yes to the one question open, so A and both fixes, and the owner was told so at once. S-052 (draft 5, e2e1ff75) is frozen and built after S-038's merge. L-0288 is done: S-049 and the style files are on main, and L-0282 stands.
+licenses_next: S-052's freeze and its locked checks, then its build after S-038's merge
+options_considered: B, the line only at the gap
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Yes I M")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0295 — S-038 loads the background-checking file later, and the log notes steps not yet settled
+date: 2026-12-30
+type: ruling
+supersedes: [L-0290]
+spec: S-038
+scope: P-005
+expires: never
+extends_scope: tests/acceptance/S-029/s029-join.test.mjs, tests/acceptance/S-027/s027-set.test.mjs, tests/acceptance/S-027/s027-standin.mjs, tests/acceptance/S-027/s027-standin-page.mjs, tests/acceptance/S-036/s036-desk.mjs, tests/acceptance/S-018/d3-j9-device-log.test.mjs
+asked: "Do you approve both: loading the background-checking file later, with those older rules and tests changed to match, and noting unsettled steps in the log and the weekly report?" As told: (1) when a ready-made list is on its way, the phone fetches that file only once the page is running; the first rows come 0.4 s sooner on Service-Desk (7.10 to 6.70, limit 7), no cost seen; two older approved rules, their two tests and two helper files change. (2) If the page is closed before the phone has settled whether a step was wrongly marked as checked, the log says so and the weekly report counts those apart; the approved list of what the log holds and one line of an older test change.
+decision: "Yes I approve". Both. S-029 AC5, S-027 AC4 and AC9 and S-038's table change in those words only. The final timing is made with the later loading in it. The owner was told two helper files; it is three (S-027's stand-in is two files, and S-036's desk), none of which asks less of the desk, and they were told so at once. L-0290 is done: its two lines landed with #643.
+licenses_next: the changed words, e8569a16's test changes, the log field `put_right_open`; S-038's merge still comes to the owner
+options_considered: loading it early as today, which misses the first limit; a log that looks clean when a step is unsettled
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Yes I approve")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0296 — S-038 is kept as built, and four of Service-Desk's limits are loosened
+date: 2026-12-30
+type: ruling
+supersedes: [L-0289]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve A: keeping S-038 as built, with Service-Desk's limits at 5 seconds for the whole list, 20 for the newest steps and 28 for all steps on a normal signal, and 33 for the newest steps on a weak one?" As told, medians of three on 30 December: on a normal signal the whole list takes 4.3 s (limit 4), the newest steps are checked at 18.8 (15; in one of three openings not early at all) and all at 24.9 (20; today's desk 26.3); on a weak one the newest at 29.1 (30) and all at 48.1 (60; today's desk 80.4). What waits on them settles about 0.7 s later than today on a normal signal. The other two projects weren't timed on a normal signal; a miss there comes back.
+decision: "Approve A". Service-Desk, first rows / whole list / newest / all: normal 3.5 / 5 / 20 / 28, weak 7 / 12 / 33 / 60. The other two projects' limits stay as they are, L-0282 included. The trial's changes (fewer redraws, the branches in one answer) are not taken. L-0289 is done: S-051 landed with #643, and the words it changed stand in S-051; each project's workflow change still comes to the owner.
+licenses_next: a short spec extending S-038 with the four limits, the timing tools' limits, then the final timing; S-038's merge still comes to the owner
+options_considered: B, the same limits with the trial's changes (about 1 s sooner on normal, 2 s later for all on weak); C, today's limits and a bigger change first, which might still miss 20
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Approve A")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0297 — A dashed circle marks steps still being checked; S-038 merges without the year's 30 seconds
+date: 2026-12-30
+type: ruling
+supersedes: [L-0261]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve both: adding the dashed circle with the new top line, and merging S-038 without the 30-second limit for a history five times as long, with the fix planned right after the "Earlier" line (A)?" Shown with the first: a picture, light and dark, of a commit still being checked beside a checked one, as built and with the circle. As told: the circle stands left of the time, only while some steps are checked and others aren't; the top line's second sentence becomes "Those with a dashed circle are still being checked." Told with the second: in one valid opening on a weak signal the first of the head's newest steps was checked at about 48 s and 9 in 10 at 61 (limit 30); the fix changes the loading order and by estimate only just reaches 30. The slow grey with many branches is not part of this.
+decision: "Yes both approved". (1) The circle and the sentence go into S-038, before its merge; S-037 AC4's "Those in grey are still being checked." changes in those words only. (2) S-038 merges with S-037 AC2's and S-038 AC1's year ahead missed and recorded; the limit isn't dropped, and its fix gets a plan of its own after S-052, together with S-050. L-0261 is done, S-036 being on main: its three texts stand, and a phone without a ready-made list still leaves some steps out.
+licenses_next: a short spec with both, its checks and build; S-038's merge still comes to the owner
+options_considered: 1: as built, by grey alone. 2: B, build the fix now and hold the merge for it
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-30: "Yes both approved")
+proposed_by: design-reviewer (1); chief-of-staff (2)
+reversibility: reversible
+
+## L-0298 — The list job's workflow file belongs to S-038's change
+date: 2026-12-30
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+extends_scope: .github/workflows/desk-ready-list.yml
+asked: S-038's plan names .github/workflows/desk-ready-list.yml as outside the Builder's lane, "put to the owner" (specs/S-038.md:151), and not among the areas it touches. May Service-Desk's file change in S-038's pull request?
+decision: Yes, in that request only, which the owner decides on. The job learns to put up the newest records, ends red when they fail their proof, and starts from the last version's small file. The code it runs stays at today's approved commit. Moving it, here and in the other two projects, comes to the owner on its own after S-038's merge.
+licenses_next: the job's change in S-038's pull request
+options_considered: a pull request of its own, one merge more for the owner
+decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
+proposed_by: definer
+reversibility: reversible
+
+## L-0299 — S-053's work may touch the page's record reader
+date: 2026-12-31
+type: reading
+supersedes: []
+spec: S-053
+scope: P-005
+expires: never
+extends_scope: src/lib/pagerecords.js, src/public/lib/pagerecords.js
+asked: The scope check refuses two of S-053's commits (b9848edb and 123654b9), which change src/lib/pagerecords.js and its copy. S-053's areas don't list that file; S-038's do (src/lib/**, src/public/**), and S-053 lands inside S-038's change. Does it belong?
+decision: Yes. The file is within what the owner approved for S-038, in the same pull request, and both commits were reviewed there. Only the label names the smaller plan. No commit is relabelled.
+licenses_next: S-038's pull request
+options_considered: new labels on pushed commits, which would rewrite history
+decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0300 — 202 branches that are whole in main go from GitHub after S-038's merge
+date: 2026-12-31
+type: ruling
+supersedes: [L-0255]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve deleting the 202 fully merged branches from Service-Desk on GitHub, right after S-038's merge?" Told with it: each of their commits is already in main, their names and last commits are saved so any can be put back, no open pull request uses them, and the newest one's last commit is from 21 December; the 57 others that hold commits main doesn't have stay. On a test copy the desk's page and its ready-made list were the same with and without them. At most two old links to a branch stop working, and an open desk's newest steps may go grey again until its next check.
+decision: "Yes". Only those 202, only in Service-Desk, only after S-038's merge. On the day each is looked at again: one that has moved, isn't whole in main any more or has an open pull request stays. L-0255 is done, S-041 and S-036 being on main and the sandbox a repository of its own (L-0257).
+licenses_next: deleting those 202 branches after S-038's merge
+options_considered: leaving them; the 57 others, which get a look of their own
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Yes")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0301 — This session hands over right after S-038's merge
+date: 2026-12-31
+type: ruling
+supersedes: [L-0272]
+spec: S-038
+scope: P-005
+expires: never
+asked: Recommended to the owner: "A good point to hand over to a fresh session is right after S-038's merge. This one has been running for days, and S-052 can start cleanly from there. I'd recommend that, and I'd write the handoff and the start prompt for you."
+decision: "Agreed, hand over right after S-038's merge". The handoff (part 52) and the start prompt are written then. S-052's build belongs to the next session. L-0272 is done, S-041 and S-047's first part being on main; what stands of it: the sentence on the rough finish stays out, the older test of names judges the page's place alone, and a review with no title reads as in "Review of #632 by the reviewer".
+licenses_next: the handoff and the start prompt, right after S-038's merge
+options_considered: going on in this session with S-052
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Agreed, hand over right after S-038's merge")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0302 — S-038 merges with the year's first steps at 7.2 seconds instead of 7
+date: 2026-12-31
+type: ruling
+supersedes: [L-0297]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve A, merging S-038 with the first steps at 7.2 seconds instead of 7 for a history five times as long, with the fix going into the plan for faster first steps?" Told with it, medians of five in the final timing, weak signal, five times today's history: S-038 7.22 s, today's desk 7.35, limit 7 (S-032 AC2). With today's history every Service-Desk limit is met on both signals.
+decision: "A". S-038 merges with that miss recorded, for this build only; S-032 AC2's limit stands, and its fix goes into S-050's plan. This entry also takes over L-0297, whose two answers stand: the dashed circle and "Those with a dashed circle are still being checked." are in S-038 (S-055), and S-038 merges with the year's 30 seconds for the newest steps missed and recorded (66.7 s in the final timing), its fix in a plan after S-052 together with S-050.
+licenses_next: S-038's pull request, once the final timing's last two parts and the locked checks are through
+options_considered: B, holding the merge until the first steps are fast enough
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "A")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0303 — Three notes for S-038's pull request
+date: 2026-12-31
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: The last review of S-038 found three things the records should say.
+decision: (1) L-0294 was written just before S-052 was frozen, so its "spec: S-052" line fails the check that a plan is frozen before anything reports against it. The line is out; the entry's title and words still name the plan. L-0294 wasn't on main yet. (2) S-055 doesn't name tests/acceptance/S-038/s038-page.test.mjs and s038-grey.test.mjs among the files it changes. Both are new with S-038; one got a setting, the other one planted fault more, and neither asks less. (3) L-0296 told the owner that today's desk takes 80.4 seconds for all steps on a weak signal and 26.3 on a normal one. The test copies had 383 branches where GitHub has 261. The final timing, with GitHub's own, gives 48.8 and 24.5. The owner was told of it on 31 December, before S-038's merge.
+licenses_next: S-038's pull request
+options_considered: none
+decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0304 — The rule that made a pull request's steps wait together is dropped
+date: 2026-12-31
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: S-038's four sets of 30 earlier moments, run for the first time on the finished code (src of 391a0715), gave 0 wrong steps of 262,641 confirmed, but four of the bounds were missed: the middle was 88.5% in the old thirty at 5 pushes and 82.7 and 77.9% in RULE-3's at 1 and 5, against 90, and the newly drawn had 4 moments under half, against 3.
+decision: (1) The cause is one rule of the build's own, which the plan doesn't ask for: with one row of a pull request new, changed or not named by the job, and still grey, all its rows waited. It is dropped. Without it the same moments gave 96.0 to 99.0% at the middle, 0 wrong. One card can now show checked steps beside some with the circle; its heading still waits for its pull request's row (AC3). (2) This makes a new finished commit. On it the four sets, the 147 cases on real history, S-038's checks and Service-Desk's three parts of the timing are run again, once, and count as they come out. The first timing, on cc045145, stays on record beside it. (3) tests/acceptance/S-033/s033d-size.test.mjs, which specs/S-038.md:133 names, now gets Service-Desk's pull requests and reads the new file itself; no limit moved, and its helper is untouched.
+licenses_next: the new finished commit, its runs and its last review
+options_considered: taking the missed bounds to the owner; a narrower rule, which still left 4 moments under half
+decided_by: chief-of-staff (L-0070); the owner was told on 31 December
+proposed_by: builder
+reversibility: reversible
+
+## L-0305 — What a checked step shows from elsewhere waits until it is settled
+date: 2026-12-31
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: L-0304 dropped the build's waiting rule whole. S-038's checks then went red: a checked row gained or lost its "#N" as a neighbour came in. The 147 cases on real history and a reading of every place where the phone and the job decide what counts found more. What does AC3's "nothing confirmed wrongly" cover?
+decision: (1) Dropping the rule whole went too far. A narrower one takes its place: a checked row waits when its number or heading may still change through a step that is grey and new, changed, gone or of unsure place, or through the line "Older steps are still being checked". (2) The job puts a branch's commits in GitHub's own order, as the page does; 19 of Service-Desk's 57 open branches differed, and the trials hadn't seen it because they answered in the job's order. (3) A record added on two branches, a pull request moved to another base, a branch with no history in common with main, and main's file list cut short leave steps grey. (4) A folded step waits for the one it is folded into (AC3, point 4). (5) In an opened sheet, what comes from other steps (its session, what is rolled up, who recorded it) is grey until all is read, as the fold line is. AC3 names the row only; this is a reading of its purpose. (6) Known limits, left for later: a map mark's place and line, and the number while a map filter is on. (7) What L-0304 says is run again is run on the commit that holds all this.
+licenses_next: one finished commit with all of it, its locked cases, and its runs
+options_considered: showing new steps before they are checked, which the plan doesn't have
+decided_by: chief-of-staff (L-0070); the owner was told on 31 December
+proposed_by: reviewer
+reversibility: reversible
+
+## L-0306 — Numbers, headings and an opened step's borrowed lines stay grey until all is read (S-056)
+date: 2026-12-31
+type: ruling
+supersedes: [L-0302]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve A: pull request numbers, card headings, and what an opened step shows from other steps all stay grey until everything in the list is read, added to S-038's plan?" Told with it: a checked step still turns dark early with its words, state and links; its number may still move between the step and the heading meanwhile; the rule it replaces failed its review again and put 4 instead of 3 of 30 moments under half; B was patching that rule and relaxing that limit.
+decision: "Yes". Both parts: the numbers and headings, and what an opened step shows from other steps. S-056 is frozen with it and lands with S-038; every bound of S-038 stands, 3 of 30 too. It replaces L-0304's "its heading still waits for its pull request's row" and point 1 of L-0305. This entry also takes over L-0302, which stands for S-038's merge: the year's first steps at 7.2 seconds instead of 7 and its newest steps' 30 seconds missed are both accepted for this build and recorded, the limits stand, and the fixes go into S-050's plan, after S-052; the dashed circle and its sentence are in S-038 (S-055).
+licenses_next: S-056's freeze, its locked checks and its build; then S-038's runs and its pull request
+options_considered: B, patching the rule again and relaxing the bound; before that, 4 instead of 3 moments under half, withdrawn
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Yes")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0307 — A verdict on an open pull request may be checked early; the test asks only that it is never wrong
+date: 2026-12-31
+type: ruling
+supersedes: [L-0282]
+spec: S-056
+scope: P-005
+expires: never
+asked: "Do you approve A: the test for a verdict on an open pull request no longer demands that the step stay grey, only that it's never wrong?" Told with it: S-038's plan lists the case among steps that must stay grey; the finished build checks it early and rightly, as nothing the verdict shows comes from the old plan while the pull request is open; the builder tried 28 variations and the check author 13, none wrong; once merged it stays grey, with a new test; S-056 says work stops if a test it doesn't name must change.
+decision: "Yes approved". Only s038-cases.mjs:73 changes: that one case of S-038 J2 no longer demands grey, and is still held to nothing wrong. No code changes for it. This entry also takes over L-0282, which stands: Model-Lab's and the operating model's first rows on a weak signal may be no slower than the code before, timed in turns on the same day, until a plan makes them faster and names new seconds; S-049 stands as approved, and the ring stays blue while the map is grey.
+licenses_next: that one change in the locked test; then S-038's pull request
+options_considered: B, the step stays grey by an extra rule, with another round of runs
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Yes approved")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0308 — For the rest of S-038, tests that demand at least as much may change without asking the owner
+date: 2026-12-31
+type: ruling
+supersedes: [L-0307]
+spec: S-056
+scope: P-005
+expires: never
+asked: "Do you approve A: this test taps "Earlier" first, and for the rest of S-038 I may change tests that demand at least as much as before, and tell you each time?" Told with it: S-056 names s038-meet among the tests that don't change; the finished build shows only the newest 20 steps by then, and the planted mistake sits at step 43; the test still has to find it, and compares 60 steps at the end instead of 20; anything that makes a test demand less still comes to the owner, the 147 changes' list too.
+decision: "A". Both parts: s038-meet's one check taps "Earlier" twice (547fd025); and until S-038 is merged, a locked test that still demands at least as much as before may be changed by the Check author without asking, each time told to the owner. One that would demand less needs the owner's yes. This entry also takes over L-0307, which stands: a verdict on an open pull request may be checked early and is still never wrong; and through it L-0282: Model-Lab's and the operating model's first rows on a weak signal no slower than the code before, timed in turns on the same day, until a plan names new seconds; S-049 as approved, the ring blue while the map is grey.
+licenses_next: 547fd025's merge; such changes in S-038's tests; then its pull request
+options_considered: B, this one test alone, and asking about each of the others
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "A")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0309 — The mend of the "not recorded" lines may touch the page's sheets
+date: 2026-12-31
+type: reading
+supersedes: []
+spec: S-056
+scope: P-005
+expires: never
+extends_scope: src/lib/tl-sheets.js, src/public/lib/tl-sheets.js
+asked: The scope check refuses c5f573ee, labelled S-056, which changes src/lib/tl-sheets.js and its copy. S-056's areas don't list that file; S-038's do (src/lib/**, src/public/**), and S-056 lands inside S-038's change. Does it belong?
+decision: Yes, as in L-0299. The mend is what S-038 asks: an opened step may not say otherwise than the full reading, and its locked test (s038-meet) found the lines. The file is within what the owner approved for S-038, in the same pull request, and the commit is being reviewed there. No commit is relabelled.
+licenses_next: S-038's pull request
+options_considered: another label on the commit, which only the owner may allow
+decided_by: chief-of-staff (L-0070); the owner's yes is S-038's merge
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0310 — Each line of the 147 changes' list must catch a fault at half or more of today's places
+date: 2026-12-31
+type: ruling
+supersedes: [L-0308]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you approve A: each line on the 147-change list has to catch a fault at half or more of today's places, and 13 protections each get a test of their own?" Told with it: all 147 changes ran at 20 real moments with no wrong step, and that stays required; the list fails at 32 places, as it was copied from an early trial and partly recorded wrongly; every one of its 89 lines still catches a fault, at 1,163 of 1,216 places. Less strict: a line may lose up to half its places, each printed. Stricter: 13 protections each prove they are needed, and a change skipped at any moment fails the test. Weak spot: five lines and one protection hang on one place.
+decision: "Approve". A, as d6cd07dd has it; it runs whole once before the merge. This entry also takes over L-0308, which stands until S-038 is merged: a locked test of S-038 that still demands at least as much may change without asking, each time told to the owner; one that would demand less needs the owner's yes. And through it: a verdict on an open pull request may be checked early, never wrongly (L-0307); Model-Lab's and the operating model's first rows on a weak signal no slower than the code before, timed in turns on the same day, until a plan names new seconds; S-049 as approved, the ring blue while the map is grey (L-0282).
+licenses_next: d6cd07dd's merge and its one whole run; then S-038's pull request
+options_considered: B, only the wrong places corrected, every other place kept; one place at least for each line, too weak
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2026-12-31: "Approve")
+proposed_by: chief-of-staff
+reversibility: reversible
+
+## L-0311 — L-0310's figure put right, and its test made to do what the owner was told
+date: 2027-01-01
+type: reading
+supersedes: []
+spec: S-038
+scope: P-005
+expires: never
+asked: L-0310 told the owner "1,163 of 1,216 places", that half of today's places must still bite, and that a change skipped at any moment fails the test. Does d6cd07dd do that?
+decision: Not quite. The count is 1,163 of 1,213. The test also counted new places towards the half, and let a change pass that couldn't be made at a moment. 9649fa84 mends both, and asks more: only the places measured count, and the 457 of 2,920 that can't be made are listed by name, any other is red. The owner was told both on 1 January 2027, before the merge.
+licenses_next: S-038's pull request
+options_considered: leave the test and only correct the words
+decided_by: chief-of-staff, under the leave L-0310 carries over from L-0308
+proposed_by: the Reviewer
+reversibility: reversible
+
+## L-0312 — S-038 may be merged with 88.8% instead of 90% of the newest steps checked early at 5 pushes
+date: 2027-01-01
+type: ruling
+supersedes: [L-0310]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you accept A: merge S-038 with 88.8% instead of 90% of the newest steps checked early at 5 pushes?" Told with it: the plan asks for 9 in 10 at 1 and at 5 pushes after the list of 3d4c7f4f. Every step counted, folded ones too, it is 98.1% at 1 and 88.8% at 5; rows of their own alone, 99.1 and 95.7%. Of the 205 new steps that stay grey 174 are folded. The cause is the rule that keeps a step grey if it may have frozen a plan that day; without it, 96.1%. In the week to 30 December the list was never more than two pushes behind. At 5 pushes none of five real openings checked anything early, because of the 12 calls a minute.
+decision: "Yes A". The miss at 5 pushes is accepted for S-038's merge; the rule and the code stay as they are. This entry also takes over L-0310, and what it carried: each line of the 147 changes' list bites at half or more of the places measured for it (with L-0311); until S-038 is merged a locked test of S-038 that still demands at least as much may change without asking, each time told to the owner, and one that would demand less needs the owner's yes (L-0308); a verdict on an open pull request may be checked early, never wrongly (L-0307); Model-Lab's and the operating model's first rows on a weak signal no slower than the code before, timed in turns on the same day, until a plan names new seconds; S-049 as approved, the ring blue while the map is grey (L-0282).
+licenses_next: S-038's pull request
+options_considered: B, hold the merge and look for a narrower rule: new code, all long checks again, about a day, and a risk of a wrong check
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2027-01-01: "Yes A")
+proposed_by: chief-of-staff
+reversibility: reversible

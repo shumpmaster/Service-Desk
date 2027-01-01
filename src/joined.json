@@ -9,12 +9,15 @@
         "lib/board.js",
         "lib/config.js",
         "lib/cos.js",
+        "lib/door.js",
+        "lib/drawn.js",
         "lib/eventbase.js",
         "lib/eventnumbers.js",
         "lib/eventreader.js",
         "lib/events.js",
         "lib/exp001.js",
         "lib/feed.js",
+        "lib/filing.js",
         "lib/home.js",
         "lib/homeask.js",
         "lib/j11.js",
@@ -26,17 +29,23 @@
         "lib/markdown.js",
         "lib/metrics.js",
         "lib/model.js",
+        "lib/newest.js",
+        "lib/notes.js",
         "lib/notifyview.js",
         "lib/page.js",
+        "lib/pagefiles.js",
+        "lib/pagerecords.js",
         "lib/portfolio.js",
         "lib/prfiles.js",
         "lib/projectpage.js",
         "lib/pullcommits.js",
+        "lib/pullof.js",
         "lib/pulls.js",
         "lib/ready.js",
         "lib/readyset.js",
         "lib/recordevents.js",
         "lib/records.js",
+        "lib/recordwords.js",
         "lib/reviewrounds.js",
         "lib/sandbox.js",
         "lib/scheduler.js",
@@ -61,6 +70,7 @@
         "lib/tl-planmap.js",
         "lib/tl-sheets.js",
         "lib/tl-shell.js",
+        "lib/tl-tree.js",
         "lib/tl-waiting.js",
         "lib/universe.js",
         "lib/usage.js",
@@ -74,16 +84,16 @@
         "timeline.js",
         "tl-float.js"
       ],
-      "sha256": "b12545f9215a92cfdcef8212fffda0c982250fbc288ac8d977e67d44aec0dbdf"
+      "sha256": "5317e2404ed1fe7edad6138229a14432dcba556ff4f6e31a65ad72156ac96f33"
     },
     "early.js": {
       "from": [
         "early.js"
       ],
-      "sha256": "cb79fa31b501eb82b97006dfb43f7c0563cf9868e6d07118fe12dc0456b8ce3b"
+      "sha256": "1e45bf955ae17a48f237b0e5a6194ed58dec19967fdf67a230354da8c0492e16"
     },
     "index.html": {
-      "sha256": "d9148437af36d209fa927377f5f700eba89c09d87541cd192f245dd660e8bcf2"
+      "sha256": "a10c7fa2b5c0ea38e4e30160a8d18ca5253a4f3d1e3b156d59ff5bc97d84d2b7"
     },
     "sandbox.css": {
       "sha256": "f9178146732595b560aed2d56f6a6bc3904f421794e47723022d1c164aa6a68d"
@@ -92,24 +102,38 @@
       "sha256": "796f5d322eaf1294b11329f59f2ef25fbee66c9d491291af11f4f9feda02b666"
     },
     "timeline.css": {
-      "sha256": "106d059eb54ca3efd299b9fc890da53b07f648ca01c131962aab0a71a52385dc"
+      "sha256": "a6451069cd8e92a0a3b2b0635cfa68c020b6bf88795cb59a3fca64c61161893c"
     },
     "tl-build.js": {
       "from": [
         "lib/config.js",
+        "lib/door.js",
+        "lib/drawn.js",
         "lib/eventbase.js",
         "lib/eventnumbers.js",
         "lib/eventreader.js",
         "lib/events.js",
+        "lib/filing.js",
+        "lib/j11.js",
+        "lib/newest.js",
+        "lib/notes.js",
+        "lib/pagefiles.js",
+        "lib/pagerecords.js",
         "lib/pullcommits.js",
+        "lib/pullof.js",
+        "lib/pulls.js",
+        "lib/ready.js",
         "lib/recordevents.js",
+        "lib/recordwords.js",
         "lib/reviewrounds.js",
         "lib/sessionevents.js",
         "lib/states.js",
         "lib/summaryrounds.js",
+        "lib/timeline.js",
+        "lib/tl-tree.js",
         "tl-build.js"
       ],
-      "sha256": "aa78bbc079605a14e8ec58a8053b6abae1b539c535f9bce83c8b32cb17193c77"
+      "sha256": "8a6094d26331c75153d5fa248d9ee01ac339b1136f15876d3e0398a7cb1f3e62"
     }
   }
 }

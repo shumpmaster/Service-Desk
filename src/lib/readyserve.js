@@ -1,7 +1,7 @@
 // The ready-made list's address (spec S-027, J2): GET /api/ready, handled on the desk's server.
 //   ?project=<owner/name>&version=<n>&part=list                      the newest set's first part
 //   ?project=<owner/name>&version=<n>&part=list&refused=<sha>,<sha>  the newest set not among those
-//   ?project=<owner/name>&version=<n>&part=<list|reads>&commit=<sha> that set's part (the second part always so)
+//   ?project=<owner/name>&version=<n>&part=<list|new|reads>&commit=<sha> that set's part (all but the first always so)
 //   … &packed=1                                                      the same part from a phone that can open Brotli: the packed
 //                                                                    file where the job put one up, else today's (S-033 J1, S-037 J1)
 //   ?project=<owner/name>&version=<n>&part=checks[&run=<n>]          the newest small file of checks and deploys (S-036 J4); the
@@ -63,7 +63,7 @@ export function readyAsked(url, config) {
   const refused = q.get('refused') === null ? [] : q.get('refused').split(',');
   if (refused.length > MAX_REFUSED || refused.some((s) => !SHA_RE.test(s))) return { error: 'bad refused' };
   if (commit !== null && refused.length) return { error: 'a commit or those refused, not both' };
-  if (commit === null && part !== 'list') return { error: 'the second part is asked for by its commit' };
+  if (commit === null && part !== 'list') return { error: 'this part is asked for by its commit' };
   const packed = q.get('packed') === '1';
   if (q.get('packed') !== null && !packed) return { error: 'bad packed' };
   return { project, version, part, commit, refused, packed };
@@ -182,9 +182,11 @@ export async function handleReady(context, deps = {}) {
   }
   if (!body || body.status !== 200) return failed(body);
   const label = readyLabelOf(pick.asset.label);
+  // S-038: whether this list's records are cut in two, so that a phone asks for the new ones as soon as it has the head
+  const cut = asked.part === 'list' && !pickReady(assets, { ...asked, part: 'new', commit: pick.named.commit, packed: false }).refusal;
   return new Response(body.body, { status: 200, headers: { ...BASE, 'Content-Type': 'application/octet-stream',
     ...(pick.named.commit ? { [H.commit]: pick.named.commit } : {}), [H.run]: pick.named.run ?? (label ? label.run : ''), [H.at]: label ? label.at : '', [H.size]: String(pick.asset.size),
-    [H.sha256]: digestOf(pick.asset), [H.uploader]: pick.asset.uploader.login, [H.via]: via, ...(pick.packed ? { [H.packed]: '1' } : {}),
+    [H.sha256]: digestOf(pick.asset), [H.uploader]: pick.asset.uploader.login, [H.via]: via, ...(pick.packed ? { [H.packed]: '1' } : {}), ...(cut ? { [H.cut]: '1' } : {}),
     // how long each request was waited for, in milliseconds: the record, the file, then the store
     [H.waits]: [record.took, file.took, ...(store ? [store.took] : [])].join(' ') } });
 }

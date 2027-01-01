@@ -491,7 +491,9 @@ function wholeOf(base) {
   return v;
 }
 /** What the drawing of the map depends on besides its base: the owner's choices and the Now station. */
-const sigOf = (mm) => JSON.stringify([mm.state.cut, [...mm.state.off].sort(), mm.sel, mm.now]);
+const sigOf = (mm) => JSON.stringify([mm.state.cut, [...mm.state.off].sort(), mm.sel, mm.now, mm.early ? marksOf(mm) : 0]);
+/** The stations whose steps have lost their grey (S-038), by their places in the drawing. */
+const marksOf = (mm) => mm.base.stations.flatMap((s, i) => (mm.early.ok.has(s.e.id) ? [i] : []));
 /**
  * The drawing's own name, the same for as long as what it draws is the same (its base, the owner's choices, the Now
  * station): the page keeps the map's elements across a redraw with the same name (timeline.js domOf; S-025 AC5).
@@ -531,7 +533,7 @@ export function mapModel(base0, state, m) {
   // the now station: what waits on the owner here, newest (FixedCentre v36); none with nothing waiting (BranchMap v50)
   const waits = baseParts(base).waits;
   const now = m.waiting && m.waiting.length && waits.length ? waits[waits.length - 1].e.id : null;
-  return { base, state, at: (look) => mapModel(base0, { ...state, look }, m), keep, filtering, laneKey, onMain: (id) => onMain.has(id), landed: (id) => landed.has(id), sel, selRange, chip, now, cutName: CUT_NAME.get(state.cut) };
+  return { base, state, at: (look) => mapModel(base0, { ...state, look }, m), keep, filtering, laneKey, onMain: (id) => onMain.has(id), landed: (id) => landed.has(id), sel, selRange, chip, now, cutName: CUT_NAME.get(state.cut), early: m.early || null };
 }
 
 /** Each cut's count of the list's event rows it keeps (MapFilter's panel), with the branch switches as they are. */
@@ -570,7 +572,7 @@ function stationClass(s, mm) {
   const e = s.e;
   const st = String(e.state || '').toLowerCase();
   const k = mm.laneKey(e);
-  return [s.main ? 'main' : '', e.id === mm.now ? 'now' : e.waits_on_owner ? 'wait' : BAD.has(st) ? 'bad' : '', mm.filtering && !mm.keep(e) ? 'out' : '', k && mm.state.off.has(k) ? 'off' : ''].filter(Boolean);
+  return [s.main ? 'main' : '', e.id === mm.now ? 'now' : e.waits_on_owner ? 'wait' : BAD.has(st) ? 'bad' : '', mm.filtering && !mm.keep(e) ? 'out' : '', k && mm.state.off.has(k) ? 'off' : '', mm.early && mm.early.ok.has(e.id) ? 'ck' : ''].filter(Boolean);
 }
 
 /** How big a station's casing is: 2.5 px wider all round than the mark as it is drawn now, its dot or its icon's disc. */

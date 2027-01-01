@@ -10,6 +10,7 @@
 //  - a file's address, `<path>[:<line>|#<part>]@<sha of the main read>` (J1's `source`).
 
 import config from './config.js';
+import { workLine } from './pullcommits.js';
 
 export const NR = 'not recorded';
 
@@ -25,10 +26,11 @@ export function offsetKnown(...times) {
 }
 
 /** One event in J1's form (specs/S-020.md:552). Fields not given take the form's empty value. */
-export function makeEvent(repo, o) {
+export function makeEvent(door, o) {
+  const repo = door.project;
   const occurred = first(o.occurred_at, NR);
   const recorded = first(o.recorded_at, NR);
-  return {
+  return door.step({
     id: `${repo}/${o.kind}/${o.sourceId}`,
     project: repo,
     kind: o.kind,
@@ -56,7 +58,7 @@ export function makeEvent(repo, o) {
     waits_on_owner: Boolean(o.waits_on_owner),
     follows: o.follows || [],
     rolls_into: o.rolls_into === undefined ? null : o.rolls_into,
-  };
+  });
 }
 
 function lastParagraph(msg) {
@@ -114,6 +116,12 @@ export const withRun = (project, links, run) => [...(links || []), ...(run ? [`h
 
 /** What a commit says of who made it: its author name, its trailers, and the agent a trailer names. */
 export function commitInfo(c) {
+  if (!c) return infoOf(c);
+  if (!told.has(c)) told.set(c, infoOf(c));
+  return told.get(c);
+}
+const told = new WeakMap(); // a commit read never changes: its message is taken apart once
+function infoOf(c) {
   const k = (c && c.commit) || {};
   const tr = trailers(k.message);
   const name = first(k.author && k.author.name); // the git author name only, never GitHub's matched account
@@ -189,150 +197,35 @@ export function filesOf(c) {
 }
 
 /**
- * The commits a project's read holds, by sha, with what each says of the files it touched; and the main
- * branch's first-parent line as far as the read holds it.
+ * What the commits say of a file, asked through the door (S-038): the commit that added it, every commit that changed it, and where main holds it (S-020:510).
  */
-export function commitIndex(p) {
-  const bySha = new Map();
-  const note = (c) => { if (c && typeof c.sha === 'string' && !bySha.has(c.sha)) bySha.set(c.sha, c); };
-  list(p.commits).forEach(note);
-  Object.values(map(p.pull_commits)).forEach((cs) => list(cs).forEach(note));
-  Object.values(map(p.branch_commits)).forEach((cs) => list(cs).forEach(note));
-  list(p.branches).forEach((b) => note(b && b.commit));
-  const get = (sha) => (typeof sha === 'string' && sha ? (bySha.get(sha) || [...bySha.values()].find((c) => c.sha.startsWith(sha))) : undefined);
-
-  // The first-parent line from the main branch read, as long as the read holds each commit.
-  const mainLine = [];
-  const seen = new Set();
-  for (let c = get(p.main); c && !seen.has(c.sha); c = get(c.parents && c.parents[0] && c.parents[0].sha)) {
-    seen.add(c.sha);
-    mainLine.push(c);
-  }
-  mainLine.reverse(); // oldest first
-
-  const touches = (c, path, statuses) => filesOf(c).some((f) => f && f.filename === path && (!statuses || statuses.includes(f.status)));
+export function commitIndex(door) {
+  const line = workLine(door);
   const byTime = (a, b) => (ms(a.commit.committer.date) - ms(b.commit.committer.date)) || (a.sha < b.sha ? -1 : 1);
-  let allList = null;
-  const all = () => allList || (allList = [...bySha.values()].filter((c) => c.commit && c.commit.committer));
-  // S-025: the commits that touch each path, built once (a whole commit list holds thousands of commits)
-  let byPath = null;
-  const touching = (path) => {
-    if (!byPath) {
-      byPath = new Map();
-      for (const c of all()) for (const f of filesOf(c)) if (f && typeof f.filename === 'string') { if (!byPath.has(f.filename)) byPath.set(f.filename, []); if (!byPath.get(f.filename).includes(c)) byPath.get(f.filename).push(c); }
-    }
-    return byPath.get(path) || [];
-  };
-
-  // S-020:510, "A main-line commit holding a record is the first commit on the main branch's first-parent line whose tree
-  // holds that record": each held commit's placing commit, the first first-parent commit whose ancestry holds it (itself
-  // where it is on the line; else the merge that brought it in). Worked out once per read, walking the line oldest first
-  // and marking what each of its commits newly reaches through the commits the read holds. A read that holds no line
-  // (no main head commit: a case of J1's form that holds only some commits) has no first-parent line to walk: there a
-  // commit is placed by the earliest merge the read holds whose second (or later) parents reach it through the held
-  // commits, else by itself, as the reader took it before (the brief's item 2); and a file there by the earliest merge
-  // that lists it added, where one does (placedFile; S-024's item 12 case).
-  let placing = null;
-  const place = () => {
-    if (placing) return placing;
-    placing = new Map();
-    // a line held only in part (its oldest commit has a parent the read does not hold): a commit older than that commit
-    // came in before the part of the line held, and is placed by none of it
-    const start = mainLine[0];
-    const before = start && list(start.parents).length && !list(start.parents).every((q) => q && bySha.has(q.sha))
-      ? ms(start.commit && start.commit.committer && start.commit.committer.date) : NaN;
-    const reach = (from, by) => {
-      for (const stack = [...from]; stack.length;) {
-        const sha = stack.pop();
-        if (typeof sha !== 'string' || placing.has(sha)) continue;
-        const x = bySha.get(sha);
-        if (!x) continue;
-        if (Number.isFinite(before) && x.commit && x.commit.committer && ms(x.commit.committer.date) < before) continue;
-        placing.set(sha, by);
-        for (const q of list(x.parents)) if (q && typeof q.sha === 'string' && !placing.has(q.sha)) stack.push(q.sha);
-      }
-    };
-    if (mainLine.length) {
-      for (const m of mainLine) { placing.set(m.sha, m); reach(list(m.parents).slice(1).map((q) => q && q.sha), m); }
-      return placing;
-    }
-    const merges = all().filter((c) => list(c.parents).length > 1).sort(byTime);
-    for (const m of merges) reach(list(m.parents).slice(1).map((q) => q && q.sha), m);
-    return placing;
-  };
-  const lineAt = new Map(mainLine.map((c, i) => [c.sha, i]));
-  // the order of placing commits: the line's where it is held, else their committer times
-  const placedOrder = (a, b) => (mainLine.length ? lineAt.get(a.sha) - lineAt.get(b.sha) : byTime(a, b));
-  const placedBy = (c) => {
-    if (!c) return null;
-    const by = place().get(c.sha);
-    if (by) return by;
-    return mainLine.length ? null : c; // off the held line: on no main-line commit the read holds
-  };
-  const placedOf = (cs) => [...new Set(cs.map(placedBy).filter(Boolean))].sort(placedOrder);
-  const placedFile = (path) => {
-    const cs = placedOf(touching(path).filter((c) => touches(c, path, ['added', 'renamed', 'copied'])));
-    // with no line held, a merge that lists the file added (J1's files of a merge are its change from its first parent,
-    // which did not hold the file) placed it, as a merge reaching a side branch's commit does: the earliest such merge
-    if (!mainLine.length) return cs.find((c) => list(c.parents).length > 1) || cs[0] || null;
-    return cs[0] || null;
-  };
-  // whether the read holds every commit's changed paths (J1's form, `files`); a page's read holds only each record file's
-  // adding commit (`adds`) and, for a spec, its history (`changes`)
-  let fileLists = null;
-  const holdsFileLists = () => (fileLists == null ? (fileLists = all().some((c) => Array.isArray(c.files))) : fileLists);
-
+  const touching = (path) => door.ask(`a ${path}`, 'c').filter((c) => c.commit && c.commit.committer);
+  const added = (c, path) => filesOf(c).some((f) => f && f.filename === path && ['added', 'renamed', 'copied'].includes(f.status));
+  // the placing of commits, worked out ahead (pullcommits.js workLine): the third silent miss is answered there
+  const place = (c) => { if (!line.whole) door.partial(); return c ? door.ask(`in ${c.sha}`, 'place')[0] || null : null; };
+  const placedOf = (cs) => [...new Map(cs.map(place).filter(Boolean).map((x) => [x.at, x.merge])).entries()].sort((a, b) => a[0] - b[0]).map(([, c]) => c);
   return {
-    get,
-    all,
-    mainLine,
-    /** A commit's main-line commit (S-020:510): itself on the first-parent line, else the merge that placed it; null where none is held. */
-    placedBy,
-    /** Which of two main-line commits came first: under 0, 0 or over 0, in the line's order where it is held, else by their times. */
-    lineOrder: (a, b) => (a.sha === b.sha ? 0 : placedOrder(a, b)),
-    /**
-     * The main-line commit holding a file (S-020:510): the first placing commit of a commit that adds or renames it to
-     * the path, or null where none is held.
-     */
-    placedFile,
-    /**
-     * The main-line commits that changed a file, in the line's order (each the placing commit of a commit touching it),
-     * or null where the read cannot tell them: a page's read of a file whose history it does not hold.
-     */
-    placedChanges(path) {
-      if (!holdsFileLists() && !touching(path).some((c) => list(c.changes).includes(path))) return null;
-      return placedOf(touching(path));
-    },
-    /** The commit that added a file (the earliest that adds or renames it to the path). */
-    addedBy(path) {
-      const cs = touching(path).filter((c) => touches(c, path, ['added', 'renamed', 'copied'])).sort(byTime);
-      return cs[0] || null;
-    },
-    /** The last commit that changed a file. */
-    lastChange(path) {
-      const cs = touching(path).slice().sort(byTime);
-      return cs.length ? cs[cs.length - 1] : null;
-    },
-    /** Every commit that touched a file, oldest first. */
-    changes(path) {
-      return touching(path).slice().sort(byTime);
-    },
-    /**
-     * A file's place on the first-parent line ("Who decided" (b)): the index in `mainLine` of the first
-     * commit there whose tree holds it (the commit whose files bring it in), or -1 where it came in
-     * before the part of the line the read holds; null where the line is not held at all.
-     */
-    mainLineIndex(path) {
-      if (!mainLine.length) return null;
-      const c = placedFile(path);
-      return c ? lineAt.get(c.sha) : -1;
-    },
+    mainLine: line,
+    placedBy: (c) => { const x = place(c); return x && x.merge; },
+    /** Which of two of main's line's commits came first: under 0, 0 or over 0, in the line's order. */
+    lineOrder: (a, b) => { const [x, y] = [place(a), place(b)]; return a.sha === b.sha || !x || !y ? 0 : x.at - y.at; },
+    get: (sha) => door.commit(sha),
+    // with no line held, a merge that lists the file added (its change from its first parent, which didn't hold the file)
+    // placed it, as a merge reaching a side branch's commit does: the earliest such merge
+    placedFile: (path) => { const cs = placedOf(touching(path).filter((c) => added(c, path))); return (!line.length && cs.find((c) => list(c.parents).length > 1)) || cs[0] || null; },
+    placedChanges: (path) => (door.fileLists() || touching(path).some((c) => list(c.changes).includes(path)) ? placedOf(touching(path)) : null),
+    addedBy: (path) => touching(path).filter((c) => added(c, path)).sort(byTime)[0] || null,
+    changes: (path) => touching(path).slice().sort(byTime),
+    mainLineIndex: (path) => { if (!line.length && !line.whole) return null; const xs = touching(path).filter((c) => added(c, path)).map(place).filter(Boolean).map((x) => x.at); return xs.length ? Math.min(...xs) : -1; },
   };
 }
 
 /** A file's address: `<path>[:<line>]@<sha>` (J1's `source`; README, "The adapter contract"). */
-export function fileSource(p, path, line) {
-  return `${path}${line ? `:${line}` : ''}@${p.main}`;
+export function fileSource(door, path, line) {
+  return `${path}${line ? `:${line}` : ''}@${door.main}`;
 }
 
 /** The item id a path names (`P-005`, `Q-028`), or null. */
@@ -355,22 +248,13 @@ export function headerField(text, key) {
   return m ? m[1].trim() : null;
 }
 
-// Many commits name the same spec, so its file is looked up, and its header read, once for each set of files read
-// (S-032: on Service-Desk that was half of building its list). What is kept holds only while that path still holds that text.
-const specsRead = new WeakMap(); // the files -> spec id -> { path, text, fields }
-function specField(p, specId, key) {
+/** A header field of the spec a number names: of its first file in the read's own order. */
+function specField(door, specId, key) {
   if (!specId) return null;
-  const files = map(p.files);
-  if (!specsRead.has(files)) specsRead.set(files, new Map());
-  const held = specsRead.get(files);
-  let spec = held.get(specId);
-  if (!spec || !(spec.path in files) || files[spec.path] !== spec.text) {
-    const path = Object.keys(files).find((k) => k === `specs/${specId}.md` || k.startsWith(`specs/${specId}-`));
-    if (!path) return null;
-    held.set(specId, (spec = { path, text: files[path], fields: {} }));
-  }
-  if (!(key in spec.fields)) spec.fields[key] = headerField(spec.text, key);
-  return spec.fields[key];
+  return door.work(`the ${key} of ${specId}`, () => {
+    const x = door.ask(`sp ${specId}`, 'f').find((f) => f.path === `specs/${specId}.md` || f.path.startsWith(`specs/${specId}-`));
+    return x ? headerField(x.text, key) : null;
+  });
 }
 
 /** A spec's piece of work, the `design_id` of its header, where the read holds the spec. */

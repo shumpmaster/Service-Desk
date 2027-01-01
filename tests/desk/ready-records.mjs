@@ -10,6 +10,7 @@ import { createDesk, pageStoreName } from '../../src/lib/scheduler.js';
 import { createStore, memoryPageStore } from '../../src/lib/store.js';
 import { READY_VERSION } from '../../src/lib/ready.js';
 import { BUILT_FORM, deskWorld } from '../../src/public/timeline.js';
+import { atRest } from './off-thread.mjs';
 import { CONFIG, ENV, certsRoute, fakeClock, goodClaims, makeKey, request, signJwt } from './helpers.mjs';
 
 const GIT_ENV = { PATH: process.env.PATH, HOME: '/nonexistent', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', TZ: 'UTC', LC_ALL: 'C.UTF-8' };
@@ -113,7 +114,7 @@ export function githubOver(dir, project, pulls) {
     if (/^\/pulls\/\d+\/(files|commits)$/.test(p)) return J([]);
     const c = /^\/compare\/([0-9a-f]{40})\.\.\.([0-9a-f]{40})$/.exec(p);
     if (c) {
-      const got = commits(['--topo-order', `${c[1]}..${c[2]}`]).reverse();
+      const got = commits([`${c[1]}..${c[2]}`]).reverse();
       const behind = Number(git('rev-list', '--count', `${c[2]}..${c[1]}`));
       const files = git('diff', '--raw', '--no-abbrev', '--no-renames', `${c[1]}...${c[2]}`).split('\n').filter(Boolean).map((l) => { const [m, path] = l.split('\t'); const x = m.split(' '); return { filename: path, status: { A: 'added', D: 'removed' }[x[4]] || 'modified', sha: x[3] }; });
       const last = Math.ceil(got.length / 100) || 1;
@@ -165,7 +166,7 @@ export async function deskRead(project, dir, pulls, start, maxMinutes = 90, from
   const ready = async ({ part }) => { took.push(part); return !from.packed ? { failed: true, none: true } : ({ ok: true, bytes: from.packed[part].bytes, named: { project: project.repo, version: READY_VERSION, part, commit: from.commit, run: from.run, made_at: from.at, sha256: from.packed[part].sha256 } }); };
   ready.begun = () => null;
   const desk = createDesk({ config, call, clock, store: createStore(null), pageStore, isVisible: () => true, onChange: () => { if (from && from.drawn) from.drawn(world); }, j11: true, ...(from && from.small ? { small: from.small } : {}), ...(from ? { ready, builtForm: BUILT_FORM, startedAt: start } : {}) });
-  const settle = async () => { for (let still = 0, c = calls; still < 3; c = calls) { await new Promise((r) => setTimeout(r, 3)); still = open === 0 && c === calls ? still + 1 : 0; } };
+  const settle = async () => { do await atRest(() => calls, { turns: 3, ms: 3 }); while (open > 0); };
   const pass = async (ms) => { await clock.runUntil(clock.now() + ms); await settle(); };
   const world = () => ((from && from.deskWorld) || deskWorld)([{ project, model: desk.model(project.name), snap: desk.snapshot(project.name) }], desk, clock.now());
   desk.start();

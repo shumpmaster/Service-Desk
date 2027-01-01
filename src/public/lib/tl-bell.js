@@ -213,7 +213,7 @@ const stillLoading = (uncounted) => { const xs = uncounted.filter((p) => p.loadi
  * now, tz, alerts }. `looks` are the device's last looks per project (readLook). `projects` are the connected projects in
  * home's order, each { project, name, events (null while the desk holds no list of it: not counted), loading (only its list's head is here), sessions (J16's, to know which
  * session items its list holds), newest, listAt (the
- * time the list was read), kept (a list kept from an earlier visit), lists (false where the project's page keeps no list
+ * time the list was read), kept (a list kept from an earlier visit), halves (only the newer half of its list's records is here, S-038), lists (false where the project's page keeps no list
  * of events at all, the portfolio's: opening it counts nothing), small ({ at, since(time of the file held at the last look, or null) -> [{ id, step, at }],
  * the new red failed checks of main by the row each is folded into (S-036 AC5) }, or null) }; `alerts` the run counts J5's log keeps in the clear
  * ({ sent } or null: not read). The bell counts the projects the desk holds a list for and names the others as not
@@ -284,12 +284,13 @@ export function bellModel({ now, tz = TZ, looks = {}, files = {}, cantKeep = fal
   // the project's look; the tap is after `now`, so where the list is newer than `now`, or has no time, any look not after
   // `now` moves
   const at = ms(now);
-  const changes = groups.some((g) => g.entries.some((s) => s.failed)) || seen.some((s) => {
+  // S-038 AC4: nor is it offered while a list's newest steps alone are checked, its older records still to come
+  const changes = !list(projects).some((p) => p.halves === true) && (groups.some((g) => g.entries.some((s) => s.failed)) || seen.some((s) => {
     const was = lk[s.project];
     if (!isMoment(was) || !Number.isFinite(at)) return true;
     const cap = s.upTo ? ms(s.upTo) : Infinity;
     return cap <= at ? cap > ms(was) : at >= ms(was);
-  });
+  }));
   return { now, tz, first, cantKeep: cantKeep === true, dot: !first && total > 0, label, total, counts, fresh, groups, quiet, fresh0, uncounted,
     counted: counted_, seen, changes, looks: lk, alerts: alerts && Number.isInteger(alerts.sent) ? alerts : null };
 }

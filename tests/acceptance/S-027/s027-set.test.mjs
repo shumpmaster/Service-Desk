@@ -80,11 +80,18 @@ describe('S-027 AC2, AC3, AC4', { concurrency: 5 }, () => {
   });
 
   // AC4
-  test('the first part is asked for before the desk\'s code has loaded, and every code file is asked for without waiting for another', async (t) => {
+  test('the first part is asked for before the desk\'s code has loaded, and every code file but the worker\'s is asked for without waiting for another; the worker\'s once app.js runs', async (t) => {
     let open; const gate2 = new Promise((k) => { open = k; }); let release2 = 0; const w = await world(t, { speed: 2, onFile: (f) => (/\.m?js$/.test(f.path) && /timeline\.js|app\.js/.test(f.path) ? gate2 : null) }); await w.putSet(SD);
     const s = await (await w.phone()).open(P(SD)); await sleep(1500); const before = w.ready().filter((c) => c.query.part === 'list').length; const asked = new Set(w.desk.files.filter((f) => /\.js$/.test(f.path)).map((f) => f.path)); release2 = Date.now(); open(); await s.greyed(); assert.ok(release2);
     assert.equal(before, 1, 'the first part was not asked for while the desk\'s code was still held back');
-    assert.deepEqual([...new Set(w.desk.files.filter((f) => /\.js$/.test(f.path)).map((f) => f.path))].filter((f) => !asked.has(f) && !/sw\.js/.test(f)), [], 'code files asked for only after another had come');
+    assert.deepEqual([...new Set(w.desk.files.filter((f) => /\.js$/.test(f.path)).map((f) => f.path))].filter((f) => !asked.has(f) && !/sw\.js/.test(f) && f !== '/tl-build.js'), [], 'code files asked for only after another had come');
+    // As the owner changed it under S-038: with a list on its way, the worker's file waits for app.js.
+    assert.ok(!asked.has('/tl-build.js'), 'the worker\'s file was asked for before app.js ran, with a list on its way'); await s.until('the worker\'s file asked for, app.js running', () => w.desk.files.some((f) => f.path === '/tl-build.js'));
+  });
+  for (const [what, hash] of Object.entries({ 'home': '#/t/', 'a project\'s page that is told there is no list': P(SD) })) test(`${what}: every code file, the worker\'s too, is asked for without waiting for another`, async (t) => {
+    let open; const gate2 = new Promise((k) => { open = k; }); const w = await world(t, { speed: 2, onFile: (f) => (/\.m?js$/.test(f.path) && /timeline\.js|app\.js/.test(f.path) ? gate2 : null) }); const code = () => [...new Set(w.desk.files.filter((f) => /\.js$/.test(f.path)).map((f) => f.path))];
+    const s = await (await w.phone()).open(hash); await sleep(1500); const asked = new Set(code()); open(); await s.until('the desk drawn', (o) => !/^Checking\W*$/.test(o.text.trim())); await sleep(500);
+    assert.ok(asked.has('/tl-build.js'), 'the worker\'s file waited for app.js, with no list on its way'); assert.deepEqual(code().filter((f) => !asked.has(f) && !/sw\.js/.test(f)), [], 'code files asked for only after another had come');
   });
   // When the page asks, by its own clock: on a busy machine a request may reach the server more than half a second later.
   const ASKS = () => { const f = window.fetch; window.__asks = []; window.fetch = function (...a) { try { window.__asks.push([String((a[0] && a[0].url) || a[0]), performance.now()]); } catch { /* the page's own call goes on */ } return f.apply(this, a); }; };

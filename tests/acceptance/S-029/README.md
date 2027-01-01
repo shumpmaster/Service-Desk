@@ -75,7 +75,7 @@ A red for one of these reasons is not the build's fault, and the Builder changes
 | `files-gone` | the separate files are taken away | join |
 | `by-record` | the join writes whatever the record names | join |
 | `own-import` | join.mjs loads a file of the desk's | join |
-| `worker-line` | index.html no longer asks early for the worker | join, page |
+| `worker-line` | index.html no longer asks early for the worker | join, page. Right since the owner's change under S-038: early.js asks for it, and the join's check runs early.js (../S-027/README.md, "The worker's file, asked for by early.js") |
 | `word-worker` | the joined worker says one word, that it has loaded, and fails without building anything, so the page builds the list itself | page, check |
 | `lines-kept` | index.html still asks for the files now inside app.js | join |
 | `in-page` | code written into the page, and the rule loosened for it | join |

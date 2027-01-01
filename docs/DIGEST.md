@@ -1,5 +1,5 @@
 # DIGEST — generated from docs/LEDGER.md; do not edit by hand
-As of 2026-12-29: 116 active rulings and 0 kills, from 290 ledger entries.
+As of 2027-01-01: 116 active rulings and 0 kills, from 311 ledger entries.
 
 ## Active rulings
 
@@ -78,16 +78,16 @@ As of 2026-12-29: 116 active rulings and 0 kills, from 290 ledger entries.
 | L-0242 | "A to all of them", which is A here. S-038 (draft 6, its last wording fba64546) may be frozen and built after S-036 and S-037, … | 2026-12-27 | never |
 | L-0244 | "A to all of them", which is A here. For S-036: S-030/s030-lanes, S-032/s032-file, s032-samples and s032-ninety. For S-037: S-033/s033d-maker, s033d-weekly, s033d-page and s033d-zlib.mjs. The further … | 2026-12-27 | never |
 | L-0253 | "My red arrows are just simple markup on screenshots, nothing integrated which is what I would love. So I LOVE the design. I want you … | 2026-12-27 | never |
-| L-0255 | "Yes to all, start with Mechanics". S-041 may be frozen as version 2 once its plan review passes. The proposal is written, and nothing of … | 2026-12-27 | never |
 | L-0256 | Still in force: a greyed list tries a failed read of pull requests again after one minute, there only; desk_config_check.py refuses any link under src/; … | 2026-12-27 | never |
 | L-0257 | "Yes to all three, create the private Sandbox repo". No key that can write, no change to the desk's read key and no build is … | 2026-12-27 | never |
-| L-0261 | "Yes to all". The three texts stand. The full steps come back with the next ready-made list. The test changes as in 7e08583f. S-039 is … | 2026-12-27 | never |
-| L-0272 | "Merged, and yes to all your recommendations". So A, and yes to both. #639 (S-041) is merged as 99db49d9, the owner's file "Verdict: PASS". S-041's … | 2026-12-28 | never |
 | L-0273 | "Yes and yes", then "A and a". S-047 is frozen as shown (3286967b) and built before S-038. (1) Production's stop is lifted by S-047 AC4's … | 2026-12-28 | never |
-| L-0282 | "All recommendations proceed", so A. This merge may go in with Model-Lab at about 6.1 s and the operating model at about 5.6 s. From … | 2026-12-28 | never |
-| L-0288 | "A". For S-049's merge alone, L-0282's "no slower" gives way for the operating model's first rows, by the measured 0.07 s. The very next small … | 2026-12-29 | never |
-| L-0289 | "Yes I do", so A. S-051 (draft 2, 0b195579) is frozen and built right after S-049's merge, before S-038. S-029 AC1, AC3 and J1 change … | 2026-12-29 | never |
-| L-0290 | "And yes I approve". s033d-line.mjs:27 and s033d-list.test.mjs:20 change as in fbf57827, and nothing else. It goes in with S-051. L-0287 is done: its three test … | 2026-12-29 | never |
+| L-0294 | "Yes I M". The message is cut off; read as yes to the one question open, so A and both fixes, and the owner was … | 2026-12-30 | never |
+| L-0295 | "Yes I approve". Both. S-029 AC5, S-027 AC4 and AC9 and S-038's table change in those words only. The final timing is made with the … | 2026-12-30 | never |
+| L-0296 | "Approve A". Service-Desk, first rows / whole list / newest / all: normal 3.5 / 5 / 20 / 28, weak 7 / 12 / … | 2026-12-30 | never |
+| L-0300 | "Yes". Only those 202, only in Service-Desk, only after S-038's merge. On the day each is looked at again: one that has moved, isn't whole … | 2026-12-31 | never |
+| L-0301 | "Agreed, hand over right after S-038's merge". The handoff (part 52) and the start prompt are written then. S-052's build belongs to the next session. … | 2026-12-31 | never |
+| L-0306 | "Yes". Both parts: the numbers and headings, and what an opened step shows from other steps. S-056 is frozen with it and lands with S-038; … | 2026-12-31 | never |
+| L-0312 | "Yes A". The miss at 5 pushes is accepted for S-038's merge; the rule and the code stay as they are. This entry also takes … | 2027-01-01 | never |
 
 ### project
 | ID | Decision | Since | Expires |

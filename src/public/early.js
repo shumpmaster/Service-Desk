@@ -8,7 +8,23 @@
 // holds both to it.
 (function () {
   'use strict';
-  var VERSION = 2;
+  // The worker's file (tl-build.js) is asked for here, ahead, but not on a project's page while its list is coming: nothing in the first
+  // rows needs it, and on a weak signal it would hold them up. There the page asks for it once app.js runs: as the first rows are drawn
+  // (timeline.js warmBuilder), or here, by app.js's word, 10 seconds after it began. `own`: the page has asked for it itself.
+  var asked = false;
+  var worker = function (own) {
+    if (asked || typeof document === 'undefined') return;
+    asked = true;
+    if (own === true) return;
+    try {
+      var l = document.createElement('link');
+      l.setAttribute('rel', 'modulepreload');
+      l.setAttribute('fetchpriority', 'low');
+      l.setAttribute('href', 'tl-build.js');
+      document.head.append(l);
+    } catch (e) { /* the page asks for it itself */ }
+  };
+  var VERSION = 3;
   var DB = 'desk-page-reads';
   var STORE = 'reads';
   var FORM = 4;
@@ -18,12 +34,12 @@
   var WHOLE_ONLY = 'desk-packed-list-whole-only'; // lib/ready.js's: this phone gives nothing of a packed list before it is all in
   try {
     var m = /^#\/t\/p\/([^/?]+)/.exec(location.hash);
-    if (!m) return;
+    if (!m) return worker();
     var repo = decodeURIComponent(m[1]);
     // an address may name a project by its name alone (J13)
     if (repo.indexOf('/') < 0) repo = OWNER + '/' + repo;
-    if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo) || repo === NO_LIST) return;
-    var early = { repo: repo, at: Date.now(), last: null, onBytes: null, headers: null, parts: null, onPart: null, kept: null, done: null, end: null };
+    if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo) || repo === NO_LIST) return worker();
+    var early = { repo: repo, at: Date.now(), last: null, onBytes: null, headers: null, parts: null, onPart: null, kept: null, done: null, end: null, worker: worker };
     var name = repo.split('/')[1];
     // whether a list is kept: only that it is there is looked at, so it takes a few milliseconds
     var kept = new Promise(function (ok) {
@@ -52,7 +68,7 @@
     var bytes = function () { since = early.last = Date.now(); if (early.onBytes) early.onBytes(); };
     early.kept = kept;
     early.done = kept.then(function (is) {
-      if (is || over) return null;
+      if (is || over) { worker(); return null; }
       ctl = new AbortController();
       var page = typeof document === 'undefined' ? null : document;
       var timer = null;
@@ -90,11 +106,12 @@
       }).catch(function () { return null; }).then(function (r) {
         clearTimeout(timer);
         if (page) page.removeEventListener('visibilitychange', turn);
+        if (!r || !r.bytes) worker(); // no list comes: the page builds its own
         return r;
       });
     });
     window.deskEarly = early;
-  } catch (e) { /* the desk asks for itself */ }
+  } catch (e) { worker(); /* the desk asks for the list itself */ }
 }());
 
 // The failed-load screen where app.js itself fails (spec S-029, AC4). With the page's code in one file, app.js can't say

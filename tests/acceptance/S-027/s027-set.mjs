@@ -14,7 +14,7 @@ import { OWNER, scratch, head } from './s027-projects.mjs';
 
 export const MAKER = process.env.S027_MAKER || path.join(ROOT, 'src/tools/ready-list.mjs');
 export const makerThere = () => fs.existsSync(MAKER);
-export const NAME = /^(\d+)-([0-9a-f]{40})-(list|reads)\.json\.gz$/;
+export const NAME = /^(\d+)-([0-9a-f]{40})-(list|new|reads)\.json\.gz$/; // `new`: S-038's, where the maker cuts the records in two
 
 export async function runMaker(args) {
   return new Promise((k) => {
@@ -42,9 +42,9 @@ async function make(sample, { commit, pulls = [], stop = '{"stopped":[],"withdra
   fs.writeFileSync(pf, JSON.stringify(pulls)); if (stop !== null) fs.writeFileSync(sf, stop); fs.mkdirSync(out);
   const r = await runMaker(['--project', `${OWNER}/${sample.name}`, '--clone', sample.dir, '--commit', commit, '--pulls', pf, '--stop', sf, '--now', at, '--run', run, '--out', out]);
   const files = fs.readdirSync(out).map((f) => [f, f.match(NAME)]).filter(([, m]) => m);
-  if (r.code !== 0 || files.length !== 2) throw new Error(`src/tools/ready-list.mjs did not make a set of two files (exit ${r.code}; made ${fs.readdirSync(out).join(', ') || 'nothing'}): ${r.err.slice(-900)}`);
-  const get = (p) => fs.readFileSync(path.join(out, files.find(([, m]) => m[3] === p)[0]));
-  const s = { version: Number(files[0][1][1]), commit: files[0][1][2], run, at, label, list: get('list'), reads: get('reads') };
+  if (r.code !== 0 || !['list', 'reads'].every((p) => files.some(([, m]) => m[3] === p))) throw new Error(`src/tools/ready-list.mjs did not make a set of a list and records (exit ${r.code}; made ${fs.readdirSync(out).join(', ') || 'nothing'}): ${r.err.slice(-900)}`);
+  const get = (p) => { const f = files.find(([, m]) => m[3] === p); return f ? fs.readFileSync(path.join(out, f[0])) : undefined; };
+  const s = { version: Number(files[0][1][1]), commit: files[0][1][2], run, at, label, list: get('list'), reads: get('reads'), new: get('new') };
   if (s.commit !== commit) throw new Error(`the set is named for ${s.commit}, made at ${commit}`);
   return s;
 }

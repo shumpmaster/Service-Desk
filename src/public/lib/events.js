@@ -19,7 +19,8 @@
 //    `no longer kept` event; with no other record naming it, there is no event.
 
 import { runState, commitStatusState, deploymentState, stateWord } from './states.js';
-import { sessionOf, specMilestones, runOf, withRun, writerOfRole } from './eventbase.js';
+import { commitInfo, sessionOf, specMilestones, runOf, withRun, writerOfRole } from './eventbase.js';
+import { pullOfMerge, pullsOfCommit, commitsOfPull } from './pullcommits.js';
 
 export const NR = 'not recorded';
 
@@ -118,14 +119,8 @@ function milestonesOf(body) {
  * `input` is the read case's `{ now, projects: [ … ] }`; `options.ownerRequired` says the owner is a
  * required reviewer of the deploy environments (J2: a waiting deployment is `waiting on you` only then).
  */
-export function readGithubEvents(input, options = {}) {
-  const events = [];
-  for (const p of (input && input.projects) || []) events.push(...readProject(p, options));
-  return events;
-}
-
-function readProject(p, options) {
-  const slug = p.project;
+export function readGithubEvents(door, options = {}) {
+  const slug = door.project;
   const repo = repoName(slug);
   const base = `https://github.com/${slug}`;
   const commitUrl = (sha) => `${base}/commit/${sha}`;
@@ -133,46 +128,14 @@ function readProject(p, options) {
   const list = (v) => (Array.isArray(v) ? v : []);
   const map = (v) => (v && typeof v === 'object' ? v : {});
 
-  // ---- the commits the read holds, by sha, and where each came from
-  const mainCommits = list(p.commits);
-  const commitIndex = new Map();
-  const note = (c) => { if (c && typeof c.sha === 'string' && !commitIndex.has(c.sha)) commitIndex.set(c.sha, c); };
-  mainCommits.forEach(note);
-  Object.values(map(p.pull_commits)).forEach((cs) => list(cs).forEach(note));
-  Object.values(map(p.branch_commits)).forEach((cs) => list(cs).forEach(note));
-  list(p.branches).forEach((b) => note(b && b.commit));
-  const byPrefix = (sha) => (typeof sha === 'string' && sha ? (commitIndex.get(sha) || [...commitIndex.values()].find((c) => c.sha.startsWith(sha))) : undefined);
-
-  const pulls = list(p.pulls).filter((x) => x && x.number !== undefined);
-  const mergedPulls = pulls.filter((x) => x.merged_at);
-  const mergeShaOfPull = new Map(mergedPulls.filter((x) => x.merge_commit_sha).map((x) => [x.merge_commit_sha, x]));
-  const isMergeCommit = (c) => (c.parents || []).length > 1 || mergeShaOfPull.has(c.sha);
-  const inMergedPull = new Set();
-  for (const x of mergedPulls) list(map(p.pull_commits)[x.number]).forEach((c) => inMergedPull.add(c.sha));
-  const pullsOfCommit = new Map(); // commit sha -> the pull requests that hold it, in the read's order
-  for (const x of pulls) for (const sha of new Set(list(map(p.pull_commits)[x.number]).map((k) => k.sha))) { if (!pullsOfCommit.has(sha)) pullsOfCommit.set(sha, []); pullsOfCommit.get(sha).push(x.number); }
-  const mainShas = new Set(mainCommits.map((c) => c.sha));
-
-  const cInfo = (c) => {
-    const k = (c && c.commit) || {};
-    const tr = trailers(k.message);
-    const name = first(k.author && k.author.name); // the git author name only, never GitHub's matched account
-    return {
-      sha: c.sha,
-      name,
-      authorDate: first(k.author && k.author.date),
-      committerDate: first(k.committer && k.committer.date),
-      message: k.message || '',
-      tr,
-      agent: tr['Agent-Session'] && name ? name : null, // the agent a trailer names, by the commit's author
-    };
-  };
+  // ---- the commits, by sha, and where each came from: asked one by one
+  const isMergeCommit = (c) => (c.parents || []).length > 1 || Boolean(pullOfMerge(door, c.sha));
 
   // Who acted where the only record is a GitHub who field: the agent a commit's author names with an
   // Agent-Session trailer, marked reconstructed with that commit as support.
   const viaCommit = (c) => {
     if (!c) return { who: NR, writer: 'GitHub', reconstructed: false, supported_by: [], session: NR };
-    const i = cInfo(c);
+    const i = commitInfo(c);
     if (!i.agent) return { who: NR, writer: 'GitHub', reconstructed: false, supported_by: [], session: NR };
     return { who: i.agent, writer: 'GitHub', reconstructed: true, supported_by: [commitUrl(c.sha)], session: sessionOf(i.tr['Agent-Session']) };
   };
@@ -181,13 +144,13 @@ function readProject(p, options) {
     const own = milestonesOf(i.message);
     if (own !== NR) return own;
     const spec = /^(S-\d+)\b/.exec(String(i.tr.Spec || '').trim());
-    return (spec && specMilestones(p, spec[1])) || NR;
+    return (spec && specMilestones(door, spec[1])) || NR;
   };
 
   const make = (o) => {
     const occurred = first(o.occurred_at, NR);
     const recorded = first(o.recorded_at, NR);
-    return {
+    return door.step({
       id: `${slug}/${o.kind}/${o.sourceId}`,
       project: slug,
       kind: o.kind,
@@ -215,17 +178,18 @@ function readProject(p, options) {
       waits_on_owner: false,
       follows: o.follows || [],
       rolls_into: null,
-    };
+    });
   };
 
   const out = [];
 
   // ---- commits (and merge commits, which are merge events below)
-  for (const c of commitIndex.values()) {
-    if (isMergeCommit(c)) continue;
-    const i = cInfo(c);
+  door.each('c', null, (c) => {
+    if (isMergeCommit(c)) return;
+    const i = commitInfo(c);
     const t11 = i.tr['Agent-Session'] && i.tr.Outcome && takenBy(slug, i.committerDate);
-    const done = mainShas.has(c.sha) || inMergedPull.has(c.sha);
+    const its = pullsOfCommit(door, c.sha);
+    const done = door.listed(c.sha) || its.some((x) => x.merged_at); // as the read lists main's own, and not worked out further
     const st = done ? 'done' : 'unknown';
     out.push(make({
       kind: 'commit', sourceId: c.sha, source: commitUrl(c.sha),
@@ -237,16 +201,17 @@ function readProject(p, options) {
       // AC12: the milestones a commit feeds, from its own `Milestone:` line, else the `milestones:` line of the spec its
       // `Spec:` trailer names (that spec's header, as the read holds it)
       milestones: commitMilestones(i),
-      links: withRun(slug, (pullsOfCommit.get(c.sha) || []).map(pullUrl), runOf(i.tr['Agent-Session'])),
+      links: withRun(slug, its.map((x) => pullUrl(x.number)), runOf(i.tr['Agent-Session'])),
     }));
-  }
+  });
 
   // ---- merges: a merged pull request's merge commit, or a commit with two parents
-  const mergeShas = new Set([...mergeShaOfPull.keys(), ...[...commitIndex.values()].filter((c) => (c.parents || []).length > 1).map((c) => c.sha)]);
-  for (const sha of mergeShas) {
-    const c = commitIndex.get(sha);
-    const pr = mergeShaOfPull.get(sha);
-    const i = c ? cInfo(c) : null;
+  const merges = new Set();
+  const mergeStep = (sha) => door.place(() => {
+    if (merges.has(sha)) return; merges.add(sha);
+    const c = door.commit(sha);
+    const pr = pullOfMerge(door, sha);
+    const i = c ? commitInfo(c) : null;
     let who = NR; let writer = 'GitHub'; let reconstructed = false; let supported = [];
     const mergedBy = i && i.tr['Merged-By'];
     if (mergedBy) {
@@ -266,39 +231,41 @@ function readProject(p, options) {
       session: i ? sessionOf(i.tr['Agent-Session']) : NR,
       links: withRun(slug, pr ? [pullUrl(pr.number)] : [], i && runOf(i.tr['Agent-Session'])),
     }));
-  }
+  });
+  door.each('p', null, (x) => { if (x.merged_at && x.merge_commit_sha) mergeStep(x.merge_commit_sha); });
+  door.each('c', null, (c) => { if ((c.parents || []).length > 1) mergeStep(c.sha); });
 
   // ---- pull requests
-  // the first commit that carries each session's trailer and names its agent, found once
-  let agents = null;
-  const agentsOf = () => agents || (agents = [...commitIndex.values()].map(cInfo).filter((i) => i.agent));
   /**
    * S-036 AC3: the commit a pull request was opened at, whose author opened it: of its commits held (its own, and its
    * branch's), the newest made by that moment; none where every one held is newer. Where its opening is in no record read,
    * its head commit.
    */
-  const openedAt = (pr, head) => {
+  const openedAt = (pr, its, head) => {
     const at = ms(pr.created_at);
     if (!Number.isFinite(at)) return head;
     const ref = pr.head && pr.head.ref;
-    const theirs = [...list(map(p.pull_commits)[pr.number]), ...(ref && !pr.merged_at ? list(map(p.branch_commits)[ref]) : []), ...(head ? [head] : [])];
+    const theirs = [...its.commits, ...(ref && !pr.merged_at ? door.ask(`b ${ref}`, 'b').flatMap((b) => b.commits) : []), ...(head ? [head] : [])];
     const made = (c) => ms(c.commit && c.commit.committer && c.commit.committer.date);
     const later = (c, x) => made(c) > made(x) || (made(c) === made(x) && list(c.parents).some((q) => q && q.sha === x.sha));
     let newest = null;
     for (const c of theirs) if (c && made(c) <= at && (!newest || later(c, newest))) newest = c;
     return newest;
   };
-  for (const pr of pulls) {
+  door.each('p', null, (pr) => {
     const n = pr.number;
     // AC2: one no read gives, known only by the merge commits that name it (pullcommits.js pullsOfMerges)
     const rests = list(pr.from_merge).map(commitUrl);
-    const head = byPrefix(pr.head && pr.head.sha) || list(map(p.pull_commits)[n]).slice(-1)[0];
-    const opened = openedAt(pr, head);
+    const its = commitsOfPull(door, pr);
+    const head = door.commit(its.head) || its.commits.slice(-1)[0];
+    const opened = openedAt(pr, its, head);
     let v = viaCommit(opened);
     if (v.who === NR && (opened || !head)) {
       // The body's session link, where a commit of the read carries that session's trailer.
       const link = /claude\.ai\/code\/(session_[A-Za-z0-9]+)/.exec(String(pr.body || ''));
-      const named = link && agentsOf().find((i) => String(i.tr['Agent-Session']).startsWith(link[1]));
+      // the first commit whose trailer begins with that session and names its agent: one that gives the session as a path is
+      // filed under it too, and isn't meant here; a link cut short finds none (no real one is)
+      const named = link && door.ask(`s ${link[1]}`).filter((x) => x.commit).map(commitInfo).find((i) => i.agent && String(i.tr['Agent-Session'] || '').startsWith(link[1]));
       if (named) v = { who: named.agent, writer: 'GitHub', reconstructed: true, supported_by: [commitUrl(named.sha)], session: sessionOf(named.tr['Agent-Session']) };
     }
     let st; let word;
@@ -308,9 +275,9 @@ function readProject(p, options) {
     const t11 = /^## Purpose[ \t]*$/m.test(body) && takenBy(slug, pr.created_at);
     // AC12: a merged pull request with no `Milestone:` line feeds the milestones of the spec its merge commit's `Spec:`
     // trailer names (that spec's `milestones:` line, as the read holds it) (Reviewer N6)
-    const mc = pr.merged_at && pr.merge_commit_sha ? byPrefix(pr.merge_commit_sha) : null;
-    const specOfMerge = mc ? /^(S-\d+)\b/.exec(String(cInfo(mc).tr.Spec || '').trim()) : null;
-    const prMilestones = milestonesOf(body) !== NR ? milestonesOf(body) : (specOfMerge && specMilestones(p, specOfMerge[1])) || NR;
+    const mc = pr.merged_at && pr.merge_commit_sha ? door.commit(pr.merge_commit_sha) : null;
+    const specOfMerge = mc ? /^(S-\d+)\b/.exec(String(commitInfo(mc).tr.Spec || '').trim()) : null;
+    const prMilestones = milestonesOf(body) !== NR ? milestonesOf(body) : (specOfMerge && specMilestones(door, specOfMerge[1])) || NR;
     out.push(Object.assign(make({
       kind: 'pull request', sourceId: String(n), source: first(pr.html_url, pullUrl(n)),
       title: first(pr.title, NR), plain_title: t11 ? pr.title : NR, outcome: outcomeOfPull(slug, pr),
@@ -321,21 +288,18 @@ function readProject(p, options) {
       milestones: prMilestones,
       links: head ? [commitUrl(head.sha)] : [],
     }), { purpose: t11 ? prPurpose(body) : NR }));
-  }
+  });
 
   // ---- branches: the refs the read got, and the heads that pull requests name
   // S-025 AC2: an open branch is drawn at its head commit's time and title (J1's "the record's own subject": a branch's
   // is its head commit's); its name stays in its id and source
   const headline = (c) => { const msg = c && c.commit && typeof c.commit.message === 'string' ? c.commit.message.split('\n')[0].trim() : ''; return msg || null; };
-  const branchNames = new Set();
-  for (const b of list(p.branches)) {
-    if (!b || !b.name) continue;
-    branchNames.add(b.name);
+  door.each('b', null, (b) => {
     const seen = new Set();
-    const cs = [...list(map(p.branch_commits)[b.name]), b.commit].filter((c) => c && !seen.has(c.sha) && seen.add(c.sha))
-      .map((c) => cInfo(c)).filter((i) => i.agent);
+    const cs = [...b.commits, b.commit].filter((c) => c && !seen.has(c.sha) && seen.add(c.sha))
+      .map((c) => commitInfo(c)).filter((i) => i.agent);
     const mine = /^build\/([^/]+)\//.exec(b.name);
-    const pr = pulls.find((x) => x.head && x.head.ref === b.name);
+    const pr = door.ask(`ph ${b.name}`, 'p')[0];
     const lastAgent = cs.length ? cs[cs.length - 1] : null;
     const role = mine ? mine[1] : (lastAgent ? lastAgent.agent : null);
     const support = cs.filter((i) => !mine || i.agent === mine[1]).map((i) => commitUrl(i.sha));
@@ -350,13 +314,14 @@ function readProject(p, options) {
       // S-025 AC2: the head commit it is drawn at, beside its pull request
       links: [...(pr ? [pullUrl(pr.number)] : []), ...(headline(b.commit) && typeof b.commit.sha === 'string' ? [commitUrl(b.commit.sha)] : [])],
     }));
-  }
-  for (const pr of pulls) {
+  });
+  door.each('p', null, (pr) => {
     const ref = pr.head && pr.head.ref;
-    if (!ref || branchNames.has(ref) || ref === (pr.base && pr.base.ref)) continue;
-    branchNames.add(ref);
+    if (!ref || ref === (pr.base && pr.base.ref)) return;
+    // cause B: a branch of that name may stand and not be drawn: the door says so. The first pull request of the name has it
+    if (door.ask(`b ${ref}`).length || door.ask(`ph ${ref}`, 'p')[0] !== pr) return;
     // A branch seen only through its pull request: a step no record states, shown as reconstructed.
-    const hs = list(map(p.pull_commits)[pr.number]).map(cInfo).filter((i) => i.agent);
+    const hs = commitsOfPull(door, pr).commits.map(commitInfo).filter((i) => i.agent);
     const mine = /^build\/([^/]+)\//.exec(ref);
     const role = mine ? mine[1] : (hs.length ? hs[hs.length - 1].agent : null);
     const st = pr.merged_at ? 'done' : 'other'; // open, draft or closed unmerged: GitHub's own word, as its pull request shows (AC5)
@@ -369,10 +334,21 @@ function readProject(p, options) {
       session: hs.length ? sessionOf(hs[hs.length - 1].tr['Agent-Session']) : NR,
       links: [pullUrl(pr.number)],
     }));
-  }
+  });
 
   // A pipeline step's `session` (a run, a deployment, a commit status) is never given here: the session behind the commit it
   // ran on did not start it, and the session that did is the batch 1 record for T3, which does not exist yet (AC13, AC55).
+
+  if (door.pipeline) out.push(...door.place(() => readPipeline(door, options, { base, slug, commitUrl, viaCommit, make, list, map })));
+  return out;
+}
+
+/**
+ * Workflow runs, deployments, commit statuses, and the runs GitHub no longer gives (AC7), where a read holds them. They have
+ * no key, as no page's read hands any: what they show rests on everything (door.js `whole`).
+ */
+function readPipeline(door, options, { base, slug, commitUrl, viaCommit, make, list, map }) {
+  const p = door.whole(); const out = [];
 
   // ---- workflow runs: a deploy where the workflow is a deploy workflow, else a check
   const runs = list(p.runs).filter((r) => r && r.id !== undefined);
@@ -410,7 +386,7 @@ function readProject(p, options) {
       const baseUrl = first(r.html_url, `${base}/actions/runs/${r.id}`);
       const source = attempt > 1 ? `${baseUrl.replace(/\/attempts\/\d+$/, '')}/attempts/${attempt}` : baseUrl;
       const st = runState(r, { ownerRequired: options.ownerRequired });
-      const via = viaCommit(byPrefix(r.head_sha));
+      const via = viaCommit(door.commit(r.head_sha));
       const approver = deploy ? approverOf(r.id) : null;
       out.push(make({
         kind: deploy ? 'deploy' : 'check', sourceId: runEventId(r), source,
@@ -432,7 +408,7 @@ function readProject(p, options) {
     const st = deploymentState(latest && latest.state, { ownerRequired: options.ownerRequired });
     const runId = runOfDeployment(d);
     const approver = runId ? approverOf(runId) : null;
-    const via = viaCommit(byPrefix(d.sha));
+    const via = viaCommit(door.commit(d.sha));
     const target = latest && first(latest.target_url, latest.log_url);
     out.push(make({
       kind: 'deploy', sourceId: `deployment-${d.id}`,
@@ -452,7 +428,7 @@ function readProject(p, options) {
     for (const s of list(sts)) {
       if (!s || s.id === undefined) continue;
       const st = commitStatusState(s.state);
-      const via = viaCommit(byPrefix(sha));
+      const via = viaCommit(door.commit(sha));
       const source = `${commitUrl(sha)}#status-${s.id}`;
       const m = /\/actions\/runs\/(\d+)/.exec(String(s.target_url || ''));
       if (m) statusSources.push({ runId: m[1], source, at: s.created_at, sha });
@@ -477,7 +453,7 @@ function readProject(p, options) {
     have.add(m[1]);
     const at = named.map((x) => x.at).filter(Boolean).sort((a, b) => ms(a) - ms(b))[0];
     // Who: the commit the status names (J1 'Who acted'), reconstructed; the run itself is gone.
-    const via = viaCommit(byPrefix(named[0].sha));
+    const via = viaCommit(door.commit(named[0].sha));
     out.push(make({
       kind: 'check', sourceId: m[1], source: `${base}/actions/runs/${m[1]}`,
       title: NR, state: 'unknown', word: stateWord('unknown'),

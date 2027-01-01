@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { NR, mapCardNode, pageModel } from '../../src/lib/tl-page.js';
 import { carriersOf } from '../../src/lib/pullcommits.js';
 import { numberEvents } from '../../src/lib/eventnumbers.js';
-import { readGithubEvents } from '../../src/lib/events.js';
+import { readGithubEvents } from './s038-raw.mjs';
 import fs from 'node:fs';
 import { centreY, cutCounts, keepCentre, mapNode, placeLabels } from '../../src/lib/tl-map.js';
 import { toHtml } from '../../src/lib/tl-shell.js';

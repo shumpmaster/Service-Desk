@@ -422,7 +422,7 @@ export function judgePulls(raw) {
   // S-036 AC6: when the page's pull requests last changed, by GitHub's clock (ms); null where the answer doesn't say
   const changed = conn.nodes.map((n) => Date.parse(n && n.updatedAt)).filter(Number.isFinite);
   const [newest, oldest] = changed.length ? [Math.max(...changed), Math.min(...changed)] : [null, null];
-  return { newest, oldest, ok: true, pulls, hasNext: info.hasNextPage === true, cursor: typeof info.endCursor === 'string' ? info.endCursor : null, fieldError };
+  return { newest, oldest, updated: Object.fromEntries(conn.nodes.filter(Boolean).map((n) => [n.number, Date.parse(n.updatedAt)])), ok: true, pulls, hasNext: info.hasNextPage === true, cursor: typeof info.endCursor === 'string' ? info.endCursor : null, fieldError };
 }
 
 /** What the timeline draws of a kept pull request, and nothing more: a ready-made list carries every one (S-036 AC6). */

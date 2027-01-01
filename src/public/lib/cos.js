@@ -14,6 +14,7 @@
 
 import { USAGE_KEYS, USAGE_OTHER_KEYS } from './records.js';
 import { pyStrip } from './pulls.js';
+import { SESSION_PATH_RE } from './pagefiles.js';
 
 // A key of a parsed line is read only when the line holds it itself: never one inherited from
 // Object.prototype, so an `event` of "constructor", "__proto__" or "toString" is an unknown event
@@ -21,7 +22,7 @@ import { pyStrip } from './pulls.js';
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 export const SESSIONS_DIR = 'sessions/chief-of-staff/';
-export const SESSION_PATH_RE = /^sessions\/chief-of-staff\/([A-Za-z0-9_-]{1,100})\.jsonl$/; // v3_checks SESSION_FILE_RE
+export { SESSION_PATH_RE };
 export const COS_OPEN_MS = 8 * 3600e3; // J13's limit (C): a start older than this with no end reads "ended, time not recorded"
 export const NOT_RECORDED = 'not recorded';
 export const ENDED_UNRECORDED = 'ended, time not recorded';

@@ -4462,3 +4462,17 @@ options_considered: B, hold the merge and look for a narrower rule: new code, al
 decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2027-01-01: "Yes A")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0313 — S-038 is merged; its preview deploy waits for the three list jobs
+date: 2027-01-01
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: Did the owner accept and merge S-038 (#644, with S-053 to S-056)?
+decision: Yes. The owner's file says "Verdict: PASS", #644 was merged at 12:32 UTC as 1b7d12e9, and the owner wrote "Merged". With that the leave to change S-038's locked tests, which stood until the merge, has ended (L-0312). The preview deploy isn't approved yet, as asked: first each project's list job moves to that commit, in three small pull requests (L-0298), and every push made since is run for wrong steps (specs/S-038.md, The sets). Then the owner approves it. Production stays as it is.
+licenses_next: the three list job merges
+options_considered: none; a reading
+decided_by: owner (reviews/644/owner.md; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2027-01-01: "Merged")
+proposed_by: chief-of-staff
+reversibility: reversible

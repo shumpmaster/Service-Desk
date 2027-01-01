@@ -86,12 +86,12 @@ export const MADE = [
 ];
 // On real history: at which numbers in each project's main it goes wrong. SD Service-Desk, ML Model-Lab, PO the third project. As
 // measured with the product's own reader on 31 December 2026 (4ecf48eb): of the places the trial before gave, those that held; PO's by
-// name from the whole run of 1 January 2027 (ed90b89b). A case must go wrong at half of these places at least, rounded up (`least`);
+// name from the whole run of 1 January 2027 (ed90b89b), and so are all 20 of the two `key fz` lines, until then run at two of them. A case must go wrong at half of these places at least, rounded up (`least`);
 // any other place counts for nothing. `at least`: at so many.
 export const REAL = [
   ["opener: an open pull request, its head unsigned, that names an old session", "guards", {"at least": 3, SD: [625, 1012], ML: [85, 129]}],
-  ["key fz: a spec frozen long ago, and not here, is changed", "guards", {SD: [1109], ML: [129]}],
-  ["key fz: a spec frozen, taken away before the list, comes back frozen", "notes", {SD: [1109], ML: [129]}],
+  ["key fz: a spec frozen long ago, and not here, is changed", "guards", {SD: [237, 334, 431, 528, 625, 721, 818, 915, 1012, 1109], ML: [70, 85, 100, 114, 129], PO: [8, 24, 40, 55, 71]}],
+  ["key fz: a spec frozen, taken away before the list, comes back frozen", "notes", {SD: [237, 334, 431, 528, 625, 721, 818, 915, 1012, 1109], ML: [70, 85, 100, 114, 129], PO: [8, 24, 40, 55, 71]}],
   ["an old spec moved to another piece and milestone", "guards", {SD: [1012, 1109], PO: [24, 40, 55, 71]}],
   ["an old spec frozen today", "guards", {SD: [1012, 1109], ML: [100, 114], PO: [24, 40, 55, 71]}],
   ["an old spec frozen, its day not given", "guards", {SD: [334, 431, 528, 625, 721, 818, 1012, 1109], ML: [100, 114], PO: [24, 40, 55, 71]}],
@@ -334,6 +334,7 @@ export const NEVER = [
   "ledger: a ruling taken out and put back in one push",
   "key fz: a frozen spec is thawed and frozen again in one push, with other words",
   "key fz: a draft is frozen and thawed in one push, with other words",
+  "key fz: an old frozen spec with over 200 commits is thawed and frozen again in one push", // the Builder's, 30 December 2026; not one of the trial's 147
 ];
 // Can't be made on the small project, for want of what they change: there the program says so, { none: true }.
 // Never went wrong, for a project without decisions/ checks no such step early; but without `q` one the notes call untouched reads

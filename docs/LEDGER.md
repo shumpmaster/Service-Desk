@@ -4447,3 +4447,18 @@ options_considered: leave the test and only correct the words
 decided_by: chief-of-staff, under the leave L-0310 carries over from L-0308
 proposed_by: the Reviewer
 reversibility: reversible
+
+## L-0312 — S-038 may be merged with 88.8% instead of 90% of the newest steps checked early at 5 pushes
+date: 2027-01-01
+type: ruling
+supersedes: [L-0310]
+spec: S-038
+scope: P-005
+expires: never
+asked: "Do you accept A: merge S-038 with 88.8% instead of 90% of the newest steps checked early at 5 pushes?" Told with it: the plan asks for 9 in 10 at 1 and at 5 pushes after the list of 3d4c7f4f. Every step counted, folded ones too, it is 98.1% at 1 and 88.8% at 5; rows of their own alone, 99.1 and 95.7%. Of the 205 new steps that stay grey 174 are folded. The cause is the rule that keeps a step grey if it may have frozen a plan that day; without it, 96.1%. In the week to 30 December the list was never more than two pushes behind. At 5 pushes none of five real openings checked anything early, because of the 12 calls a minute.
+decision: "Yes A". The miss at 5 pushes is accepted for S-038's merge; the rule and the code stay as they are. This entry also takes over L-0310, and what it carried: each line of the 147 changes' list bites at half or more of the places measured for it (with L-0311); until S-038 is merged a locked test of S-038 that still demands at least as much may change without asking, each time told to the owner, and one that would demand less needs the owner's yes (L-0308); a verdict on an open pull request may be checked early, never wrongly (L-0307); Model-Lab's and the operating model's first rows on a weak signal no slower than the code before, timed in turns on the same day, until a plan names new seconds; S-049 as approved, the ring blue while the map is grey (L-0282).
+licenses_next: S-038's pull request
+options_considered: B, hold the merge and look for a narrower rule: new code, all long checks again, about a day, and a risk of a wrong check
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2027-01-01: "Yes A")
+proposed_by: chief-of-staff
+reversibility: reversible

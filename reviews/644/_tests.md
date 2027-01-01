@@ -28,7 +28,7 @@ The page's code is 13486e56. What decides which steps are checked early (newest.
 | The rest of S-038's files: newer 79, number 14, again 3, lists 2, part 3, open 3, early-cases 6, apart 10, lost 6, turns 25, maker 20, job 21 (the red end too), packing 9, weekly 9, rename 9, judge 8, year 7, server 8; s053-worker 7; s033d-size 4; s036-weekly 1; s027-job 9 | 13486e56 | all green, run by the Reviewer |
 | s038-agree 28, mended, see below | 13486e56 | 28 of 28, run by its maker and by the Reviewer |
 | s038-branches 9, with the private project's list of branches | 13486e56 | 9 of 9 |
-| 47 more files: those that S-038's and S-053's plans name from S-027, S-029, S-032, S-033, S-036 and S-037, s038-putright 18 and s020-sheets 60 | 13486e56 | all green |
+| 41 more files: those that S-038's and S-053's plans name from S-027, S-029, S-032, S-033, S-036 and S-037, s038-putright 18 and s020-sheets 60 | 13486e56 | all green |
 | s038-real | 13486e56 | 14 of 14 |
 | s038-meet | 253c7d48 | 2 of 4: an opened step said "not recorded" too early, mended since, and one fault of the test's own setting |
 | s027-set | 253c7d48 | 17 of 21, tests 14 to 17 red; 21 of 21 on 215d2ed9 before it. Alone on 13486e56: 21 of 21, one run, so load is likely, not proven |

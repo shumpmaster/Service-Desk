@@ -4476,3 +4476,17 @@ options_considered: none; a reading
 decided_by: owner (reviews/644/owner.md; typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2027-01-01: "Merged")
 proposed_by: chief-of-staff
 reversibility: reversible
+
+## L-0314 — The three list jobs are merged, the new desk is on the preview, and the 202 branches still stand
+date: 2027-01-01
+type: reading
+supersedes: []
+scope: P-005
+expires: never
+asked: What came of the steps after S-038's merge (L-0313, L-0300)?
+decision: The owner merged the three list job moves at 13:38 UTC: Service-Desk #645 (cd6c9f32), Model-Lab #131 (652f00be) and the operating model #76 (6ed6d17d). Each job's first run ended green and put up its list, its records and its small file of checks and deploys in the new form; Service-Desk's newest records passed their proof. Every push made since the last run was replayed on the merged code: 26 moments, 31,375 steps checked early, none wrong. The owner had approved the preview deploy of 1b7d12e9 at 12:47 UTC, before those merges, so until each project's list was up (13:39 for the two smaller ones, 13:41 for Service-Desk) the new desk read it without one, more slowly. Production is as it was. The 202 branches of L-0300 were looked at again, and all may go: unmoved, whole in main, no open pull request. GitHub refused the deletion from this session (403), so they still stand; docs/reports/P-005-merged-branches.txt holds their names and last commits.
+licenses_next: the handoff (L-0301); the owner's own deletion of those 202 branches, when they like
+options_considered: none; a reading
+decided_by: owner (typed in session session_01QBwHGHzHFPtpDwprjqJr9A, 2027-01-01: "Verdicts applied", "All merged")
+proposed_by: chief-of-staff
+reversibility: reversible

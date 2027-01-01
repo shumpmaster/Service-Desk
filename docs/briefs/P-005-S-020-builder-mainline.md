@@ -1,0 +1,26 @@
+# Brief: Builder, main-line dating of record events on a project's page (P-005, M7, Build gate)
+
+*Written by the Chief of Staff (session_01QBwHGKhdwRfXMZn4KWkxwf), 20 December 2026.*
+
+Work in /tmp/claude-0/s/249873984055/scratchpad/wt-mainline, on branch build/builder/S-020-mainline, made from item/P-005 at c1bfac45. Read AGENTS.md, .claude/agents/builder.md, specs/S-020.md (the words "A main-line commit", about :505-515, and J1), and specs/S-025.md first. Another Builder is working on home's phase on another branch; do not touch home's read plan.
+
+**The fault (a fault against the frozen plan, decided under L-0070).** S-020 says a record's event is dated by its main-line commit: "the first commit on the main branch's first-parent line whose tree holds that record; its time is its committer time". The Build gate's hand check (the Reviewer's report, verbatim in /tmp/claude-0/s/249873984055/scratchpad/n3-report.md) ran the page reader at c1bfac45 against the full Service-Desk clone and found:
+- the page takes a record's adding commit from GitHub's path history (src/lib/scheduler.js:2549-2554), which for a file brought in by a merge is the side-branch commit (e.g. 23256968 for specs/S-009.md, 57c024b8 for experiments/EXP-007-widget-refresh.md);
+- `addedOnMain` (src/lib/recordevents.js:357) and `frozenBy` (:321-336) look for that commit on the first-parent line, find none, and make no event: on Service-Desk, 0 events for "a spec is drafted", "a spec is frozen", "an experiment is registered"; 1,509 of 1,654 record files read have an adding commit off the first-parent line;
+- the fallback at recordevents.js:308-310 (`mainLine` empty) takes the earliest commit by time, which is also the side-branch commit (it runs only for reads without the head commit, like S-024's item 12 case).
+
+**What to build.**
+1. Date each record's event by its placing commit on the first-parent line: where the adding commit is on the line, itself; where it is not, the earliest first-parent commit whose ancestry holds it (the merge that brought it in). The page already holds every commit with its parents after a whole read, so this needs no new GitHub request; work it out once per read (for example by walking the first-parent line oldest first and marking each merge's newly reachable commits), not per record. Apply the same to `frozenBy` and to every other reader of the adding commit (`idx.addedBy`, src/lib/eventbase.js:206) so that all record events follow S-020's rule. Keep a record's event out only where no placing commit exists.
+2. The fallback with no main line (recordevents.js:308-310): leave its behaviour for reads that cannot trace the line, but where the read holds merges whose second parents reach the adding commit, use the earliest such merge. Say what you chose.
+3. The library is not read on the page (scheduler.js:55, by design); leave it, and say in your return what that means for "a fact is filed" events.
+4. Tests in tests/desk: a commit graph where a record comes in through a merge, asserting the event's commit and time are the merge's; a record added directly on main; a spec frozen on a branch and merged (frozenBy); each fails with your change reverted (prove it on a copy, then restore). Then rerun the Reviewer's harness (/tmp/claude-0/s/249873984055/scratchpad/n3-out/h/first-open-1c93.test.mjs, with /tmp/claude-0/s/249873984055/scratchpad/n3-out/h/read-form.mjs and count-x.mjs; copy them to your own out dir and point the imports at your worktree) and report how many "spec drafted", "spec frozen", "experiment registered" events Service-Desk's page now has, and the commits that date specs/S-009.md and experiments/EXP-007-widget-refresh.md (expected 763f2a6f, 1fbd30b1, 9c6b1be1).
+5. Time: the first-open budget (S-025 AC5) and the minute's redraw must not get slower in a way you can measure; give before and after numbers for the reader on Service-Desk.
+
+**Checks before you report.**
+- `npm --prefix src test`, the build, and `cmp` of src/lib against src/public/lib for every file you touch.
+- `python3 governance/checks/surface_guard.py diff --range c1bfac45..HEAD --branch build/builder/S-020-mainline`.
+- The locked runners tests/acceptance/S-025, S-024, S-023 and S-020 at c1bfac45 and at your head, with `S018_CLONES=/tmp/claude-0/s/249873984055/scratchpad/clones`, a TMPDIR of your own per run emptied only after that run ends, S-025 in a job of its own (60 to 105 minutes). Compare per test name and the failure messages of tests failing on both sides. Tests whose expectations pin event numbers may move; list every changed result and message and say why each follows S-020's rule. No test that passed may fail without that explanation.
+
+**Commits.** As `git -c user.name=builder -c user.email=builder@agents.invalid commit`. A plain subject; ONE trailer paragraph at the end: `Outcome: <one plain sentence>`, `Agent-Session: session_01QBwHGKhdwRfXMZn4KWkxwf/builder-mainline-1`, `Spec: S-020`, on consecutive lines. No co-author lines, no model names. Never amend. Push the branch. Stop only processes you started, by id. Do not end your turn waiting for runs: wait for them.
+
+**Return.** The six-part contract: changed (by file), why, verified (commands and numbers), undone, needed outside your surface, open questions.

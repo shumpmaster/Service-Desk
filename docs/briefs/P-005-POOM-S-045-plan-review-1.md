@@ -1,0 +1,9 @@
+# Brief: Reviewer, plan review round 1 of S-045 (Personal-Org-Operating-Model)
+
+*Written by the Chief of Staff (session_01QBwHGKhdwRfXMZn4KWkxwf), 21 December 2026.*
+
+Review specs/S-045-check-faults-lettered-and-bracketed.md, draft 1, on the local branch orch/S-045-check-faults in /tmp/claude-0/s/249873984055/scratchpad/wt-poom-def (read-only there; make your own scratch copy for any prototype under /tmp/claude-0/s/249873984055/scratchpad/rv-s045, removed when done). It answers the owner's "Fix in the operating model (Recommended)" for two faults in the v3 checks (Service-Desk questions/P-005-route-to-main.md group 2; L-0101 (2) on Service-Desk item/P-005). Read the repository's AGENTS.md and the reviews of S-044's plan (reviews/S-044/_plan-review-round*-verbatim.md) for the standard.
+
+Block only what cannot be built as written, would come out wrong, or decides for the owner. Check in the code: both faults as described (tools/v3_checks.py, and the desk's copy at /home/user/Service-Desk/governance/checks/v3_checks.py); that the fixes make the checks read correctly and never warn or skip; that no plan passing today fails after (prototype both fixes and run both checks over every spec here and over Service-Desk origin/item/P-005 at both sides); that the supersedes table names every frozen criterion and locked test that changes (run the unit tests touching those functions on your prototype; the full suite takes long: run it in the background and do not end your turn waiting for it); that the owner paragraph is plain and says what was left out (the open questions on notes that say "only", and S-023 AC8's fix-plan rule).
+
+**Return.** First line `Verdict: PASS` or `Verdict: FAIL`. Second line `Outcome: <one plain sentence>`. Then what you ran and the findings, each marked blocking or not, with file and line. Do not repeat the verdict line anywhere else. Never put model names in any file. Edit nothing in the repository.

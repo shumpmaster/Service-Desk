@@ -1,0 +1,9 @@
+# Brief: Critic, S-025's adding-commit helper corrected to S-020's main-line rule (P-005, M7)
+
+*Written by the Chief of Staff (session_01QBwHGKhdwRfXMZn4KWkxwf), 21 December 2026, under the owner's answer "Follow the plan's rule (Recommended)" (decisions/questions/P-005-s025-adding-commit.md on main; L-0102 on item/P-005).*
+
+Check one commit, 4492e305 on build/check-author/S-025-mainline (from item/P-005 at 3e1d743d), read in /tmp/claude-0/s/249873984055/scratchpad/wt-ca2 (read-only): tests/acceptance/S-025/s025-lib.mjs, `MAIN_LINE_ROWS`, `mainLineRow`, `mainLineCommits`, `addingCommitErrors`. The Check author's brief is docs/briefs/P-005-S-025-check-author-mainline.md in /home/user/Service-Desk. Do not read src/ or tests/desk/.
+
+Judge against specs/S-020.md (item/P-005) :510 and :581 with the table's rows :116, :120, :148, :151, specs/S-025.md AC1, and the owner's answer: does the helper hold exactly those four rows to the main-line commit (for :120, the commit the row names) and every other event still to its adding commit; does it tell the rows apart by what the plan defines, not by path; is "line 3 starts status: frozen" a sound reading of :120's commit; could it pass a build that dates these rows wrongly, or fail one that dates them rightly; is its looser time match (either of the commit's two dates) acceptable; is anything else changed. Note the owner's later ruling L-0107 (decisions/questions/P-005-merge-rolls.md): where that commit is a merge, the merge stays its own row and nothing rolls into the event; the event still takes the merge's time and writer. Say whether the helper agrees with that.
+
+Return: first line `Verdict: PASS` or `Verdict: FAIL`, second line `Outcome: <one plain sentence>`, then findings each marked blocking or not, with file and line. Never put model names in any file. Edit nothing.

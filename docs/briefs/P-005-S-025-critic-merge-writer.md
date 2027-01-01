@@ -1,0 +1,9 @@
+# Brief: Critic, S-025's helper: merge-dated record events follow J1's merge line (P-005, M7)
+
+*Written by the Chief of Staff (session_01QBwHGKhdwRfXMZn4KWkxwf), 21 December 2026, under the owner's answer "GitHub, like the merge (Recommended)" (questions/P-005-merge-writer.md, #584; ledger L-0110 on item/P-005).*
+
+Check one commit, fb830ab1 on build/check-author/S-025-merge-writer (from item/P-005 at 7c56bcb9), read in /tmp/claude-0/s/249873984055/scratchpad/wt-ca3 (read-only): tests/acceptance/S-025/s025-lib.mjs (`mainLineWriters`, `addingCommitErrors`, the comments above `MAIN_LINE_ROWS`) and tests/acceptance/S-025/README.md's AC1 item. The Check author's brief is docs/briefs/P-005-S-025-check-author-merge-writer.md in /home/user/Service-Desk. Do not read src/ or tests/desk/.
+
+Judge against specs/S-020.md on item/P-005 (J1's merge line, its record writer paragraph, "Who acted", rule (x) rows :116, :120, :148, :151), specs/S-025.md AC1, and the owner's answer: for a merge-dated row, does the writer follow J1's merge line exactly (`Merged-By:` names the agent; else an agent author with an `Agent-Session:` trailer; else `GitHub`); does a plain commit keep `commitWriters`; is every other event's writer rule unchanged; could the check pass a build that gives a wrong writer, or fail one that gives the right one. The Check author notes that J1's merge line, read alone, may give `GitHub` for every merge without `Merged-By:`, so the middle step (agent author with a trailer) may be wider than the plan; say which reading the plan supports and whether it matters on current data. Is the README item accurate.
+
+Return: first line `Verdict: PASS` or `Verdict: FAIL`, second line `Outcome: <one plain sentence>`, then findings each marked blocking or not, with file and line. Never put model names in any file. Edit nothing.
